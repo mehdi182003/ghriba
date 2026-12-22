@@ -2,12 +2,14 @@
 
 Jeu d'horreur à la première personne sur PC, inspiré des contes kabyles et des croyances du Maghreb. Ce dépôt contient une **maquette jouable d'environ cinq minutes** : une maison de village, une vieille porte, et quelqu'un derrière qui a pris la voix de ta grand-mère.
 
-![Teryel derrière le métier à tisser](media/metier.png)
+![Teryel à contre-jour dans le couloir](media/apparition.png)
 
 | | |
 |---|---|
 | ![Couloir](media/couloir.png) | ![Axxam](media/axxam.png) |
-| ![Salon](media/tele.png) | ![Apparition](media/apparition.png) |
+| ![Salon](media/tele.png) | ![Teryel derrière le métier à tisser](media/metier.png) |
+
+![Teryel de près](media/visage.png)
 
 Toutes ces images sortent du moteur du jeu, sans retouche.
 
@@ -56,7 +58,7 @@ PATH=.venv/bin:$PATH pipeline/tout.sh      # 20 à 30 min sur 4 cœurs, surtout 
 
 ```sh
 cd game && godot --headless --audio-driver Dummy -- --test    # un pilote automatique joue toute l'histoire
-godot -- --photo=couloir,axxam --sortie=/tmp                  # captures (liste des vues dans scripts/demo.gd)
+godot --fixed-fps 60 -- --photo=couloir,axxam --sortie=/tmp   # captures (liste des vues dans scripts/demo.gd)
 ```
 
 ## Documents
