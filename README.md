@@ -1,1 +1,62 @@
-# ghriba
+# GHRIBA (titre de travail)
+
+Jeu d'horreur à la première personne sur PC, inspiré des contes kabyles et des croyances du Maghreb. Ce dépôt contient une **maquette jouable d'environ cinq minutes** : une maison de village, une vieille porte, et quelqu'un derrière qui a pris la voix de ta grand-mère.
+
+![Teryel derrière le métier à tisser](media/metier.png)
+
+| | |
+|---|---|
+| ![Couloir](media/couloir.png) | ![Axxam](media/axxam.png) |
+| ![Salon](media/tele.png) | ![Apparition](media/apparition.png) |
+
+Toutes ces images sortent du moteur du jeu, sans retouche.
+
+## Jouer
+
+1. Installer [Godot 4.6](https://godotengine.org/download) (version standard).
+2. Ouvrir `game/project.godot`. Le premier import compresse les textures et prend quelques minutes.
+3. F5.
+
+| Touche | Action |
+|---|---|
+| ZQSD / flèches | marcher |
+| Maj | courir |
+| Souris | regarder |
+| E | agir (maintenir pour souffler sur les braises) |
+| F | lampe |
+| Échap | libérer la souris, puis quitter |
+
+La manette est aussi prise en charge.
+
+Pour fabriquer le `.exe` : *Projet > Exporter > Windows* (modèles d'exportation 4.6 à installer depuis le menu Éditeur).
+
+## Tout est fabriqué ici
+
+Aucun asset acheté, téléchargé ou photographié. Le dossier `pipeline/` régénère tout :
+
+| Étape | Script | Outil |
+|---|---|---|
+| Textures PBR (couleur, relief, rugosité) | `make_textures.py` | numpy |
+| Portraits de famille | `photos.py` | Blender (Cycles) |
+| Les trois pièces et les objets | `level.py`, `bl.py` | Blender |
+| Teryel : corps, robe, cheveux, squelette, animations | `teryel.py` | Blender + champs de distance |
+| Lumière indirecte précalculée | `bake.py`, `lightmaps.py` | Cycles + OIDN |
+| Export vers le jeu | `export.py`, `import_settings.py` | glTF |
+| Sons | `make_audio.py` | synthèse numpy |
+
+```sh
+python3.13 -m venv .venv && .venv/bin/pip install -r pipeline/requirements.txt   # Blender 5.3 s'installe comme module Python
+PATH=.venv/bin:$PATH pipeline/tout.sh      # 20 à 30 min sur 4 cœurs, surtout la lumière
+```
+
+## Vérifier
+
+```sh
+cd game && godot --headless --audio-driver Dummy -- --test    # un pilote automatique joue toute l'histoire
+godot -- --photo=couloir,axxam --sortie=/tmp                  # captures (liste des vues dans scripts/demo.gd)
+```
+
+## Documents
+
+- [docs/CONCEPT.md](docs/CONCEPT.md) : histoire, règles, ce qui vient de la tradition et ce qui est inventé
+- [docs/TECHNIQUE.md](docs/TECHNIQUE.md) : choix du moteur, éclairage, limites connues, suite

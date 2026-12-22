@@ -1,0 +1,178 @@
+[
+ {
+  "name": "ampoule",
+  "room": "couloir",
+  "group": 0,
+  "type": "point",
+  "pos": [
+   0,
+   2.6,
+   2.34
+  ],
+  "color": [
+   1.0,
+   0.74,
+   0.42
+  ],
+  "energy": 1.5,
+  "radius": 0.03,
+  "range": 9
+ },
+ {
+  "name": "lune_couloir",
+  "room": "couloir",
+  "group": 1,
+  "type": "spot",
+  "pos": [
+   5.4,
+   5.35,
+   5.0
+  ],
+  "target": [
+   0.95,
+   6.62,
+   1.62
+  ],
+  "color": [
+   0.5,
+   0.66,
+   1.0
+  ],
+  "energy": 95,
+  "radius": 0.1,
+  "angle": 15,
+  "range": 16
+ },
+ {
+  "name": "tele",
+  "room": "salon",
+  "group": 2,
+  "type": "spot",
+  "pos": [
+   -1.8,
+   6.5,
+   0.82
+  ],
+  "target": [
+   -4,
+   6.1,
+   0.75
+  ],
+  "color": [
+   0.6,
+   0.78,
+   1.0
+  ],
+  "energy": 2.4,
+  "radius": 0.18,
+  "angle": 75,
+  "range": 7
+ },
+ {
+  "name": "lune_salon",
+  "room": "salon",
+  "group": 1,
+  "type": "spot",
+  "pos": [
+   -9.6,
+   4.0,
+   5.2
+  ],
+  "target": [
+   -5.35,
+   5.3,
+   1.55
+  ],
+  "color": [
+   0.5,
+   0.66,
+   1.0
+  ],
+  "energy": 110,
+  "radius": 0.05,
+  "angle": 13,
+  "range": 16
+ },
+ {
+  "name": "bougies_salon",
+  "room": "salon",
+  "group": 0,
+  "type": "point",
+  "pos": [
+   -2.76,
+   3.3,
+   1.07
+  ],
+  "color": [
+   1.0,
+   0.56,
+   0.22
+  ],
+  "energy": 0.85,
+  "radius": 0.012,
+  "range": 6
+ },
+ {
+  "name": "foyer",
+  "room": "axxam",
+  "group": 0,
+  "type": "point",
+  "pos": [
+   1.25,
+   14.7,
+   0.16
+  ],
+  "color": [
+   1.0,
+   0.43,
+   0.13
+  ],
+  "energy": 2.3,
+  "radius": 0.09,
+  "range": 10
+ },
+ {
+  "name": "lune_axxam",
+  "room": "axxam",
+  "group": 1,
+  "type": "spot",
+  "pos": [
+   9.6,
+   14.2,
+   4.7
+  ],
+  "target": [
+   3.2,
+   15.42,
+   2.3
+  ],
+  "color": [
+   0.5,
+   0.66,
+   1.0
+  ],
+  "energy": 150,
+  "radius": 0.05,
+  "angle": 5,
+  "range": 16
+ },
+ {
+  "name": "mesbah",
+  "room": "axxam",
+  "group": 2,
+  "type": "point",
+  "pos": [
+   2.62,
+   16.2,
+   0.5
+  ],
+  "color": [
+   1.0,
+   0.56,
+   0.22
+  ],
+  "energy": 0.6,
+  "radius": 0.02,
+  "range": 7
+ }
+]
