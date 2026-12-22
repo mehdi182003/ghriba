@@ -8,6 +8,9 @@ python pipeline/make_textures.py
 for i in 1 2 3; do python pipeline/photos.py $i; done
 python pipeline/make_audio.py
 python pipeline/level.py
+python pipeline/textures_objets.py
+python pipeline/objets_couloir.py --image      # corridor props for Unreal, one file each
+python pipeline/objets_couloir.py --fiche
 python pipeline/robe.py                   # cloth simulation, cached in build/
 python pipeline/cheveux.py
 python pipeline/teryel.py peindre

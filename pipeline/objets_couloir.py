@@ -1,18 +1,22 @@
 """The 23 props of the corridor, remodelled for Unreal. One .glb and one picture per prop.
 
 usage: objets_couloir.py [name ...] [--image] [--res=1200x900] [--spp=96]
+       objets_couloir.py --fiche      lists the delivered files in docs/OBJETS_COULOIR.md
 Vertices are in corridor space (metres, Z up, corridor along +Y), except porte_ancienne, whose origin is its hinge.
 """
 import math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bl import *
 from formes import *
-from textures_objets import TAILLE
+from textures_objets import TAILLE, PORTE, PLANCHES, sculpture
 
 
 def tour(*a, **k):
-    """Turned part with a box projection: no streaks on flat faces."""
-    o = lathe(*a, **k); boxuv(o); return o
+    """Turned part with a box projection: no streaks on flat faces. Always right side out, whichever way the profile runs."""
+    o = lathe(*a, **k); me = o.data; c = sum((v.co for v in me.vertices), Vector()) / len(me.vertices)
+    if sum((p.center - c).dot(p.normal) * p.area for p in me.polygons) < 0:
+        me.flip_normals()
+    boxuv(o); return o
 
 
 SIZE.update(TAILLE); SIZE["laine"] = .27
@@ -56,7 +60,7 @@ def bidon(mat, style):
         d = sunion(d, cyl(x, y, z, (.092, 0, .372), .0270, .014, .003), .010)                # collar of the neck
         return sunion(d, np.maximum(np.abs(y) - .0011, d - .0010), .0012)                    # parting line of the mould
 
-    o = [solide(tout, (-.135, -.095, 0), (.135, .095, .43), .0016, mat, 24000, "bidon")]
+    o = [solide(tout, (-.135, -.095, 0), (.135, .095, .43), .0016, mat, 19000, "bidon")]
     cap = tour(arrondi([(.0205, -.002), (.0215, 0), (.0215, .024), (.0185, .027), (0, .0265)], [0, .001, .003, .003, 0], 3), mat, 96, (.092, 0, .388), name="bouchon")
     for v in cap.data.vertices:                                              # knurled skirt
         a, r = math.atan2(v.co.y, v.co.x - .092), math.hypot(v.co.x - .092, v.co.y)
@@ -106,13 +110,13 @@ def babouche(cote, use=0.0):
 
     def dessus(x, y, z):
         t, u = coord(x, y); w = contour(t, L, .0415)
-        h = .014 * step(t, .02, .12) + .038 * step(t, .28, .58) * (1 - .30 * step(t, .60, 1.0)) - .030 * step(t, .66, 1.0)     # height of the instep
+        h = .014 * step(t, .10, .36) + .038 * step(t, .28, .58) * (1 - .30 * step(t, .60, 1.0)) - .0385 * step(t, .62, 1.0)     # height of the instep
         h = h * (1 - .10 * use * bruit(x, y, z * 0, 45)) - .004 * use * np.exp(-((t - .70) / .03) ** 2) - .003 * use * np.exp(-((t - .765) / .02) ** 2)      # creases of the vamp
         zz = (z - leve(t) - .007) / np.maximum(h, .004); r = np.sqrt((u / np.maximum(w, .002)) ** 2 + np.maximum(zz, 0) ** 2.0)
         pleine = (r - 1) * np.minimum(np.maximum(w, .002), np.maximum(h, .004)) * .85
         coque = np.maximum(np.abs(pleine + .0013) - .0013, -(z - leve(t) - .0065))
-        ouv = np.maximum((t - (.545 - .34 * np.minimum(np.abs(u) / .040, 1) ** 2.6)) * L, .012 - z)      # throat of the slipper, a curve open towards the heel
-        return scut(coque, np.minimum(ouv, (t - .075) * L), .0015)
+        ouv = np.maximum((t - (.545 - .42 * np.minimum(np.abs(u) / .041, 1) ** 2.2)) * L, .012 - z)      # throat of the slipper, a curve open towards the heel
+        return scut(np.maximum(coque, (t - .994) * L), np.minimum(ouv, (t - .075) * L), .0015)
 
     def talon(x, y, z):                                                                    # heel piece folded flat under the foot
         t, u = coord(x, y); w = contour(t, L, .0400)
@@ -120,10 +124,10 @@ def babouche(cote, use=0.0):
         return np.maximum(np.maximum(np.abs(zz) - .0014, np.abs(u) - w), np.maximum(.012 - t * L, (t - .47) * L)) * .8
 
     lo, hi = (-.056, -L / 2 - .004, 0), (.056, L / 2 + .004, .068)
-    o = [solide(lambda x, y, z: np.minimum(dessus(x, y, z), talon(x, y, z)), lo, hi, .0010, "cuir_use", 9000, "dessus"), solide(semelle, lo, hi, .0010, "noir", 2200, "semelle")]
+    o = [solide(lambda x, y, z: np.minimum(dessus(x, y, z), talon(x, y, z)), lo, hi, .0010, "cuir_use", 9000, "dessus"), solide(semelle, lo, hi, .0010, "noir", 3200, "semelle")]
     pts = []                                                                               # welt stitched round the sole
-    for a in np.linspace(0, 1, 60):
-        t = .005 + .99 * a; pts.append((t, float(contour(np.float64(t), L, .0425))))
+    for a in np.linspace(0, PI, 64):
+        t = .0004 + .9988 * (.5 - .5 * math.cos(a)); pts.append((t, float(contour(np.float64(t), L, .0425))))
     tour_ = [(w, t) for t, w in pts] + [(-w, t) for t, w in pts[::-1]]
     P = [(w - cote * .004 + cote * .010 * math.sin(t * PI), t * L - L / 2, .0085 + .010 * float(step(np.float64(t), .80, 1.0)) ** 1.5) for w, t in tour_]
     o.append(tube(P + [P[0]], .0013, "cuir_use", 6, cap=False))
@@ -449,7 +453,7 @@ def suspension(y, chute, mur_y, amp):
 
 
 def verre_ampoule(y, zb, mat):
-    p = spline([(0, -.1180), (.0105, -.1158), (.0205, -.1095), (.0275, -.0985), (.0295, -.0870), (.0268, -.0750), (.0200, -.0630), (.0150, -.0535), (.0135, -.0452)], 5)
+    p = spline([(0, -.1180), (.0050, -.1175), (.0105, -.1159), (.0205, -.1095), (.0275, -.0985), (.0295, -.0870), (.0268, -.0750), (.0200, -.0630), (.0150, -.0535), (.0135, -.0452)], 5)
     return [lathe([(max(q.x, 0), q.y) for q in p], mat, 40, (0, y, zb), name="ampoule")]
 
 
@@ -482,7 +486,7 @@ def interrupteur_entree():
     return poser(o, M=mur(.9495, .75, 1.25, 1) @ Matrix.Rotation(.02, 4, "Z"))
 
 
-@objet((-.95, 3.58, 1.16), (-.93, 3.66, 2.82), (.0, 2.9, 1.9), haut=True)
+@objet((-.95, 3.58, 1.16), (-.93, 3.66, 2.82), (-.56, 3.22, .98), (-.94, 3.62, 1.66), (-.1, 2.9, 1.5), haut=True)
 def interrupteur_salon():
     o = [tour(arrondi([(.0400, 0), (.0400, .006), (.0370, .010), (.0350, .010), (.0330, .0165), (.0230, .0215), (.0100, .0225), (0, .0225)], .0022, 3), "email_jauni", 48),
          tour(arrondi([(.0075, .0220), (.0075, .0265), (.0058, .0275), (0, .0275)], .0008, 2), "laiton", 20), tube(spline([(0, 0, .024), (0, .005, .0290), (0, .0125, .0335)], 4), [.0026, .0026, .0028, .0030, .0033, .0036, .0039, .0040, .0032], "email_jauni", 12)]
@@ -554,6 +558,277 @@ def fer_a_cheval():
     return poser(o, M=Matrix.Translation((.0, 10.9685, 2.317)) @ Matrix.Rotation(PI / 2, 4, "X") @ Matrix.Rotation(.05, 4, "Z"))
 
 
+# ------------------------------------------------------------------ ironwork
+def volute(c, r, tours, sens, dep, n=44, k=.16):
+    """Spiral of the smith, from the outside in. c: centre, dep: starting angle; in the XY plane."""
+    return [(c[0] + r * (1 - (1 - k) * t) * math.cos(dep + sens * tours * 2 * PI * t), c[1] + r * (1 - (1 - k) * t) * math.sin(dep + sens * tours * 2 * PI * t), 0) for t in np.linspace(0, 1, n)]
+
+
+def esse(cx, cy, h, l, s=1):
+    """S-scroll: a spiral curled one way at the top, the other way at the bottom, one sweeping stroke between them."""
+    r = l * .5; q = h / 2 - r; a = volute((cx, cy + q), r, 1.2, s, 0 if s > 0 else PI, 22)[::-1]; b = volute((cx, cy - q), r, 1.2, s, PI if s > 0 else 0, 22); p0, p1, t = Vector(a[-1]), Vector(b[0]), Vector((0, -2.6 * q, 0)); m = []
+    for u in np.linspace(0, 1, 10)[1:-1]:
+        m.append(p0 * (2 * u ** 3 - 3 * u * u + 1) + t * (u ** 3 - 2 * u * u + u) + p1 * (3 * u * u - 2 * u ** 3) + t * (u ** 3 - u * u))
+    return a + [tuple(v) for v in m] + b
+
+
+def grille_forgee(w, h, nb, etages, r=.0068, plat=.018):
+    """Window grille in XY: bars through flat rails, scrolls between them, collars at the crossings."""
+    o = []; ys = np.linspace(-h / 2 + .055, h / 2 - .055, etages)
+    for x in np.linspace(-w / 2, w / 2, nb):
+        o.append(tube([(x, -h / 2, 0), (x, 0, 0), (x, h / 2, 0)], r, "fer_rouille", 8))
+    for y in ys:
+        o.append(box((w, plat, .006), (0, y, 0), "fer_rouille", bev=.0012, seg=1))
+        for x in np.linspace(-w / 2, w / 2, nb):
+            o.append(tour(arrondi([(r * 1.7, -.011), (r * 1.7, .011), (0, .011)], .002, 2), "fer_rouille", 8, (x, y, 0), (PI / 2, 0, 0)))
+    pas = w / (nb - 1)
+    for i in range(nb - 1):
+        x = -w / 2 + pas * (i + .5)
+        for a, b in zip(ys, ys[1:]):
+            o.append(tube(esse(x, (a + b) / 2, (b - a) - .040, pas * .62, 1 if i % 2 else -1), .0036, "fer_rouille", 5))
+    return o
+
+
+def charniere(z, x, y, sx=1):
+    return [tour(arrondi([(0, -.052), (.0085, -.050), (.0085, .050), (0, .052)], .003, 2), "fer_rouille", 14, (x, y, z)), box((.045, .004, .085), (x + sx * .026, y - .004, z), "fer_rouille", bev=.001)]
+
+
+@objet((-.50, -.08, 0), (.50, .06, 2.12), (.55, 2.75, 1.45), (0, 0, 1.06), (-.8, 1.9, 2.3), haut=True)
+def porte_entree():
+    """Sheet-steel street door of the eighties: angle-iron frame, pressed panels, barred pane, two bolts."""
+    m = "metal_peint"; o = []
+    for s in (-1, 1):                                                       # fixed frame
+        o += [box((.045, .070, 2.115), (s * .4775, -.040, 1.0575), m, bev=.003), box((.022, .010, 2.07), (s * .448, -.012, 1.035), m, bev=.002)]
+    o += [box((.910, .070, .045), (0, -.040, 2.0925), m, bev=.003), box((.885, .010, .022), (0, -.012, 2.060), m, bev=.002)]
+    yf = -.022                                                              # leaf, dented by a lifetime of kicks
+    F0 = Matrix(((-1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))        # XY of the face -> wall plane, looking down the corridor
+    trou = (-.285, 1.270, .285, 1.950)
+    def tole(x, z):
+        c = .0032 * noise.noise(Vector((x * 3.1, z * 3.1, 2))) + .0011 * noise.noise(Vector((x * 9, z * 9, 7))) - .0060 * math.exp(-((x - .13) / .07) ** 2 - ((z - .21) / .05) ** 2) - .0045 * math.exp(-((x + .21) / .05) ** 2 - ((z - .36) / .07) ** 2)
+        return yf + c * min(1, min(abs(abs(x) - .436), abs(z - .008), abs(2.05 - z)) / .05)
+    nx, nz = 58, 136; xs, zs = np.linspace(-.436, .436, nx + 1), np.linspace(.008, 2.050, nz + 1); V = [(x, tole(x, z), z) for z in zs for x in xs]
+    f = [(j * (nx + 1) + i, (j + 1) * (nx + 1) + i, (j + 1) * (nx + 1) + i + 1, j * (nx + 1) + i + 1) for j in range(nz) for i in range(nx) if not (trou[0] < (xs[i] + xs[i + 1]) / 2 < trou[2] and trou[1] < (zs[j] + zs[j + 1]) / 2 < trou[3])]
+    o += [make("tole", V, f, m, True), box((.872, .004, 2.04), (0, -.060, 1.030), m, bev=0)]
+    for (x0, x1), z0, z1 in (((-.436, .436), .006, .014), ((-.436, -.428), .006, 2.05), ((.428, .436), .006, 2.05), ((-.436, .436), 2.042, 2.050)):
+        o.append(box((x1 - x0, .038, z1 - z0), ((x0 + x1) / 2, -.041, (z0 + z1) / 2), m, bev=.0015))
+    pr = arrondi([(0, 0), (.003, .0060), (.010, .0095), (.018, .0095), (.024, .0050), (.034, .0040), (.038, -.004)], .0025, 3)
+    for w, h, z in ((.640, .300, .235), (.640, .400, .680)):                   # pressed panels with a diamond point
+        o += poser(cadre(w, h, pr, m), M=Matrix.Translation((0, yf, z)) @ F0)
+        q = arrondi([(-.090, .0190), (-.050, .0130), (-.018, .0035), (-.012, .0)], .004, 3)[::1]
+        o += poser(cadre(w, h, q, m) + [box((w - .18 + .001, h - .18 + .001, .002), (0, 0, .0180), m, bev=0)], M=Matrix.Translation((0, yf, z)) @ F0)
+    W, H_ = trou[2] - trou[0], trou[3] - trou[1]; zc = (trou[1] + trou[3]) / 2
+    o += poser(cadre(W, H_, [(0, -.030)] + pr, m), M=Matrix.Translation((0, yf, zc)) @ F0); o.append(box((W + .02, .005, H_ + .02), (0, yf - .026, zc), "verre", bev=0))
+    o += poser(grille_forgee(W - .030, H_, 5, 3, .0062, .016), M=Matrix.Translation((0, yf - .006, zc)) @ F0)
+    # handle side is on the right when looking at the door from the corridor (-x)
+    xh = -.392; o.append(box((.046, .0050, .230), (xh, yf + .0020, 1.045), "laiton", bev=.0015, seg=3)); o += vis((xh, yf + .0045, 1.146), (0, 1, 0), .0036) + vis((xh, yf + .0045, .944), (0, 1, 0), .0036, a=1.4)
+    o += [tour(arrondi([(.0125, 0), (.0125, .006), (.0090, .010), (.0080, .040), (0, .041)], .0025, 3), "laiton", 20, (xh, yf + .004, 1.085), (-PI / 2, 0, 0)), tube(spline([(xh, .026, 1.085), (xh + .012, .031, 1.086), (xh + .055, .032, 1.084), (xh + .100, .031, 1.080), (xh + .118, .030, 1.083)], 5), [.0085] * 6 + [.0078] * 9 + [.0088] * 5 + [.0070], "laiton", 12, flat=.8)]
+    o += [tour(arrondi([(.0085, 0), (.0085, .0022), (0, .0022)], .0006, 2), "laiton", 18, (xh, yf + .0045, 1.000), (-PI / 2, 0, 0)), box((.0030, .0006, .0110), (xh, yf + .0070, .997), "noir", bev=0), cyl_(.0026, .0005, (xh, yf + .0067, 1.0035), "noir", (0, 1, 0), 10)]
+    for z, ouvert in ((1.985, 0), (.075, 1)):                                    # shoot bolts
+        o += [box((.150, .004, .044), (-.352, yf + .0025, z), "fer_rouille", bev=.001), tube([(-.452 + .03 * ouvert, yf + .013, z), (-.36, yf + .013, z), (-.290 + .03 * ouvert, yf + .013, z)], .0068, "fer_rouille", 10), tube([(-.322 + .03 * ouvert, yf + .013, z), (-.322 + .03 * ouvert, yf + .030, z - .004), (-.322 + .03 * ouvert, yf + .036, z - .022)], [.0050, .0050, .0062], "fer_rouille", 8)]
+        for x in (-.402, -.302):
+            o.append(tube([(x, yf + .003, z - .012), (x, yf + .014, z - .0105), (x, yf + .0215, z), (x, yf + .014, z + .0105), (x, yf + .003, z + .012)], .0032, "fer_rouille", 6))
+    for z in (.32, 1.10, 1.86):
+        o += charniere(z, .452, .002, -1)
+    o += [box((.250, .0040, .062), (.02, yf + .0070, .985), "laiton", bev=.001), box((.210, .0030, .034), (.02, yf + .0100, .984), "laiton", (math.radians(4), 0, 0), .001)] + vis((-.095, yf + .009, .985), (0, 1, 0), .003) + vis((.135, yf + .009, .985), (0, 1, 0), .003)
+    o.append(box((.996, .115, .012), (0, -.020, .003), "fer_rouille", bev=.003))
+    return o
+
+
+# ------------------------------------------------------------------ window
+@objet((.88, 6.17, .97), (1.24, 7.23, 2.20), (-.72, 5.72, 1.72), (1.05, 6.7, 1.56))
+def fenetre():
+    """Two glazed casements that lost their panes, moulded and flaking, behind a forged grille; terrazzo sill."""
+    cy, z0, z1 = 6.7, 1.007, 2.193; o = []; m = "bois_vieux"; xm = 1.105
+    def profil(y, z):
+        return 0
+    o.append(solide(lambda x, y, z: np.maximum(rbox(x, y, z, (1.060, cy, .9900), (.178, .528, .0175), .007), -(np.abs(x - .8960) - .0022) - np.maximum(0, z - .9760) * 9) + .0006 * bruit(x, y, z, 30), (.882, 6.17, .970), (1.24, 7.23, 1.010), .0030, "granito", 3000, "appui"))
+    ho, wo = z1 - z0, 1.0
+    dorm = arrondi([(0, .026), (0, -.022), (.044, -.022), (.044, .026), (.030, .031), (.012, .031), (0, .026)], [0, .002, .001, .003, .003, .003, 0], 2)[::-1]
+    M = Matrix.Translation((xm, cy, (z0 + z1) / 2)) @ Matrix(((0, 0, -1, 0), (-1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1))); g = cadre(wo - .088, ho - .088, dorm, m, "dormant")
+    lw, lh = (wo - .088) / 2 - .003, ho - .088 - .006
+    prf = arrondi([(-.044, -.014), (-.044, .006), (-.038, .012), (-.030, .013), (-.024, .018), (-.002, .018), (0, .014), (0, -.014), (-.044, -.014)], [0, .001, .002, .002, .003, .002, .002, .001, 0], 2)
+    for s in (-1, 1):
+        k = cadre(lw, lh, prf, m, "battant")
+        for z in (-lh / 6, lh / 6):                                          # glazing bars
+            k += [box((lw - .086, .020, .018), (0, z, .001), m, bev=.0035, seg=2, wob=.0006)]
+        ang = Matrix.Rotation(-s * math.radians(2.2 if s > 0 else 0), 4, "Y")
+        poser(k, M=Matrix.Translation((s * (lw / 2 + .0015), 0, .008)) @ Matrix.Translation((s * lw / 2, 0, 0)) @ ang @ Matrix.Translation((-s * lw / 2, 0, 0))); g += k
+        for z in (-.40, .40):
+            g += [tour(arrondi([(0, -.032), (.0062, -.030), (.0062, .030), (0, .032)], .002, 2), "fer_rouille", 12, (s * (lw + .002), z, .029), (PI / 2, 0, 0))]
+    g += [box((.034, ho - .12, .010), (0, 0, .031), m, bev=.003)]
+    g += [tube([(0, -lh / 2 + .02, .0415), (0, 0, .0415), (0, lh / 2 - .02, .0415)], .0052, "fer_rouille", 8), box((.030, .058, .012), (0, -.06, .042), "fer_rouille", bev=.002), tube(spline([(0, -.06, .046), (.004, -.062, .062), (.020, -.085, .070), (.028, -.125, .069)], 5), [.0058] * 6 + [.0052] * 5 + [.0060] * 4 + [.0072], "fer_rouille", 10)]
+    for z in (-.44, -.24, .18, .44):
+        g += [box((.028, .012, .012), (0, z, .0405), "fer_rouille", bev=.002)]
+    o += poser(g, M=M)
+    # small triangles of glass left in the putty
+    for y, z, a, b, c in ((6.258, 1.108, (0, 0), (.085, 0), (0, .11)), (7.140, 2.080, (0, 0), (-.06, 0), (0, -.09)), (6.655, 1.108, (0, 0), (-.05, 0), (0, .045)), (6.745, 1.108, (0, 0), (.10, 0), (0, .035))):
+        P = [(xm - .006, y + p[0], z + p[1]) for p in (a, b, c)]; Q = [(p[0] + .0025, p[1], p[2]) for p in P]; f = [(0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)]
+        n = (Vector(P[1]) - Vector(P[0])).cross(Vector(P[2]) - Vector(P[0])); o.append(make("eclat", P + Q, f if n.x < 0 else [q[::-1] for q in f], "verre"))
+    return o + poser(grille_forgee(.985, ho, 7, 4), M=Matrix.Translation((1.212, cy, (z0 + z1) / 2)) @ Matrix(((0, 0, -1, 0), (-1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1))))
+
+
+# ------------------------------------------------------------------ door frames
+@objet((-1.18, 3.94, -.03), (-.92, 5.01, 2.17), (.55, 3.05, 1.45), haut=True)
+def encadrement_salon():
+    """Varnished lining and moulded architrave of the living-room doorway; the leaf is gone, hinges and strike remain."""
+    m = "bois_verni"; o = []; y0, y1, h = 4.0, 4.95, 2.1; ep = .026; xa, xb = -1.172, -.944
+    for y, s in ((y0 + ep / 2, 1), (y1 - ep / 2, -1)):
+        o += [box((xb - xa, ep, h), ((xa + xb) / 2, y, h / 2), m, bev=.0025), box((.040, .012, h - ep), (-1.085, y + s * (ep / 2 + .006), (h - ep) / 2), m, bev=.003)]
+    o += [box((xb - xa, y1 - y0 - 2 * ep, ep), ((xa + xb) / 2, (y0 + y1) / 2, h - ep / 2), m, bev=.0025), box((.040, y1 - y0 - 2 * ep - .024, .012), (-1.085, (y0 + y1) / 2, h - ep - .006), m, bev=.003)]
+    pr = arrondi([(0, -.004), (0, .0110), (.0050, .0150), (.0130, .0150), (.0170, .0115), (.0400, .0145), (.0460, .0200), (.0560, .0215), (.0600, .0170), (.0600, -.004)], .0022, 3)
+    w, hh = y1 - y0 - .012, h - .006; q = cadre(w, hh, pr, m, "chambranle")
+    for k in q[1:]:                                                          # no bottom rail; the uprights stand on the floor
+        for v in k.data.vertices:
+            v.co.y = max(v.co.y, -hh / 2)
+    bpy.data.objects.remove(q[0]); o += poser(q[1:], M=mur(-.9495, (y0 + y1) / 2, hh / 2, -1))
+    for s in (-1, 1):                                                        # plinth blocks
+        o.append(box((.030, .070, .140), (-.9350, (y0 + y1) / 2 + s * (w / 2 + .031), .070), m, bev=.004, seg=3))
+    for z in (.28, 1.05, 1.82):
+        o += [box((.036, .0030, .090), (-.975, y0 + ep + .0010, z), "laiton", bev=.0008), tour(arrondi([(0, -.049), (.0055, -.046), (.0055, .046), (0, .049)], .0025, 3), "laiton", 14, (-.954, y0 + ep + .0040, z))]
+        for d in (-.030, 0, .030):
+            o += vis((-.978, y0 + ep + .0025, z + d), (0, 1, 0), .0030, "laiton", d * 40)
+    o += [box((.026, .0025, .150), (-.985, y1 - ep - .0008, 1.02), "laiton", bev=.0008), box((.013, .0010, .030), (-.985, y1 - ep - .0024, 1.045), "noir", bev=0), box((.013, .0010, .022), (-.985, y1 - ep - .0024, .990), "noir", bev=0)] + vis((-.985, y1 - ep - .002, 1.083), (0, -1, 0), .0028) + vis((-.985, y1 - ep - .002, .957), (0, -1, 0), .0028)
+    usure = lambda x, y, z: .0070 * np.exp(-((y - 4.47) / .20) ** 2) * bosse(x + 1.055, .085, .05)
+    o.append(solide(lambda x, y, z: rbox(x, y, z + usure(x, y, z), (-1.058, 4.475, -.0140), (.115, .4740, .0210), .006) + .0010 * bruit(x, y, z, 24), (-1.18, 3.99, -.036), (-.938, 4.96, .010), .0032, "pierre", 3500, "seuil"))
+    return o
+
+
+def equarri(x, y, z, c, h, axe, k=0, fentes=(), r=.012):
+    """Hand-hewn timber: adze facets, waney edges, drying cracks along the grain. axe: 0 along X, 2 along Z."""
+    p = [x - c[0], y - c[1], z - c[2]]; l = p[axe]; a, b = [p[i] for i in range(3) if i != axe]; ha, hb = [h[i] for i in range(3) if i != axe]
+    tors = .004 * np.sin(l * 2.3 + k); a, b = a + tors, b - tors * .6
+    fa = np.abs(((l * 7.5 + .8 * bruit(l, a * 0, b * 0 + k, 3.1) + .35 * np.sign(b)) % 1) - .5) ** 2 * .020; fb = np.abs(((l * 6.6 + .9 * bruit(l, a * 0, b * 0 + k + 3, 2.7) + .4 * np.sign(a)) % 1) - .5) ** 2 * .020
+    qa, qb = np.abs(a) - (ha - fb * .8 - r), np.abs(b) - (hb - fa * .8 - r)
+    d = np.sqrt(np.maximum(qa, 0) ** 2 + np.maximum(qb, 0) ** 2) + np.minimum(np.maximum(qa, qb), 0) - r + .0011 * bruit(p[0], p[1], p[2], 21, 1)
+    d = np.maximum(d, np.abs(l) - h[axe] + .002 * bruit(a, b, l * 0, 40))
+    for face, pos, l0, l1, larg in fentes:                                    # (0/1: across a or b, offset, from, to, width)
+        t = (a if face == 0 else b) - pos - .006 * np.sin(l * 9 + pos * 50) - .0025 * np.sin(l * 31); m_ = np.clip((l - l0) * (l1 - l) * 4 / (l1 - l0) ** 2, 0, 1)
+        d = scut(d, np.maximum(np.abs(t) - larg * np.sqrt(m_) * .5 + (1 - np.sign(m_)) * .01, -(d + .016)), .0015)
+    return d
+
+
+@objet((-.76, 10.98, -.04), (.76, 11.65, 2.07), (-.62, 8.55, 1.35), (0, 11.1, 1.02), (.75, 9.0, 2.3), haut=True)
+def encadrement_ancien():
+    """The old doorway: hewn lintel carved with chevrons, two posts, a threshold hollowed by feet."""
+    def lint(x, y, z):
+        d = equarri(x, y, z, (0, 11.088, 1.964), (.752, .118, .100), 0, 1, ((1, .035, -.62, .10, .007), (1, -.048, .05, .66, .005), (0, .02, -.70, -.30, .006)))
+        v = (z - 1.964) + 0; u = x                                              # carving on the corridor face
+        zz = np.abs(((u / .062) % 1) - .5) * 2 * .034 - .017; g = 9
+        for off in (-.036, .0, .036):
+            g = np.minimum(g, np.abs(v - off - zz) * .62 - .0032)
+        g = np.where(np.abs(np.abs(u) - .0) < .115, 9, np.where(np.abs(u) > .66, 9, g))
+        for r_ in (.028, .052, .074):
+            g = np.minimum(g, np.abs(np.sqrt(u * u + v * v) - r_) - .0030)
+        th = np.arctan2(v, u); R_ = np.sqrt(u * u + v * v); g = np.minimum(g, np.where(R_ < .050, np.abs(np.sin(th * 3)) * R_ * .33 - .0030, 9)); g = np.minimum(g, np.abs(np.abs(u) - .108) - .0032)
+        return scut(d, np.maximum(g, -(d + .0065)), .0012)
+    o = [solide(lint, (-.756, 10.962, 1.854), (.756, 11.212, 2.074), .0040, "bois_vieux", 15000, "linteau")]
+    for s in (-1, 1):
+        o.append(solide(lambda x, y, z, s=s: equarri(x, y, z, (s * .502, 11.083, .934), (.056, .041, .936), 2, 5 + s, ((0, .010 * s, -.55, .30, .006), (1, -.012, -.1, .8, .005))), (s * .502 - .064, 11.034, -.004), (s * .502 + .064, 11.138, 1.874), .0042, "bois_vieux", 6000, "montant"))
+        o += [cyl_(.0095, .012, (s * .502, 11.047, z), "bois_vieux", (0, -1, 0), 10, .003) for z in (.31, 1.62)]
+    creux = lambda x, y: .020 * np.exp(-((x - .03) / .26) ** 2) * (1 - .25 * np.exp(-((y - 11.02) / .05) ** 2)) + .004 * bruit(x, y, 0 * x, 11)
+    o.append(solide(lambda x, y, z: rbox(x, y, z + creux(x, y), (0, 11.315, .0120), (.682, .328, .0460), .016) + .0022 * bruit(x, y, z, 34, 2), (-.690, 10.982, -.044), (.690, 11.650, .066), .0050, "pierre", 7000, "seuil"))
+    return o
+
+
+# ------------------------------------------------------------------ the old door
+@objet((0, -.06, 0), (.96, .06, 1.80), (.02, -2.35, 1.25), (.48, 0, .90), (-1.1, -1.5, 2.0), haut=True)
+def porte_ancienne():
+    """Carved door of the old house. Four hewn planks, compass rosettes, chevrons, forged nails; its face is on the -Y side."""
+    w, h = PORTE; pl = PLANCHES
+
+    def bois(x, y, z, grave=True):
+        d = 1e3
+        for i in range(4):
+            a, b = pl[i], pl[i + 1]; c, l = (a + b) / 2, (b - a) / 2; q = .0022 + .0014 * bruit(z, 0 * z, 0 * z + i, 2.3) + .0009 * bruit(z, 0 * z, 0 * z + i, 9)      # uneven joints
+            bas, ht = .004 + .010 * R_P[i], h - .003 - .012 * R_P[i + 4]; ga = .0028 * np.sin((x - c) / l * 1.4) ** 2 * (1 if i % 2 else -1)       # cupped boards
+            qx, qy, qz = np.abs(x - c) - (l - q - .004), np.abs(y + .0005 + ga) - (.0245 - .004), np.abs(z - (bas + ht) / 2) - ((ht - bas) / 2 - .004)
+            d = np.minimum(d, np.sqrt(np.maximum(qx, 0) ** 2 + np.maximum(qy, 0) ** 2 + np.maximum(qz, 0) ** 2) + np.minimum(np.maximum(np.maximum(qx, qy), qz), 0) - .004)
+        d = d + .0008 * bruit(x * 4, y, z * .7, 14) + .0007 * bruit(x, y, z, 26, 2)
+        if grave:
+            d = np.where(y < 0, d + sculpture(x, z) * .92, d)
+        for x0, z0, z1, l in ((.115, .02, .62, .0045), (.352, 1.02, 1.79, .0050), (.610, .01, .40, .0040), (.830, 1.25, 1.79, .0045)):      # cracks from the ends
+            t = np.abs(x - x0 - .005 * np.sin(z * 11) - .002 * np.sin(z * 37)); m_ = np.clip((z - z0) / .12, 0, 1) * np.clip((z1 - z) / .12, 0, 1); d = scut(d, np.maximum(t - l * m_ * .5 + (m_ <= 0) * .01, -(d + .012)), .0010)
+        return d
+    R_P = [random.random() for _ in range(8)]
+    o = [solide(bois, (0, -.030, 0), (w, .030, h), .0030, "bois_vieux", 40000, "vantail")]
+    # the face wears its own texture, where the carving is drawn finer than any mesh: shade the mesh as if it were flat there
+    nu = lambda x, y, z: bois(x, y, z, False); recul = lambda p: p - np.stack([0 * p[:, 0], np.where(p[:, 1] < -.008, sculpture(p[:, 0], p[:, 2]) * .92, 0), 0 * p[:, 0]], 1).astype(F)
+    v = ombrer(o[0], nu, .0018, recul, -.1); boxuv(v); me = v.data; me.materials.append(material("porte_sculptee")); lay = me.uv_layers.active
+    for p in me.polygons:
+        if p.center.y < -.012 and p.normal.y < -.25:
+            p.material_index = 1
+            for li in p.loop_indices:
+                c = me.vertices[me.loops[li].vertex_index].co; lay.data[li].uv = (c.x / w, c.z / h)
+    for i, z in enumerate((.240, .960, 1.590)):                                 # battens behind
+        o.append(solide(lambda x, yy, zz, z=z, i=i: equarri(x, yy, zz, (w / 2, .0390, z), (w / 2 - .020, .0165, .052), 0, i, r=.006), (.014, .018, z - .058), (w - .014, .060, z + .058), .0040, "bois_vieux", 1500, "traverse"))
+        for x in (.058, .172, .292, .428, .546, .660, .776, .900):
+            q = R.uniform(-.006, .006); o += [tour(arrondi([(.0125, 0), (.0118, .0030), (.0070, .0068), (0, .0082)], .0020, 2), "fer_rouille", 9, (x + q, -.0235, z + q), (PI / 2, 0, q * 200))]
+            o.append(box((.0100, .0045, .0085), (x + q, .0560, z + q), "fer_rouille", (0, q * 60, 0), .0015, 1))
+    # ring on its boss, lock plate with a keyhole
+    xr, zr = w - .110, .975
+    ro = [(math.cos(a) * .0520 * (1 - .10 * math.sin(a)), math.sin(a) * .0520 - .0520) for a in np.linspace(0, 2 * PI, 41)]
+    o.append(tour(arrondi([(.0360, 0), (.0360, .0030), (.0290, .0060), (.0270, .0050), (.0230, .0110), (.0120, .0155), (0, .0160)], .0025, 3), "fer_rouille", 28, (xr, -.0230, zr), (PI / 2, 0, 0)))
+    o += [tube([(xr - .009, -.034, zr), (xr - .009, -.045, zr + .001), (xr, -.0500, zr + .001), (xr + .009, -.045, zr + .001), (xr + .009, -.034, zr)], .0042, "fer_rouille", 8), tube([(xr + a, -.0445 + .014 * min(0, 0), zr + .002 + b) for a, b in ro], [.0050 + .0022 * max(0, -math.sin(a)) for a in np.linspace(0, 2 * PI, 41)], "fer_rouille", 10, cap=False)]
+    trou = rond(xr, 0, .0052, 16); cle = [(xr - .0024, -.0042), (xr - .0040, -.0230), (xr + .0040, -.0230), (xr + .0024, -.0042)]
+    haut_ = [(xr + .0052 * math.cos(a), .0052 * math.sin(a)) for a in np.linspace(math.radians(-62), math.radians(242), 16)]
+    ecu = [(xr + .034 * math.cos(a) * (1 - .28 * math.sin(a) ** 2), .062 * math.sin(a)) for a in np.linspace(0, 2 * PI, 36, endpoint=False)]
+    o += poser([plaque([ecu, haut_ + [cle[1], cle[2]]], .0036, .0009, "fer_rouille", "entree")], M=Matrix.Translation((0, -.0262, .800)) @ Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))); o.append(box((.020, .001, .040), (xr, -.0250, .790), "noir", bev=0))
+    for sx, dz in ((0, .050), (0, -.050)):
+        o += vis((xr + sx, -.0278, .800 + dz), (0, -1, 0), .0040, "fer_rouille", dz * 30)[:1]
+    for z in (.300, 1.530):                                                      # strap hinges on the back
+        o += [box((.300, .0045, .034), (.155, .0575 - .0010, z + .0), "fer_rouille", (0, 0, 0), .0012), tour(arrondi([(0, -.036), (.0110, -.034), (.0110, .034), (0, .036)], .003, 2), "fer_rouille", 14, (.006, .050, z))]
+    return o
+
+
+# ------------------------------------------------------------------ overturned chair
+def chaise_droite():
+    """Village chair: turned posts, ladder back, rush seat. Upright, front towards -Y, origin on the floor."""
+    m = "bois_verni"; o = []; av, ar, zs = (.200, -.190), (.170, .175), .430
+    tr = lambda h, r: [(0, r * .72), (.012, r * .80), (h * .20, r * .95), (h * .30, r * 1.02), (h * .315, r * .82), (h * .33, r * 1.06), (h * .345, r * .82), (h * .36, r * 1.0), (h * .80, r), (h * .96, r * .96), (h, r * .72)]
+    for s in (-1, 1):
+        P = spline([(z, q, 0) for z, q in tr(.452, .0185)], 3); o.append(tube([(s * (av[0] + .006 * (1 - p.x / .45)), av[1] - .004 * (1 - p.x / .45), p.x) for p in P], [p.y for p in P], m, 14))
+        D = spline([(s * (ar[0] + .010), ar[1] + .055, 0), (s * ar[0], ar[1], .400), (s * (ar[0] + .004), ar[1] + .012, .560), (s * (ar[0] + .012), ar[1] + .075, .890)], 12); o.append(tube(D, [.0150 + .0035 * min(1, i / 10) - .0045 * max(0, (i - 28) / 8) for i in range(len(D))], m, 14))
+        o.append(tour(arrondi([(.0105, -.004), (.0075, .004), (.0150, .013), (.0135, .024), (0, .029)], .004, 4), m, 16, (s * (ar[0] + .012), ar[1] + .076, .892), (-.20, 0, 0)))
+    for z, y, h in ((.610, .032, .050), (.720, .055, .052), (.832, .083, .060)):       # curved slats
+        L = 14; V = []; hw = ar[0] + .008
+        for i in range(L + 1):
+            t = i / L * 2 - 1; yb = ar[1] + y - .020 + .024 * (1 - t * t); bom = .010 * (1 - t * t)
+            V += [(t * hw, yb - .0050, z - h / 2), (t * hw, yb + .0050, z - h / 2), (t * hw, yb + .0050 + .012, z + h / 2 + bom), (t * hw, yb - .0050 + .012, z + h / 2 + bom)]
+        f = [(i * 4 + k, (i + 1) * 4 + k, (i + 1) * 4 + (k + 1) % 4, i * 4 + (k + 1) % 4) for i in range(L) for k in range(4)] + [(0, 1, 2, 3), (L * 4 + 3, L * 4 + 2, L * 4 + 1, L * 4)]
+        q = make("barreau", V, [t[::-1] for t in f], m); o.append(bevel(q, .0028, 2, 40)); boxuv(q)
+    for z, r in ((.150, .0095), (.290, .0095)):                                # rungs
+        for s in (-1, 1):
+            o.append(tube([(s * (av[0] + .003), av[1], z), (s * .190, -.005, z + .003), (s * (ar[0] + .006), ar[1] + .030 * (1 - z / .43), z + .006)], [r * .8, r * 1.2, r * .8], m, 10))
+        o.append(tube([(-av[0], av[1], z + .030), (0, av[1], z + .030), (av[0], av[1], z + .030)], [r * .8, r * 1.25, r * .8], m, 10))
+    o.append(tube([(-ar[0], ar[1] + .02, .200), (0, ar[1] + .02, .200), (ar[0], ar[1] + .02, .200)], [.0078, .0115, .0078], m, 10))
+    # rush seat: strands run from each rail to the diagonals
+    co = [Vector((-av[0], av[1], zs)), Vector((av[0], av[1], zs)), Vector((ar[0], ar[1], zs)), Vector((-ar[0], ar[1], zs))]; ce = Vector((0, -.004, zs - .012)); nb = 25
+    for k in range(4):
+        a, b = co[k], co[(k + 1) % 4]; e = (b - a); dehors = Vector((e.y, -e.x, 0)).normalized(); o.append(tube([a, b], .0085, m, 8))
+        for i in range(nb):
+            t = (i + .5) / nb; p = a.lerp(b, t); s = 1 - abs(2 * t - 1); fin = (a if t < .5 else b).lerp(ce, s) + Vector((0, 0, .008 + .0012 * math.sin(i * 2.1 + k))); r = (e.length / nb) * .56
+            bord = dehors * .0125; c = Vector((0, 0, 1)); mi = p.lerp(fin, .45) + c * (.0085 - .006 * s * .5); mi.z = max(mi.z, fin.z) if s > .2 else mi.z
+            o.append(tube([p - dehors * .012 - c * .0125, p + bord * .55 - c * .0120, p + bord - c * .001, p + bord * .5 + c * .0110, mi, fin], [r * .9, r, r, r, r * .95, r * .9], "paille", 5))
+    return o
+
+
+@objet((-.06, 9.30, 0), (.87, 10.07, .43), (-.78, 8.35, 1.10))
+def chaise():
+    """Thrown on its side. It rests on the facet of its own convex hull, so it neither floats nor sinks."""
+    from scipy.spatial import ConvexHull
+    o = chaise_droite(); M0 = Matrix.Rotation(math.radians(96), 4, "Y"); poser(o, M=M0)
+    P = np.concatenate([np.array([v.co for v in q.data.vertices]) for q in o]); hu = ConvexHull(P); cm = P.mean(0); best = None
+    for n, s in zip(hu.equations, hu.simplices):                                # downward facet under the centre of mass
+        if n[2] > -.6:
+            continue
+        g = cm - (n[:3] @ cm + n[3]) * n[:3]; t = P[s]; u = np.linalg.lstsq(np.stack([t[1] - t[0], t[2] - t[0]], 1), g - t[0], rcond=None)[0]
+        if u[0] >= -.01 and u[1] >= -.01 and u.sum() <= 1.01 and (best is None or n[2] < best[0]):
+            best = (n[2], n[:3].copy())
+    M1 = Vector(best[1]).rotation_difference(Vector((0, 0, -1))).to_matrix().to_4x4(); poser(o, M=Matrix.Rotation(2.2, 4, "Z") @ M1)
+    P = np.concatenate([np.array([v.co for v in q.data.vertices]) for q in o]); lo, hi = P.min(0), P.max(0)
+    return poser(o, (.405 - (lo[0] + hi[0]) / 2, 9.685 - (lo[1] + hi[1]) / 2, -lo[2]))
+
+
 # ------------------------------------------------------------------ checks, export, picture
 def controle(nom, o):
     """Limits, triangle count, normals, closed parts turned the right way out."""
@@ -580,7 +855,13 @@ def controle(nom, o):
     ouvert = set(np.unique(np.tile(lab, 3)[first][cnt != 2]).tolist()); vol = np.bincount(lab, np.einsum("ij,ij->i", p[t[:, 0]] - p.mean(0), g) / 6)
     env = [i for i, x in enumerate(vol) if x < -1e-9 and i not in ouvert]
     if env:
-        bad.append("%d parties retournees" % len(env))
+        bad.append("parties retournees : " + ", ".join("%s vers %s" % (me.materials[me.loop_triangles[int(np.argmax(lab == i))].material_index].name, np.round(p[t[lab == i]].reshape(-1, 3).mean(0), 3).tolist()) for i in env[:4]))
+    uv = np.empty(len(me.loops) * 2, F); me.uv_layers[0].data.foreach_get("uv", uv); uv = uv.reshape(-1, 2)[tl]; e1, e2 = uv[:, 1] - uv[:, 0], uv[:, 2] - uv[:, 0]; plat = np.abs(e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]) < 1e-10
+    mi = np.empty(nt, np.int32); me.loop_triangles.foreach_get("material_index", mi)
+    for i, m in enumerate(me.materials):                                       # plain colours need no UV
+        q_ = mi == i
+        if m.name not in FLAT and q_.any() and ar[q_ & plat & (ar > 1e-7)].sum() > .10 * ar[q_].sum():
+            bad.append("%s sans UV" % m.name)
     if nt > 60000:
         bad.append("%d triangles" % nt)
     if not np.isfinite(p).all():
@@ -639,7 +920,11 @@ def revoir(nom, res, spp, vue):
 
 def fabriquer(nom, img, res, spp):
     reset(); room("couloir"); random.seed(nom); R.seed(nom)
-    o = join(OBJETS[nom]["f"](), nom); i = controle(nom, o)
+    pieces = OBJETS[nom]["f"]()
+    for p in pieces:
+        if not p.get("uv") and not p.data.uv_layers:
+            boxuv(p)
+    o = join(pieces, nom); i = controle(nom, o)
     os.makedirs(GLB, exist_ok=True); bpy.ops.object.select_all(action="DESELECT"); o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=os.path.join(GLB, nom + ".glb"), use_selection=True, export_image_format="NONE", export_yup=True, export_animations=False, export_apply=False, export_vertex_color="NONE", export_extras=False)
     if img:
@@ -647,9 +932,35 @@ def fabriquer(nom, img, res, spp):
     return i
 
 
+REMPLACE = dict(plastique_bleu_use="plastique_bleu", plastique_gris_use="plastique_gris", bakelite="noir (téléphone, douilles, compteur)", fer_rouille="fer", cuir_use="cuir", drap="laine (voile du miroir)", email_jauni="email",
+                laiton="fer (poignées, vis, culots)", paille="bois_verni (assise de la chaise)", porte_sculptee="bois_vieux (face sculptée de la porte ancienne)")
+
+
+def fiche():
+    """docs/OBJETS_COULOIR.md, written from the headers of the delivered files."""
+    import json, struct
+    L, tot, vus = [], 0, set()
+    for n in OBJETS:
+        with open(os.path.join(GLB, n + ".glb"), "rb") as f:
+            k = struct.unpack("<5I", f.read(20))[3]; j = json.loads(f.read(k))
+        P = [p for m in j["meshes"] for p in m["primitives"]]; A = j["accessors"]; t = sum(A[p["indices"]]["count"] // 3 for p in P); tot += t
+        lo = [min(A[p["attributes"]["POSITION"]]["min"][i] for p in P) for i in range(3)]; hi = [max(A[p["attributes"]["POSITION"]]["max"][i] for p in P) for i in range(3)]
+        m = sorted({j["materials"][p["material"]]["name"] for p in P}); vus |= set(m); v = lambda *a: " ".join("%.2f" % (round(q, 2) + 0.0) for q in a)      # glTF is Y up
+        L.append("| `%s` | %s | %s | %d | %s |" % (n, v(lo[0], -hi[2], lo[1]), v(hi[0], -lo[2], hi[1]), t, ", ".join(m)))
+    T = ["| `%s` | %s | %s |" % (k, REMPLACE[k], "posée une fois sur toute la porte (UV de 0 à 1)" if k == "porte_sculptee" else ("%g m" % TAILLE[k]).replace(".", ",")) for k in REMPLACE if k in vus]
+    with open(os.path.join(ROOT, "docs/OBJETS_COULOIR.md"), "w", encoding="utf-8") as f:
+        f.write("# Objets du couloir\n\nÉcrit par `python pipeline/objets_couloir.py --fiche`, d'après les fichiers de `game/assets/models/couloir/`. Images dans `media/objets/`.\n\n"
+                "Sommets dans le repère du couloir (mètres, Z vers le haut) : importer chaque objet à l'origine, sans rotation ni échelle. Exception : `porte_ancienne`, à poser en (-0.48, 11.16, 0.06), sa charnière.\n\n"
+                "## Matières à ajouter dans Unreal\n\nTextures en 1024 (`_albedo`, `_normal`, `_orm`), relief OpenGL. Les UV sont déjà à l'échelle : une répétition = une unité d'UV. Elles s'ajoutent à `SETS` dans `unreal/scripts/build_couloir.py`. L'usure est déjà peinte : partir sans salissure supplémentaire.\n\n| Matière | Remplace | Une répétition couvre |\n|---|---|---|\n"
+                + "\n".join(T) + "\n\nMatières unies encore utilisées (sans texture) : " + ", ".join("`%s`" % m for m in sorted(vus & set(FLAT))) + ".\n\n## Les 23 objets\n\n| Objet | Minimum | Maximum | Triangles | Matériaux |\n|---|---|---|---|---|\n" + "\n".join(L) + "\n\nTotal : %d triangles.\n" % tot)
+    print("docs/OBJETS_COULOIR.md", tot, "tri")
+
+
 if __name__ == "__main__":
     arg = [a for a in sys.argv[1:] if a.startswith("--")]; noms = [a for a in sys.argv[1:] if not a.startswith("--")] or list(OBJETS)
     opt = dict(a[2:].split("=") for a in arg if "=" in a); res = tuple(int(x) for x in opt.get("res", "1200x900").split("x"))
+    if "--fiche" in arg:
+        fiche(); sys.exit()
     if "cam" in opt:                                  # --cam=x,y,z --cible=x,y,z --angle=20 : close look at the delivered file
         v3 = lambda k: tuple(float(x) for x in opt[k].split(",")); revoir(noms[0], res, int(opt.get("spp", 48)), dict(cam=v3("cam"), cible=v3("cible"), angle=float(opt.get("angle", 25)), haut=False)); sys.exit()
     bilan = {n: fabriquer(n, "--image" in arg, res, int(opt.get("spp", 96))) for n in noms}

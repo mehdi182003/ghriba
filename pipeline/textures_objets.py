@@ -2,15 +2,16 @@
 
 usage: textures_objets.py [name ...]   -> game/assets/textures/<name>_{albedo,normal,orm}.webp
 """
-import sys
+import math, os, sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
+from PIL import Image
 from noise import *
-from make_textures import save
+from make_textures import save, OUT
 
 N = 1024
 # metres covered by one repeat
-TAILLE = dict(plastique_bleu_use=.5, plastique_gris_use=.5, bakelite=.4, fer_rouille=.5, cuir_use=.3, drap=.5, email_jauni=.5, laiton=.25)
+TAILLE = dict(plastique_bleu_use=.5, plastique_gris_use=.5, bakelite=.4, fer_rouille=.5, cuir_use=.3, drap=.5, email_jauni=.5, laiton=.25, paille=.2, porte_sculptee=1.0)      # porte_sculptee is laid once over the whole door, not repeated
 
 
 def scratches(n, seed, aniso=(1, .05), thr=2.1, beta=.45):
@@ -103,8 +104,70 @@ def laiton():
     """Tarnished brass: bulb caps, handles, meter seals."""
     n = N
     t = norm01(spectral(n, 991, 1.8, 2)); f = norm01(spectral(n, 992, 1.0, 20)); scr = scratches(n, 993, thr=1.8)
-    c = mix(np.broadcast_to(rgb(176, 138, 74), (n, n, 3)), rgb(112, 84, 46), smooth(t, .1, 1.0) * .8); c = mix(c, rgb(60, 72, 54), smooth(t * .6 + f * .4, .70, .85) * .6); c = mix(c, rgb(206, 172, 108), scr * .5)
+    c = mix(np.broadcast_to(rgb(150, 118, 66), (n, n, 3)), rgb(84, 66, 40), smooth(t, .1, .9) * .9); c = mix(c, rgb(60, 72, 54), smooth(t * .6 + f * .4, .70, .85) * .6); c = mix(c, rgb(186, 154, 98), scr * .5)
     save("laiton", c, f * .00004 - scr * .00005, .30 + .32 * t, np.clip(1 - smooth(t * .6 + f * .4, .66, .85) * .7, 0, 1), size=TAILLE["laiton"], ao_k=.3)
+
+
+def paille():
+    """Rush of a chair seat: twisted straw, polished in the middle, grey with dust."""
+    n = N
+    f = norm01(spectral(n, 811, 1.0, 24, None, (1, .03))); g = norm01(spectral(n, 812, 1.6, 6, None, (1, .12))); d = norm01(spectral(n, 813, 2.2, 1)); e = smooth(f, .30, .46)
+    c = mix(np.broadcast_to(rgb(116, 88, 48), (n, n, 3)), rgb(172, 140, 86), f); c = mix(c, rgb(92, 78, 50), g * .55); c = mix(c, rgb(66, 50, 32), np.clip((1 - e) * .55 + smooth(d, .55, 1) * .40, 0, 1))
+    save("paille", c, f * .00035 + g * .0002, .62 + (1 - f) * .2, size=TAILLE["paille"], ao_k=.8)
+
+
+# ------------------------------------------------------------------ the carved door, shared with objets_couloir.py
+PORTE = (.96, 1.80); PLANCHES = (0, .232, .487, .716, .96)
+
+
+def _pl(x, w, e):
+    t = np.clip((np.abs(x) - w + e / 2) / e, 0, 1); return 1 - t * t * (3 - 2 * t)
+
+
+def rosace(u, v, r, n=6):
+    """Compass-drawn flower in chip carving, 0..1."""
+    R = np.sqrt(u * u + v * v); out = np.zeros(np.broadcast(u, v).shape, np.float32); k = r / math.sqrt(3)
+    for i in range(n):
+        a = i * 2 * math.pi / n + math.pi / 2; p, q = u * math.cos(a) + v * math.sin(a), -u * math.sin(a) + v * math.cos(a)      # petal: lens between two arcs
+        e = np.maximum(np.sqrt((p - r / 2) ** 2 + (q - k / 2) ** 2), np.sqrt((p - r / 2) ** 2 + (q + k / 2) ** 2)) - k; out = np.maximum(out, np.clip(-e / (r * .285), 0, 1))
+        b = a + math.pi / n; p, q = u * math.cos(b) + v * math.sin(b) - r * .80, -u * math.sin(b) + v * math.cos(b); out = np.maximum(out, np.clip(1 - (np.abs(p) + np.abs(q) * 1.5) / (r * .16), 0, 1) * .8)
+    for c in (1.09, 1.22):
+        out = np.maximum(out, np.clip(1 - np.abs(R / r - c) / .035, 0, 1))
+    m = max(12, round(r * 190)); dents = np.abs(((np.arctan2(v, u) * m / math.pi) % 1) - .5) * 2
+    return np.maximum(out, np.clip(1 - np.abs(R / r - 1.155) / .035, 0, 1) * dents)
+
+
+def sculpture(x, z):
+    """Depth in metres carved into the face of the door, worn away by hands round the ring."""
+    w = PORTE[0]; u = x - w / 2; g = np.maximum(.0090 * rosace(u, z - 1.340, .190), .0080 * rosace(u, z - .470, .160)); fr = _pl(u, .440, .004); tri = lambda p: np.abs(((x / p) % 1) - .5) * 2
+    for sx in (-1, 1):
+        for zc in (1.500, 1.170, .640, .335):
+            g = np.maximum(g, .0045 * rosace(u - sx * .345, z - zc, .058))
+    for zc in (.890, 1.000):                                                  # chevron bands
+        a = z - zc; g = np.maximum(g, fr * .0055 * np.clip(1 - np.abs(a - (tri(.058) - .5) * .040) / .0085, 0, 1) * _pl(a, .038, .004)); g = np.maximum(g, fr * .0050 * np.clip(1 - np.abs(np.abs(a) - .043) / .0040, 0, 1))
+    for zc, e, k in ((.945, .0065, .9), (.136, .0095, .8), (1.696, .0095, .8)):       # rows of lozenges
+        g = np.maximum(g, fr * .0045 * np.clip(1 - (np.abs(z - zc) / e + tri(.030) * k), 0, 1))
+    for zc in (.118, .154, 1.678, 1.714):
+        g = np.maximum(g, fr * .0045 * np.clip(1 - np.abs(z - zc) / .0045, 0, 1))
+    return g * (1 - .70 * np.exp(-((x - .85) / .09) ** 2 - ((z - .93) / .15) ** 2))
+
+
+def porte_sculptee():
+    """Face of the old door, laid once over 0.96 x 1.80 m: carving, grain, smoke in the hollows, hands on the edges."""
+    n, k = N, 2; m = n * k; W, H = PORTE; x = np.broadcast_to(((np.arange(m) + .5) / m * W)[None], (m, m)).astype(np.float32); z = np.broadcast_to((H - (np.arange(m) + .5) / m * H)[:, None], (m, m)).astype(np.float32)
+    g = sculpture(x, z); src = np.asarray(Image.open(os.path.join(OUT, "bois_vieux_albedo.webp")).convert("RGB"), np.float32) / 255; T = len(src); c = np.zeros((m, m, 3), np.float32); bord = np.full((m, m), 9., np.float32)
+    for i, (a, b) in enumerate(zip(PLANCHES, PLANCHES[1:])):                       # every plank from another tree
+        q = (x >= a) & (x < b); U = ((((3 * i + 1) % 4) + .03 + .94 * (x - a) / (b - a)) * .25 * T).astype(int) % T; V = ((z * (1 - 2 * (i % 2)) + .29 * i) * T).astype(int) % T; c[q] = (src[V, U] * (1.10, .92, 1.16, 1.0)[i])[q]; bord = np.where(q, np.minimum(x - a, b - x), bord)
+    lum = c.mean(-1); fib = norm01(spectral(m, 821, 1.1, 30, None, (1, .025))); old = norm01(spectral(m, 822, 2.6, 1)); taches = norm01(spectral(m, 823, 1.9, 3))
+    haut = np.asarray(Image.fromarray(g).resize((n // 4, n // 4), Image.BOX).resize((m, m), Image.BICUBIC)); arete = np.clip((haut - g) / .0022, 0, 1)               # proud next to a hollow: rubbed pale
+    main = np.exp(-((x - .85) / .12) ** 2 - ((z - .93) / .22) ** 2) + .6 * np.exp(-(bord / .010) ** 2) * smooth(taches, .35, .7); bas = smooth(.34 - z + (taches - .5) * .25, 0, .30)
+    c = c * 1.02 + (fib[..., None] - .5) * .04; c = mix(c, c.mean(-1, keepdims=True) * rgb(255, 238, 212) * 1.12, smooth(old, .3, .9) * .60); c = mix(c, rgb(122, 96, 68), arete * .42 + (main * .18).clip(0, .3))
+    c = mix(c, rgb(16, 12, 9), np.clip(g / .009, 0, 1) * .62); c = mix(c, rgb(88, 74, 56), bas * .45); c = mix(c, rgb(20, 15, 11), np.exp(-(bord / .0035) ** 2) * .6)
+    h = -g + lum * .0022 + fib * .00035; px, pz = W / m, H / m; nx, nz = -(np.roll(h, -1, 1) - np.roll(h, 1, 1)) / (2 * px), (np.roll(h, -1, 0) - np.roll(h, 1, 0)) / (2 * pz)
+    nx[:, [0, -1]] = 0; nz[[0, -1]] = 0; nn = np.stack([nx, nz, np.ones_like(nx)], -1); r = .74 + fib * .08 + np.clip(g / .004, 0, 1) * .12 - np.clip(main, 0, 1) * .26; ao = 1 - np.clip(g / .008, 0, 1) * .50 - np.exp(-(bord / .004) ** 2) * .35
+    red = lambda a: a.reshape(n, k, n, k, -1).mean((1, 3)); nn = red(nn); nn /= np.linalg.norm(nn, axis=-1, keepdims=True); p = os.path.join(OUT, "porte_sculptee")
+    enr = lambda a, s, q: Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(p + s, quality=q, method=4)
+    enr(red(c), "_albedo.webp", 90); enr(nn * .5 + .5, "_normal.webp", 94); enr(red(np.stack([ao, r, np.zeros_like(r)], -1)), "_orm.webp", 90); print("ok porte_sculptee", flush=True)
 
 
 if __name__ == "__main__":

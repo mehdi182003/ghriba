@@ -4,6 +4,8 @@ import bpy, bmesh
 import numpy as np
 from skimage.measure import marching_cubes
 from mathutils import Matrix, Vector
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 from bl import make, boxuv, apply, place, SIZE, lathe, tube, box
 
 F = np.float32
@@ -91,6 +93,8 @@ def solide(f, lo, hi, pas, mat, tris, name="solide", eps=None):
                           for b in np.array_split(ax[0], max(1, len(ax[0]) // 32))])
     v, t, _, _ = marching_cubes(vol, 0.0, spacing=(pas,) * 3, gradient_direction="descent")
     v = (v + lo).astype(F); eps = eps or pas * .6
+    _, lab = connected_components(coo_matrix((np.ones(len(t) * 2), (np.r_[t[:, 0], t[:, 1]], np.r_[t[:, 1], t[:, 2]])), (len(v), len(v))), directed=False); lt = lab[t[:, 0]]      # drop bubbles and crumbs
+    vo = np.bincount(lt, np.einsum("ij,ij->i", v[t[:, 0]] - v.mean(0), np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])), lab.max() + 1); t = t[(vo > vo.max() * .002)[lt]]; ut, t = np.unique(t, return_inverse=True); t = t.reshape(-1, 3); v = v[ut]
     for _ in range(2):
         v = v - gradient(f, v, eps) * f(*v.T)[:, None] * .9
     o = make(name, v, t.tolist(), mat, True)
@@ -99,13 +103,13 @@ def solide(f, lo, hi, pas, mat, tris, name="solide", eps=None):
     return ombrer(o, f, eps)
 
 
-def ombrer(o, f, eps):
+def ombrer(o, f, eps, pos=None, seuil=.45):
     """Custom normals = gradient of the field: no faceting, even on a light mesh."""
     me = o.data
     p = np.empty(len(me.vertices) * 3, F); me.vertices.foreach_get("co", p); p = p.reshape(-1, 3)
     me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
-    g = gradient(f, p, eps); n = np.empty(len(me.polygons) * 3, F); me.polygons.foreach_get("normal", n); n = np.repeat(n.reshape(-1, 3), 3, 0)      # triangles only
-    k = np.empty(len(me.loops), np.int32); me.loops.foreach_get("vertex_index", k); c = g[k]; dur = np.einsum("ij,ij->i", c, n) < .45      # real edges stay sharp
+    g = gradient(f, pos(p) if pos else p, eps); n = np.empty(len(me.polygons) * 3, F); me.polygons.foreach_get("normal", n); n = np.repeat(n.reshape(-1, 3), 3, 0)      # triangles only
+    k = np.empty(len(me.loops), np.int32); me.loops.foreach_get("vertex_index", k); c = g[k]; dur = np.einsum("ij,ij->i", c, n) < seuil      # real edges stay sharp
     c[dur] = n[dur]; me.normals_split_custom_set(c.tolist())
     return o
 
