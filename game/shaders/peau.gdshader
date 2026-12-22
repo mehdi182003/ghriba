@@ -20,7 +20,9 @@ void fragment() {
 	NORMAL_MAP_DEPTH = relief;
 	ROUGHNESS = clamp(orm.g * rough, 0.04, 1.0);
 	SSS_STRENGTH = sss;
-	EMISSION = ALBEDO * ambient;
+	ALBEDO *= mix(1.0, orm.r, 0.35);
+	AO = orm.r;
+	EMISSION = ALBEDO * orm.r * ambient;
 }
 
 void light() {

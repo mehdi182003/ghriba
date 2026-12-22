@@ -128,30 +128,36 @@ func mobile(n: String, ambiance: Color) -> ShaderMaterial:
 func creature(n: String) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	match n:
-		"robe", "cheveux":
+		"cheveux":
+			m.shader = preload("res://shaders/cheveux.gdshader")
+		"robe":
 			m.shader = TISSU
 			for t: String in ["albedo", "normal", "orm"]:
 				m.set_shader_parameter(t + "_tex", tex(n + "_" + t))
-			if n == "cheveux":
-				m.set_shader_parameter("tint", Color(.42, .38, .36))
-				m.set_shader_parameter("seuil", .35)
-				m.set_shader_parameter("vent", .012)
-				m.set_shader_parameter("bas", 1.7)
-				m.set_shader_parameter("specular", .22)
-			else:
-				m.set_shader_parameter("tint", Color(.74, .70, .66))
+			m.set_shader_parameter("tint", Color(.90, .87, .84))
+			m.set_shader_parameter("bas", .9)
+			m.set_shader_parameter("vent", .012)
 		"argent":
 			return mobile(n, Color.BLACK)
 		_:
 			m.shader = PEAU
-			if n == "peau":
+			if n.begins_with("peau"):               # peau: legs; peau_tete, peau_main: painted 4K skins
 				for t: String in ["albedo", "normal", "orm"]:
-					m.set_shader_parameter(t + "_tex", tex("peau_" + t))
-				m.set_shader_parameter("tint", Color(.66, .62, .58))
+					m.set_shader_parameter(t + "_tex", tex(n + "_" + t))
+				m.set_shader_parameter("sss", .10)
+				if n != "peau":
+					m.set_shader_parameter("tint", Color(.86, .84, .82))
+				m.set_shader_parameter("relief", 1.0)
+				m.set_shader_parameter("peint", 1.0 if n == "peau" else 0.0)
+			elif n == "oeil":
+				m.set_shader_parameter("albedo_tex", tex("oeil_albedo"))
+				m.set_shader_parameter("peint", 0.0)
+				m.set_shader_parameter("sss", 0.0)
+				m.set_shader_parameter("rough", .07)
+				m.set_shader_parameter("retro", .22)
 			else:
 				m.set_shader_parameter("sss", 0.0)
-				m.set_shader_parameter("rough", {"oeil": .09, "dent": .3}.get(n, .5))
-				m.set_shader_parameter("retro", .9 if n == "oeil" else 0.0)
+				m.set_shader_parameter("rough", {"dent": .28, "gencive": .2, "corne": .38}.get(n, .5))
 				if n in UNIS:
 					m.set_shader_parameter("peint", 0.0)
 					m.set_shader_parameter("tint", (UNIS[n][0] as Color).linear_to_srgb())

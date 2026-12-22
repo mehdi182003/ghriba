@@ -135,7 +135,7 @@ func _camera(dt: float, s: float) -> void:
 	f *= 1.0 + .02 * sin(_t * 31.0)
 	# the hand lags behind the eyes
 	_main = _main.orthonormalized().slerp(cam.global_basis.orthonormalized(), 1.0 - exp(-dt * 9.0))
-	lampe.global_position = cam.global_position + cam.global_basis * Vector3(.17, -.20, -.05)
+	lampe.global_position = cam.global_position + cam.global_basis * Vector3(.27, -.27, .02)
 	var but := cam.global_position - _main.z * 6.0
 	lampe.look_at(but + Vector3(sin(_t * 1.3) * .03, cos(_t * 1.7) * .03, 0), Vector3.UP if absf(_main.z.y) < .98 else Vector3.RIGHT)
 	lampe.light_energy = PUISSANCE * _pupille * f if on else 0.0

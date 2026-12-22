@@ -33,5 +33,5 @@ if "teryel" in what:
     bpy.ops.wm.open_mainfile(filepath="build/teryel.blend"); bare()
     for o in bpy.data.objects:                       # join by body so the engine gets one skin
         o.hide_set(False)
-    glb("teryel", list(bpy.data.objects), export_animations=True, export_animation_mode="NLA_TRACKS", export_force_sampling=True, export_skins=True, export_def_bones=False)
+    glb("teryel", [o for o in bpy.data.objects if o.type in ("MESH", "ARMATURE")], export_animations=True, export_animation_mode="NLA_TRACKS", export_force_sampling=True, export_skins=True, export_def_bones=False)
 json.dump(LIGHTS, open("game/assets/lights.json", "w"), indent=1)

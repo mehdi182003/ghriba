@@ -380,7 +380,8 @@ def drape(size, res, loc, mat, colliders, frames=45, pin=None, name="drap", thic
 def join(objs, name):
     objs = [o for o in objs if o]
     for o in objs:                                   # joining needs matching UV layer names
-        o.data.uv_layers[0].name = "UVMap"
+        if o.data.uv_layers:
+            o.data.uv_layers[0].name = "UVMap"
     bpy.ops.object.select_all(action="DESELECT")
     for o in objs:
         o.select_set(True)

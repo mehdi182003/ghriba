@@ -612,46 +612,54 @@ def robe(n=N):
     """Teryel's dress: once white cotton, braid bands, earth and smoke eating it from the hem."""
     u, v = grid(n)
     weave = np.sin(u * n * np.pi / 2) * np.sin(v * n * np.pi / 2) * .5 + spectral(n, 261, .4, 100) * .3
-    c = np.broadcast_to(rgb(172, 158, 132), (n, n, 3)).copy()
-    pal = [rgb(118, 30, 26), rgb(150, 100, 36), rgb(38, 52, 72), rgb(44, 66, 46)]
+    c = np.broadcast_to(rgb(128, 118, 100), (n, n, 3)).copy()
+    c = mix(c, rgb(92, 80, 64), smooth(norm01(spectral(n, 266, 2.6, 1)), .35, .75))      # yellowed in large clouds
+    pal = [rgb(98, 32, 27), rgb(122, 86, 40), rgb(40, 50, 64), rgb(46, 60, 46)]
     bands = np.zeros((n, n), np.float32)
     for y0, k, a, col in ((.30, 40, .006, 0), (.315, 40, .006, 1), (.60, 32, .008, 0), (.62, 32, .008, 2), (.64, 32, .008, 1), (.80, 28, .010, 0), (.825, 28, .010, 3), (.85, 28, .010, 1), (.875, 28, .010, 0)):
         tri = np.abs(((u * k) % 1) * 2 - 1)
         m = 1 - smooth(np.abs(v - y0 - (tri - .5) * a * 1.6), a * .35, a * .5)
-        c, bands = mix(c, pal[col], m * .9), np.maximum(bands, m)
+        worn = smooth(norm01(spectral(n, 270 + col, 1.2, 12)), .30, .62)                # threads rubbed away
+        c, bands = mix(c, pal[col], m * .88 * worn), np.maximum(bands, m * worn)
     stripe = ((v > .385) & (v < .455)).astype(np.float32)   # wool belt
     c = mix(c, np.stack(pal)[((v * 260).astype(int)) % 4] * .9, stripe)
     big, fine = norm01(spectral(n, 262, 2.3, 1)), norm01(spectral(n, 263, 1.5, 5))
     run = norm01(spectral(n, 264, 1.8, 6, None, (1, .06)))
-    dirt = np.clip(smooth(v + (big - .5) * .7, .45, 1.15) + smooth(run, .55, 1) * .45 + smooth(fine, .6, 1) * .3, 0, 1)
-    c = mix(c, rgb(52, 38, 26), dirt * .85)
+    dirt = np.clip(smooth(v + (big - .5) * .9, .10, .95) * 1.1 + .22 + smooth(run, .50, .95) * .60 + smooth(fine, .55, 1) * .45, 0, 1)
+    c = mix(c, rgb(46, 34, 24), dirt * .90)
+    ring = np.exp(-((norm01(spectral(n, 267, 2.4, 2)) - .52) / .012) ** 2) * .5               # tide marks of dried damp
+    c = mix(c, rgb(58, 42, 27), ring)
     old = smooth(np.hypot((u - .5) / .07, (v - .16) / .10) + (fine - .5) * 1.2, .5, 1.2)
     c = mix(rgb(40, 14, 9), c, .25 + .75 * old)               # what ran down her chin
     c *= (1 + weave * .05)[..., None]
     hole = norm01(spectral(n, 265, 1.7, 4))
     hem = smooth(v, .84, 1.0)
-    a = 1 - smooth(hole * .55 + hem * .62 * (.5 + run), .60, .63)
+    rip = norm01(spectral(n, 268, 1.5, 5, None, (1, .10)))                                 # long vertical tears, thicker towards the hem
+    low = smooth(v, .42, .62)                                                             # the bodice stays whole
+    a = 1 - smooth(np.maximum(hole * .55 * low + hem * .66 * (.45 + run), rip * low * (.80 + .22 * smooth(v, .35, .95))), .62, .65)
     save("robe", c, weave * .00012 + bands * .0008 + fine * .0006, .93 - dirt * .12, size=2.0, alpha=a)
 
 
-def cheveux(n=1024):
-    """Hair card: wet strands, RGBA."""
-    rng = np.random.default_rng(27)
-    a, sh = np.zeros((n, n), np.float32), np.zeros((n, n), np.float32)
-    y = np.arange(n) / n
-    xs = np.arange(n, dtype=np.float32)[None, :]
-    for k in range(150):
-        x0 = rng.normal(.5, .19)
-        end = rng.uniform(.6, 1.02) if rng.random() < .8 else rng.uniform(.3, .6)
-        x = x0 + (.5 - x0) * .35 * y ** 1.5 + rng.normal(0, .02) * np.sin(y * rng.uniform(3, 9) + rng.random() * 6)
-        w = rng.uniform(1.6, 4.2) * np.clip((end - y) / .15, 0, 1) ** .6
-        d = np.abs(xs - (x * n)[:, None])
-        m = np.clip(w[:, None] - d + .5, 0, 1) * (y < end)[:, None]
-        a = np.maximum(a, m)
-        sh = np.where(m > .5, rng.random() * (1 - (d / (w[:, None] + .01)) ** 2 * .6), sh)
-    c = mix(rgb(9, 7, 6), rgb(44, 34, 27), np.clip(sh, 0, 1))
-    a *= np.clip(np.minimum(xs, n - 1 - xs) / 20, 0, 1)
-    save("cheveux", c, sh * .0002, .50 + .2 * sh, size=.12, alpha=a)
+def cheveux(n=2048):
+    """Eight hair cards side by side, from thick locks to a few loose strands. Neutral: the mesh carries the colour."""
+    rng = np.random.default_rng(27); w8 = n // 8
+    a, sh, bump = (np.zeros((n, n), np.float32) for _ in range(3))
+    y = np.arange(n, dtype=np.float32) / n
+    for c, cnt in enumerate((52, 44, 38, 34, 28, 22, 14, 5)):
+        lock = rng.uniform(.2, .8, 5)
+        for k in range(cnt):
+            q = lock[k % 5]; x0 = rng.uniform(.10, .90)
+            x = x0 + (q - x0) * .75 * y ** 1.3 + .035 * np.sin(y * rng.uniform(5, 14) + rng.random() * 6) * y + .012 * np.sin(y * rng.uniform(20, 50) + rng.random() * 6)
+            end = rng.uniform(.72, 1.0) if rng.random() < .7 else rng.uniform(.35, .75)
+            r = rng.uniform(1.1, 2.6) * np.clip((end - y) / .30, 0, 1) ** .7
+            xp = c * w8 + np.clip(x, .04, .96) * w8; lum = rng.uniform(.35, 1.0)
+            for o in range(-4, 5):
+                i = np.round(xp).astype(int) + o; d = np.abs(i - xp); m = np.clip(r - d + .5, 0, 1) * (y < end)
+                j = np.arange(n); on = m > a[j, i] * .999
+                a[j, i] = np.maximum(a[j, i], m); sh[j[on], i[on]] = lum; bump[j[on], i[on]] = np.sqrt(np.clip(1 - (d / (r + .6)) ** 2, 0, 1))[on]
+    col = np.repeat((sh * (.75 + .25 * bump))[..., None], 3, 2) ** .7
+    col[a < .02] = col[a > .5].mean()
+    save("cheveux", col, bump * .00006, .42 + .15 * (1 - sh), size=.12, alpha=a)
 
 
 EXTRA = dict(robe=robe, cheveux=cheveux, poterie=poterie, ecaille=ecaille, frise=frise, tapis=tapis, main_henne=main_henne, flaque=flaque)
