@@ -48,6 +48,19 @@ Le réalisme vient surtout de là.
 - Teryel n'a pas de déplacement continu : elle apparaît, se rapproche entre deux clignotements, saisit.
 - Pas de menu d'options, pas de sauvegarde.
 
+## Passer sur Unreal Engine
+
+Préparé, **mais jamais essayé dans Unreal** : la machine qui a fabriqué la maquette n'a pas de carte graphique.
+
+| Élément | Fichier | Dans Unreal |
+|---|---|---|
+| Pièces, objets, Teryel (squelette et animations) | `game/assets/models/*.glb` | import glTF |
+| Cheveux, 7 200 brins | `unreal/teryel_cheveux.abc` (`pipeline/unreal.py`) | plugins *Groom* et *Alembic Groom Importer*, puis lier le groom à la tête |
+| Textures | `game/assets/textures/*.webp` | à convertir en PNG si l'import WebP est refusé ; `orm` = occlusion, rugosité, métal ; relief au format OpenGL (inverser le vert) |
+| Sons | `game/assets/audio/` | à convertir en WAV si besoin |
+
+À refaire : matériaux (peau, cheveux, tissu), éclairage (Lumen remplace les lumières précalculées), logique du jeu (`scripts/*.gd`).
+
 ## Suite proposée
 
 1. Mesurer et régler les performances sur la machine cible.

@@ -11,6 +11,7 @@ python pipeline/level.py
 python pipeline/robe.py                   # cloth simulation, cached in build/
 python pipeline/cheveux.py
 python pipeline/teryel.py peindre
+python pipeline/unreal.py
 python pipeline/export.py
 unset OMP_NUM_THREADS
 for r in couloir salon axxam; do for g in 0 1 2; do python pipeline/bake.py $r $g 1024 80; done; done
