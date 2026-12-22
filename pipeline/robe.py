@@ -67,12 +67,12 @@ def tailler(o, bones):
     """Cut neckline, cuffs and hem, then lay out the cloth: (faces, corner uvs, pinned, belt)."""
     v = verts(o); f = np.array([list(p.vertices) for p in o.data.polygons if len(p.vertices) == 4], np.int32)
     c = v[f].mean(1); wob = bruit(c.astype(np.float32), 16, 3, 2)
-    out = (np.hypot(c[:, 0] / .104, (c[:, 1] + .030) / .108) < 1) & (c[:, 2] > 1.50) & ((c[:, 2] > 1.612) | (c[:, 1] > -.02)) | (c[:, 2] > 1.665)
+    out = (np.hypot(c[:, 0] / .092, (c[:, 1] + .030) / .100) < 1) & (c[:, 2] > 1.640) | (c[:, 2] > 1.678)
     out |= c[:, 2] < HEM + wob * .012
     T = np.zeros(len(v), np.float32); side = np.zeros(len(v), np.int8); L = np.zeros(len(v), np.float32); TH = np.zeros(len(v), np.float32)
     for s, n in ((1, "L"), (-1, "R")):
         S0, E, W = (np.array(q, np.float32) for q in (bones["arm" + n][0], bones["fore" + n][0], bones["fore" + n][1]))
-        tf = ((c - E) @ (W - E)) / ((W - E) @ (W - E)); out |= (tf > CUFF - .03) & (c[:, 0] * s > .20) & (c[:, 2] > .85)
+        dc, tf = corps.seg(c, E, W); out |= (tf > CUFF - .03) & (dc < .085) & (c[:, 0] * s > .20) & (c[:, 2] > .85)
         da, ta = corps.seg(v, S0, E); db, tb = corps.seg(v, E, W)
         m = (v[:, 0] * s > .170) & (v[:, 2] > .99) & ((v[:, 2] > 1.20) | (np.minimum(da, db) < .072) & (v[:, 0] * s > .212)) & (ta > .06) & (np.abs(v[:, 0]) > .200 - .035 * ss(v[:, 2], 1.40, 1.56)); side[m] = s
         l1, l2 = np.linalg.norm(E - S0), np.linalg.norm(W - E); al = np.where(tb > 0, l1 + tb * l2, np.minimum(ta, 1) * l1); L[m] = (l1 + (CUFF - .03) * l2 - al)[m]
@@ -87,7 +87,7 @@ def tailler(o, bones):
     N = normals(v, f); z = v[:, 2]; a = ang * math.tau; k = side == 0; w = bruit(v, 5, 9) * 4
     pl = np.where(k, np.sin(a * 17 + w) * np.interp(z, [.15, .8, 1.02, 1.12, 1.45, 1.62], [.020, .017, .013, .011, .010, .004]) + np.sin(a * 7 + w * 2) * np.interp(z, [.15, 1.0, 1.1], [.016, .006, .004]), np.sin(TH * 6 + w) * .008)
     v = v + N * pl[:, None].astype(np.float32)
-    rim = np.hypot(v[:, 0] / .104, (v[:, 1] + .030) / .108)
+    rim = np.hypot(v[:, 0] / .092, (v[:, 1] + .030) / .100)
     return v, f, np.stack([U, V], -1).astype(np.float32), (rim < 1.22) & (z > 1.585), np.exp(-((z - WAIST) / .035) ** 2) * k, side
 
 

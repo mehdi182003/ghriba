@@ -144,7 +144,7 @@ func creature(n: String) -> ShaderMaterial:
 			if n.begins_with("peau"):               # peau: legs; peau_tete, peau_main: painted 4K skins
 				for t: String in ["albedo", "normal", "orm"]:
 					m.set_shader_parameter(t + "_tex", tex(n + "_" + t))
-				m.set_shader_parameter("sss", .10)
+				m.set_shader_parameter("sss", .05)
 				if n != "peau":
 					m.set_shader_parameter("tint", Color(.86, .84, .82))
 				m.set_shader_parameter("relief", 1.0)

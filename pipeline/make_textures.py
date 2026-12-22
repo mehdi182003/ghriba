@@ -640,29 +640,7 @@ def robe(n=N):
     save("robe", c, weave * .00012 + bands * .0008 + fine * .0006, .93 - dirt * .12, size=2.0, alpha=a)
 
 
-def cheveux(n=2048):
-    """Eight hair cards side by side, from thick locks to a few loose strands. Neutral: the mesh carries the colour."""
-    rng = np.random.default_rng(27); w8 = n // 8
-    a, sh, bump = (np.zeros((n, n), np.float32) for _ in range(3))
-    y = np.arange(n, dtype=np.float32) / n
-    for c, cnt in enumerate((52, 44, 38, 34, 28, 22, 14, 5)):
-        lock = rng.uniform(.2, .8, 5)
-        for k in range(cnt):
-            q = lock[k % 5]; x0 = rng.uniform(.10, .90)
-            x = x0 + (q - x0) * .75 * y ** 1.3 + .035 * np.sin(y * rng.uniform(5, 14) + rng.random() * 6) * y + .012 * np.sin(y * rng.uniform(20, 50) + rng.random() * 6)
-            end = rng.uniform(.72, 1.0) if rng.random() < .7 else rng.uniform(.35, .75)
-            r = rng.uniform(1.1, 2.6) * np.clip((end - y) / .30, 0, 1) ** .7
-            xp = c * w8 + np.clip(x, .04, .96) * w8; lum = rng.uniform(.35, 1.0)
-            for o in range(-4, 5):
-                i = np.round(xp).astype(int) + o; d = np.abs(i - xp); m = np.clip(r - d + .5, 0, 1) * (y < end)
-                j = np.arange(n); on = m > a[j, i] * .999
-                a[j, i] = np.maximum(a[j, i], m); sh[j[on], i[on]] = lum; bump[j[on], i[on]] = np.sqrt(np.clip(1 - (d / (r + .6)) ** 2, 0, 1))[on]
-    col = np.repeat((sh * (.75 + .25 * bump))[..., None], 3, 2) ** .7
-    col[a < .02] = col[a > .5].mean()
-    save("cheveux", col, bump * .00006, .42 + .15 * (1 - sh), size=.12, alpha=a)
-
-
-EXTRA = dict(robe=robe, cheveux=cheveux, poterie=poterie, ecaille=ecaille, frise=frise, tapis=tapis, main_henne=main_henne, flaque=flaque)
+EXTRA = dict(robe=robe, poterie=poterie, ecaille=ecaille, frise=frise, tapis=tapis, main_henne=main_henne, flaque=flaque)
 
 
 def run(name):

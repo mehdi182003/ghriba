@@ -52,6 +52,5 @@ Le réalisme vient surtout de là.
 
 1. Mesurer et régler les performances sur la machine cible.
 2. Mixage sonore et vraies voix.
-3. Passage éventuel sur Unreal Engine : la peau et les cheveux perdent beaucoup entre Blender et Godot.
-4. Cour extérieure sous la pluie, étable jouable, soupente.
-5. Décider : rester sur Godot ou passer à Unreal avant de produire le jeu complet.
+3. Cour extérieure sous la pluie, étable jouable, soupente.
+4. Décider : rester sur Godot ou passer à Unreal avant de produire le jeu complet. La peau et les cheveux de Teryel perdent beaucoup entre Blender et Godot.

@@ -43,14 +43,6 @@ def corps(bones):
     return P, f, names, w, v
 
 
-def poitrine(bones):
-    """Skin under the neckline."""
-    P, f, names, w, v = corps(bones)
-    k = (P[f][:, :, 2] > 1.46).all(1) & (P[f][:, :, 1] < .02).all(1) & (np.abs(P[f][:, :, 0]) < .15).all(1); f = f[k]; u, i = np.unique(f, return_inverse=True); q = P[u]
-    rib = np.sin((q[:, 2] + .35 * np.abs(q[:, 0])) / .021 * 2 * np.pi) * .0009
-    return q + normals(q, i.reshape(-1, 4)) * (rib - .0015)[:, None], i.reshape(-1, 4), np.broadcast_to(A(.36, .31, .26), q.shape) * (.8 + .35 * noise(q, 40, 3, 3))[:, None], names, w[u]
-
-
 def jambes(bones):
     """Shins and feet, with paint: (vertices, faces, colour, bone names, weights)."""
     P, f, names, w, v = corps(bones)

@@ -3,7 +3,7 @@ render_mode cull_disabled, ambient_light_disabled;
 // Strand ribbons: centre line in VERTEX, strand direction in NORMAL, signed half width (mm) in UV.x, root to tip in UV.y.
 // Colour is in COLOR.rgb, self shadowing in COLOR.a.
 uniform float vent = 0.010;
-uniform float pixel = 0.00055;     // half width per metre of distance below which a strand would flicker
+uniform float pixel = 0.00045;     // half width per metre of distance below which a strand would flicker
 uniform float brillance = 1.0;
 uniform vec3 ambient = vec3(0.0);
 varying vec3 brin;
@@ -26,7 +26,7 @@ void vertex() {
 }
 
 void fragment() {
-	if (fract(52.9829189 * fract(dot(FRAGCOORD.xy + float(int(TIME * 60.0) % 32) * 5.588238, vec2(0.06711056, 0.00583715)))) > mix(0.35, 1.0, couvert)) {
+	if (fract(52.9829189 * fract(dot(FRAGCOORD.xy + float(int(TIME * 60.0) % 32) * 5.588238, vec2(0.06711056, 0.00583715)))) > mix(0.2, 1.0, couvert)) {
 		discard;
 	}
 	NORMAL = normalize(VIEW - brin * dot(VIEW, brin));
@@ -46,6 +46,6 @@ void light() {
 	float s1 = pow(sqrt(max(0.0, 1.0 - a * a)), 140.0);
 	float s2 = pow(sqrt(max(0.0, 1.0 - b * b)), 34.0);
 	vec3 l = ATTENUATION * LIGHT_COLOR * ombre;
-	DIFFUSE_LIGHT += diff * 0.55 * l / PI;
-	SPECULAR_LIGHT += (s1 * 0.050 + s2 * 0.35 * ALBEDO) * diff * brillance * l;
+	DIFFUSE_LIGHT += diff * diff * 0.38 * l / PI;
+	SPECULAR_LIGHT += (s1 * 0.028 + s2 * 0.20 * ALBEDO) * diff * brillance * l;
 }

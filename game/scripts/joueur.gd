@@ -87,7 +87,7 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 static func eblouissement(d: float) -> float:
-	return clampf(d / 3.0, .22, 1.0)
+	return clampf(pow(d / 3.0, 1.5), .08, 1.0)
 
 
 func scintiller(duree: float) -> void:
@@ -147,6 +147,6 @@ func _camera(dt: float, s: float) -> void:
 		var dist: float = lampe.global_position.distance_to(h.position)
 		_pupille = lerpf(_pupille, eblouissement(dist), 1.0 - exp(-dt * 5.0))
 		rebond.global_position = h.position + h.normal * minf(.45, dist * .4) - (h.position - lampe.global_position).normalized() * .15
-		rebond.light_energy = .42 * f / (1.0 + dist * dist * .10)
+		rebond.light_energy = .42 * f * minf(1.0, _pupille * _pupille * 3.0) / (1.0 + dist * dist * .10)
 	else:
 		rebond.light_energy = .02

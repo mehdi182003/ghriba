@@ -157,7 +157,7 @@ def robe_():
 
 def peau_nue():
     out = []
-    for name, (v, f, col, bs, W) in (("jambes", corps.jambes(BONES)), ("poitrine", corps.poitrine(BONES))):
+    for name, (v, f, col, bs, W) in (("jambes", corps.jambes(BONES)),):
         o = make(name, v, f.tolist(), "peau", True); setcol(o, col); boxuv(o); out.append((o, bs, W))
     return out
 

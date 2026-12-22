@@ -105,7 +105,7 @@ def coiffer(corps_v, corps_f, origine):
     tone = V(.020, .015, .013) * (1 - grey[:, None]) + V(.330, .305, .270) * grey[:, None]
     C = tone[:, None] * (1.12 - .35 * arc[..., None]) * rng.uniform(.75, 1.2, NS)[:, None, None]
     depth = np.linalg.norm(off, axis=1); occ = np.clip(.45 + .55 * depth / np.quantile(depth, .8), 0, 1)[:, None] * (.55 + .45 * ss(arc, 0, .12))
-    W = (rng.uniform(.00030, .00062, NS)[:, None] * (1 - ss(arc / end[:, None], .70, 1.0) * .85) * (.75 + .25 * ss(arc, 0, .05))).astype(np.float32)
+    W = (rng.uniform(.00042, .00080, NS)[:, None] * (1 - ss(arc / end[:, None], .70, 1.0) * .85) * (.75 + .25 * ss(arc, 0, .05))).astype(np.float32)
     return S.astype(np.float32), W, C.astype(np.float32), occ.astype(np.float32)
 
 

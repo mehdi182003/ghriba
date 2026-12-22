@@ -8,7 +8,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 TEX = os.path.join(ROOT, "game/assets/textures")
 # metres covered by one repeat of each tiling texture
 SIZE = dict(carreaux=1.6, granito=1.6, terre_battue=2.0, enduit=2.0, peinture=2.0, platre_nu=2.0, chaux=2.5, pierre=2.0,
-            bois_vieux=1.0, bois_verni=1.0, argile=1.0, metal_peint=1.0, argent=.25, poterie=1.0, tapis=1.0, peau=.25, robe=1.0, cheveux=1.0, cuivre=.5, velours=.5, laine=.25, roseaux=.6)
+            bois_vieux=1.0, bois_verni=1.0, argile=1.0, metal_peint=1.0, argent=.25, poterie=1.0, tapis=1.0, peau=.25, robe=1.0, cuivre=.5, velours=.5, laine=.25, roseaux=.6)
 WOOD = {"bois_vieux", "bois_verni"}
 ROOM = "couloir"
 
