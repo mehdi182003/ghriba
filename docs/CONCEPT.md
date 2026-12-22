@@ -34,6 +34,7 @@ Deux autres règles, écrites dans la lettre de la grand-mère : ne jamais laiss
 |---|---|
 | Teryel (Tteryel), l'ogresse des contes kabyles | Tradition. Elle est décrite vivant à l'écart, dans la forêt ou une grotte, et dévorant les gens |
 | Ghriba, le père, les bracelets, la porte | Tradition. Les versions varient : le monstre est un ogre ou, selon une version recueillie par Frobenius, un lion |
+| Tatouages au front, au menton et sur les mains | Les femmes kabyles âgées portaient ce genre de tatouages. **Les motifs de Teryel sont inventés**, à faire relire |
 | Teryel comme monstre de ce conte-là | **Invention** : fusion de deux récits |
 | Teryel qui n'a « jamais eu » de bracelets, puis les vole | **Invention** |
 | Plan de l'axxam : foyer, métier à tisser, jarres *ikufan*, étable basse, soupente | Architecture traditionnelle, reconstituée de mémoire et à vérifier sur documents |

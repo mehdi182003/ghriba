@@ -8,10 +8,12 @@ python pipeline/make_textures.py
 for i in 1 2 3; do python pipeline/photos.py $i; done
 python pipeline/make_audio.py
 python pipeline/level.py
-python pipeline/teryel.py
+python pipeline/robe.py                   # cloth simulation, cached in build/
+python pipeline/cheveux.py
+python pipeline/teryel.py peindre
 python pipeline/export.py
 unset OMP_NUM_THREADS
 for r in couloir salon axxam; do for g in 0 1 2; do python pipeline/bake.py $r $g 1024 80; done; done
 python pipeline/lightmaps.py
 python pipeline/import_settings.py
-cd game && godot --headless --import
+cd game && godot --headless --import && godot --headless -s res://outils/cheveux.gd

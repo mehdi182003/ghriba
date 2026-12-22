@@ -32,14 +32,17 @@ Pour fabriquer le `.exe` : *Projet > Exporter > Windows* (modèles d'exportation
 
 ## Tout est fabriqué ici
 
-Aucun asset acheté, téléchargé ou photographié. Le dossier `pipeline/` régénère tout :
+Tout est généré par les scripts de `pipeline/`, rien n'est photographié ni acheté. **Une seule matière première vient d'ailleurs** : l'anatomie de base de Teryel (tête, mains, corps, dents), tirée du pack [Human Base Meshes](https://download.blender.org/demo/asset-bundles/human-base-meshes/) de Blender, sous licence CC0. Elle est ensuite déformée, sculptée et peinte par script.
 
 | Étape | Script | Outil |
 |---|---|---|
 | Textures PBR (couleur, relief, rugosité) | `make_textures.py` | numpy |
 | Portraits de famille | `photos.py` | Blender (Cycles) |
 | Les trois pièces et les objets | `level.py`, `bl.py` | Blender |
-| Teryel : corps, robe, cheveux, squelette, animations | `teryel.py` | Blender + champs de distance |
+| Teryel : visage et mains (sculpture, peau 4K) | `visage.py`, `mains.py`, `champ.py` | numpy + numba |
+| Teryel : corps voûté, robe | `corps.py`, `robe.py` | simulation de tissu Blender |
+| Teryel : cheveux, brin par brin | `cheveux.py`, `game/outils/cheveux.gd` | Python + Godot |
+| Teryel : assemblage, squelette, animations | `teryel.py` | Blender |
 | Lumière indirecte précalculée | `bake.py`, `lightmaps.py` | Cycles + OIDN |
 | Export vers le jeu | `export.py`, `import_settings.py` | glTF |
 | Sons | `make_audio.py` | synthèse numpy |

@@ -26,7 +26,8 @@ Le réalisme vient surtout de là.
 - `surface.gdshader` : cas général.
 - `mur.gdshader` : peinture à l'huile sous 1,35 m, chaux au-dessus, qui s'écaillent sur l'enduit nu près des sources d'humidité.
 - `peau.gdshader` : peau, dents et yeux de Teryel. Les yeux renvoient la lampe comme ceux d'un animal.
-- `tissu.gdshader` : robe et cheveux, animés par un courant d'air.
+- `tissu.gdshader` : robe, animée par un courant d'air.
+- `cheveux.gdshader` : 7 200 mèches en rubans toujours tournés vers la caméra, éclairage de Kajiya-Kay. La direction du brin voyage dans la normale.
 
 ## Code du jeu
 
@@ -51,6 +52,6 @@ Le réalisme vient surtout de là.
 
 1. Mesurer et régler les performances sur la machine cible.
 2. Mixage sonore et vraies voix.
-3. Visage de Teryel : textures dédiées cuites depuis une sculpture haute définition.
+3. Passage éventuel sur Unreal Engine : la peau et les cheveux perdent beaucoup entre Blender et Godot.
 4. Cour extérieure sous la pluie, étable jouable, soupente.
 5. Décider : rester sur Godot ou passer à Unreal avant de produire le jeu complet.
