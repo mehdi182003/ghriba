@@ -5,7 +5,7 @@ Jeu d'horreur PC à la première personne (style Outlast / Resident Evil 7), ins
 ## Où on en est
 
 - Une maquette jouable d'environ cinq minutes existe dans `game/` (Godot 4.6). Elle est finie et sert de **référence** : ambiance, plan des pièces, histoire, sons. Images dans `media/`.
-- **Décision : le jeu passe sur Unreal Engine.** Le couloir est importé et éclairé avec Lumen dans `unreal/Ghriba/` (niveau `/Game/Couloir/Couloir`). En cours : le rendre jouable (session sur le PC) et refaire ses objets sur Blender (session cloud, voir plus bas). Teryel, le salon et l'axxam restent à faire. La maquette a été fabriquée sur une machine sans carte graphique ; la fluidité et les sons n'ont jamais été vérifiés.
+- **Décision : le jeu passe sur Unreal Engine.** Le couloir est importé et éclairé avec Lumen dans `unreal/Ghriba/` (niveau `/Game/Couloir/Couloir`). En cours : le rendre jouable (session sur le PC) et y importer les 23 objets refaits sur Blender (`docs/OBJETS_COULOIR.md`). Teryel, le salon et l'axxam restent à faire. La maquette a été fabriquée sur une machine sans carte graphique ; la fluidité et les sons n'ont jamais été vérifiés.
 - **But final : un jeu entier avec exploration et énigmes, façon Resident Evil 7**, pas seulement la maquette de cinq minutes. Le couloir sert à mettre la méthode au point.
 - Lire `docs/CONCEPT.md` (histoire, tradition et inventions) et `docs/TECHNIQUE.md` (section « Passer sur Unreal Engine »).
 
@@ -19,6 +19,8 @@ Jeu d'horreur PC à la première personne (style Outlast / Resident Evil 7), ins
 ## Session Blender : refaire les objets du couloir
 
 Trois sessions travaillent en même temps. **La session cloud refait les 23 objets du couloir sur Blender ; la session GPU (section suivante) fait le reste de la maison ; la session Unreal, sur le PC de Mehdi, rend le jeu jouable et importe les objets.** Demande de Mehdi : tout modéliser sur Blender, en réaliste, pour que ça s'intègre parfaitement.
+
+**Fait : les 23 objets sont livrés.** Liste, limites, triangles et matières à ajouter dans Unreal : `docs/OBJETS_COULOIR.md`. Rien n'a encore été essayé dans Unreal ; après l'import, regarder d'abord les matières et la porte ancienne. La consigne d'origine reste ci-dessous pour les retouches.
 
 **À faire** : remodeler les 23 objets du tableau. Le code actuel est dans `pipeline/level.py` (`couloir()`, et `dynamic()` pour `porte_ancienne`), avec les outils de `pipeline/bl.py` ; l'ambiance visée est dans `media/couloir.png`. Commencer par ce qui fait le plus faux : `console_miroir_telephone` (téléphone sans détails, plis du voile trop réguliers, ficelle qui traverse le tissu), les deux bidons (des boîtes empilées), puis `burnous` et les babouches.
 
