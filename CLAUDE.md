@@ -6,6 +6,7 @@ Jeu d'horreur PC à la première personne (style Outlast / Resident Evil 7), ins
 
 - Une maquette jouable d'environ cinq minutes existe dans `game/` (Godot 4.6). Elle est finie et sert de **référence** : ambiance, plan des pièces, histoire, sons. Images dans `media/`.
 - **Décision : le jeu passe sur Unreal Engine.** Le couloir est importé et éclairé avec Lumen dans `unreal/Ghriba/` (niveau `/Game/Couloir/Couloir`). En cours : le rendre jouable (session sur le PC) et refaire ses objets sur Blender (session cloud, voir plus bas). Teryel, le salon et l'axxam restent à faire. La maquette a été fabriquée sur une machine sans carte graphique ; la fluidité et les sons n'ont jamais été vérifiés.
+- **But final : un jeu entier avec exploration et énigmes, façon Resident Evil 7**, pas seulement la maquette de cinq minutes. Le couloir sert à mettre la méthode au point.
 - Lire `docs/CONCEPT.md` (histoire, tradition et inventions) et `docs/TECHNIQUE.md` (section « Passer sur Unreal Engine »).
 
 ## Passage à Unreal, dans l'ordre
@@ -17,7 +18,7 @@ Jeu d'horreur PC à la première personne (style Outlast / Resident Evil 7), ins
 
 ## Session Blender : refaire les objets du couloir
 
-Deux sessions travaillent en même temps. **La session cloud refait les objets sur Blender ; la session sur le PC de Mehdi rend le couloir jouable dans Unreal, puis importera les objets.** Demande de Mehdi : tout modéliser sur Blender, en réaliste, pour que ça s'intègre parfaitement.
+Trois sessions travaillent en même temps. **La session cloud refait les 23 objets du couloir sur Blender ; la session GPU (section suivante) fait le reste de la maison ; la session Unreal, sur le PC de Mehdi, rend le jeu jouable et importe les objets.** Demande de Mehdi : tout modéliser sur Blender, en réaliste, pour que ça s'intègre parfaitement.
 
 **À faire** : remodeler les 23 objets du tableau. Le code actuel est dans `pipeline/level.py` (`couloir()`, et `dynamic()` pour `porte_ancienne`), avec les outils de `pipeline/bl.py` ; l'ambiance visée est dans `media/couloir.png`. Commencer par ce qui fait le plus faux : `console_miroir_telephone` (téléphone sans détails, plis du voile trop réguliers, ficelle qui traverse le tissu), les deux bidons (des boîtes empilées), puis `burnous` et les babouches.
 
@@ -65,6 +66,26 @@ Limites en mètres, axes de Blender (x y z) :
 | `fer_a_cheval` | -0.06 10.94 2.24 | 0.06 10.97 2.39 | fer |
 | `encadrement_ancien` | -0.76 10.98 -0.04 | 0.76 11.65 2.07 | bois_vieux, pierre |
 | `porte_ancienne` | 0.00 -0.06 0.00 | 0.96 0.06 1.80 | bois_vieux, fer, noir |
+
+## Session GPU : le reste de la maison, avec Blender sur Google Colab
+
+Session locale sur le PC de Mehdi, reliée à Colab par le serveur MCP officiel de Google (`colab` dans `.mcp.json`, version figée). Le PC n'a ni Blender ni carte graphique suffisante : Blender tourne sur Colab.
+
+**À faire, dans cet ordre**
+1. Connexion : `open_colab_browser_connection` ouvre un onglet Colab. Mehdi s'y connecte à son compte Google et choisit un GPU (Exécution > Modifier le type d'exécution). Vérifier avec `nvidia-smi`, puis avec un rendu Cycles qui utilise vraiment le GPU.
+2. Salon : refaire `salon()` de `pipeline/level.py` en réaliste, objet par objet. Ambiance : `media/tele.png`.
+3. Axxam : pareil avec `axxam()`. Ambiance : `media/axxam.png` et `media/metier.png`.
+4. Petits objets de `dynamic()` : `cle`, `bracelets`, `lettre`, `sel` (`porte_ancienne` est à la session cloud).
+5. Matières : donner de vraies textures à celles qui sont unies (`UNIS` dans `game/scripts/matieres.gd`), dans toute la maison. Faire sur le GPU les usures, saletés et ombres de contact.
+6. Les autres lieux du jeu, seulement quand Mehdi aura validé leur plan.
+
+**À ne pas toucher** : les 23 objets du couloir (session cloud), `unreal/`, Teryel, et les fichiers existants de la maquette (`pipeline/level.py`, `game/assets/models/*.glb`, textures existantes).
+
+**Livrer** : scripts `pipeline/objets_salon.py` et `pipeline/objets_axxam.py` ; un `.glb` par objet dans `game/assets/models/salon/` et `game/assets/models/axxam/`, petits objets dans `game/assets/models/objets/` ; une image par objet dans `media/objets/`, regardée avant de dire que l'objet est bon. Les règles « Pour que l'import marche du premier coup » s'appliquent, dans le même repère que `level.py`, avec un fichier par mur, sol et plafond (Lumen l'exige). Au plus 60 000 triangles par objet et 400 000 par pièce. Une matière ajoutée ou refaite prend un nom nouveau, en 1024, ou 2048 pour les grandes surfaces. Tenir la liste des objets, avec leurs limites et leurs matériaux, dans `docs/OBJETS.md`.
+
+**Colab** : la machine s'efface à la déconnexion, donc rapatrier après chaque objet. Le dépôt est privé : ne mettre dans le notebook ni jeton GitHub, ni mot de passe, ni information personnelle, et envoyer seulement les scripts et textures utiles. Demander à Mehdi avant de monter son Google Drive ou de télécharger des fichiers. Ne pas contourner les limites de la version gratuite ; un abonnement est une décision de Mehdi.
+
+**Dossier partagé avec la session Unreal** : rester sur `main`, ajouter les fichiers un par un (jamais `git add -A` ni `git add .`), valider avec `git commit -- <fichiers>`, sans remise, changement de branche ni annulation des modifications des autres.
 
 ## Ce qu'il faut savoir sur les fichiers
 
