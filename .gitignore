@@ -4,3 +4,9 @@ export/
 __pycache__/
 *.blend1
 game/override.cfg
+
+# Unreal: rebuilt by the editor
+unreal/Ghriba/Binaries/
+unreal/Ghriba/Intermediate/
+unreal/Ghriba/Saved/
+unreal/Ghriba/DerivedDataCache/
