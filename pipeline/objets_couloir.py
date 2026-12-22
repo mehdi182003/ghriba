@@ -83,60 +83,134 @@ def bidon_gris():
 
 
 # ------------------------------------------------------------------ slippers
-def contour(t, L, w):
-    """Half width of the sole along the foot, t from heel (0) to toe (1): waisted, with a pointed toe."""
-    t = np.clip(t, 0, 1)
-    talon, plante = np.sqrt(np.clip(1 - ((t - .17) / .175) ** 2, 0, 1)) * .72, np.sqrt(np.clip(1 - ((t - .60) / .45) ** 2, 0, 1))
-    pointe = np.clip((1 - t) / .30, 0, 1) ** .72
-    return w * np.where(t < .17, talon, np.where(t < .60, .72 + .28 * step(t, .17, .60) - .06 * np.exp(-((t - .33) / .09) ** 2), np.minimum(plante * 0 + 1, pointe)))
+class Babouche:
+    """One right belgha, cut and sewn the way it is made: sole, one-piece vamp, back quarter trodden flat, bound edges. Toe towards +Y."""
+    L = .264
+    # along the foot, from heel (0) to toe (1): inner edge, outer edge of the sole, height of the instep above it
+    T = (.14, .26, .40, .52, .62, .70, .78, .86, .93, .98, 1.0)
+    INT = (-.0310, -.0296, -.0302, -.0345, -.0388, -.0394, -.0350, -.0258, -.0150, -.0066, -.0036)
+    EXT = (.0310, .0312, .0340, .0378, .0400, .0386, .0328, .0230, .0118, .0030, .0000)
+    HT = ((.30, .030), (.42, .0415), (.52, .0455), (.60, .0425), (.70, .0345), (.80, .0250), (.89, .0170), (.95, .0115), (.985, .0070), (1.0, .0030))
+    ES, ZI = .0052, .0068                                                       # sole thickness, top of the insole
+
+    def __init__(s, use, graine):
+        from scipy.interpolate import PchipInterpolator as Pc
+        s.use, s.k = use, graine; s.fi, s.fe, s.fh = Pc(s.T, s.INT), Pc(s.T, s.EXT), Pc(*zip(*s.HT))
+
+    def bords(s, t):
+        """Inner and outer edge at t; the heel is half an ellipse."""
+        t = np.asarray(t, float); r = np.sqrt(np.clip(1 - ((.14 - np.minimum(t, .14)) / .14) ** 2, 0, 1)); q = np.clip(t, .14, 1); return s.fi(q) * r, s.fe(q) * r
+
+    def leve(s, t):
+        return .0165 * np.clip((np.asarray(t, float) - .74) / .26, 0, 1) ** 1.9                    # curl of the toe
+
+    def y(s, t):
+        return (np.asarray(t, float) - .5) * s.L
+
+    def trace(s, n, retrait=0.0, bout=1.0):
+        """Outline of the sole, both edges at the same n stations from heel to toe, moved inwards by `retrait`."""
+        t = (.5 - .5 * np.cos(np.linspace(0, PI, n))) * bout; a, b = s.bords(t); g, d = np.stack([a, s.y(t)], 1), np.stack([b, s.y(t)], 1); P = np.concatenate([d, g[::-1][1:-1]]); m = len(P)
+        e = np.roll(P, -1, 0) - np.roll(P, 1, 0); e /= np.maximum(np.linalg.norm(e, axis=1, keepdims=True), 1e-9); P = P - np.stack([e[:, 1], -e[:, 0]], 1) * retrait
+        return P[:n], np.concatenate([P[:1], P[n:][::-1], P[n - 1:n]]), t
+
+    def plaque(s, retrait, z0, z1, mat, bis, n=44, ondule=0.0):
+        """A layer of leather cut to the outline, edges rounded, bent with the toe."""
+        V, F_ = [], []; R_ = [(bis, z0), (0, z0 + bis), (0, z1 - bis), (bis, z1)]; k = 2 * n - 2
+        for r, z in R_:
+            d, g, t = s.trace(n, retrait + r); P = np.concatenate([d, g[::-1][1:-1]]); tt = np.concatenate([t, t[::-1][1:-1]])
+            V += [(x, y, z + float(s.leve(q)) + ondule * noise.noise(Vector((x * 40, y * 30, s.k)))) for (x, y), q in zip(P, tt)]
+        for a in range(3):
+            F_ += [(a * k + i, a * k + (i + 1) % k, (a + 1) * k + (i + 1) % k, (a + 1) * k + i) for i in range(k)]
+        for a, sens in ((0, -1), (3, 1)):
+            for i in range(n - 1):
+                q = [a * k + i, a * k + i + 1] + ([a * k + (k - i - 1) % k] if i + 1 < n - 1 else []) + ([a * k + (k - i) % k] if i else []); F_.append(tuple(q[::sens]))
+        o = make("semelle", V, F_, mat); boxuv(o); return lisser(o, 40)
+
+    # ---- vamp: a: across, -1 inner edge .. 1 outer edge, over the instep; v: 0 mouth .. 1 toe
+    def gorge(s, a):
+        return .355 + .180 * np.cos(a * PI / 2) ** .85
+
+    def empeigne(s, a, v, ep=0.0):
+        """Point of the vamp; ep lifts it off the surface."""
+        t = s.gorge(a) + (1 - s.gorge(a)) * v; g, d = s.bords(t); g, d = g + .0022, d - .0022; d = np.maximum(d, g + .0002); c, w = (g + d) / 2, (d - g) / 2; h = s.fh(np.clip(t, .30, 1)); n = 2.25; th = a * PI / 2
+        S, C = np.sin(th), np.cos(th); X = np.sign(S) * np.abs(S) ** (2 / n); Z = np.abs(C) ** (2 / n)
+        u = s.use; pli = 0                                                         # creases where the toes bend, deeper towards the inside
+        for tc, p, l in ((.605, .8, .0125), (.655, 1.0, .0110), (.708, .9, .0120), (.757, .5, .0100)):
+            q = (t - tc - .030 * (a - .10) ** 2 - .010 * np.sin(a * 5 + tc * 40 + s.k)) / l * .62; pli = pli + p * (np.exp(-q * q) - .55 * np.exp(-(q - 1.7) ** 2))
+        pli = pli * np.clip(1.15 - np.abs(a + .08) ** 2.2 * 1.6, 0, 1)
+        mou = bruit(a * .9 + s.k, v * 2.2, 0 * v + s.k * .7, 1.7); fin = bruit(a * 2 + s.k, v * 6, 0 * v, 2.6, 1)
+        off = -.0027 * u * pli + (.0024 * u * mou + .0005 * fin) * np.clip(1.2 - v, 0, 1) - .0062 * u * np.exp(-((t - .57) / .09) ** 2 - ((a + .25) / .42) ** 2)      # and the instep has sunk
+        off = off * np.clip((1 - v) / .12, 0, 1) + ep; levre = .0016 * np.exp(-(v / .05) ** 2)       # the lip opens a little
+        x = c + X * (w + (off + levre) * .9) + .0018 * np.sign(S) * np.sin(2 * np.abs(th)) * np.minimum(1, w / .02); z = s.ES - .0004 + s.leve(t) + Z * np.maximum(h + off + levre, .0006)
+        return np.stack([x, s.y(t) - .0025 * np.exp(-(v / .10) ** 2) * Z * .4, z], -1)
+
+    # ---- back quarter, folded inwards under the heel of whoever wore it. a: 0 inner side .. 1 outer side round the heel; v: 0 sole .. 1 free edge
+    def quartier(s, a, v, ep=0.0):
+        n = 200; tm = .50; ang = np.linspace(-1, 1, 2 * n + 1); t = tm * (1 - np.cos(np.abs(ang) * PI / 2)); g, d = s.bords(t); X = np.where(ang < 0, g, d); Y = s.y(t); l = np.r_[0, np.cumsum(np.hypot(np.diff(X), np.diff(Y)))]; l /= l[-1]
+        bx, by = np.interp(a, l, X), np.interp(a, l, Y); e = 1e-3; tx, ty = np.interp(a + e, l, X) - np.interp(a - e, l, X), np.interp(a + e, l, Y) - np.interp(a - e, l, Y); m = np.maximum(np.hypot(tx, ty), 1e-9); nx, ny = -ty / m, tx / m      # inwards
+        u = a * 2 - 1; cote = np.abs(u) ** 2.6; bas = np.abs(u) ** 6                 # the sides stand, the back lies flat
+        fx = np.sin(u * PI / 2) * (.0245 + .004 * cote) + .0010 + .0015 * np.sin(a * 9 + s.k); fy = s.y(.235 + .205 * np.abs(u) ** 3.0 + .010 * np.sin(a * 7 + s.k * 2) * (1 - cote))                             # free edge
+        q = np.clip(v / .30, 0, 1); w = np.clip((v - .30) / .70, 0, 1); H = .0075 + .0085 * cote + .0012 * np.sin(a * 23 + s.k) * (1 - cote)
+        rx, ry = bx + nx * (.0021 + .0030 * bas + .0058 * (1 - np.cos(q * PI)) / 2 * (1 - .55 * bas) - .0012 * np.sin(q * PI)), by + ny * (.0021 + .0030 * bas + .0058 * (1 - np.cos(q * PI)) / 2 * (1 - .55 * bas) - .0012 * np.sin(q * PI)); rz = s.ES - .0004 + H * np.sin(q * PI * .56) / math.sin(PI * .5) * 1.0
+        h0 = s.ES - .0004 + H * math.sin(PI * .56); m2 = np.clip((np.abs(u) - .52) / .30, 0, 1); m2 = m2 * m2 * (3 - 2 * m2); re = .0021 + .0030 * bas + .0058 * (1 - .55 * bas) + .0022      # at the sides the leather still stands: one plain band
+        fx, fy = fx + (bx + nx * re - fx) * m2, fy + (by + ny * re - fy) * m2; z1 = (s.ZI + .0010) * (1 - m2) + (h0 - .0012) * m2; f = w * w * (3 - 2 * w) * .35 + w * .65; r0 = h0
+        ride = (.0011 * np.sin(a * 41 + 3 * np.sin(a * 9 + s.k)) + .0008 * bruit(a * 5 + s.k, v * 2, 0 * v, 2.2)) * np.sin(np.clip(w, 0, 1) * PI) ** .7 * (1 - m2)              # puckers fanning from the heel
+        x, y = np.where(v < .30, rx, rx + (fx - rx) * f), np.where(v < .30, ry, ry + (fy - ry) * f); z = np.where(v < .30, rz, z1 + (r0 - z1) * np.exp(-(w / .22) ** 1.5) + np.maximum(ride, -.0006))
+        return np.stack([x, y, z + ep], -1)
+
+    def nappe(s, f, nu, nv, a0, a1, mat, ep, vs=None, taille=.3, plat=None):
+        """Grid of leather from a surface f(a, v), given its thickness inwards."""
+        A = np.linspace(a0, a1, nu + 1); W = np.linspace(0, 1, nv + 1) if vs is None else np.asarray(vs); P = np.stack([f(np.full(len(W), a), W) for a in A])
+        du = np.concatenate([np.zeros((1, len(W))), np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=2), 0)]); du = du - du[nu // 2]; dv = np.concatenate([np.zeros((nu + 1, 1)), np.cumsum(np.linalg.norm(np.diff(P, axis=1), axis=2), 1)], 1)
+        m = len(W); F_ = [(i * m + j, (i + 1) * m + j, (i + 1) * m + j + 1, i * m + j + 1) for i in range(nu) for j in range(m - 1)]
+        o = make("cuir", P.reshape(-1, 3), F_, mat, True, [(p / taille + s.k * .13, q / taille + s.k * .29) for p, q in zip(du.ravel(), dv.ravel())])
+        if plat is not None:                                                       # lying flat from row `plat` on: seen from above, the turned-up rim unrolled outwards
+            Q = P[:, :, :2].copy(); n = P[:, plat, :2] - P[:, 0, :2]; n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-6)
+            for j_ in range(plat):
+                Q[:, j_] = P[:, plat, :2] - n * (dv[:, plat] - dv[:, j_])[:, None]
+            Q = Q.reshape(-1, 2) / taille + s.k * .31; lay = o.data.uv_layers.active
+            for lp in o.data.loops:
+                lay.data[lp.index].uv = Q[lp.vertex_index]
+        md = o.modifiers.new("s", "SOLIDIFY"); md.thickness, md.offset, md.use_even_offset = ep, -1, False; apply(o); o["uv"] = 1; return lisser(o, 65)
+
+    def points(s, f, n, pas, l=.0030, r=.00048, h=.0002):
+        """Saddle stitch along a curve f(u): short waxed threads, each diving at both ends."""
+        P = f(np.linspace(0, 1, n)); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; o = []
+        at = lambda q: np.array([np.interp(q, d, P[:, i]) for i in range(3)])
+        for i in range(int(d[-1] / pas)):
+            c = (i + .5) * pas; a, m, b = at(c - l / 2), at(c), at(c + l / 2); o.append((a, m, b))
+        V, F_ = [], []
+        for a, m, b in o:
+            t = (b - a) / max(np.linalg.norm(b - a), 1e-9); k = len(V); up = m - (a + b) / 2; up = np.array((0, 0, 1.)) if np.linalg.norm(up) < 1e-5 else up / np.linalg.norm(up); up = up - t * (up @ t); up /= max(np.linalg.norm(up), 1e-9); c = np.cross(t, up)
+            V += [a] + [m + (up * math.cos(g) + c * math.sin(g)) * r for g in (0, PI / 2, PI, 3 * PI / 2)] + [b]
+            F_ += [(k, k + 1 + (j + 1) % 4, k + 1 + j) for j in range(4)] + [(k + 5, k + 1 + j, k + 1 + (j + 1) % 4) for j in range(4)]
+        q = make("couture", V, F_, "paille", True); bm = bmesh.new(); bm.from_mesh(q.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(q.data); bm.free(); boxuv(q); return q
+
+    def faire(s):
+        o = [s.plaque(0, 0, s.ES, "cuir_brut", .0011, ondule=0), s.plaque(.0034, s.ES - .0004, s.ZI, "cuir_brut", .0006, 40)]
+        vs = np.r_[0, .012, .03, .055, np.linspace(.09, .16, 3), np.linspace(.185, .66, 27), np.linspace(.70, .90, 5), .935, .965, .985, 1]; o.append(s.nappe(s.empeigne, 44, 0, -1, 1, "cuir_use", .0019, vs))
+        o.append(s.nappe(s.quartier, 44, 0, 0, 1, "cuir_use", .0016, np.r_[0, .07, .14, .20, .25, .30, .36, .43, .52, .63, .75, .87, .96, 1], plat=5))
+        A = np.linspace(-.985, .985, 46); o.append(tube([Vector(p) for p in s.empeigne(A, 0 * A, -.0008)], .00145, "cuir_use", 7, wob=.00016))                                # bound edges
+        B = np.linspace(.02, .98, 40); o.append(tube([Vector(p) for p in s.quartier(B, 0 * B + 1, -.0008)], .00125, "cuir_use", 6))
+        for v in (.030, .052):
+            o.append(s.points(lambda u, v=v: s.empeigne(u * 1.84 - .92, 0 * u + v, .0002), 200, .0043))
+        for k in (0, 1):                                                         # welt stitches on the lip of the sole
+            t0 = np.linspace(.012, .965, 220); q = s.trace(220, .0011)[k]; tt = s.trace(220)[2]; o.append(s.points(lambda u, q=q: np.stack([np.interp(u, np.linspace(0, 1, 220), q[:, 0]), np.interp(u, np.linspace(0, 1, 220), q[:, 1]), s.ES + .0002 + s.leve(np.interp(u, np.linspace(0, 1, 220), tt))], -1), 400, .0056, .0036, .00052))
+        return o
 
 
-def babouche(cote, use=0.0):
-    """One belgha: leather upper pulled over a flat sole, heel trodden down, pointed toe slightly curled. Toe towards +Y, origin under its middle."""
-    L = .262
-    def coord(x, y):
-        t = (y + L / 2) / L
-        return t, x - cote * .010 * np.sin(np.clip(t, 0, 1) * PI) + cote * .004        # feet are not symmetrical
-
-    def leve(t):
-        return .010 * step(t, .80, 1.0) ** 1.5                                         # curl of the toe
-
-    def semelle(x, y, z):
-        t, u = coord(x, y); w = contour(t, L, .0435)
-        d2 = np.maximum(np.abs(u) - w, np.maximum(-t, t - 1) * L) * .8
-        zz = z - leve(t) - .0042
-        q = np.maximum(np.abs(zz) - .0034, -1)
-        return np.sqrt(np.maximum(d2, 0) ** 2 + np.maximum(q, 0) ** 2) + np.minimum(np.maximum(d2, q), 0) - .0008
-
-    def dessus(x, y, z):
-        t, u = coord(x, y); w = contour(t, L, .0415)
-        h = .014 * step(t, .10, .36) + .038 * step(t, .28, .58) * (1 - .30 * step(t, .60, 1.0)) - .0385 * step(t, .62, 1.0)     # height of the instep
-        h = h * (1 - .10 * use * bruit(x, y, z * 0, 45)) - .004 * use * np.exp(-((t - .70) / .03) ** 2) - .003 * use * np.exp(-((t - .765) / .02) ** 2)      # creases of the vamp
-        zz = (z - leve(t) - .007) / np.maximum(h, .004); r = np.sqrt((u / np.maximum(w, .002)) ** 2 + np.maximum(zz, 0) ** 2.0)
-        pleine = (r - 1) * np.minimum(np.maximum(w, .002), np.maximum(h, .004)) * .85
-        coque = np.maximum(np.abs(pleine + .0013) - .0013, -(z - leve(t) - .0065))
-        ouv = np.maximum((t - (.545 - .42 * np.minimum(np.abs(u) / .041, 1) ** 2.2)) * L, .012 - z)      # throat of the slipper, a curve open towards the heel
-        return scut(np.maximum(coque, (t - .994) * L), np.minimum(ouv, (t - .075) * L), .0015)
-
-    def talon(x, y, z):                                                                    # heel piece folded flat under the foot
-        t, u = coord(x, y); w = contour(t, L, .0400)
-        zz = z - .0125 - .0035 * np.sin(t * 21 + 1) * .4 - .0018 * bruit(x, y, 0 * z, 60, 1) - .012 * step(np.abs(u) / np.maximum(w, .002), .72, 1.0) * step(t, .10, .42)
-        return np.maximum(np.maximum(np.abs(zz) - .0014, np.abs(u) - w), np.maximum(.012 - t * L, (t - .47) * L)) * .8
-
-    lo, hi = (-.056, -L / 2 - .004, 0), (.056, L / 2 + .004, .068)
-    o = [solide(lambda x, y, z: np.minimum(dessus(x, y, z), talon(x, y, z)), lo, hi, .0010, "cuir_use", 9000, "dessus"), solide(semelle, lo, hi, .0010, "noir", 3200, "semelle")]
-    pts = []                                                                               # welt stitched round the sole
-    for a in np.linspace(0, PI, 64):
-        t = .0004 + .9988 * (.5 - .5 * math.cos(a)); pts.append((t, float(contour(np.float64(t), L, .0425))))
-    tour_ = [(w, t) for t, w in pts] + [(-w, t) for t, w in pts[::-1]]
-    P = [(w - cote * .004 + cote * .010 * math.sin(t * PI), t * L - L / 2, .0085 + .010 * float(step(np.float64(t), .80, 1.0)) ** 1.5) for w, t in tour_]
-    o.append(tube(P + [P[0]], .0013, "cuir_use", 6, cap=False))
-    return o
+def gauche(objs):
+    """Mirrors a right shoe."""
+    for q in objs:
+        if not q.get("uv"):
+            boxuv(q)
+        q.data.transform(Matrix.Scale(-1, 4, (1, 0, 0))); q.data.flip_normals()
+    return objs
 
 
-@objet((-.86, 5.15, 0), (-.58, 5.45, .07), (.02, 4.72, .62))
+@objet((-.86, 5.15, 0), (-.58, 5.45, .07), (-.93, 4.97, .36), (-.725, 5.305, .015))
 def babouches_cuir():
-    a = poser(babouche(1, .6), (.050, .012, 0), -.10); b = poser(babouche(-1, 1.0), (-.052, -.006, 0), .16)
+    a = poser(Babouche(.80, 1.0).faire(), (.050, .010, 0), -.10); b = poser(gauche(Babouche(1.0, 4.0).faire()), (-.052, -.006, 0), .13)
     return poser(a + b, (-.72, 5.3, 0), .5)
 
 
@@ -932,7 +1006,7 @@ def fabriquer(nom, img, res, spp):
     return i
 
 
-REMPLACE = dict(plastique_bleu_use="plastique_bleu", plastique_gris_use="plastique_gris", bakelite="noir (téléphone, douilles, compteur)", fer_rouille="fer", cuir_use="cuir", drap="laine (voile du miroir)", email_jauni="email",
+REMPLACE = dict(plastique_bleu_use="plastique_bleu", plastique_gris_use="plastique_gris", bakelite="noir (téléphone, douilles, compteur)", fer_rouille="fer", cuir_use="cuir", cuir_brut="noir (semelles des babouches)", drap="laine (voile du miroir)", email_jauni="email",
                 laiton="fer (poignées, vis, culots)", paille="bois_verni (assise de la chaise)", porte_sculptee="bois_vieux (face sculptée de la porte ancienne)")
 
 

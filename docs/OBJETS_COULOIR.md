@@ -15,6 +15,7 @@ Textures en 1024 (`_albedo`, `_normal`, `_orm`), relief OpenGL. Les UV sont déj
 | `bakelite` | noir (téléphone, douilles, compteur) | 0,4 m |
 | `fer_rouille` | fer | 0,5 m |
 | `cuir_use` | cuir | 0,3 m |
+| `cuir_brut` | noir (semelles des babouches) | 0,3 m |
 | `drap` | laine (voile du miroir) | 0,5 m |
 | `email_jauni` | email | 0,5 m |
 | `laiton` | fer (poignées, vis, culots) | 0,25 m |
@@ -29,7 +30,7 @@ Matières unies encore utilisées (sans texture) : `ampoule`, `ampoule_morte`, `
 |---|---|---|---|---|
 | `bidon_bleu` | 0.58 4.44 0.00 | 0.86 4.66 0.43 | 22068 | plastique_bleu_use |
 | `bidon_gris` | 0.56 4.85 0.00 | 0.84 5.05 0.42 | 22068 | plastique_gris_use |
-| `babouches_cuir` | -0.84 5.16 0.00 | -0.61 5.45 0.06 | 27472 | cuir_use, noir |
+| `babouches_cuir` | -0.84 5.16 0.00 | -0.61 5.45 0.05 | 28024 | cuir_brut, cuir_use, paille |
 | `babouches_bois` | -0.82 3.48 0.00 | -0.56 3.73 0.07 | 17456 | bois_vieux, cuir_use, fer_rouille |
 | `console_miroir_telephone` | 0.60 2.29 0.00 | 0.95 3.21 1.96 | 59298 | bakelite, bois_verni, drap, email_jauni, fil, laiton, miroir, noir |
 | `burnous` | 0.68 8.64 0.47 | 0.95 9.16 2.02 | 35548 | bois_verni, fer_rouille, fil, laine, noir |
@@ -51,4 +52,4 @@ Matières unies encore utilisées (sans texture) : `ampoule`, `ampoule_morte`, `
 | `porte_ancienne` | 0.00 -0.05 0.01 | 0.96 0.06 1.80 | 52308 | bois_vieux, fer_rouille, noir, porte_sculptee |
 | `chaise` | -0.06 9.31 0.00 | 0.87 10.06 0.45 | 12180 | bois_verni, paille |
 
-Total : 397455 triangles.
+Total : 398007 triangles.

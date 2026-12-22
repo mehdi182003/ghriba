@@ -11,7 +11,7 @@ from make_textures import save, OUT
 
 N = 1024
 # metres covered by one repeat
-TAILLE = dict(plastique_bleu_use=.5, plastique_gris_use=.5, bakelite=.4, fer_rouille=.5, cuir_use=.3, drap=.5, email_jauni=.5, laiton=.25, paille=.2, porte_sculptee=1.0)      # porte_sculptee is laid once over the whole door, not repeated
+TAILLE = dict(plastique_bleu_use=.5, plastique_gris_use=.5, bakelite=.4, fer_rouille=.5, cuir_use=.3, drap=.5, email_jauni=.5, laiton=.25, paille=.2, cuir_brut=.3, porte_sculptee=1.0)      # porte_sculptee is laid once over the whole door, not repeated
 
 
 def scratches(n, seed, aniso=(1, .05), thr=2.1, beta=.45):
@@ -76,6 +76,15 @@ def cuir_use():
     c = mix(c, rgb(44, 26, 17), smooth(1 - wear, .55, .95) * .8)
     c = mix(c, rgb(30, 19, 13), np.clip((1 - g) * .22 + crease * .45, 0, 1)); c = mix(c, rgb(140, 112, 80), smooth(fine, .74, .95) * .20)
     save("cuir_use", c, g * .00010 - crease * .0003, .42 + .25 * wear + (1 - g) * .1, size=TAILLE["cuir_use"], ao_k=.5)
+
+
+def cuir_brut():
+    """Raw sole leather: pale tan gone grey-brown, polished by the foot, dark with sweat in patches."""
+    n = N
+    d, _ = voronoi(n, 30000, 966, 2, wobble=.0008); g = smooth(d[..., 1] - d[..., 0], .0, .0030); wear = norm01(spectral(n, 967, 2.4, 1)); fine = norm01(spectral(n, 968, 1.4, 8)); scr = scratches(n, 969, thr=1.9)
+    c = mix(np.broadcast_to(rgb(146, 112, 76), (n, n, 3)), rgb(112, 82, 54), fine * .8); c = mix(c, rgb(62, 43, 29), smooth(wear, .42, .92) * .75); c = mix(c, rgb(164, 134, 98), scr * .35)
+    c = mix(c, rgb(52, 38, 27), (1 - g) * .14)
+    save("cuir_brut", c, g * .00005 - scr * .00008 + fine * .00006, .62 + fine * .14 - smooth(wear, .42, .92) * .20, size=TAILLE["cuir_brut"], ao_k=.4)
 
 
 def drap():
