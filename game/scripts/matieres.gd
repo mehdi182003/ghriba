@@ -16,7 +16,7 @@ const UNIS := {
 	"fer": [Color(.09, .075, .065), .62, .85], "cendre": [Color(.17, .16, .15), 1.0, 0.0], "braise": [Color(.05, .02, .01), .9, 0.0], "sel": [Color(.80, .79, .76), .85, 0.0],
 	"papier": [Color(.50, .41, .27), .85, 0.0], "ail": [Color(.42, .37, .30), .7, 0.0], "piment": [Color(.20, .02, .012), .4, 0.0], "ampoule": [Color(.5, .47, .4), .15, 0.0], "ampoule_morte": [Color(.16, .15, .13), .10, 0.0],
 	"miroir": [Color(.5, .5, .48), .08, 1.0], "cuir": [Color(.05, .03, .02), .5, 0.0], "peau_mouton": [Color(.34, .28, .20), 1.0, 0.0],
-	"fil": [Color(.42, .36, .26), .95, 0.0], "charbon": [Color(.016, .014, .013), .95, 0.0], "corne": [Color(.055, .035, .025), .45, 0.0], "crane": [Color(.012, .009, .008), .7, 0.0],
+	"fil": [Color(.27, .23, .17), .95, 0.0], "charbon": [Color(.016, .014, .013), .95, 0.0], "corne": [Color(.055, .035, .025), .45, 0.0], "crane": [Color(.012, .009, .008), .7, 0.0],
 }
 ## Small corrections on top of the texture sets.
 const REGLAGES := {
@@ -134,7 +134,7 @@ func creature(n: String) -> ShaderMaterial:
 			m.shader = TISSU
 			for t: String in ["albedo", "normal", "orm"]:
 				m.set_shader_parameter(t + "_tex", tex(n + "_" + t))
-			m.set_shader_parameter("tint", Color(.90, .87, .84))
+			m.set_shader_parameter("tint", Color(.46, .45, .47))
 			m.set_shader_parameter("bas", .9)
 			m.set_shader_parameter("vent", .012)
 		"argent":

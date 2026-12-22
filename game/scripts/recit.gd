@@ -456,8 +456,8 @@ func _fuite() -> void:
 		m.sons.lit("neige", .7)
 		m.sons.lit("coeur", .7)
 		await get_tree().create_timer(.4).timeout
-		m.teryel.montrer(Vector3(0, 0, -1.1), m.joueur.global_position, "attente")
-		m.sons.joue("bracelets", Vector3(0, 1, -1.1), 1.0, .9)
+		m.teryel.montrer(Vector3(0, 0, -3.6), m.joueur.global_position, "attente")
+		m.sons.joue("bracelets", Vector3(0, 1, -3.6), 1.0, .9)
 		await get_tree().create_timer(2.6).timeout
 		m.sons.joue("ampoule_claque", Vector3(0, 2.3, -2.6), 1.0)
 		m.monde.niveau.ampoule = 0.0

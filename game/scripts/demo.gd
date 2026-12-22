@@ -11,9 +11,9 @@ const VUES := {
 	"couloir_lampe": [Vector3(.2, 1.58, -6.9), Vector3(-.12, 1.25, -11.0), true, "sombre"],
 	"salon": [Vector3(-1.45, 1.55, -4.15), Vector3(-4.0, .72, -6.0), false, "tele"],
 	"axxam": [Vector3(.05, 1.52, -12.0), Vector3(-.12, 1.0, -17.3), false, "ouvert"],
-	"metier": [Vector3(.55, 1.45, -14.9), Vector3(-.10, 1.18, -17.9), true, "metier"],
+	"metier": [Vector3(.50, 1.42, -15.7), Vector3(-.14, 1.27, -17.9), true, "metier"],
 	"foyer": [Vector3(-.35, 1.05, -13.1), Vector3(1.6, .25, -15.4), false, "ouvert"],
-	"apparition": [Vector3(.1, 1.58, -8.4), Vector3(0, 1.32, -1.1), true, "apparition"],
+	"apparition": [Vector3(.1, 1.58, -8.4), Vector3(0, 1.32, -1.1), false, "apparition"],
 	"visage": [Vector3(.16, 1.68, -4.78), Vector3(.03, 1.74, -5.42), true, "visage"],
 	"jarres": [Vector3(.2, 1.55, -13.2), Vector3(-2.4, 1.15, -16.6), false, "ouvert"],
 	"mains": [Vector3(.05, 1.5, -9.55), Vector3(-.12, 1.30, -11.0), true, "sombre"],
@@ -77,8 +77,8 @@ func _regler(quoi: String, torche: bool) -> void:
 			m.teryel.montrer(Vector3(-.12, -.16, -17.95), Vector3(.4, 0, -14.9), "tissage")
 		"apparition":
 			w.niveau.tele = .6
-			w.niveau.ampoule = .55
-			m.teryel.montrer(Vector3(0, 0, -1.5), Vector3(0, 0, -8), "attente")
+			w.niveau.ampoule = 1.0
+			m.teryel.montrer(Vector3(0, 0, -3.6), Vector3(0, 0, -8), "attente")
 		"visage":
 			w.niveau.ampoule = 0.0
 			m.teryel.montrer(Vector3(0, -.06, -5.62), Vector3(0, 0, -4.6), "attente")
@@ -95,6 +95,8 @@ func _photo(noms: PackedStringArray) -> void:
 						m.monde.lampes[l].node.shadow_enabled = false
 				else:
 					e.set({"brume": "volumetric_fog"}.get(x, x) + "_enabled", false)
+	if "--sans-taa" in args:
+		get_viewport().use_taa = false
 	for n in noms:
 		var v: Array = VUES[n]
 		_regler(v[3], v[2])
