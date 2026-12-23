@@ -2,7 +2,7 @@
 
 `python pipeline/textures_sous_sol.py [name ...]`
 """
-import sys, os
+import math, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from concurrent.futures import ProcessPoolExecutor
 from textures_maison import *
@@ -87,6 +87,35 @@ def gomme_blanche():
     n = 1024; a = norm01(spectral(n, 9531, 2.0, 2)); b = norm01(spectral(n, 9532, 1.6, 8)); r = scratches(n, 9533); q = cracks(n, 70, 9534, .0010, .010, .5) * smooth(a, .45, .8); c = mix(rgb(186, 176, 150), rgb(150, 134, 102), a) * (.88 + .16 * b)[..., None]; c = mix(c, rgb(64, 52, 40), smooth(b, .52, .85) * .6 + q * .5 + r * .25); save("gomme_blanche", np.clip(c, 0, 1), -q * .0002 - r * .00005 + b * .0001, .62 + .2 * b, size=.20, ao_k=.6)
 
 
+def _bord(nom, n, grains, fond, taille, h_, rough, k_=2.9, ombre=1.0):
+    """Edge of a heap, cut out grain by grain: V = 0 inside the heap (dense) to 1 (last grains), U repeats round it."""
+    from PIL import Image, ImageDraw
+    k = 2; m = n * k; im = Image.new("RGBA", (m, m), (0, 0, 0, 0)); d = ImageDraw.Draw(im); rg = np.random.default_rng(77); C = np.zeros((n, n), np.float32)
+    for q in range(grains):
+        v = (1 - (1 - rg.random()) ** (1 / k_)) * .98; v += .05 * math.sin(q) * v; x = rg.random() * m; y = (1 - v) * m; a = rg.uniform(0, 6.28); l, w, col = fond(rg); l *= m / taille; w *= m / taille
+        P = [(math.cos(t) * l / 2 * (1 if abs(math.cos(t)) < .9 else 1.12), math.sin(t) * w / 2) for t in np.linspace(0, 6.28, 9)[:-1]] if w > l * .2 else [(-l / 2, -w / 2), (l / 2, -w / 2), (l / 2, w / 2), (-l / 2, w / 2)]; c_, s_ = math.cos(a), math.sin(a); R = [(p * c_ - t * s_, p * s_ + t * c_) for p, t in P]
+        for ox in (-m, 0, m):
+            if -l < x + ox < m + l:
+                d.polygon([(x + ox + p, y + t) for p, t in R], fill=(*[int(z * (1 - .48 * ombre)) for z in col], 255)); d.polygon([(x + ox + p * .80 - .12 * w * ombre, y + t * .72 - .14 * w * ombre) for p, t in R], fill=(*col, 255))
+    im = np.asarray(im.resize((n, n), Image.BOX), np.float32) / 255; al = im[..., 3]; c = im[..., :3] / np.maximum(al, 1e-3)[..., None]; moy = c[al > .5].mean(0); c = np.where((al > .02)[..., None], c, moy); lum = c.mean(2); save(nom, c, lum * al * h_, rough, size=taille, ao_k=.5, alpha=smooth(al, .25, .75))
+
+
+@mat(.30, "bord des tas d'orge (découpé)", 1024, True)
+def orge_moisie_bord():
+    """Barley scattered round the heaps."""
+    T = [(128, 92, 52), (152, 118, 72), (110, 78, 44), (62, 46, 31), (124, 120, 104)]
+    _bord("orge_moisie_bord", 1024, 8200, lambda g: (g.uniform(.0066, .0090), g.uniform(.0026, .0034), T[g.choice(5, p=(.36, .26, .2, .12, .06))]), .30, .004, .84)
+
+
+@mat(.40, "bord des cendres (découpé)", 1024, True)
+def cendre_fine_bord():
+    """Ash blown and trodden round the hearth: flakes, dust, crumbs of charcoal."""
+    T = [(150, 144, 134), (172, 166, 155), (128, 121, 112), (34, 31, 29), (128, 115, 97)]
+    def un(g):
+        q = g.random(); l = g.uniform(.0007, .0024) if q < .93 else g.uniform(.0025, .0050) if q < .994 else g.uniform(.007, .013); return l, l * g.uniform(.5, .95), T[3 if l > .005 else g.choice(5, p=(.38, .22, .22, .05, .13))]
+    _bord("cendre_fine_bord", 1024, 105000, un, .40, .0012, .97, 2.6, .35)
+
+
 @mat(.62, "bout de tronc", 1024, True)
 def bois_coupe():
     """End of a trunk used as a chopping block: rings off centre, drying cracks from the heart, hundreds of cuts, old dark stains."""
@@ -103,7 +132,10 @@ def bois_coupe():
 @mat(1.0, "eau noire", 1024)
 def eau_noire():
     """Still water in the dark: almost black, dust and grease on the film, faint rings."""
-    n = 1024; a = norm01(spectral(n, 9501, 2.4, 1, 20)); p = brins(n, 9502, 260, .012, .0012, 1.0); f = smooth(norm01(spectral(n, 9503, 1.4, 4)), .66, .9); c = mix(rgb(14, 13, 11), rgb(24, 21, 16), a); c = mix(c, rgb(70, 60, 46), np.clip(p * .5 + f * .22, 0, 1)); save("eau_noire", c, spectral(n, 9504, 2.6, 3, 24) * .00016 + p * .00008, .045 + f * .30 + p * .3, size=1.0, ao_k=0)
+    n = 1024; u, v = grid(n); a = norm01(spectral(n, 9501, 2.4, 1, 20)); wu, wv = spectral(n, 9505, 2.6, 1, 7) * .035, spectral(n, 9506, 2.6, 1, 7) * .035; pell = norm01(spectral(n, 9503, 1.9, 2)); ij = (((v + wv) % 1) * (n - 1)).astype(int), (((u + wu) % 1) * (n - 1)).astype(int); pell = pell[ij]; f = smooth(pell, .50, .72); trou = 1 - smooth(np.abs(pell - .56), .0, .035) * .0; grain = norm01(spectral(n, 9507, .5, 40)); f = f * (.35 + .65 * smooth(grain, .35, .75)) * trou; p = brins(n, 9502, 150, .016, .0011, 1.0); h = spectral(n, 9504, 2.6, 3, 24) * .00016
+    for cx, cy, R, amp in ((.32, .36, .17, 1.0), (.71, .66, .24, .8), (.18, .80, .10, .9), (.80, .22, .07, 1.0)):           # drops from the roof
+        q = np.hypot((u - cx + .5) % 1 - .5, (v - cy + .5) % 1 - .5); h = h + amp * .0011 * np.sin(q / R * 40) * np.exp(-((q / R - .62) / .30) ** 2); f = f * (1 - .85 * np.exp(-(q / R / .75) ** 4))
+    c = mix(rgb(13, 12, 10), rgb(22, 19, 15), a); c = mix(c, rgb(108, 94, 72), np.clip(f * .80, 0, 1)); c = mix(c, rgb(150, 122, 72), p * .9); save("eau_noire", c, h + p * .0004 + f * .00006, .035 + f * .42 + p * .4, size=1.0, ao_k=0)
 
 
 @mat(.40, "cheveux feutrés", 1024)

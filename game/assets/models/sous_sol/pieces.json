@@ -115,8 +115,8 @@
   "objet": "autel",
   "genre": "libre",
   "origine": [
-   3.4799,
-   35.3539,
+   3.4795,
+   35.3538,
    -5.6481
   ],
   "axe": null,
@@ -131,7 +131,7 @@
   "objet": "autel",
   "genre": "libre",
   "origine": [
-   3.3922,
+   3.3919,
    35.4511,
    -5.6536
   ],
@@ -148,7 +148,7 @@
   "genre": "libre",
   "origine": [
    2.9952,
-   35.3708,
+   35.3709,
    -5.6994
   ],
   "axe": null,
@@ -180,7 +180,7 @@
   "genre": "libre",
   "origine": [
    3.5714,
-   35.4591,
+   35.4594,
    -5.6523
   ],
   "axe": null,
@@ -387,9 +387,9 @@
   "objet": "chaussure_enfant",
   "genre": "libre",
   "origine": [
-   0.4609,
-   26.32,
-   -10.1287
+   0.4603,
+   26.3328,
+   -10.116
   ],
   "axe": null,
   "course": null,
@@ -939,9 +939,9 @@
   "objet": "jarres_ogresse",
   "genre": "libre",
   "origine": [
-   -5.2375,
+   -5.2379,
    24.7499,
-   -9.7246
+   -9.7236
   ],
   "axe": null,
   "course": null,
@@ -956,8 +956,8 @@
   "genre": "libre",
   "origine": [
    -5.0319,
-   24.1438,
-   -9.7446
+   24.1338,
+   -9.7425
   ],
   "axe": null,
   "course": null,
@@ -971,9 +971,9 @@
   "objet": "jarres_ogresse",
   "genre": "libre",
   "origine": [
-   -4.5344,
+   -4.5338,
    23.7966,
-   -9.7601
+   -9.7568
   ],
   "axe": null,
   "course": null,
@@ -988,8 +988,8 @@
   "genre": "libre",
   "origine": [
    -5.0486,
-   24.3038,
-   -4.1634
+   24.3069,
+   -4.1611
   ],
   "axe": null,
   "course": null,
@@ -1003,9 +1003,9 @@
   "objet": "outils_silos",
   "genre": "libre",
   "origine": [
-   -4.7232,
+   -4.7226,
    24.018,
-   -4.27
+   -4.2694
   ],
   "axe": null,
   "course": null,
@@ -1084,8 +1084,8 @@
   "genre": "libre",
   "origine": [
    -3.8009,
-   25.9387,
-   -9.3561
+   25.9388,
+   -9.3562
   ],
   "axe": null,
   "course": null,
@@ -1140,7 +1140,23 @@
   "unite": null,
   "masse": null,
   "son": "eau",
-  "note": "surface d'eau noire, à z = -10.25 ; à remplacer par une matière d'eau dans Unreal",
+  "note": "surface d'eau noire, à z = -10.24 ; à remplacer par une matière d'eau dans Unreal",
+  "montre": 0.0
+ },
+ "mare_berge": {
+  "objet": "mare",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "boue",
+  "note": "boue fine autour de la mare, posée sur le sol de la grotte",
   "montre": 0.0
  },
  "mort_1": {
@@ -1355,9 +1371,9 @@
   "objet": "paniers",
   "genre": "libre",
   "origine": [
-   -0.6202,
-   22.8818,
-   -4.2173
+   -0.6252,
+   22.8863,
+   -4.2198
   ],
   "axe": null,
   "course": null,
@@ -1371,9 +1387,9 @@
   "objet": "paniers",
   "genre": "libre",
   "origine": [
-   -1.0986,
-   22.55,
-   -4.2203
+   -1.0995,
+   22.553,
+   -4.2169
   ],
   "axe": null,
   "course": null,
@@ -1387,9 +1403,9 @@
   "objet": "paniers",
   "genre": "libre",
   "origine": [
-   -0.769,
-   23.5566,
-   -4.2461
+   -0.7654,
+   23.5563,
+   -4.2423
   ],
   "axe": null,
   "course": null,
@@ -1419,9 +1435,9 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   0.7183,
-   24.039,
-   -4.065
+   0.7202,
+   24.0395,
+   -4.0656
   ],
   "axe": null,
   "course": null,
@@ -1451,9 +1467,9 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   1.8857,
-   25.6233,
-   -4.3961
+   1.8861,
+   25.6222,
+   -4.3952
   ],
   "axe": null,
   "course": null,
@@ -1467,9 +1483,9 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   4.3559,
-   28.2451,
-   -5.2534
+   4.3558,
+   28.2445,
+   -5.2544
   ],
   "axe": null,
   "course": null,
@@ -1483,9 +1499,9 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   4.4567,
-   28.4175,
-   -5.2132
+   4.456,
+   28.417,
+   -5.2117
   ],
   "axe": null,
   "course": null,
@@ -1515,9 +1531,9 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   5.4393,
-   31.1716,
-   -5.6007
+   5.4394,
+   31.1717,
+   -5.6019
   ],
   "axe": null,
   "course": null,

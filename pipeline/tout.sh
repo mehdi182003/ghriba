@@ -15,11 +15,18 @@ python pipeline/textures_maison.py             # materials of the living room an
 python pipeline/objets_salon.py --image
 python pipeline/objets_axxam.py --image
 python pipeline/objets_petits.py --image        # key, bracelets, letter, salt
-python pipeline/fiche.py                       # docs/OBJETS.md, written from the delivered files
+python pipeline/textures_sous_sol.py           # rock, bones, shrouds, hair, yarn
+python pipeline/ossements.py                   # skulls and stacked bones
+python pipeline/caverne.py                     # hollow of the basement, cached in build/
+python pipeline/objets_sous_sol.py --image
 python pipeline/robe.py                   # cloth simulation, cached in build/
 python pipeline/cheveux.py
 python pipeline/teryel.py peindre
 python pipeline/unreal.py
+for s in robe_v2 robe_peinte parure peau_v2 extremites cheveux_v2; do python pipeline/$s.py; done      # second Teryel, next to the first
+python pipeline/teryel_v2.py
+python pipeline/teryel_v2.py export
+python pipeline/fiche.py                       # docs/OBJETS.md, written from the delivered files
 python pipeline/export.py
 unset OMP_NUM_THREADS
 for r in couloir salon axxam; do for g in 0 1 2; do python pipeline/bake.py $r $g 1024 80; done; done

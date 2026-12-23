@@ -4,6 +4,7 @@ usage: fiche.py
 """
 import json, os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import textures_sous_sol                                                       # registers its materials
 from textures_maison import TAILLE_M, REMPLACE_M
 from textures_objets import TAILLE
 
@@ -12,7 +13,13 @@ LIEUX = (("salon", "Salon", "repère de la maison, comme `couloir.glb` : le salo
          ("axxam", "Axxam", "repère de la maison : x de -4,3 à 3,2, y de 11,6 à 18,5, sol à z = -0,16"),
          ("objets", "Petits objets", "chacun autour de sa propre origine : le jeu les pose et les met en main"),
          ("sous_sol", "Sous-sol", "repère de la maison, sous l'étable de l'axxam"))
-VITRES = {"verre_the": "verre à thé, légèrement vert", "verre_vitre": "vitre ancienne", "verre_lampe": "verre de lampe"}
+ZONES = (("escalier, silos et galerie", lambda y, z: y < 28.9 and z > -5.9 or y < 19.5), ("ossuaire", lambda y, z: y >= 28.9 and z > -5.9), ("descente et garde-manger", lambda y, z: z <= -5.9))
+AUSSI = (("noir", "noir_use"), ("fil", "coton_file"), ("miroir", "miroir_pique"), ("verre", "vitre_sale"), ("ampoule", "ampoule_poudree"), ("ampoule_morte", "ampoule_poudree"), ("dorure", "dorure_usee"), ("meche", "meche_brulee"))
+SPECIAL = {"toison_poil": "découpée par l'alpha de l'albedo (Masked), deux faces : neuf feuilles empilées font l'épaisseur de la toison", "paille_brins": "découpée par l'alpha (Masked), deux faces", "orge_moisie_bord": "découpée par l'alpha (Masked) : grains épars autour des tas", "cendre_fine_bord": "découpée par l'alpha (Masked) : cendre éparse autour du foyer", "cheveux_meches": "découpée par l'alpha (Masked), deux faces : mèches du nid",
+           "mains_roche": "empreintes au henné : transparente par l'alpha, posée à 1 cm devant la roche ; peut devenir un Decal", "linceul": "tissu à une seule épaisseur par endroits : cocher Two Sided", "tissage_axxam": "chiffons du nid à une seule épaisseur : cocher Two Sided", "jute": "chiffons du nid à une seule épaisseur : cocher Two Sided",
+           "roche_taillee": "les UV sont propres, mais une projection sur trois axes (World Aligned Texture) efface les derniers raccords", "roche_caverne": "même conseil que `roche_taillee`", "sol_caverne": "même conseil que `roche_taillee`",
+           "eau_noire": "surface d'eau immobile ; à remplacer si possible par une matière d'eau (Single Layer Water)", "braise_vive": "à rendre lumineuse : l'albedo sert de couleur d'émission", "crane_ancien": "un seul dessin pour tous les crânes, UV de 0 à 1, sans répétition", "cire_use": "gagne beaucoup avec Subsurface"}
+VITRES = {"verre_the": "verre à thé, légèrement vert", "verre_vitre": "vitre ancienne", "verre_lampe": "verre de lampe", "the": "liquide sombre : thé dans les verres, huile dans les lampes"}
 
 
 def entete(p):
@@ -38,6 +45,19 @@ def mouvement(v):
     return "tourne autour de %s, de 0 à %g°" % (ax, v["course"]) if v["unite"] == "degres" else "glisse le long de %s, de 0 à %g cm" % (ax, round(v["course"] * 100, 1))
 
 
+def teryel():
+    """Section on the second Teryel, counts read from the file."""
+    d = os.path.join(ROOT, "game/assets/models"); f = lambda n: json.loads((lambda b: b[20:20 + struct.unpack("<5I", b[:20])[3]])(open(os.path.join(d, n), "rb").read())); a, b = f("teryel_v2.glb"), f("teryel_v2_bracelets.glb"); tri = lambda j: [(j["materials"][p["material"]]["name"], j["accessors"][p["indices"]]["count"] // 3) for g in j["meshes"] for p in g["primitives"]]
+    from PIL import Image
+    t = ["## Teryel, deuxième version", "", "L'ancienne (`teryel.glb`) reste en place. Même squelette (%d os), même pose de repos, mêmes animations : %s. Les traits du visage n'ont pas changé. Images : `media/teryel/`." % (len(a["skins"][0]["joints"]), ", ".join("`%s`" % q["name"] for q in a["animations"])), "",
+         "| Fichier | Contenu |", "|---|---|", "| `teryel_v2.glb` | corps, robe, fouta, bijoux de cou : %s triangles |" % format(sum(q[1] for q in tri(a)), ",").replace(",", " "), "| `teryel_v2_bracelets.glb` | bracelets d'argent volés, sur le même squelette : **à montrer seulement après le vol**, car avant rien ne doit tinter sur elle ; %s triangles |" % format(sum(q[1] for q in tri(b)), ",").replace(",", " "),
+         "| `teryel_v2_cheveux.abc` | cheveux noirs (Groom) |", "| `teryel_v2_cheveux_gris.abc` | cheveux gris (Groom) |", "| `teryel_v2_cheveux_laine.abc` | brins de laine rouge mêlés aux tresses (Groom) |", "", "| Matière | Triangles | Texture |", "|---|---|---|"]
+    for m, n in tri(a):
+        p = os.path.join(ROOT, "game/assets/textures", m + "_albedo.webp"); t.append("| `%s` | %d | %s |" % (m, n, "%d px, UV de 0 à 1" % Image.open(p).size[0] if os.path.exists(p) else "voir le tableau des matières"))
+    return t + ["", "- Peau : modèle Subsurface Profile conseillé pour `teryel_tete`, `teryel_main` et `teryel_pied`. La rugosité est dans l'ORM.", "- `teryel_robe` et `teryel_fouta` : découpées par l'alpha de l'albedo (Masked), deux faces ; les déchirures sont dans l'alpha.",
+                "- Cheveux : trois Grooms, une matière Hair par couleur, tous attachés à l'os de la tête. Les fichiers n'ont pas d'attribut `groom_width` : régler l'épaisseur dans l'asset (racine 0,08 mm, pointe 0,03 mm), sinon Unreal peut prendre 1 cm par cheveu.", "- Vérifier à l'import qu'Unreal ne découpe pas le corps en plusieurs Skeletal Mesh.", "- 278 000 triangles, c'est beaucoup pour 4 Go : activer Nanite pour les Skeletal Mesh, ou laisser Unreal fabriquer des niveaux de détail.", ""]
+
+
 def main():
     tout, corps, sols = set(), [], {}
     for l, titre, repere in LIEUX:
@@ -47,26 +67,35 @@ def main():
         J = json.load(open(p, encoding="utf-8")); H = {k: entete(os.path.join(d, k + ".glb")) for k in J}; tot = sum(h[2] for h in H.values()); par = {}
         for k, v in J.items():
             par.setdefault(v["objet"], []).append(k)
-        corps += ["## %s" % titre, "", "`game/assets/models/%s/` : %d fichiers, %s triangles. Limites et origines en mètres, axes de Blender, %s." % (l, len(J), format(tot, ",").replace(",", " "), repere), ""]
+        dehors = sum(H[k][2] for k in J if J[k]["genre"] == "rechange"); tot -= dehors; plus = " (sans les pièces de rechange : %d)" % dehors if dehors else ""
+        if l == "sous_sol":
+            Z = {n: 0 for n, _ in ZONES}
+            for k, v in J.items():
+                lo, hi, t, _ = H[k]; y, z = [(lo[q] + hi[q]) / 2 + v["origine"][q] for q in (1, 2)]; Z[next(n for n, f in ZONES if f(y, z))] += t
+            plus += ", soit " + " ; ".join("%s %s" % (n, format(t, ",").replace(",", " ")) for n, t in Z.items())
+        corps += ["## %s" % titre, "", "`game/assets/models/%s/` : %d fichiers, %s triangles%s. Limites et origines en mètres, axes de Blender, %s." % (l, len(J), format(tot, ",").replace(",", " "), plus, repere), ""]
         corps += ["| Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |", "|---|---|---|---|---|---|---|---|---|---|"]; notes = []
         for ob in par:
             for k in sorted(par[ob], key=lambda n: (J[n]["genre"] != "fixe", n)):
                 v = J[k]; lo, hi, t, m = H[k]; o = v["origine"]; tout |= set(m); a = [x + y for x, y in zip(lo, o)]; b = [x + y for x, y in zip(hi, o)]
-                corps.append("| `%s` | %s | %s | %s | %s | %d | %s | %s | %s | %s |" % (k, v["genre"], "0 0 0" if not any(o) else " ".join(nb(x, 3) for x in o), " ".join(nb(x) for x in a), " ".join(nb(x) for x in b), t, mouvement(v), "—" if not v["masse"] else ("%g kg" % v["masse"]).replace(".", ","), v["son"], ", ".join(m)))
+                corps.append("| `%s` | %s | %s | %s | %s | %d | %s | %s | %s | %s |" % (k, v["genre"], ("0 0 0" if not any(o) else " ".join(nb(x, 3) for x in o)) + (", tournée de (%s)°" % " ".join("%g" % round(x, 2) for x in v["rotation"]) if v.get("rotation") else ""), " ".join(nb(x) for x in a), " ".join(nb(x) for x in b), t, mouvement(v), "—" if not v["masse"] else ("%g kg" % v["masse"]).replace(".", ","), v["son"], ", ".join(m)))
                 if v["note"]:
                     notes.append("- `%s` : %s." % (k, v["note"].rstrip(".")))
         corps += [""] + (["Notes :", ""] + notes + [""] if notes else [])
     neuf = [m for m in TAILLE_M if m in tout]; vieux = sorted(m for m in tout if m in TAILLE); unis = sorted(m for m in tout if m not in TAILLE_M and m not in TAILLE and m not in VITRES and not os.path.exists(os.path.join(ROOT, "game/assets/textures", m + "_albedo.webp")) and not m.startswith("photo"))
     t = ["# Objets de la maison", "", "Écrit par `python pipeline/fiche.py`, d'après les fichiers livrés. Images dans `media/objets/`. Le couloir a sa propre fiche : `docs/OBJETS_COULOIR.md`.", "", "**Rien n'a encore été essayé dans Unreal.**", "",
-         "## Importer", "", "- Un `.glb` = une pièce, sans image : le nom du matériau désigne la texture. Mètres, Y vers le haut dans le fichier, standard glTF.", "- Poser chaque pièce à l'origine indiquée, sans rotation ni échelle. Origine `0 0 0` : les sommets sont déjà dans le repère de la maison.",
-         "- Unreal est en centimètres et main gauche : une position (x y z) de Blender devient (100x, -100y, 100z), et l'angle d'une rotation autour de z change de signe.", "- **fixe** : ne bouge pas. **ouvrant** : origine sur la charnière ou la glissière ; l'axe et la course sont dans les axes de Blender, 0 = fermé, tel que livré. **libre** : peut se prendre ou tomber ; origine au centre.",
+         "## Importer", "", "- Un `.glb` = une pièce, sans image : le nom du matériau désigne la texture. Mètres, Y vers le haut dans le fichier, standard glTF.", "- Poser chaque pièce à l'origine indiquée, sans échelle, et sans rotation sauf si la colonne Origine en donne une (angles autour de x, y puis z, axes de Blender). Origine `0 0 0` : les sommets sont déjà dans le repère de la maison.",
+         "- Unreal est en centimètres et main gauche : une position (x y z) de Blender devient (100x, -100y, 100z), et l'angle d'une rotation autour de z change de signe.", "- **fixe** : ne bouge pas. **ouvrant** : origine sur la charnière ou la glissière ; l'axe et la course sont dans les axes de Blender, 0 = fermé, tel que livré. **libre** : peut se prendre ou tomber ; origine au centre, sauf pour ce qui pend (au point d'accroche). **rechange** : remplace une autre pièce à un moment du jeu, ne pas poser les deux.",
          "- Pas de maillage de collision dans les fichiers. Masses approximatives. Tout est aussi dans `pieces.json`, à côté des modèles.", "",
          "## Matières à ajouter dans Unreal", "", "Fichiers `game/assets/textures/<nom>_{albedo,normal,orm}.webp`, relief OpenGL (inverser le vert). Les UV sont à l'échelle : une répétition = une unité d'UV. L'usure est déjà peinte.", "", "| Matière | Remplace dans la maquette | Taille | Une répétition couvre |", "|---|---|---|---|"]
     for m in neuf:
         r, pose, n = REMPLACE_M[m]; t.append("| `%s` | %s | %d | %s |" % (m, r, n, "posée une fois, UV de 0 à 1" if pose else ("%g m" % TAILLE_M[m]).replace(".", ",")))
     t += ["", "Matières du couloir réutilisées : %s." % ", ".join("`%s`" % m for m in vieux), "", "Matières transparentes, à faire dans Unreal : %s." % ", ".join("`%s` (%s)" % (m, VITRES[m]) for m in sorted(tout & set(VITRES))) if tout & set(VITRES) else "", "", "Matières unies, sans texture : %s." % ", ".join("`%s`" % m for m in unis), ""]
+    t += ["Réglages particuliers :", ""] + ["- `%s` : %s." % (m, SPECIAL[m]) for m in SPECIAL if m in tout] + [""]
+    t += ["Vraies textures pour les matières unies du couloir. Les fichiers du couloir ne changent pas : il suffit de donner à la matière de gauche les textures de droite.", "", "| Nom dans le `.glb` | Textures à lui donner |", "|---|---|"] + ["| `%s` | `%s` |" % q for q in AUSSI] + [""]
     if "ecran" in tout:
         t += ["`ecran` garde des UV de 0 à 1 : le jeu y affiche la neige.", ""]
+    corps += teryel()
     with open(os.path.join(ROOT, "docs/OBJETS.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(t + corps).rstrip() + "\n")
     print("docs/OBJETS.md :", sum(1 for c in corps if c.startswith("| `")), "pieces ;", len(neuf), "matieres nouvelles ; unies :", " ".join(unis))

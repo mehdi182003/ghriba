@@ -13,7 +13,7 @@ from textures_objets import TAILLE
 from textures_maison import TAILLE_M, REMPLACE_M
 
 SIZE.update(TAILLE); SIZE.update(TAILLE_M)
-VRAIES = dict(noir="noir_use", fil="coton_file", dorure="dorure_usee", meche="meche_brulee")      # plain colours of the first import -> real materials, same scale
+VRAIES = dict(noir="noir_use", fil="coton_file", dorure="dorure_usee", meche="meche_brulee", ampoule_morte="ampoule_poudree")      # plain colours of the first import -> real materials, same scale
 SIZE.update({k: SIZE[v] for k, v in VRAIES.items()})
 MODELES = os.path.join(ROOT, "game/assets/models")
 LIEU, ATELIER, DECOR = "", {}, {}

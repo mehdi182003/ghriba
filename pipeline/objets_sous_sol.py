@@ -9,12 +9,13 @@ from rustique import *
 import atelier, caverne, objets_axxam as ax                                     # pots, lamps and sacks shared with the old house
 from ossements import *
 from ossements import _relief
+from basket import basket
 from caverne import vide, fil, ESCALIER, GALERIE, DESCENTE, B, D, E, SILOS, PILIERS
 from champ import noise as br, ss
 from textures_maison import TAILLE_M
 
 SIZE.update(TAILLE_M); atelier.SIZE.update(TAILLE_M)
-atelier.DECOUPES = atelier.DECOUPES + ("mains_roche",)
+atelier.DECOUPES = atelier.DECOUPES + ("mains_roche", "orge_moisie_bord", "cendre_fine_bord")
 atelier.ATELIER.clear(); lieu("sous_sol")
 ZONES = ("escalier", "silos", "galerie", "ossuaire", "descente", "garde_manger")
 GROTTE = os.path.join(ROOT, "build/grotte.npz")
@@ -119,7 +120,7 @@ def coque(zone, genre, mat):
 
 
 NOTES = dict(escalier="marches de 24 cm, taillées raides ; le haut arrive au ras de la trappe", silos="trois bouches de silo dans le sol ; celui du milieu est crevé et donne sur le garde-manger", galerie="se franchit courbé ; cinq lits creusés dans les parois", ossuaire="salle ronde", descente="marches de 22 cm", garde_manger="roche naturelle ; creux de la mare et faille d'où vient le courant d'air")
-VUES = dict(escalier=((-3.40, 19.35, -1.55), (-3.0, 21.6, -3.9), 80), silos=((-2.75, 21.95, -2.85), (-3.0, 25.5, -3.9), 88), galerie=((.5, 24.7, -3.45), (3.0, 25.9, -3.85), 84), ossuaire=((4.35, 32.3, -5.25), (2.7, 34.2, -5.6), 88), descente=((1.6, 33.6, -5.3), (-1.2, 32.4, -8.0), 78), garde_manger=((-2.3, 29.7, -8.5), (-2.3, 24.5, -8.9), 90))
+VUES = dict(escalier=((-3.40, 19.35, -1.55), (-3.0, 21.6, -3.9), 80), silos=((-.35, 24.10, -2.95), (-4.2, 24.2, -3.9), 88), galerie=((.5, 24.7, -3.45), (3.0, 25.9, -3.85), 84), ossuaire=((4.35, 32.3, -5.25), (2.7, 34.2, -5.6), 88), descente=((1.6, 33.6, -5.3), (-1.2, 32.4, -8.0), 78), garde_manger=((-2.3, 29.7, -8.5), (-2.3, 24.5, -8.9), 90))
 LIM = dict(escalier=((-4.6, 16.4, -4.75), (-2.0, 22.6, -.60)), silos=((-6.4, 21.0, -7.2), (1.6, 27.6, -1.6)), galerie=((-.8, 23.4, -7.1), (7.0, 33.8, -2.6)), ossuaire=((.6, 31.2, -7.0), (5.9, 36.3, -3.6)), descente=((-3.5, 28.0, -10.6), (2.6, 34.6, -4.5)), garde_manger=((-7.1, 21.0, -10.95), (5.2, 31.8, -5.5)))
 
 
@@ -127,7 +128,7 @@ def zone_(i):
     nom = ZONES[i]; cam, cible, angle = VUES[nom]; roche = "roche_caverne" if i == 5 else "roche_taillee"
     def f():
         return [Piece("%s_%s" % (nom, g), [coque(i, k, m)], son="pierre" if k else "terre", note=NOTES[nom] if not k else "") for k, (g, m) in enumerate((("sol", "sol_caverne" if i not in (0, 4) else roche), ("parois", roche), ("plafond", roche)))]
-    f.__name__ = nom + "_coque"; objet(*LIM[nom], cam, cible, tuple(np.array(cam) * .82 + np.array(cible) * .18 + (.12, 0, .25)), angle=angle, expo=-.55)(f)
+    f.__name__ = nom + "_coque"; objet(*LIM[nom], cam, cible, tuple(np.array(cam) * .62 + np.array(cible) * .38 + (.0, 0, .12)), angle=angle, expo=-.75)(f)
 
 
 for i_ in range(6):
@@ -399,6 +400,10 @@ def vue_lit(i, d=1.05, h=.62, lon=.35, vise=.10):
     q = caverne.lieux()[i]; c, n, a = np.array(q["c"]), np.array((*q["n"], 0)), np.array((*q["d"], 0)); return tuple(c - n * d + a * lon + (0, 0, h)), tuple(c + a * vise + (0, 0, .10)), tuple(c - n * (d * .80) - a * .75 + (0, 0, .85))
 
 
+def vue_pots(i, p):
+    q = caverne.lieux()[i]; n, a = np.array((*q["n"], 0)), np.array((*q["d"], 0)); p = np.array(p); return tuple(p - n * .62 + a * .16 + (0, 0, .36)), tuple(p + n * .05), tuple(p - n * .55 - a * .35 + (0, 0, .62))
+
+
 def au_mort(i, nom, f, note, **k):
     lo, hi = boite(i); cam, cible, lampe = vue_lit(i, **k); f.__name__ = nom; objet(lo, hi, cam, cible, lampe, angle=88, expo=.0)(f)
 
@@ -412,15 +417,15 @@ au_mort(4, "mort_4", lambda: [Piece("mort_4", gisant(4, 52, creux=.6), note="aff
 def lit_vide():
     """The shroud alone, opened and thrown back, with the print of the body; the cords lie cut."""
     from scipy.ndimage import gaussian_filter
-    M = lit(2); nu, nv = 66, 44; y = np.linspace(-.76, .76, nu); t = np.linspace(-.27, .86, nv); Y, T_ = np.meshgrid(y, t, indexing="ij"); ar = .30 + .035 * np.sin(Y * 3 + 1) + .02 * bruit(Y, Y * 0, Y * 0, 6); rc = .055; q = T_ - ar; ang = np.clip(q / rc, 0, np.pi / 2 * .96); X = np.minimum(T_, ar) + rc * np.sin(ang); tombe = np.maximum(q - rc * np.pi / 2, 0); Z = -rc * (1 - np.cos(ang)) - tombe
-    base = np.array([[np.clip(sol(*(M @ Vector((min(x, .20), a, .16)))) - M.translation.z, -.02, .07) for x in X[i]] for i, a in enumerate(y)]); base = gaussian_filter(base, 2.2); ph = bruit(Y, Y * 0, Y * 0 + 2, 4.5) * 2.4; k = np.clip(tombe / .22, 0, 1.3); X = X + k * (.026 * np.sin(Y * 27 + ph) + .012 * np.sin(Y * 61 + ph * 2) + .016) + .010 * bruit(T_, Y, 0 * Y + 5, 8); Yd = Y + k * .022 * np.cos(Y * 27 + ph) + .03 * bruit(T_, Y, 0 * Y, 3.5) + .045 * np.sign(Y) * 0
-    corps = np.hypot(T_ / .185, (Y - .02) / .70); plat = 1 - np.clip(ang * 2, 0, 1); ride = np.abs(bruit(T_ * 1.0, Y * .45, 0 * Y, 13, 1)) ** .8; Z = Z + base + .016 + plat * (.050 * np.exp(-((corps - 1.16) / .17) ** 2) * (1 + .7 * bruit(T_, Y, 0 * Y, 8)) + .020 * (1 - ride) * np.clip(corps - .75, 0, 1) + .0045 * bruit(T_, Y, 0 * Y, 30, 2) + .010 * np.sin(T_ * 30 + 6 * bruit(T_, Y, 0 * Y, 3, 2)) * np.exp(-((Y + .56) / .22) ** 2)); P = np.stack([X, Yd, Z], -1)
-    U, V_ = np.meshgrid(np.linspace(0, 1, nu), np.linspace(0, 1, nv), indexing="ij"); b = bruit(T_, Y, 0 * Y, 11) * .5 + bruit(T_, Y, 0 * Y, 38, 1) * .4; g = np.minimum(np.minimum(U, 1 - U) * 14, np.minimum(V_ + .03, 1 - V_) * 10) - .12 + b * .45; g = np.minimum(g, np.hypot((U - .30) / .040, (V_ - .80) / .09) - 1 + b); g = np.minimum(g, np.hypot((U - .72) / .022, (V_ - .70) / .05) - 1 + b); o = [coudre(P, "linceul", g), coudre((P - (.004, 0, .004))[::2, ::2], "linceul", g[::2, ::2], True)]
+    M = lit(2); nu, nv = 132, 92; y = np.linspace(-.76, .76, nu); t = np.linspace(-.27, .86, nv); Y, T_ = np.meshgrid(y, t, indexing="ij"); ar = .30 + .035 * np.sin(Y * 3 + 1) + .02 * bruit(Y, Y * 0, Y * 0, 6); rc = .055; q = T_ - ar; ang = np.clip(q / rc, 0, np.pi / 2 * .96); X = np.minimum(T_, ar) + rc * np.sin(ang); tombe = np.maximum(q - rc * np.pi / 2, 0); Z = -rc * (1 - np.cos(ang)) - tombe
+    base = np.array([[np.clip(sol(*(M @ Vector((min(x, .20), a, .16)))) - M.translation.z, -.02, .07) for x in X[i, ::3]] for i, a in enumerate(y[::3])]); from scipy.interpolate import RegularGridInterpolator as RG; base = RG((y[::3], t[::3]), base, bounds_error=False, fill_value=None)(np.stack([Y, T_], -1)); base = gaussian_filter(base, 4.4); ph = bruit(Y, Y * 0, Y * 0 + 2, 4.5) * 2.4; k = np.clip(tombe / .22, 0, 1.3); X = X + k * (.024 * np.sin(Y * 27 + ph) + .008 * np.sin(Y * 61 + ph * 2) + .018) + .010 * bruit(T_, Y, 0 * Y + 5, 8); Yd = Y + k * .022 * np.cos(Y * 27 + ph) + .03 * bruit(T_, Y, 0 * Y, 3.5) + .045 * np.sign(Y) * 0
+    corps = np.hypot(T_ / .185, (Y - .02) / .70); plat = 1 - np.clip(ang * 2, 0, 1); ride = np.abs(bruit(T_ * 1.0, Y * .45, 0 * Y, 13, 1)) ** .8; Z = Z + base + .016 + plat * (.030 * np.clip(corps * 1.1 - .55, 0, .5) + .058 * np.exp(-((corps - 1.16) / .17) ** 2) * (1 + .7 * bruit(T_, Y, 0 * Y, 8)) + .020 * (1 - ride) * np.clip(corps - .75, 0, 1) + .0045 * bruit(T_, Y, 0 * Y, 30, 2) + .010 * np.sin(T_ * 30 + 6 * bruit(T_, Y, 0 * Y, 3, 2)) * np.exp(-((Y + .56) / .22) ** 2)); P = np.stack([X, Yd, Z], -1)
+    U, V_ = np.meshgrid(np.linspace(0, 1, nu), np.linspace(0, 1, nv), indexing="ij"); b = bruit(T_, Y, 0 * Y, 11) * .5 + bruit(T_, Y, 0 * Y, 38, 1) * .4; g = np.minimum(np.minimum(U, 1 - U) * 14, np.minimum(V_ + .03, 1 - V_ - .05 - .03 * np.sin(Y * 9 + 1)) * 10) - .06 + b * .24 + .10 * bruit(T_, Y, 0 * Y, 95, 1); g = np.minimum(g, np.hypot((U - .30) / .040, (V_ - .80) / .09) - 1 + b); g = np.minimum(g, np.hypot((U - .72) / .022, (V_ - .70) / .05) - 1 + b); o = [alleger(coudre(P, "linceul", g), 11500), alleger(coudre((P - (.004, 0, .004))[::3, ::3], "linceul", g[::3, ::3], True), 2600)]
     for k, a in enumerate((-.50, -.10, .33)):
         Q = []
-        for t_ in np.linspace(0, 1, 18):
+        for t_ in np.linspace(0, 1, 46):
             x, yy = -.02 + .10 * k + .15 * math.sin(t_ * 5 + k), a + .20 * (t_ - .5) + .06 * math.sin(t_ * 9 + k); i = int(np.abs(y - yy).argmin()); j = int(np.abs(X[i] - x).argmin()); Q.append(Vector((X[i, j], Yd[i, j], Z[max(0, i - 1):i + 2, max(0, j - 1):j + 2].max() + .003)))
-        o.append(tube(Q, .0042, "corde_alfa", 5))
+        q = np.array(Q); q[:, 2] = np.maximum(gaussian_filter(q[:, 2], 1.6), q[:, 2] - .002); q[:, :2] = np.c_[gaussian_filter(q[:, 0], 1.4), gaussian_filter(q[:, 1], 1.4)]; o.append(tube([Vector(v) for v in q], [.0040 + .0010 * (i in (0, 45)) for i in range(46)], "corde_alfa", 6))
     return [Piece("lit_vide", poser(o, M=M), note="le corps n'est plus là ; les cordes sont coupées", **TISSU)]
 
 
@@ -433,7 +438,7 @@ def bord(i, x, y, dz=.30):
     M = lit(i); p = M @ Vector((x, y, dz)); return Vector((p.x, p.y, sol(p.x, p.y, p.z)))
 
 
-@objet((-1.5, 23.0, -7.6), (7.2, 34.5, -2.6), *vue_lit(0, d=.95, h=.40, lon=.62, vise=.55), angle=50, expo=.0, fond=("mort_1",))
+@objet((-1.5, 23.0, -7.6), (7.2, 34.5, -2.6), *vue_pots(3, (4.41, 28.33, -5.20)), angle=62, expo=-.2, fond=("mort_3",))
 def poteries_tombes():
     r = random.Random(5); L = ((0, .24, .66, "ecuelle"), (0, .27, .47, "lampe"), (1, .25, -.62, "cruche"), (3, .24, -.60, "ecuelle"), (3, .25, -.40, "cruche"), (4, .22, .58, "lampe"), (4, .24, -.55, "ecuelle")); out = []
     for k, (i, x, y, t) in enumerate(L):
@@ -541,22 +546,39 @@ def couvercle(cx, cy, z, rx=0.0, ry=0.0, tourne=0.0, casse=0, tris=1500):
     o = solide(f, (-.48, -.48, -.08), (.48, .48, .08), .0125, "pierre_meule", tris, "couvercle"); boxuv(o); return poser([o], M=Tr(cx, cy, z) @ Ry(ry) @ Rx(rx) @ Rz(tourne))[0]
 
 
-@objet((-6.6, 20.9, -7.6), (1.4, 27.8, -1.7), (-2.95, 22.35, -2.75), (-3.05, 24.75, -4.45), (-2.3, 22.6, -2.5), angle=86, expo=.0, fond=("grain_1", "grain_2", "grain_renverse"))
+@objet((-6.6, 20.9, -7.6), (1.4, 27.8, -1.7), (-.35, 24.15, -2.95), (-2.9, 24.75, -4.45), (-.9, 24.6, -2.55), angle=84, expo=.0, fond=("grain_1", "grain_2", "grain_renverse"))
 def couvercles_silos():
     (x0, y0, _), (x1, y1, _), (x2, y2, _) = SILOS; h = lambda x, y: max(sol(x + math.cos(a) * .40, y + math.sin(a) * .40, ZB + .6) for a in np.linspace(0, 6.28, 9)); z0, z2 = h(x0, y0), h(x2, y2)
     a = np.linspace(0, 2 * PI, 12, endpoint=False); fx, fy = x2 + .46, y2 - .20; zf = max(sol(fx + math.cos(t) * .30, fy + math.sin(t) * .30, ZB + .6) for t in a)
     return [Piece("couvercle_silo_1", [couvercle(x0, y0, z0 + .044, tourne=.4)], "ouvrant", (x0, y0, z0 + .044), (.8, .6, 0), .62, False, 68, note="glisse sur le côté ; il faut les deux mains", **PIERRE), Piece("couvercle_silo_2a", [couvercle(x1 + .62, y1 + .40, sol(x1 + .62, y1 + .40, ZB + .6) + .046, .03, -.05, 2.2, 1, 900)], "libre", masse=36, note="couvercle brisé du silo effondré", **PIERRE), Piece("couvercle_silo_2b", [couvercle(x1 + .10, y1 + .86, sol(x1 + .20, y1 + .70, ZB + .6) + .050, -.06, .02, .6, 2, 900)], "libre", masse=32, **PIERRE), Piece("couvercle_silo_3", [couvercle(fx, fy, zf + .046, tourne=1.3)], "ouvrant", (fx, fy, zf + .046), (-.92, .40, 0), .50, False, 68, note="déjà tiré à moitié : le trou est entrouvert", **PIERRE)]
 
 
-def monceau(x0, y0, R_, ep, mat, z0, seuil=.006, n=40, graine=0):
-    """Loose heap that dies away into the ground: ep(x, y) = thickness; the edge is cut where it thins out, not along a grid."""
-    X, Y = np.meshgrid(np.linspace(-R_, R_, n) + x0, np.linspace(-R_, R_, n) + y0, indexing="ij"); G_ = np.array([[sol(x, y, z0) for x, y in zip(a, b)] for a, b in zip(X, Y)]); e = ep(X, Y); g = e / seuil - 1 + .55 * bruit(X + graine, Y, X * 0, 16) + .5 * bruit(X, Y + graine, X * 0, 47, 1); P = np.stack([X, Y, G_ + e - seuil * .7], -1); o = coudre(P, mat, g); s = SIZE[mat]
-    lay = o.data.uv_layers.active
+def monceau(x0, y0, R_, ep, mat, z0, seuil=.006, n=56, graine=0, large=.20):
+    """Loose heap that dies away into the ground: ep(x, y) = thickness. Returns the heap and a ring of scattered grains round it (material mat + "_bord", cut out)."""
+    from skimage.measure import find_contours
+    from scipy.interpolate import RegularGridInterpolator
+    from scipy.ndimage import gaussian_filter1d
+    ax_, ay_ = np.linspace(-R_, R_, n) + x0, np.linspace(-R_, R_, n) + y0; X, Y = np.meshgrid(ax_, ay_, indexing="ij"); G_ = np.array([[sol(x, y, z0) for x, y in zip(a, b)] for a, b in zip(X, Y)]); e = ep(X, Y); g = e / seuil - 1 + .45 * bruit(X + graine, Y, X * 0, 9); H = G_ + e - seuil * .7; o = coudre(np.stack([X, Y, H], -1), mat, g); s = SIZE[mat]; lay = o.data.uv_layers.active
     for lp in o.data.loops:
         v = o.data.vertices[lp.vertex_index].co; lay.data[lp.index].uv = (v.x / s, v.y / s)
     if np.median([p.normal.z for p in o.data.polygons]) < 0:
         o.data.flip_normals()
-    return o
+    c = max(find_contours(g, 0.0), key=len); Q = np.c_[np.interp(c[:, 0], range(n), ax_), np.interp(c[:, 1], range(n), ay_)]; ferme = np.hypot(*(Q[0] - Q[-1])) < .05; l = np.r_[0, np.cumsum(np.hypot(*np.diff(Q, axis=0).T))]; m = max(24, int(l[-1] / .055)); Q = np.stack([np.interp(np.linspace(0, l[-1], m + 1), l, Q[:, k]) for k in (0, 1)], 1); mode = "wrap" if ferme else "nearest"; Q = gaussian_filter1d(Q, 1.2, axis=0, mode=mode)
+    if ferme: Q[-1] = Q[0]
+    N_ = np.gradient(Q, axis=0); N_ = np.c_[N_[:, 1], -N_[:, 0]]; N_ = gaussian_filter1d(N_, 2.5, axis=0, mode=mode)
+    if ferme: N_[-1] = N_[0]
+    N_ /= np.linalg.norm(N_, axis=1, keepdims=True); N_ *= np.sign((N_ * (Q - Q.mean(0))).sum()); h_ = RegularGridInterpolator((ax_, ay_), np.maximum(H, G_), bounds_error=False, fill_value=None); T = SIZE[mat + "_bord"]; tours = max(1, round(l[-1] / T)); K = np.array([-.30, -.12, .05, .25, .50, .75, 1.0]); V, UV, F_ = [], [], []
+    for a in range(m + 1):
+        for b, k in enumerate(K):
+            q = Q[a] + N_[a] * k * large * (1 + .55 * math.sin(a * 2 * PI / m * 3 + graine) * .5 + .45 * math.sin(a * 2 * PI / m * 7 + 2) * .5); z = max(float(h_(q)[0]), sol(q[0], q[1], z0)) if k < .30 else sol(q[0], q[1], z0); V.append((q[0], q[1], z + (.0045 if k < .6 else .0035))); UV.append((a / m * tours, (k + .30) / 1.30))
+    nk = len(K)
+    for a in range(m):
+        for b in range(nk - 1):
+            f_ = (a * nk + b, (a + 1) * nk + b, (a + 1) * nk + b + 1, a * nk + b + 1); zz = [V[q][2] for q in f_]
+            if max(zz) - min(zz) < .09: F_.append(f_)                       # stops at the foot of a wall
+    r_ = make("bord", V, F_, mat + "_bord", True, UV)
+    if np.median([p.normal.z for p in r_.data.polygons]) < 0: r_.data.flip_normals()
+    return [o, r_]
 
 
 def grain_dans(q, z, graine):
@@ -565,8 +587,8 @@ def grain_dans(q, z, graine):
 
 @objet((-6.6, 20.9, -7.6), (1.4, 27.8, -1.7), (-1.85, 22.55, -3.35), (-2.10, 23.40, -5.3), (-2.4, 22.5, -3.1), angle=62, expo=.0, fond=("couvercle_silo_3",))
 def grain_silos():
-    x, y = -.55, 23.45; q_ = lambda a, b: np.hypot((a - x) / .34, (b - y) / .26); e = lambda a, b: .16 * np.exp(-q_(a, b) ** 1.5) + .016 * np.exp(-(q_(a, b) / 1.9) ** 3); t = monceau(x, y, .82, e, "orge_moisie", ZB + .9)
-    return [Piece("grain_1", [grain_dans(SILOS[0], ZB - 1.18, 1)], note="orge noircie, au fond du silo fermé", son="grain"), Piece("grain_2", [grain_dans(SILOS[2], ZB - .92, 2)], son="grain"), Piece("grain_renverse", [t], son="grain", note="tas renversé d'un panier")]
+    x, y = -.55, 23.45; q_ = lambda a, b: np.hypot((a - x) / .27, (b - y) / .22); e = lambda a, b: .16 * np.exp(-q_(a, b) ** 1.5) + .016 * np.exp(-(q_(a, b) / 1.9) ** 3); t = monceau(x, y, .84, e, "orge_moisie", ZB + .9)
+    return [Piece("grain_1", [grain_dans(SILOS[0], ZB - 1.18, 1)], note="orge noircie, au fond du silo fermé", son="grain"), Piece("grain_2", [grain_dans(SILOS[2], ZB - .92, 2)], son="grain"), Piece("grain_renverse", t, son="grain", note="tas renversé d'un panier")]
 
 
 def panier(r, h, graine, ecrase=0.0, tris=2600):
@@ -618,7 +640,7 @@ def autel():
     for n in ("ossuaire", "dessus"): [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.startswith(n)]
     h = float(haut(AUTEL)); r = random.Random(7); out = []
     for k, (ds, d, hh, rr) in enumerate(((-.26, -.10, .075, .017), (-.17, -.19, .120, .019), (.19, -.12, .050, .018), (.29, -.20, .095, .016), (-.33, -.22, .035, .020))):
-        (p,), _ = place([AUTEL + ds], [float(haut(AUTEL + ds))], [d]); out.append(Piece("bougie_ossuaire_%d" % (k + 1), poser([alleger(o, 620) for o in bougie(hh, rr, k + 30)], M=Tr(p + (0, 0, .006))), "libre", masse=.06, son="cire"))
+        (p,), _ = place([AUTEL + ds], [float(haut(AUTEL + ds))], [d]); out.append(Piece("bougie_ossuaire_%d" % (k + 1), poser([alleger(o, 2300) for o in bougie(hh, rr, k + 30)], M=Tr(p + (0, 0, .006))), "libre", masse=.06, son="cire"))
     (p,), (m,) = place([AUTEL + .01], [h], [-.17]); A = Amas(); A.os("crane0_fin", Tr(p + (0, 0, .040)) @ Rz(math.atan2(m[1], m[0]) + PI / 2 + .12) @ Rx(-.05)); A.os("mandibule", Tr(p + (0, 0, .040)) @ Rz(math.atan2(m[1], m[0]) + PI / 2 + .12) @ Tr(0, .006, -.010) @ Rx(.10) @ Tr(0, 0, -.012)); out.append(Piece("crane_autel", [A.objet()], "libre", masse=.8, note="se prend en main", **OSS)); return out + [lampe_posee(3, "lampe_ossuaire")]
 
 
@@ -681,14 +703,16 @@ def stalactites():
 
 @objet_e((-1.75, 26.3, -8.75), (.0, 24.6, -10.2), (-1.3, 27.2, -8.0), 62)
 def mare():
-    X, Y = np.linspace(-1.9, 1.5, 24), np.linspace(23.2, 26.2, 21); Z = np.array([[gE(x, y) for x in X] for y in Y]); V, F_, id_ = [], [], {}
-    def som(i, j):
-        if (i, j) not in id_: id_[i, j] = len(V); V.append((X[i], Y[j], EAU))
-        return id_[i, j]
-    for j in range(len(Y) - 1):
-        for i in range(len(X) - 1):
-            if Z[j:j + 2, i:i + 2].min() < EAU and math.hypot((X[i] + .3) / 1.7, (Y[j] - 24.7) / 1.4) < 1.05: F_.append((som(i, j), som(i + 1, j), som(i + 1, j + 1), som(i, j + 1)))
-    return [Piece("mare", [make("mare", V, F_, "eau_noire", True, [(v[0], v[1]) for v in V])], son="eau", note="surface d'eau noire, à z = %.2f ; à remplacer par une matière d'eau dans Unreal" % EAU)]
+    """Still water in the hollow, and the bank of fine mud that the flood left round it."""
+    from scipy.ndimage import gaussian_filter, maximum_filter
+    nx, ny = 69, 61; x, y = np.linspace(-2.0, 1.4, nx), np.linspace(23.2, 26.2, ny); G = np.array([[gE(a, b) for b in y] for a in x]); X, Y = np.meshgrid(x, y, indexing="ij"); eau = EAU + .012; mur = G > EAU + .26; G = np.minimum(G, EAU + .26); H = gaussian_filter(maximum_filter(G, 3), 1.9) + .010 + .010 * bruit(X, Y, X * 0, 7) + .004 * bruit(X, Y, X * 0, 26, 1); q = np.hypot((X + .3) / 1.62, (Y - 24.7) / 1.32) + .10 * bruit(X, Y, X * 0 + 3, 2.2); H = H - .10 * np.clip((q - .92) / .16, 0, 1) ** 1.5; vu = (H > G - .006) | (H < eau + .02); g = np.where(maximum_filter(vu, 3), 1, -1) * 1.0; g = np.minimum(g, (1.10 - q) * 4); g = np.minimum(g, .5 - 1.0 * gaussian_filter(maximum_filter(mur, 3) * 1.0, .8) * 1.4)
+    b = coudre(np.stack([X, Y, H], -1), "sol_caverne", g); s = SIZE["sol_caverne"]; lay = b.data.uv_layers.active
+    for lp in b.data.loops: v = b.data.vertices[lp.vertex_index].co; lay.data[lp.index].uv = (v.x / s, v.y / s)
+    if np.median([p.normal.z for p in b.data.polygons]) < 0: b.data.flip_normals()
+    alleger(b, 4200); fond = np.maximum(H, G); w = (eau + .012 - fond) * 60; w = gaussian_filter(np.clip(np.minimum(w, (1.06 - q) * 6), -2, 2), 1.3); w[mur] = -1; m = alleger(coudre(np.stack([X, Y, X * 0 + eau], -1), "eau_noire", w), 900); lay = m.data.uv_layers.active
+    for lp in m.data.loops: v = m.data.vertices[lp.vertex_index].co; lay.data[lp.index].uv = (v.x, v.y)
+    if np.median([p.normal.z for p in m.data.polygons]) < 0: m.data.flip_normals()
+    return [Piece("mare", [m], son="eau", note="surface d'eau noire, à z = %.2f ; à remplacer par une matière d'eau dans Unreal" % eau), Piece("mare_berge", [b], son="boue", note="boue fine autour de la mare, posée sur le sol de la grotte")]
 
 
 CX, CY = -3.95, 25.35                                                           # hearth of the giant pot
@@ -711,7 +735,7 @@ def foyer_ogresse():
     zf = gE(CX, CY); r = random.Random(8); o = []
     for k in range(3):
         a = k * 2 * PI / 3 + .4; x, y = CX + math.cos(a) * .36, CY + math.sin(a) * .36; z = gE(x, y); h = zf + .285 - z; g = solide(lambda X, Y, Z: rbox(X, Y, Z, (0, 0, h * .5 - .03), (.125, .105, h * .5 + .03), .05) + .022 * bruit(X + k, Y, Z, 8) + .006 * bruit(X, Y + k, Z, 26, 1), (-.17, -.15, -.08), (.17, .15, h + .03), .0115, "moellons", 420, "pierre"); boxuv(g); o += poser([g], M=Tr(x, y, z) @ Rz(a))
-    X = np.linspace(-.78, .78, 30); e = lambda a, b: .055 * np.exp(-(np.hypot(a - CX, b - CY) / .46) ** 4) + .010 * np.exp(-(np.hypot(a - CX, b - CY) / .74) ** 5) + (.010 * bruit(a, b, a * 0, 9) + .005 * bruit(a, b, a * 0, 26, 1)) * np.exp(-(np.hypot(a - CX, b - CY) / .55) ** 4); o.append(monceau(CX, CY, .95, e, "cendre_fine", -8.7, .007, 40)); f = lambda a, b: np.array([[gE(p, q) for p, q in zip(l, m)] for l, m in zip(a, b)]) + e(a, b)
+    X = np.linspace(-.78, .78, 30); e = lambda a, b: .055 * np.exp(-(np.hypot(a - CX, b - CY) / .46) ** 4) + .010 * np.exp(-(np.hypot(a - CX, b - CY) / .74) ** 5) + (.010 * bruit(a, b, a * 0, 9) + .005 * bruit(a, b, a * 0, 26, 1)) * np.exp(-(np.hypot(a - CX, b - CY) / .55) ** 4); o.extend(monceau(CX, CY, .95, e, "cendre_fine", -8.7, .007)); f = lambda a, b: np.array([[gE(p, q) for p, q in zip(l, m)] for l, m in zip(a, b)]) + e(a, b)
     for k in range(6):
         a = k * 1.05 + .9 + r.uniform(-.15, .15); l0, l1 = r.uniform(.05, .14), r.uniform(.55, .92); p, q = [(CX + math.cos(a + d) * l, CY + math.sin(a + d) * l) for l, d in ((l0, 0), (l1, .08))]; o.append(rondin((*p, gE(*p) + .105), (*q, gE(*q) + .052), .034, .045, k + 40, "charbon_bois", 7, 8, .5, 1))
     b = nappe("braises", lambda a, b_: f(a, b_) + .020 + .018 * bruit(a, b_, a * 0 + 4, 22), X[9:21] + CX, X[9:21] + CY, "braise_vive", lambda a, b_: math.hypot(a - CX, b_ - CY) < .22); return [Piece("foyer_ogresse", o, **PIERRE), Piece("braises_ogresse", [b], son="braise", note="à rendre lumineuse : le feu n'est pas éteint")]
@@ -799,23 +823,6 @@ def nid():
     A = Amas(); [A.os(k, aligne((NX + a, NY + b, float(f(NX + a, NY + b)) + .02), (NX + c, NY + d, float(f(NX + c, NY + d)) + .03), i)) for i, (k, a, b, c, d) in enumerate((("femur", .52, -.35, .72, .02), ("tibia", -.10, .30, -.42, .20), ("radius", .10, -.10, .28, -.24), ("humerus", -.62, -.30, -.40, -.52)))]; A.os("crane0_moyen", Tr(NX + .42, NY - .52, float(f(NX + .42, NY - .52)) + .040) @ Rz(.9) @ Rx(.1)); o.append(A.objet()); return [Piece("nid", o, son="tissu", note="le centre garde la forme d'un corps endormi")]
 
 
-def basket_enfant():
-    """Canvas shoe, right foot, 18 cm: white rubber sole and toe cap, laces undone. Toe towards +Y."""
-    L = .182; ys = np.array([0, .10, .28, .50, .70, .86, .96, 1.0]) * L; w = np.array([.012, .0265, .0265, .0265, .0335, .0310, .0190, .006]); cx = np.array([0, 0, 0, .002, .004, .001, -.003, -.004]); ht = np.array([.050, .062, .056, .052, .040, .030, .024, .020])
-    def pied(x, y, z, e=0.0): return (np.abs(x - np.interp(y, ys, cx).astype(F)) - (np.interp(y, ys, w).astype(F) + e))
-    def semelle(x, y, z):
-        d = np.maximum(pied(x, y, z, .0025) * .8, np.maximum(-y - .003, y - L - .003)); d = np.maximum(d, np.maximum(-z, z - .0165 - .006 * np.clip((y - .13) / .04, 0, 1))); return d + .0006 * np.sin(y * 900) * (z < .004) - .0009 * (np.abs(z - .0125) < .0016)
-    def dessus_(x, y, z):
-        x, y, z = np.broadcast_arrays(x, y, z); h = np.interp(y, ys, ht).astype(F); xx = x - np.interp(y, ys, cx).astype(F); W = np.interp(y, ys, w).astype(F) - .0010; t = np.clip(z / h, 0, 1.2); d = np.maximum(np.sqrt((xx / W) ** 2 + np.maximum(t - .30, 0) ** 2 / .49) * W - W, np.maximum(-y + .001, y - L)) * .75; d = np.maximum(d, .008 - z); c = np.sqrt((xx / (W - .0030)) ** 2 + np.maximum(t - .26, 0) ** 2 / .45) - 1; ouv_ = np.maximum(c * W, np.maximum(.012 - z, np.maximum(.004 - y, y - .108))); d = np.maximum(d, -ouv_); d = np.maximum(d, -np.maximum(np.maximum(np.abs(xx) - .0165 - .02 * np.clip((.055 - y) / .03, 0, 1), .034 - z), y - .098)); d = np.maximum(d, -np.maximum(np.abs(xx) - .0048, np.maximum(np.abs(y - .108) - .026, .026 - z))); return d + .0010 * bruit(x, y, z, 55) + .0016 * bruit(x, y, z, 24, 1)
-    a = solide(semelle, (-.045, -.012, -.002), (.045, L + .010, .026), .0017, "gomme_blanche", 800, "semelle"); b = solide(dessus_, (-.045, -.006, .004), (.045, L + .006, .068), .0014, "toile_rouge", 1900, "dessus"); boxuv(a); boxuv(b)
-    bout = solide(lambda x, y, z: np.maximum(np.maximum(dessus_(x, y, np.maximum(z, .009)) - .0016, -(y - .150 + 6 * (x + .002) ** 2)), .014 - z), (-.045, .14, .010), (.045, L + .012, .050), .0015, "gomme_blanche", 420, "bout"); boxuv(bout); o = [a, b, bout]
-    lang = solide(lambda x, y, z: np.maximum(np.abs(z - (.060 - .32 * (y - .085)) + 14 * x * x + .001 * np.sin(y * 200)) - .0014, np.maximum(np.abs(x) - .0125, np.maximum(.070 - y, y - .126))), (-.018, .064, .030), (.018, .130, .072), .0013, "toile_rouge", 260, "langue"); boxuv(lang); o.append(lang)
-    for i in range(4):
-        y = .094 + .0085 * i; h = float(np.interp(y, ys, ht)); o.append(tube([(-.0125, y, h * .80), (-.007, y + .002, h * .965), (0, y + .003, h * 1.0 + .001), (.007, y + .002, h * .965), (.0125, y, h * .80)], .0011, "coton_file", 5, flat=.7))
-    for q in (-1, 1): o.append(tube([(q * .010, .090, .050), (q * .020, .086, .056), (q * .034, .094, .044), (q * .042, .104, .020), (q * .050, .118, .0030), (q * .062, .112, .0018), (q * .070, .126, .0018)], .0011, "coton_file", 5, flat=.7))
-    return o
-
-
 @objet_e((-.62, 27.05, -9.35), (.48, 27.50, -10.16), (-1.0, 26.9, -8.8), 84)
 def chaussures():
     """Shoes of the lost, set side by side against the wall. The last one is a child's, and it is new."""
@@ -830,7 +837,7 @@ def chaussures():
 
 @objet_e((.02, 25.92, -9.62), (.44, 26.34, -10.12), (-.30, 26.35, -9.5), 34)
 def chaussure_enfant():
-    y = 26.34; x = .46; z = max(gE(x + a, y + b, ZE + .5) for a in (-.07, 0, .07) for b in (-.03, .03)); return [Piece("chaussure_enfant", poser(basket_enfant(), M=Tr(x + .09, y, z - .002) @ Rz(PI / 2 + .16)), "libre", masse=.16, son="caoutchouc", note="une seule, pied droit, modèle de 1989 : objet à trouver")]
+    y = 26.34; x = .46; z = max(gE(x + a, y + b, ZE + .5) for a in (-.07, 0, .07) for b in (-.03, .03)); return [Piece("chaussure_enfant", poser(basket(coudre), M=Tr(x + .09, y, z - .002) @ Rz(PI / 2 + .16)), "libre", masse=.16, son="caoutchouc", note="une seule, pied droit, modèle de 1989 : objet à trouver")]
 
 
 @objet_e((-2.15, 24.35, -9.05), (-2.93, 23.50, -9.62), (-2.6, 24.7, -8.5), 52)
@@ -867,7 +874,7 @@ def refus_os():
         else:
             ll = dict(femur_casse=.27, tibia_casse=.19, femur=.43, humerus=.31, radius=.235, tibia_loin=.36)[l]; e = (math.cos(an) * ll / 2, math.sin(an) * ll / 2); m = .012 if l in ("radius", "humerus") else .021; A.os(l, aligne((x - e[0], y - e[1], gE(x - e[0], y - e[1]) + m + tas * .8), (x + e[0], y + e[1], gE(x + e[0], y + e[1]) + m + tas), r.uniform(0, 6)))
     for x, y, an, c in ((x0 + .30, y0 + .22, .6, 0), (x0 - .36, y0 + .10, 3.6, 1), (CX + .95, CY - .55, 2.2, 0)): A.os("crane%d_moyen" % c, Tr(x, y, gE(x, y) + .034 + (.03 if c else .02)) @ Rz(an) @ Ry(r.uniform(-.5, .5)))
-    e = lambda a, b: .13 * np.exp(-(np.hypot(a - x0, b - y0) / .30) ** 1.7) + .016 * np.exp(-(np.hypot(a - x0, b - y0) / .55) ** 3); return [Piece("refus_os", [A.objet()], note="restes de repas", **OSS), Piece("grain_effondre", [monceau(x0, y0, .92, e, "orge_moisie", -8.7, graine=4)], son="grain", note="tombé du silo crevé, juste au-dessus")]
+    e = lambda a, b: .13 * np.exp(-(np.hypot(a - x0, b - y0) / .30) ** 1.7) + .016 * np.exp(-(np.hypot(a - x0, b - y0) / .55) ** 3); return [Piece("refus_os", [A.objet()], note="restes de repas", **OSS), Piece("grain_effondre", monceau(x0, y0, .92, e, "orge_moisie", -8.7, graine=4), son="grain", note="tombé du silo crevé, juste au-dessus")]
 
 
 if __name__ == "__main__":
