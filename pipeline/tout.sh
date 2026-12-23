@@ -11,6 +11,10 @@ python pipeline/level.py
 python pipeline/textures_objets.py
 python pipeline/objets_couloir.py --image      # corridor props for Unreal, one file each
 python pipeline/objets_couloir.py --fiche
+python pipeline/textures_maison.py             # materials of the living room and of the old house
+python pipeline/objets_salon.py --image
+python pipeline/objets_axxam.py --image
+python pipeline/fiche.py                       # docs/OBJETS.md, written from the delivered files
 python pipeline/robe.py                   # cloth simulation, cached in build/
 python pipeline/cheveux.py
 python pipeline/teryel.py peindre

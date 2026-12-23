@@ -1,0 +1,1214 @@
+{
+ "ampoule_salon": {
+  "objet": "ampoule_salon",
+  "genre": "libre",
+  "origine": [
+   -3.3,
+   5.3,
+   2.4184
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.03,
+  "son": "verre",
+  "note": "grillée ; se dévisse, peut se briser",
+  "montre": 0.0
+ },
+ "banquette_fenetre": {
+  "objet": "banquette_fenetre",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 38,
+  "son": "bois plein",
+  "note": "bati de bois sous le matelas",
+  "montre": 0.0
+ },
+ "banquette_fenetre_coussin_1": {
+  "objet": "banquette_fenetre",
+  "genre": "libre",
+  "origine": [
+   -5.1914,
+   4.3866,
+   0.582
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.6,
+  "son": "tissu",
+  "note": "coussin de laine",
+  "montre": 0.0
+ },
+ "banquette_fenetre_coussin_2": {
+  "objet": "banquette_fenetre",
+  "genre": "libre",
+  "origine": [
+   -5.1985,
+   5.6522,
+   0.5732
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.6,
+  "son": "tissu",
+  "note": "coussin de laine",
+  "montre": 0.0
+ },
+ "banquette_fenetre_coussin_3": {
+  "objet": "banquette_fenetre",
+  "genre": "libre",
+  "origine": [
+   -5.1921,
+   6.3331,
+   0.5929
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.6,
+  "son": "tissu",
+  "note": "coussin de laine",
+  "montre": 0.0
+ },
+ "banquette_fenetre_matelas": {
+  "objet": "banquette_fenetre",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 16,
+  "son": "tissu",
+  "note": "matelas de laine ; lourd, ne bouge pas",
+  "montre": 0.0
+ },
+ "banquette_fond": {
+  "objet": "banquette_fond",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 50,
+  "son": "bois plein",
+  "note": "bati de bois sous le matelas",
+  "montre": 0.0
+ },
+ "banquette_fond_coussin_1": {
+  "objet": "banquette_fond",
+  "genre": "libre",
+  "origine": [
+   -4.7681,
+   7.4434,
+   0.5788
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.6,
+  "son": "tissu",
+  "note": "coussin de laine",
+  "montre": 0.0
+ },
+ "banquette_fond_coussin_2": {
+  "objet": "banquette_fond",
+  "genre": "libre",
+  "origine": [
+   -4.0541,
+   7.4362,
+   0.5761
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.6,
+  "son": "tissu",
+  "note": "coussin de laine",
+  "montre": 0.0
+ },
+ "banquette_fond_coussin_3": {
+  "objet": "banquette_fond",
+  "genre": "libre",
+  "origine": [
+   -3.3182,
+   7.4457,
+   0.5766
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.6,
+  "son": "tissu",
+  "note": "coussin de laine",
+  "montre": 0.0
+ },
+ "banquette_fond_coussin_4": {
+  "objet": "banquette_fond",
+  "genre": "libre",
+  "origine": [
+   -2.606,
+   7.4356,
+   0.5877
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.6,
+  "son": "tissu",
+  "note": "coussin de laine",
+  "montre": 0.0
+ },
+ "banquette_fond_coussin_5": {
+  "objet": "banquette_fond",
+  "genre": "libre",
+  "origine": [
+   -1.9137,
+   7.4451,
+   0.5772
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.6,
+  "son": "tissu",
+  "note": "coussin de laine",
+  "montre": 0.0
+ },
+ "banquette_fond_matelas": {
+  "objet": "banquette_fond",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 21,
+  "son": "tissu",
+  "note": "matelas de laine ; lourd, ne bouge pas",
+  "montre": 0.0
+ },
+ "bougie_1": {
+  "objet": "bougies",
+  "genre": "libre",
+  "origine": [
+   -2.7797,
+   3.2718,
+   0.982
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.05,
+  "son": "mou",
+  "note": "collée dans sa cire ; flamme en (-2.775, 3.268, 1.035)",
+  "montre": 0.0
+ },
+ "bougie_2": {
+  "objet": "bougies",
+  "genre": "libre",
+  "origine": [
+   -2.6991,
+   3.2116,
+   0.9633
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.18,
+  "son": "métal léger",
+  "note": "bougeoir de laiton ; flamme au bout de la mèche",
+  "montre": 0.0
+ },
+ "buffet": {
+  "objet": "buffet",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 48,
+  "son": "bois creux",
+  "note": "trois placards avec étagère, trois tiroirs : tout est vide, de quoi cacher des objets",
+  "montre": 0.0
+ },
+ "buffet_porte_c": {
+  "objet": "buffet",
+  "genre": "ouvrant",
+  "origine": [
+   -2.966,
+   3.457,
+   0.3925
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": -100,
+  "unite": "degres",
+  "masse": 2.6,
+  "son": "bois",
+  "note": "porte à serrure",
+  "montre": 0
+ },
+ "buffet_porte_d": {
+  "objet": "buffet",
+  "genre": "ouvrant",
+  "origine": [
+   -3.904,
+   3.457,
+   0.3925
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 100,
+  "unite": "degres",
+  "masse": 2.6,
+  "son": "bois",
+  "note": "porte à serrure",
+  "montre": 0.55
+ },
+ "buffet_porte_g": {
+  "objet": "buffet",
+  "genre": "ouvrant",
+  "origine": [
+   -2.496,
+   3.457,
+   0.3925
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": -100,
+  "unite": "degres",
+  "masse": 2.6,
+  "son": "bois",
+  "note": "porte à serrure",
+  "montre": 0
+ },
+ "buffet_tiroir_c": {
+  "objet": "buffet",
+  "genre": "ouvrant",
+  "origine": [
+   -3.2,
+   3.468,
+   0.7977
+  ],
+  "axe": [
+   0,
+   1,
+   0
+  ],
+  "course": 0.3,
+  "unite": "metres",
+  "masse": 1.8,
+  "son": "bois",
+  "note": "tiroir",
+  "montre": 0.45
+ },
+ "buffet_tiroir_d": {
+  "objet": "buffet",
+  "genre": "ouvrant",
+  "origine": [
+   -3.685,
+   3.468,
+   0.7977
+  ],
+  "axe": [
+   0,
+   1,
+   0
+  ],
+  "course": 0.3,
+  "unite": "metres",
+  "masse": 1.8,
+  "son": "bois",
+  "note": "tiroir",
+  "montre": 0
+ },
+ "buffet_tiroir_g": {
+  "objet": "buffet",
+  "genre": "ouvrant",
+  "origine": [
+   -2.715,
+   3.468,
+   0.7977
+  ],
+  "axe": [
+   0,
+   1,
+   0
+  ],
+  "course": 0.3,
+  "unite": "metres",
+  "masse": 1.8,
+  "son": "bois",
+  "note": "tiroir",
+  "montre": 0
+ },
+ "cadre_buffet_1": {
+  "objet": "cadres_buffet",
+  "genre": "libre",
+  "origine": [
+   -3.6543,
+   3.3009,
+   1.0949
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.6,
+  "son": "bois",
+  "note": "portrait posé, avec son pied",
+  "montre": 0.0
+ },
+ "cadre_buffet_2": {
+  "objet": "cadres_buffet",
+  "genre": "libre",
+  "origine": [
+   -3.1486,
+   3.2209,
+   1.1295
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.6,
+  "son": "bois",
+  "note": "portrait posé, avec son pied",
+  "montre": 0.0
+ },
+ "cadre_mur": {
+  "objet": "cadre_mur",
+  "genre": "libre",
+  "origine": [
+   -3.2,
+   3.0283,
+   1.8946
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 3.2,
+  "son": "bois et verre",
+  "note": "accroché à un clou ; peut tomber",
+  "montre": 0.0
+ },
+ "carreau_descelle": {
+  "objet": "carreau_descelle",
+  "genre": "libre",
+  "origine": [
+   -4.3499,
+   3.6,
+   -0.0086
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 6.5,
+  "son": "pierre",
+  "note": "se soulève : cavité dessous, pour cacher un objet",
+  "montre": 0.0
+ },
+ "carreau_descelle_miettes": {
+  "objet": "carreau_descelle",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "gravier",
+  "note": "mortier émietté autour du carreau : indice visuel",
+  "montre": 0.0
+ },
+ "chaise_salon": {
+  "objet": "chaise_salon",
+  "genre": "libre",
+  "origine": [
+   -1.9088,
+   3.764,
+   0.4617
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 3.4,
+  "son": "bois",
+  "note": "chaise de paille",
+  "montre": 0.0
+ },
+ "fenetre_salon": {
+  "objet": "fenetre_salon",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "dormant et appui",
+  "montre": 0.0
+ },
+ "fil_ampoule_salon": {
+  "objet": "fil_ampoule_salon",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "porcelaine",
+  "note": "",
+  "montre": 0.0
+ },
+ "gravats_salon": {
+  "objet": "gravats_salon",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.5,
+  "son": "gravier",
+  "note": "crisse sous les pas ; posé à plat, sans gêner la marche",
+  "montre": 0.0
+ },
+ "horloge": {
+  "objet": "horloge",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 2.8,
+  "son": "bois creux",
+  "note": "arrêtée à 11 h 06",
+  "montre": 0.0
+ },
+ "horloge_aiguille_heures": {
+  "objet": "horloge",
+  "genre": "ouvrant",
+  "origine": [
+   -4.6,
+   3.0315,
+   1.95
+  ],
+  "axe": [
+   0,
+   -1,
+   0
+  ],
+  "course": 360,
+  "unite": "degres",
+  "masse": 0.01,
+  "son": "métal léger",
+  "note": "tourne dans le sens des aiguilles autour de l'axe",
+  "montre": 0.0
+ },
+ "horloge_aiguille_minutes": {
+  "objet": "horloge",
+  "genre": "ouvrant",
+  "origine": [
+   -4.6,
+   3.0315,
+   1.95
+  ],
+  "axe": [
+   0,
+   -1,
+   0
+  ],
+  "course": 360,
+  "unite": "degres",
+  "masse": 0.01,
+  "son": "métal léger",
+  "note": "un tour par heure",
+  "montre": 0.0
+ },
+ "horloge_verre": {
+  "objet": "horloge",
+  "genre": "ouvrant",
+  "origine": [
+   -4.451,
+   3.039,
+   1.95
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": -110,
+  "unite": "degres",
+  "masse": 0.4,
+  "son": "verre",
+  "note": "lunette de laiton vitrée, charnière à gauche",
+  "montre": 0.0
+ },
+ "interrupteur_du_salon": {
+  "objet": "interrupteur_du_salon",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "porcelaine",
+  "note": "",
+  "montre": 0.0
+ },
+ "interrupteur_du_salon_levier": {
+  "objet": "interrupteur_du_salon",
+  "genre": "ouvrant",
+  "origine": [
+   -1.174,
+   3.72,
+   1.2
+  ],
+  "axe": [
+   0,
+   1,
+   0
+  ],
+  "course": -50,
+  "unite": "degres",
+  "masse": 0.01,
+  "son": "porcelaine",
+  "note": "bascule ; l'ampoule est grillée",
+  "montre": 0.0
+ },
+ "meuble_tele": {
+  "objet": "meuble_tele",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 24,
+  "son": "bois creux",
+  "note": "interieur vide, une etagere : de quoi cacher un objet",
+  "montre": 0.0
+ },
+ "meuble_tele_porte_d": {
+  "objet": "meuble_tele",
+  "genre": "ouvrant",
+  "origine": [
+   -1.7715,
+   6.0333,
+   0.2923
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 105,
+  "unite": "degres",
+  "masse": 2.2,
+  "son": "bois",
+  "note": "porte a serrure, la derniere fermee",
+  "montre": 0.45
+ },
+ "meuble_tele_porte_g": {
+  "objet": "meuble_tele",
+  "genre": "ouvrant",
+  "origine": [
+   -1.7715,
+   7.0667,
+   0.2923
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": -105,
+  "unite": "degres",
+  "masse": 2.2,
+  "son": "bois",
+  "note": "s'ouvre apres celle de droite",
+  "montre": 0.12
+ },
+ "plateau": {
+  "objet": "plateau",
+  "genre": "libre",
+  "origine": [
+   -3.4,
+   5.6,
+   0.3388
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.9,
+  "son": "cuivre",
+  "note": "plateau de cuivre gravé",
+  "montre": 0.0
+ },
+ "prise_murale": {
+  "objet": "television_fil",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plastique",
+  "note": "prise vide, a 30 cm du sol",
+  "montre": 0.0
+ },
+ "rideau_salon_d": {
+  "objet": "rideau_salon_d",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.4,
+  "son": "tissu",
+  "note": "deux anneaux défaits, le coin pend",
+  "montre": 0.0
+ },
+ "rideau_salon_g": {
+  "objet": "rideau_salon_g",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.4,
+  "son": "tissu",
+  "note": "peut recevoir une simulation de tissu : tenu par le haut",
+  "montre": 0.0
+ },
+ "salon_mur_couloir": {
+  "objet": "salon_mur_couloir",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "passage vers le couloir ; l'encadrement est dans les objets du couloir",
+  "montre": 0.0
+ },
+ "salon_mur_entree": {
+  "objet": "salon_mur_entree",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "",
+  "montre": 0.0
+ },
+ "salon_mur_fenetre": {
+  "objet": "salon_mur_fenetre",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "ouverture de la fenêtre comprise",
+  "montre": 0.0
+ },
+ "salon_mur_fond": {
+  "objet": "salon_mur_fond",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "grande brèche dans le plâtre, briques visibles",
+  "montre": 0.0
+ },
+ "salon_plafond": {
+  "objet": "salon_plafond",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "trou au-dessus du passage, ferraille visible",
+  "montre": 0.0
+ },
+ "salon_sol": {
+  "objet": "salon_sol",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "carrelage",
+  "note": "cavité de 35 x 35 x 12 cm sous le carreau descellé, en (-4.35, 3.60)",
+  "montre": 0.0
+ },
+ "table_basse": {
+  "objet": "table_basse",
+  "genre": "libre",
+  "origine": [
+   -3.4,
+   5.6,
+   0.16
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 11,
+  "son": "bois plein",
+  "note": "posée sur le tapis ; incrustations d'os",
+  "montre": 0.0
+ },
+ "tapis": {
+  "objet": "tapis",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 6,
+  "son": "tissu",
+  "note": "tapis de laine ; un coin s'est enroulé",
+  "montre": 0.0
+ },
+ "television": {
+  "objet": "television",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 22,
+  "son": "bois creux et verre",
+  "note": "posee sur son meuble ; l'ecran garde la matiere `ecran`, UV de 0 a 1",
+  "montre": 0.0
+ },
+ "television_antenne": {
+  "objet": "television",
+  "genre": "libre",
+  "origine": [
+   -1.63,
+   6.52,
+   1.044
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "metal leger",
+  "note": "antenne interieure, posee sur le napperon",
+  "montre": 0.0
+ },
+ "television_bouton_canaux": {
+  "objet": "television",
+  "genre": "ouvrant",
+  "origine": [
+   -1.7322,
+   6.8055,
+   0.945
+  ],
+  "axe": [
+   -1,
+   0,
+   0
+  ],
+  "course": 330,
+  "unite": "degres",
+  "masse": 0.02,
+  "son": "plastique",
+  "note": "se tourne ; 12 crans de 30 degres",
+  "montre": 0.0
+ },
+ "television_bouton_lumiere": {
+  "objet": "television",
+  "genre": "ouvrant",
+  "origine": [
+   -1.7322,
+   6.8055,
+   0.843
+  ],
+  "axe": [
+   -1,
+   0,
+   0
+  ],
+  "course": 270,
+  "unite": "degres",
+  "masse": 0.02,
+  "son": "plastique",
+  "note": "se tourne",
+  "montre": 0.0
+ },
+ "television_bouton_volume": {
+  "objet": "television",
+  "genre": "ouvrant",
+  "origine": [
+   -1.7322,
+   6.8055,
+   0.88
+  ],
+  "axe": [
+   -1,
+   0,
+   0
+  ],
+  "course": 270,
+  "unite": "degres",
+  "masse": 0.02,
+  "son": "plastique",
+  "note": "se tourne",
+  "montre": 0.0
+ },
+ "television_fil": {
+  "objet": "television_fil",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.25,
+  "son": "plastique",
+  "note": "debranchee : la fiche est par terre, broches vers la porte",
+  "montre": 0.0
+ },
+ "television_marche": {
+  "objet": "television",
+  "genre": "ouvrant",
+  "origine": [
+   -1.7322,
+   6.8055,
+   0.802
+  ],
+  "axe": [
+   1,
+   0,
+   0
+  ],
+  "course": 0.004,
+  "unite": "metres",
+  "masse": 0.005,
+  "son": "plastique",
+  "note": "bouton marche-arret : s'enfonce de 4 mm",
+  "montre": 0.0
+ },
+ "television_napperon": {
+  "objet": "television",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.03,
+  "son": "tissu",
+  "note": "coton au crochet, pose sur la television",
+  "montre": 0.0
+ },
+ "theiere": {
+  "objet": "theiere",
+  "genre": "libre",
+  "origine": [
+   -3.3685,
+   5.6569,
+   0.3913
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.75,
+  "son": "metal creux",
+  "note": "vide ; le couvercle s'ouvre",
+  "montre": 0.0
+ },
+ "theiere_couvercle": {
+  "objet": "theiere",
+  "genre": "ouvrant",
+  "origine": [
+   -3.4154,
+   5.6817,
+   0.4526
+  ],
+  "axe": [
+   -0.5226871967315674,
+   -0.8525245189666748,
+   0.0
+  ],
+  "course": 95,
+  "unite": "degres",
+  "masse": 0.12,
+  "son": "metal leger",
+  "note": "charnière côté anse",
+  "montre": 0
+ },
+ "tringle": {
+  "objet": "tringle",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.6,
+  "son": "métal",
+  "note": "",
+  "montre": 0.0
+ },
+ "vase": {
+  "objet": "vase",
+  "genre": "libre",
+  "origine": [
+   -3.3499,
+   3.2896,
+   1.0511
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.1,
+  "son": "terre cuite",
+  "note": "creux ; peut se briser",
+  "montre": 0.0
+ },
+ "verre_1": {
+  "objet": "verres",
+  "genre": "libre",
+  "origine": [
+   -3.2296,
+   5.672,
+   0.3659
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.09,
+  "son": "verre",
+  "note": "vide",
+  "montre": 0.0
+ },
+ "verre_2": {
+  "objet": "verres",
+  "genre": "libre",
+  "origine": [
+   -3.4238,
+   5.7835,
+   0.3659
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.09,
+  "son": "verre",
+  "note": "reste de thé séché",
+  "montre": 0.0
+ },
+ "verre_3": {
+  "objet": "verres",
+  "genre": "libre",
+  "origine": [
+   -3.5831,
+   5.6261,
+   0.3659
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.09,
+  "son": "verre",
+  "note": "reste de thé séché",
+  "montre": 0.0
+ },
+ "verre_4": {
+  "objet": "verres",
+  "genre": "libre",
+  "origine": [
+   -3.5083,
+   5.4535,
+   0.3529
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.09,
+  "son": "verre",
+  "note": "renversé",
+  "montre": 0.0
+ },
+ "verre_5": {
+  "objet": "verres",
+  "genre": "libre",
+  "origine": [
+   -3.3133,
+   5.4366,
+   0.3659
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.09,
+  "son": "verre",
+  "note": "reste de thé séché",
+  "montre": 0.0
+ },
+ "volet_salon_d": {
+  "objet": "fenetre_salon",
+  "genre": "ouvrant",
+  "origine": [
+   -5.5,
+   5.8555,
+   1.5505
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": -95,
+  "unite": "degres",
+  "masse": 6,
+  "son": "bois",
+  "note": "s'ouvre vers dehors ; lames manquantes d'origine",
+  "montre": 0.0
+ },
+ "volet_salon_g": {
+  "objet": "fenetre_salon",
+  "genre": "ouvrant",
+  "origine": [
+   -5.5,
+   4.7445,
+   1.5505
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 95,
+  "unite": "degres",
+  "masse": 6,
+  "son": "bois",
+  "note": "s'ouvre vers dehors ; lames manquantes d'origine",
+  "montre": 0.0
+ }
+}
