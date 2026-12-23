@@ -1,6 +1,6 @@
 """Whole rooms, put back together from the delivered files and lit as in the story.
 
-usage: vue_piece.py <salon|axxam|sous_sol> <picture> --cam=x,y,z --cible=x,y,z [--angle=70] [--torche] [--expo=0] [--res=1280x720] [--spp=32] [--jour] [--sauf=a,b] [--avec=a,b] [--ouvert] [--pose=trappe:1,...] [--plus=lieu/objet,...]
+usage: vue_piece.py <salon|axxam|sous_sol|cuisine|cour> <picture> --cam=x,y,z --cible=x,y,z [--angle=70] [--torche] [--expo=0] [--res=1280x720] [--spp=32] [--jour] [--sauf=a,b] [--avec=a,b] [--ouvert] [--pose=trappe:1,...] [--plus=lieu/objet,...]
 --torche: the player's lamp, held a little below and to the right of the eye. --jour: flat light, to check shapes.
 """
 import importlib, sys
@@ -63,16 +63,30 @@ def cuisine(opt):
         x, y, z = J["lampe_petrole"]["origine"]; point("lampe", (x, y, z + .090), (1, .58, .24), 30, .010)
 
 
+def du_couloir(nom):
+    """A prop of the corridor, already in the frame of the house."""
+    a = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=os.path.join(MODELES, "couloir", nom + ".glb"))
+    for o in [x for x in bpy.data.objects if x not in a and x.type == "MESH"]:
+        for i, m in enumerate(o.data.materials):
+            k = m.name.lstrip("_").split(".")[0]; m.name = "_" + k; o.data.materials[i] = material(k)
+
+
+def cour(opt):
+    """Moon over the east wall, a dark blue sky; the lamp over the kitchen door when the power is back (--courant)."""
+    du_couloir("fenetre")
+    l = bpy.data.lights.new("lune", "SUN"); l.energy, l.color, l.angle = 1.5, (.58, .72, 1), math.radians(.6); o = bpy.data.objects.new("lune", l); o.rotation_euler = LUNE.to_track_quat("-Z", "Y").to_euler(); bpy.context.scene.collection.objects.link(o)
+    w = bpy.context.scene.world.node_tree; b = w.nodes["Background"]; g, m, x, c = (w.nodes.new("ShaderNode" + k) for k in ("TexGradient", "Mapping", "TexCoord", "ValToRGB")); w.links.new(x.outputs["Generated"], m.inputs[0]); m.inputs["Rotation"].default_value = (0, math.pi / 2, 0); w.links.new(m.outputs[0], g.inputs[0]); w.links.new(g.outputs[0], c.inputs[0]); w.links.new(c.outputs[0], b.inputs[0]); e = c.color_ramp.elements; e[0].color, e[1].color = (.16, .24, .42, 1), (.05, .09, .22, 1); e[1].position = .7; b.inputs[1].default_value = .16
+    if "courant" in opt:
+        point("applique", (1.95, 3.985, 2.42), (1, .72, .38), 34, .045)
+
+
 def main():
     noms = [a for a in sys.argv[1:] if not a.startswith("--")]; opt = {a[2:].split("=")[0]: a.split("=")[1] if "=" in a else True for a in sys.argv[1:] if a.startswith("--")}; v3 = lambda k: Vector(tuple(float(x) for x in opt[k].split(",")))
     l, img = noms; importlib.import_module("objets_" + l); preparer(); room("vue"); sauf = str(opt.get("sauf", "")).split(","); pose = dict(q.split(":") for q in str(opt.get("pose", "")).split(",") if q); [charger(l, [k], float(t)) for k, t in pose.items()]; charger(l, [k for k, v in carnet(l).items() if k not in sauf and k not in pose and (v["genre"] != "rechange" or k in str(opt.get("avec", "")).split(","))], "ouvert" in opt); sc = bpy.context.scene; cam, c = v3("cam"), v3("cible"); d = (c - cam).normalized(); s = d.cross(Vector((0, 0, 1))).normalized()
     w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; b = w.node_tree.nodes["Background"]; b.inputs[0].default_value = (.25, .36, .60, 1); b.inputs[1].default_value = .02 if "jour" not in opt else .15
     if l == "salon":
         neige(); q = make("noir", [(-1.10, 3.8, -.1), (-1.10, 5.1, -.1), (-1.10, 5.1, 2.3), (-1.10, 3.8, 2.3)], [(0, 1, 2, 3)], "noir")
-        oc_ = os.path.join(MODELES, "couloir/encadrement_salon.glb"); a = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=oc_)
-        for o in [x for x in bpy.data.objects if x not in a and x.type == "MESH"]:
-            for i, m in enumerate(o.data.materials):
-                k = m.name.lstrip("_").split(".")[0]; m.name = "_" + k; o.data.materials[i] = material(k)
+        du_couloir("encadrement_salon")
     for q in [q for q in str(opt.get("plus", "")).split(",") if q]:                 # props of a neighbouring place
         l2, ob = q.split("/"); importlib.import_module("objets_" + l2); charger(l2, [k for k, v in carnet(l2).items() if v["objet"] == ob], True)
         if l2 == "sous_sol":
@@ -82,6 +96,8 @@ def main():
         flammes(l)
     if l == "cuisine":
         cuisine(opt)
+    if l == "cour":
+        cour(opt)
     if "jour" in opt:
         point("jour", cam + Vector((0, 0, .5)), (1, .95, .88), 160, .5); point("jour2", (cam + c) / 2 + Vector((0, 0, .6)), (1, .95, .88), 60, .5)
     if "torche" in opt:

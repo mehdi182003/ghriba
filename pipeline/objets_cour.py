@@ -126,7 +126,7 @@ def cour_mur_sud():
 @objet((CX0 - .05, CY1 - .18, CZ - .06), (XA + .06, CY1 + .32, 2.50), (4.6, 7.2, 1.35), (2.5, CY1, 1.05), (4.3, 9.0, 2.7), angle=56, fond=("cour_sol",))
 def cour_mur_axxam():
     """The front of the old house: rubble bedded in earth, bulging, leaning back; two flat stones left as steps for the roof."""
-    L = XA + .02 - CX0 + .02; o = mur_nu("mur", M_A, [(0, -.04), (L, -.04), (L, 2.47), (0, 2.47)], .30, 15000, "moellons_cour", .050, 8, .030); r = random.Random(4)
+    L = XA + .02 - CX0 + .02; o = mur_nu("mur", M_A, [(0, -.04), (L, -.04), (L, 2.605), (0, 2.605)], .30, 15000, "moellons_cour", .050, 8, .030); r = random.Random(4)
     for x, z in ((2.55, .62), (2.95, 1.10), (2.62, 1.58)):
         a, b = .11, .055; o.append(solide(lambda X, Y, Z, x=x, z=z: rbox(X, Y, Z, (x, CY1 - .01, z), (a + .02 * np.sin(Y * 30), .13, b * .55), .016) + .012 * bruit(X + x, Y, Z, 9) + .003 * bruit(X, Y, Z, 40), (x - .2, CY1 - .20, z - .1), (x + .2, CY1 + .16, z + .1), .010, "pierre_meule", 420, "marche"))
     return [Piece("cour_mur_axxam", o, son="pierre", note="face extérieure du mur d'entrée de l'axxam ; trois pierres saillantes servent d'échelons")]
