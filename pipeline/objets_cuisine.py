@@ -577,7 +577,7 @@ def buffet_formica():
 
 
 # ------------------------------------------------------------------ table, chairs, stool
-TAB = (3.02, 1.60)                                             # centre of the table; long side along y
+TAB = (2.955, 1.60)                                            # centre of the table; long side along y
 TW, TL, TH = .680, 1.080, .755
 
 
@@ -634,7 +634,7 @@ def chaise_formica():
 @objet((2.05, 1.15, 0), (4.05, 2.35, .90), (1.70, .60, 1.15), (2.55, 1.62, .45), (2.0, 2.6, 1.9), expo=.5, fond=("table_cuisine", "table_cuisine_tiroir", "nappe_ciree"))
 def chaises_cuisine():
     """Two chairs: one pushed back as if somebody had just got up, the other under the table."""
-    return [Piece("chaise_cuisine_1", poser(chaise_formica(), M=Tr(2.370, 1.480, 0) @ Rz(PI / 2 + .42)), "libre", masse=4.2, son="métal", note="reculée, tournée vers la porte"), Piece("chaise_cuisine_2", poser(chaise_formica(), M=Tr(3.520, 1.760, 0) @ Rz(-PI / 2 - .08)), "libre", masse=4.2, son="métal")]
+    return [Piece("chaise_cuisine_1", poser(chaise_formica(), M=Tr(2.370, 1.480, 0) @ Rz(PI / 2 + .42)), "libre", masse=4.2, son="métal", note="reculée, tournée vers la porte"), Piece("chaise_cuisine_2", poser(chaise_formica(), M=Tr(3.435, 1.760, 0) @ Rz(-PI / 2 - .08)), "libre", masse=4.2, son="métal")]
 
 
 # ------------------------------------------------------------------ electricity

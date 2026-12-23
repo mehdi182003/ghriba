@@ -293,10 +293,10 @@ def couteau(l=.205, lame=.110, m="acier_bleui", manche="teck", h=.0190):
     return poser(q, (0, 0, .0092))
 
 
-@objet((2.62, 1.00, .73), (3.42, 2.20, .92), (2.35, .78, 1.38), (2.98, 1.62, .78), (2.3, 2.5, 1.9), expo=.4, fond=G_TAB)
+@objet((2.55, 1.00, .73), (3.42, 2.20, .92), (2.35, .78, 1.38), (2.98, 1.62, .78), (2.3, 2.5, 1.9), expo=.4, fond=G_TAB)
 def pain_table():
     """Flat semolina loaf, a quarter torn off, on its board with the knife; crumbs. Three days old."""
-    M = Tr(3.070, 1.880, ZN) @ Rz(.35); L, l, e = .335, .225, .018; b = solide(lambda x, y, z: scut(rbox(x, y, z, (0, 0, e / 2), (L / 2, l / 2, e / 2), .008), cyl(x, y, z, (-L / 2 + .026, 0, 0), .0085, .05, .003), .002) + .0010 * np.maximum(0, bruit(x * 6, y, z, 40)) * (z > e - .004), (-L / 2, -l / 2, 0), (L / 2, l / 2, e), .0035, "bois_blanc", 1500, "planche")
+    M = Tr(TAB[0] + .050, 1.880, ZN) @ Rz(.35); L, l, e = .335, .225, .018; b = solide(lambda x, y, z: scut(rbox(x, y, z, (0, 0, e / 2), (L / 2, l / 2, e / 2), .008), cyl(x, y, z, (-L / 2 + .026, 0, 0), .0085, .05, .003), .002) + .0010 * np.maximum(0, bruit(x * 6, y, z, 40)) * (z > e - .004), (-L / 2, -l / 2, 0), (L / 2, l / 2, e), .0035, "bois_blanc", 1500, "planche")
     P = [Piece("planche_pain", poser([b], M=M), "libre", masse=.9, son="bois")]
     def miche(x, y, z, dehors):
         r = np.hypot(x, y); a = np.arctan2(y, x); d = ellips(x, y, z, (0, 0, .0115), (.106, .103, .0165)); d = np.maximum(d, -z + .0006) + .0014 * bruit(x, y, z, 45) + .0030 * bruit(x, y, z, 16); w = .0050 * bruit(x, y, z, 60, 1) + .0130 * bruit(x, y, z, 24, 2) + .4 * (z - .015); s = np.maximum(x * math.sin(.35) + y * math.cos(.35) + w, x * math.cos(.20) - y * math.sin(.20) + w * .8); q = np.minimum(-(x * .20 - y) - 0 * r, 0) * 0 + np.minimum(x + .004 + w, y + .010 + w); return np.maximum(d, q if dehors else -q)
@@ -309,10 +309,10 @@ def pain_table():
     k = couteau(.262, .150, h=.024); poser(k, M=M @ Tr(-.150, -.085, e) @ Rz(-.12)); P.append(Piece("couteau_pain", k, "libre", masse=.14, son="métal", note="couteau à pain, objet utile", contact=("planche_pain",))); return P
 
 
-@objet((2.64, 1.04, .73), (3.40, 1.70, 1.06), (2.28, .72, 1.42), (2.94, 1.38, .82), (2.2, 2.3, 1.9), expo=.4, fond=G_TAB)
+@objet((2.57, 1.04, .73), (3.40, 1.70, 1.06), (2.28, .72, 1.42), (2.94, 1.38, .82), (2.2, 2.3, 1.9), expo=.4, fond=G_TAB)
 def couvert_table():
     """One place laid, facing the pushed-back chair: plate, spoon, fork, tumbler, carafe with a little water left."""
-    P = []; M = Tr(2.830, 1.420, ZN) @ Rz(-PI / 2); A = lambda n, o, x, y, z, rz, masse, son, note="", **k: P.append(Piece(n, poser(o, M=M @ Tr(x, y, z) @ Rz(rz)), "libre", masse=masse, son=son, note=note, **k))
+    P = []; M = Tr(TAB[0] - .190, 1.420, ZN) @ Rz(-PI / 2); A = lambda n, o, x, y, z, rz, masse, son, note="", **k: P.append(Piece(n, poser(o, M=M @ Tr(x, y, z) @ Rz(rz)), "libre", masse=masse, son=son, note=note, **k))
     A("assiette_table", assiette(.118), 0, 0, 0, .4, .45, "porcelaine", "couvert mis pour une seule personne"); A("cuillere_table", cuillere(), .150, -.085, 0, PI / 2 + .07, .04, "métal"); A("fourchette_table", fourchette(), -.152, -.092, 0, PI / 2 - .05, .04, "métal"); A("gobelet_table", gobelet(), .105, .165, 0, .2, .16, "verre")
     c = [tour(arrondi([(0, .006), (.040, .006), (.045, 0), (.049, .003), (.056, .060), (.054, .110), (.036, .160), (.030, .186), (.036, .214), (.0350, .2155), (.0335, .214), (.0275, .186), (.0335, .159), (.0510, .110), (.0530, .060), (.0450, .012), (0, .010)], [0, .002, .001, .003, .03, .03, .02, .02, .0006, .0006, .0006, .02, .02, .03, .03, .006, 0], 3), "verre_the", 44), tour([(0, .0540), (.0526, .0540)], "verre_vitre", 36)]
     A("carafe", c, -.075, .235, 0, 0, .7, "verre", "un fond d'eau, la dernière avant la coupure"); return P

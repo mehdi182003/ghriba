@@ -328,7 +328,7 @@ def linge():
     pr = fil(.47); pied = Vector((pr.x + .22, pr.y + .42, float(sol(pr.x + .22, pr.y + .42)) - .03)); h = pr - pied; g = [rondin(pied, pr - h.normalized() * .06, .021, .015, 5, "bois_gris", 12, 7, .9, 3)] + [tube(spline([pr - h.normalized() * .085, pr - h.normalized() * .02 + Vector((sx * .022, 0, 0)), pr + Vector((sx * .034, 0, .045))], 3), [.012, .011, .010, .009, .008, .007, .006], "bois_gris", 6) for sx in (-1, 1)]
     P = [Piece("fil_linge", w, son="métal", note="fil de fer tendu entre deux murs"), Piece("perche_linge", g, "libre", masse=1.4, son="bois", note="perche fourchue qui soutient le fil")]
     p1, p2, p3 = (.305, .375, .445), (.655, .735, .815), (.527, .598); q = []
-    P.append(Piece("drap_linge_1", [etendu(.290, .458, 1.62, .13, 3, "drap_lave", 6200, p1)], "libre", masse=.9, son="tissu", note="à simuler (tissu, vent faible) ; tenu par trois pinces")); P.append(Piece("drap_linge_2", [etendu(.640, .830, 1.48, .30, 8, "drap_lave", 6200, p2)], "libre", masse=.9, son="tissu", note="à simuler (tissu, vent faible)"))
+    P.append(Piece("drap_linge_1", [etendu(.290, .458, 1.62, .13, 3, "drap_lave", 4300, p1)], "libre", masse=.9, son="tissu", note="à simuler (tissu, vent faible) ; tenu par trois pinces")); P.append(Piece("drap_linge_2", [etendu(.640, .830, 1.48, .30, 8, "drap_lave", 4300, p2)], "libre", masse=.9, son="tissu", note="à simuler (tissu, vent faible)"))
     for s in p1 + p2 + p3 + (.12, .165, .905):
         q += pince(s)
     P.append(Piece("pinces_linge", q, son="bois", note="pinces en bois"))
@@ -622,7 +622,7 @@ def outils_cour():
     a = (1.56, 5.35, float(sol(1.56, 5.35)) + .060); P.append(Piece("peigne_olives", poser(o + t_, M=appuye(a, (CX0 + .018, 5.38, 1.25), 2.8)), "libre", masse=.7, son="bois", note="peigne pour la cueillette des olives")); return P
 
 
-@objet((3.02, 9.22, -.30), (4.02, 11.02, .62), (5.0, 8.15, 1.15), (3.55, 10.15, .12), (4.6, 10.2, 2.0), angle=38, expo=.5, fond=("cour_sol", "cour_mur_axxam", "cour_mur_nord"))
+@objet((2.40, 10.26, -.30), (4.30, 11.05, .62), (2.55, 9.05, 1.05), (3.35, 10.62, .12), (3.6, 8.9, 2.0), angle=42, expo=.5, fond=("cour_sol", "cour_mur_axxam", "cour_mur_nord"))
 def brouette():
     """Mason's barrow: pressed tray lined with old cement, tube frame, solid tyre gone flat on one side."""
     m, f = "tole_verte", "fer_rouille"; o = []; zt = .30
@@ -636,7 +636,7 @@ def brouette():
         o += [tube(spline([(s * .215, -.22, .276), (s * .240, -.26, .12), (s * .245, -.27, .012), (s * .238, -.21, .004), (s * .215, -.06, .03), (s * .190, -.02, .272)], 4), .0115, m, 9)]; o.append(box((.030, .050, .005), (s * .058, .655, .190), m, bev=.001))
     o.append(tube([(-.242, -.262, .10), (.242, -.262, .10)], .0085, m, 8)); o.append(tube([(-.078, .655, .190), (.078, .655, .190)], .0085, f, 8))
     roue = [tour(arrondi([(.120, -.026), (.165, -.034), (.186, -.022), (.190, 0), (.186, .022), (.165, .034), (.120, .026)], .012, 3), "caoutchouc", 30, (0, .655, .190), (0, PI / 2, 0)), tour(arrondi([(.018, -.026), (.030, -.022), (.060, -.008), (.105, -.012), (.124, -.027), (.128, -.027), (.128, .027), (.124, .027), (.105, .012), (.060, .008), (.030, .022), (.018, .026)], .004, 2), m, 24, (0, .655, .190), (0, PI / 2, 0))]
-    K = Tr(3.52, 10.18, CZ + .010) @ Rz(.16); g = K @ Vector((0, .655, .190)); return [Piece("brouette", poser(o, M=K), "libre", masse=16, son="métal", note="croûte de ciment au fond", contact=("brouette_roue",)), Piece("brouette_roue", poser(roue, M=K), "ouvrant", tuple(g), tuple(K.to_3x3() @ Vector((1, 0, 0))), 360, masse=2, son="caoutchouc", note="tourne sans fin ; solidaire de la brouette", contact=("brouette",))]
+    K = Tr(3.36, 10.64, float(sol(3.2, 10.6)) - .002) @ Rz(-PI / 2 + .07); g = K @ Vector((0, .655, .190)); return [Piece("brouette", poser(o, M=K), "libre", masse=16, son="métal", note="croûte de ciment au fond", contact=("brouette_roue",)), Piece("brouette_roue", poser(roue, M=K), "ouvrant", tuple(g), tuple(K.to_3x3() @ Vector((1, 0, 0))), 360, masse=2, son="caoutchouc", note="tourne sans fin ; solidaire de la brouette", contact=("brouette",))]
 
 
 # ------------------------------------------------------------------ baskets, cans
