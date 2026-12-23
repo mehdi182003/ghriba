@@ -81,7 +81,8 @@ Demande de Mehdi, le 23 décembre 2026 : les meilleures textures, décors et mon
 3. Petits objets de `dynamic()` : `cle`, `bracelets`, `lettre`, `sel`. Le joueur les tient en main : c'est là que le détail compte le plus.
 4. Matières : de vraies textures pour celles qui sont encore unies (`UNIS` dans `game/scripts/matieres.gd`) et pour les grandes surfaces des deux pièces (sols, murs, plafonds, toit), avec usures, saletés et ombres de contact.
 5. Teryel : la rendre plus détaillée et plus effrayante (corps, peau, mains, cheveux, robe). **Les traits de son visage sont validés : ne pas les changer** ; affiner sa peau est permis. Garder le squelette et les noms des animations. Montrer à Mehdi des images avant et après.
-6. Autres lieux du jeu : proposer un plan dans `docs/LIEUX.md` (lieux, énigmes, objets à trouver, d'après `docs/CONCEPT.md`) et attendre l'accord de Mehdi avant de modéliser.
+6. Sous-sol, demandé par Mehdi le 23 décembre 2026 : une caverne façon catacombe sous l'axxam. On y descend par une trappe cachée sous la paille de l'étable (la prévoir dès le sol de l'étable) : escalier taillé dans la roche, silos à grain, galeries basses, niches et ossements, garde-manger de Teryel au fond. Plan dans `docs/LIEUX.md`, script `pipeline/objets_sous_sol.py`, fichiers dans `game/assets/models/sous_sol/`, mêmes règles que les autres pièces. Ce lieu-là est accordé, pas besoin d'attendre.
+7. Autres lieux du jeu : proposer un plan dans `docs/LIEUX.md` (lieux, énigmes, objets à trouver, d'après `docs/CONCEPT.md`) et attendre l'accord de Mehdi avant de modéliser.
 
 **À ne pas toucher** : `unreal/`, les 23 objets du couloir (sauf retouche demandée) et les fichiers existants de la maquette (`pipeline/level.py`, `game/assets/models/*.glb`, textures existantes).
 
