@@ -294,7 +294,7 @@ Notes :
 
 ## Axxam
 
-`game/assets/models/axxam/` : 73 fichiers, 397 732 triangles (sans les pièces de rechange : 14411). Limites et origines en mètres, axes de Blender, repère de la maison : x de -4,3 à 3,2, y de 11,6 à 18,5, sol à z = -0,16.
+`game/assets/models/axxam/` : 73 fichiers, 397 732 triangles (sans les pièces de rechange : 16265). Limites et origines en mètres, axes de Blender, repère de la maison : x de -4,3 à 3,2, y de 11,6 à 18,5, sol à z = -0,16.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
@@ -358,7 +358,7 @@ Notes :
 | `meule_dormante` | fixe | 0 0 0 | 2.19 13.32 -0.19 | 2.73 13.86 0.00 | 2356 | — | 28 kg | pierre | fer_rouille, pierre_meule |
 | `meule_farine` | fixe | 0 0 0 | 2.12 13.27 -0.17 | 2.78 13.93 -0.15 | 1016 | — | — | terre | farine |
 | `meule_tournante` | ouvrant | 2.450 13.600 -0.074 | 2.22 13.38 -0.08 | 2.68 13.82 0.16 | 3924 | tourne autour de +z, de 0 à 360° | 22 kg | pierre | cedre, fer_rouille, pierre_meule |
-| `paille_ecartee` | rechange | 0 0 0 | -4.28 16.20 -0.70 | -2.48 18.48 -0.29 | 14411 | — | 12 kg | paille | paille, paille_brins, paille_litiere |
+| `paille_ecartee` | rechange | 0 0 0 | -4.28 16.20 -0.70 | -2.48 18.48 -0.29 | 16265 | — | 12 kg | paille | paille, paille_brins, paille_litiere |
 | `paille_etable` | fixe | 0 0 0 | -4.28 16.31 -0.70 | -2.57 18.47 -0.23 | 14939 | — | 12 kg | paille | paille, paille_brins, paille_litiere |
 | `peigne_tisser` | libre | 0.753 16.877 -0.153 | 0.64 16.80 -0.16 | 0.87 16.95 -0.15 | 396 | — | 0,45 kg | métal | fer_rouille |
 | `pelote_1` | libre | 0.573 16.897 -0.132 | 0.41 16.85 -0.18 | 0.73 16.95 -0.09 | 1664 | — | 0,12 kg | tissu | laine_rouge |
@@ -457,7 +457,7 @@ Notes :
 
 ## Sous-sol
 
-`game/assets/models/sous_sol/` : 104 fichiers, 669 503 triangles, soit escalier, silos et galerie 244 942 ; ossuaire 141 751 ; descente et garde-manger 282 810. Limites et origines en mètres, axes de Blender, repère de la maison, sous l'étable de l'axxam.
+`game/assets/models/sous_sol/` : 104 fichiers, 669 538 triangles, soit escalier, silos et galerie 244 977 ; ossuaire 141 751 ; descente et garde-manger 282 810. Limites et origines en mètres, axes de Blender, repère de la maison, sous l'étable de l'axxam.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
@@ -505,8 +505,8 @@ Notes :
 | `descente_parois` | fixe | 0 0 0 | -3.04 29.87 -9.87 | 1.32 34.11 -5.00 | 13084 | — | — | pierre | roche_taillee |
 | `descente_plafond` | fixe | 0 0 0 | -2.86 29.77 -8.43 | 1.41 33.91 -4.91 | 3343 | — | — | pierre | roche_taillee |
 | `descente_sol` | fixe | 0 0 0 | -3.04 28.62 -10.18 | 2.29 34.07 -6.53 | 6167 | — | — | terre | roche_taillee |
-| `escalier_parois` | fixe | 0 0 0 | -3.94 16.49 -4.25 | -2.23 22.30 -0.60 | 12017 | — | — | pierre | roche_taillee |
-| `escalier_plafond` | fixe | 0 0 0 | -3.79 18.36 -2.75 | -2.36 22.50 -0.95 | 2090 | — | — | pierre | roche_taillee |
+| `escalier_parois` | fixe | 0 0 0 | -3.94 16.49 -4.25 | -2.23 22.30 -0.75 | 11907 | — | — | pierre | roche_taillee |
+| `escalier_plafond` | fixe | 0 0 0 | -3.80 17.70 -2.75 | -2.36 22.50 -0.75 | 2235 | — | — | pierre | roche_taillee |
 | `escalier_sol` | fixe | 0 0 0 | -3.92 16.49 -4.33 | -2.31 21.78 -0.78 | 4387 | — | — | terre | roche_taillee |
 | `etai_1` | fixe | 0 0 0 | 1.39 24.46 -4.55 | 1.97 25.60 -3.30 | 540 | — | — | bois | bois_fume |
 | `etai_2` | fixe | 0 0 0 | 3.34 26.05 -4.96 | 4.28 27.10 -3.82 | 616 | — | — | bois | bois_fume |

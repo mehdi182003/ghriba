@@ -162,7 +162,7 @@ def charger(l, pieces, montre=False):
         p = Piece(n, [], f["genre"], tuple(f["origine"]), f["axe"], f["course"], f["unite"] == "degres")
         for o in [x for x in bpy.data.objects if x not in a and x.type == "MESH"]:
             bpy.ops.object.select_all(action="DESELECT"); bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-            o.data.transform((p.pose(f["montre"]) if montre else Matrix.Identity(4)) @ Tr(f["origine"]) @ (mathutils.Euler([math.radians(a) for a in f["rotation"]]).to_matrix().to_4x4() if f.get("rotation") else Matrix.Identity(4)))
+            o.data.transform((p.pose(f["montre"] if montre is True else montre) if montre else Matrix.Identity(4)) @ Tr(f["origine"]) @ (mathutils.Euler([math.radians(a) for a in f["rotation"]]).to_matrix().to_4x4() if f.get("rotation") else Matrix.Identity(4)))
             for i, m in enumerate(o.data.materials):
                 if m and not m.name.startswith("_"):
                     k = m.name.split(".")[0]; m.name = "_" + k

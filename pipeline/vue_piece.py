@@ -1,6 +1,6 @@
 """Whole rooms, put back together from the delivered files and lit as in the story.
 
-usage: vue_piece.py <salon|axxam|sous_sol> <picture> --cam=x,y,z --cible=x,y,z [--angle=70] [--torche] [--expo=0] [--res=1280x720] [--spp=32] [--jour] [--sauf=a,b] [--avec=a,b] [--ouvert] [--plus=lieu/objet,...]
+usage: vue_piece.py <salon|axxam|sous_sol> <picture> --cam=x,y,z --cible=x,y,z [--angle=70] [--torche] [--expo=0] [--res=1280x720] [--spp=32] [--jour] [--sauf=a,b] [--avec=a,b] [--ouvert] [--pose=trappe:1,...] [--plus=lieu/objet,...]
 --torche: the player's lamp, held a little below and to the right of the eye. --jour: flat light, to check shapes.
 """
 import importlib, sys
@@ -51,7 +51,7 @@ def flammes(l, seul=None):
 
 def main():
     noms = [a for a in sys.argv[1:] if not a.startswith("--")]; opt = {a[2:].split("=")[0]: a.split("=")[1] if "=" in a else True for a in sys.argv[1:] if a.startswith("--")}; v3 = lambda k: Vector(tuple(float(x) for x in opt[k].split(",")))
-    l, img = noms; importlib.import_module("objets_" + l); preparer(); room("vue"); sauf = str(opt.get("sauf", "")).split(","); charger(l, [k for k, v in carnet(l).items() if k not in sauf and (v["genre"] != "rechange" or k in str(opt.get("avec", "")).split(","))], "ouvert" in opt); sc = bpy.context.scene; cam, c = v3("cam"), v3("cible"); d = (c - cam).normalized(); s = d.cross(Vector((0, 0, 1))).normalized()
+    l, img = noms; importlib.import_module("objets_" + l); preparer(); room("vue"); sauf = str(opt.get("sauf", "")).split(","); pose = dict(q.split(":") for q in str(opt.get("pose", "")).split(",") if q); [charger(l, [k], float(t)) for k, t in pose.items()]; charger(l, [k for k, v in carnet(l).items() if k not in sauf and k not in pose and (v["genre"] != "rechange" or k in str(opt.get("avec", "")).split(","))], "ouvert" in opt); sc = bpy.context.scene; cam, c = v3("cam"), v3("cible"); d = (c - cam).normalized(); s = d.cross(Vector((0, 0, 1))).normalized()
     w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; b = w.node_tree.nodes["Background"]; b.inputs[0].default_value = (.25, .36, .60, 1); b.inputs[1].default_value = .02 if "jour" not in opt else .15
     if l == "salon":
         neige(); q = make("noir", [(-1.10, 3.8, -.1), (-1.10, 5.1, -.1), (-1.10, 5.1, 2.3), (-1.10, 3.8, 2.3)], [(0, 1, 2, 3)], "noir")

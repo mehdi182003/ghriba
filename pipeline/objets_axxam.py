@@ -745,13 +745,15 @@ def sacs_laine():
 
 
 # ------------------------------------------------------------------ straw over the trapdoor of the basement
-def brindilles(n, tirer, haut, graine, lon=(.10, .30), leve=.10):
+def brindilles(n, tirer, haut, graine, lon=(.10, .30), leve=.10, trou=0):
     """Loose straw: bent three-sided strips, 6 to 12 triangles each."""
     r = random.Random(graine); V, F_, uv = [], [], []
     for _ in range(n):
         x, y = tirer(r); a = r.random() * 2 * PI; l = r.uniform(*lon); e = r.uniform(.0014, .0024); m = 2 if l > .17 else 1; d = Vector((math.cos(a), math.sin(a), 0)); w = Vector((-d.y, d.x, 0)); b = r.gauss(0, .06) * l; P = []
         for i in range(m + 1):
             t = i / m - .5; p = Vector((x, y, 0)) + d * l * t + w * b * (1 - 4 * t * t); p.x, p.y = min(XB - .02, max(AX0 + .02, p.x)), min(AY1 - .02, p.y); P.append(Vector((p.x, p.y, haut(p.x, p.y) + e + r.random() * .004)))
+        if trou and any(max(abs(p.x - TX), abs(p.y - TY)) < trou for p in [A_.lerp(B_, t / 6) for A_, B_ in zip(P, P[1:]) for t in range(7)]):
+            continue                                                            # would hang in the air once the trapdoor is open
         if r.random() < leve:
             P[-1].z += l * r.uniform(.15, .5)
         k = len(V); u0, v0 = r.random(), r.random()
@@ -764,7 +766,7 @@ def brindilles(n, tirer, haut, graine, lon=(.10, .30), leve=.10):
     o = maille("brins", [tuple(v) for v in V], F_, ["paille"], [0] * len(F_), uv); return o
 
 
-def tas_paille(nom, haut, n, graine, box_, note, genre="fixe"):
+def tas_paille(nom, haut, n, graine, box_, note, genre="fixe", trou=0):
     x0, x1, y0, y1 = box_; f = lambda x, y: SZ + haut(x, y) - .040 * math.exp(-haut(x, y) / .022); X, Y = np.linspace(x0, x1, int((x1 - x0) / .036) + 1), np.linspace(y0, y1, int((y1 - y0) / .036) + 1)
     def tirer(r):
         while True:
@@ -777,7 +779,7 @@ def tas_paille(nom, haut, n, graine, box_, note, genre="fixe"):
         for l in v.data.uv_layers.active.data:
             u, w = l.uv; l.uv = (u * c - w * s_ + k * .37, u * s_ + w * c)
         voiles.append(v)
-    return Piece(nom, [g, *voiles, brindilles(n, tirer, lambda x, y: SZ + max(.014, haut(x, y)), graine)], genre, masse=12, son="paille", note=note)
+    return Piece(nom, [g, *voiles, brindilles(n, tirer, lambda x, y: SZ + max(.014, haut(x, y)), graine, trou=trou)], genre, masse=12, son="paille", note=note)
 
 
 def bosse_paille(x, y):
@@ -796,7 +798,7 @@ def bosse_ecartee(x, y):
 
 @objet((-4.40, 16.10, SZ - .06), (-2.36, 18.52, SZ + .46), (-3.05, 15.0, .55), (-3.45, 17.25, -.55), (-3.9, 15.2, 1.2), angle=46, expo=.5, fond=("trappe", "trappe_cadre"))
 def paille_ecartee():
-    return [tas_paille("paille_ecartee", bosse_ecartee, 1000, 4, (-4.28, -2.50, 16.30, 18.44), "la même paille, écartée : cachée au début, prend la place de paille_etable quand le joueur dégage la trappe", "rechange")]
+    return [tas_paille("paille_ecartee", bosse_ecartee, 1240, 4, (-4.28, -2.50, 16.30, 18.44), "la même paille, écartée : cachée au début, prend la place de paille_etable quand le joueur dégage la trappe", "rechange", TT + .004)]
 
 
 # ------------------------------------------------------------------ trapdoor

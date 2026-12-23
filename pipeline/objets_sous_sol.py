@@ -34,7 +34,12 @@ def grotte():
 
 def decouper(cible=300000):
     d = np.load(caverne.CACHE); caverne._L = [tuple(q) for q in d["lampes"]]; from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components; V0, T0 = d["v"], d["t"]; _, lab = connected_components(coo_matrix((np.ones(len(T0) * 2), (np.r_[T0[:, 0], T0[:, 1]], np.r_[T0[:, 1], T0[:, 2]])), (len(V0), len(V0))), directed=False); T0 = T0[lab[T0[:, 0]] == np.bincount(lab[T0[:, 0]]).argmax()]
-    me = bpy.data.meshes.new("g"); me.from_pydata(V0.astype(float).tolist(), [], T0.tolist()); o = bpy.data.objects.new("g", me); bpy.context.scene.collection.objects.link(o); m = o.modifiers.new("d", "DECIMATE"); m.ratio = cible / len(d["t"]); apply(o); me = o.data; me.validate(); me.calc_loop_triangles()
+    me = bpy.data.meshes.new("g"); me.from_pydata(V0.astype(float).tolist(), [], T0.tolist()); o = bpy.data.objects.new("g", me); bpy.context.scene.collection.objects.link(o); m = o.modifiers.new("d", "DECIMATE"); m.ratio = cible / len(d["t"]); apply(o); me = o.data
+    import bmesh; bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, caverne.SZ - .088), plane_no=(0, 0, 1), clear_outer=True); w = [q for q in bmesh.ops.extrude_edge_only(bm, edges=[q for q in bm.edges if q.is_boundary])["geom"] if isinstance(q, bmesh.types.BMVert)]      # the shaft opens under the frame of the trapdoor, on a ledge that carries it
+    for q in w:
+        x, y = q.co.x - caverne.TX, q.co.y - caverne.TY; k = (caverne.TT + .065) / max(abs(x), abs(y)); q.co = (caverne.TX + x * k, caverne.TY + y * k, q.co.z + .002)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3]); bm.to_mesh(me); bm.free()
+    me.validate(); me.calc_loop_triangles()
     v = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", v); v = v.reshape(-1, 3); t = np.empty(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get("vertices", t); t = t.reshape(-1, 3); e = .012; n = np.stack([vide(*(v + a).T)[0] - vide(*(v - a).T)[0] for a in np.eye(3) * e], 1); n = -n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-9)
     c = v[t].mean(1); fn = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]); s = np.sign((fn * n[t].mean(1)).sum(1)); print("sens", (s > 0).mean()); t = t if (s > 0).mean() > .5 else t[:, ::-1]; fn = fn * (1 if (s > 0).mean() > .5 else -1); fn /= np.linalg.norm(fn, axis=1, keepdims=True) + 1e-12; zone = vide(*c.T)[1]; nz = fn[:, 2]; ng = n[t].mean(1)[:, 2]
     genre = np.where(ng > .55, 0, np.where(ng < -.50, 2, 1)); esc = np.isin(zone, (0, 4)); genre[esc & (nz > -.2)] = np.where(sol_marche(c[esc & (nz > -.2)], zone[esc & (nz > -.2)]), 0, genre[esc & (nz > -.2)])
