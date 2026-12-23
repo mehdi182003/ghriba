@@ -724,10 +724,9 @@ def interrupteur_cuisine():
 
 
 # ------------------------------------------------------------------ gas
-@objet((2.60, 2.50, 0), (4.60, 3.59, .78), (2.75, 2.15, .85), (2.90, 3.32, .33), (2.3, 2.2, 1.3), angle=34, expo=.7, fond=("paillasse",))
-def bouteille_gaz():
-    """Thirteen-kilo butane bottle, its regulator, the orange hose that runs behind the sink to the cooker. Empty: it has to be changed."""
-    x, y = 2.845, 3.330; m = "tole_gaz"; o = [tour(arrondi([(0, .030), (.060, .030), (.120, .040), (.1500, .085), (.1500, .300), (.1460, .380), (.110, .445), (.050, .474), (.030, .478), (.030, .492), (0, .492)], [0, .01, .03, .03, .02, .03, .04, .01, .004, .002, 0], 4), m, 40), tour(arrondi([(.1150, .004), (.1190, .004), (.1240, .055), (.1200, .055), (.1150, .004)], .001, 1), m, 36), tube([(.1505 * math.cos(a), .1505 * math.sin(a), .200) for a in np.linspace(0, 2 * PI, 41)], .0030, m, 6, cap=False)]
+def corps_gaz(m="tole_gaz"):
+    """Steel shell of the thirteen-kilo butane bottle, its guard and its valve, standing at the origin."""
+    o = [tour(arrondi([(0, .030), (.060, .030), (.120, .040), (.1500, .085), (.1500, .300), (.1460, .380), (.110, .445), (.050, .474), (.030, .478), (.030, .492), (0, .492)], [0, .01, .03, .03, .02, .03, .04, .01, .004, .002, 0], 4), m, 40), tour(arrondi([(.1150, .004), (.1190, .004), (.1240, .055), (.1200, .055), (.1150, .004)], .001, 1), m, 36), tube([(.1505 * math.cos(a), .1505 * math.sin(a), .200) for a in np.linspace(0, 2 * PI, 41)], .0030, m, 6, cap=False)]
     for a0, a1 in ((-1.0, 1.0), (PI - 1.0, PI + 1.0)):                         # guard round the valve, two handholes
         n = 16; r_ = .092; V = []
         for i in range(n + 1):
@@ -738,6 +737,13 @@ def bouteille_gaz():
         a = -PI / 2 - .35 + v.co.x / .150; r_ = .1500 + v.co.z; v.co = (r_ * math.cos(a), r_ * math.sin(a), .262 + v.co.y)
     o.append(q)
     o += [tour(arrondi([(.0170, .488), (.0170, .512), (.0120, .516), (.0120, .540), (0, .540)], .002, 2), "laiton", 18), tube([(0, 0, .520), (0, -.034, .520)], .0095, "laiton", 14)]
+    return o
+
+
+@objet((2.60, 2.50, 0), (4.60, 3.59, .78), (2.75, 2.15, .85), (2.90, 3.32, .33), (2.3, 2.2, 1.3), angle=34, expo=.7, fond=("paillasse",))
+def bouteille_gaz():
+    """Thirteen-kilo butane bottle, its regulator, the orange hose that runs behind the sink to the cooker. Empty: it has to be changed."""
+    x, y = 2.845, 3.330; o = corps_gaz()
     B = Tr(x, y, 0); P = [Piece("bouteille_gaz", poser(o, M=B), "libre", (x, y, 0), masse=14, son="métal creux", note="vide ; la pleine est dans la cour (bouteille_gaz_pleine)")]
     v = [tour(arrondi([(.0180, 0), (.0215, .003), (.0215, .010), (.0180, .013), (0, .013)], .002, 2), "bakelite", 20)]
     for i in range(10):

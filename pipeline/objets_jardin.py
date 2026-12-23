@@ -4,7 +4,7 @@ usage: objets_jardin.py [name ...] [--image] [--res=1000x750] [--spp=24]       b
        objets_jardin.py name --cam=x,y,z --cible=x,y,z --angle=20 [--ferme]    close look at the delivered files
 """
 from objets_cour import *
-from objets_cuisine import porte_fusible, chaise_formica
+from objets_cuisine import porte_fusible, chaise_formica, corps_gaz
 from formes import tissu, TRACES
 from objets_vaisselle import atlas, fer_blanc, boite_ronde
 import objets_cour as oc_
@@ -696,6 +696,156 @@ def jerrycans():
     for i, (x, y, a, b) in enumerate(((1.60, 9.42, .35, 0), (1.80, 9.70, -1.05, .055))):
         P.append(Piece("jerrycan_%d" % (i + 1), poser(bidon(i), M=Tr(x, y, float(sol(x, y)) - .012) @ Rz(a) @ Rx(b * .4)), "libre", masse=(18.5, 4.2)[i], son="métal creux", note=("presque plein d'eau", "vide")[i]))
     return P
+
+
+# ------------------------------------------------------------------ along the house: washroom door, lamp, gas, blocks, steps
+_TER = []
+
+
+def haut(x, y):
+    """Height of what one walks on, the cement walk included; and its normal."""
+    from mathutils.bvhtree import BVHTree
+    if not _TER:
+        for o in charger("cour", ("cour_sol", "cour_trottoir")):
+            _TER.append(BVHTree.FromPolygons([tuple(v.co) for v in o.data.vertices], [tuple(q.vertices) for q in o.data.polygons])); bpy.data.objects.remove(o)
+    h = [q for q in (b.ray_cast(Vector((x, y, .60)), Vector((0, 0, -1)), 2) for b in _TER) if q[0] is not None]; q = max(h, key=lambda k: k[0].z); return q[0].z, q[1]
+
+
+@objet((PORTE_S[0] - .10, 3.58, -.10), (PORTE_S[1] + .10, CY0 + .12, 2.10), (4.75, 6.35, 1.40), (5.95, 3.9, 1.02), (4.9, 5.2, 2.2), haut=True, angle=30, expo=.5, fond=("cour_sol", "cour_mur_sud", "cour_trottoir"))
+def porte_salle_eau():
+    """Plank door of the washroom: five boards under flaking blue paint, a lozenge cut out to let the steam go, the foot of the boards rotted."""
+    x0, x1, h = PORTE_S; b = "bois_bleu"; r = random.Random(61); o = []; ye = CY0 - .004; ep = .070
+    for x in (x0 + .026, x1 - .026):
+        o.append(planche((x, ye - ep / 2, -.02), (x, ye - ep / 2, h - .002), .052, ep, int(x * 100), (0, 1, 0), b, 8, .05))
+    o.append(planche((x0 + .050, ye - ep / 2, h - .028), (x1 - .050, ye - ep / 2, h - .028), .052, ep, 77, (0, 1, 0), b, 5, .05)); o.append(solide(lambda x, y, z: rbox(x, y, z, ((x0 + x1) / 2, 3.775, -.030), ((x1 - x0) / 2 - .001, .170, .040), .008) + .008 * np.exp(-((x - (x0 + x1) / 2) / .2) ** 2) * (z > -.03) + .0012 * bruit(x, y, z, 24), (x0, 3.60, -.075), (x1, 3.95, .016), .010, "ciment_use", 700, "seuil"))
+    o += poser([tube([(0, 0, 0), (0, 0, .030)], .0035, "fer_rouille", 7), tube(spline([(0, 0, .030), (.006, 0, .036), (.014, 0, .030), (.014, 0, .018), (.006, 0, .013)], 4), .0032, "fer_rouille", 7)], M=Tr(x1 - .026, ye - .004, 1.12) @ Rx(-PI / 2)); P = [Piece("encadrement_salle_eau", o, son="bois", note="dormant et seuil ; la salle d'eau vient ensuite")]
+    a0, a1, z0, z1 = x0 + .058, x1 - .058, .045, h - .062; W = (a1 - a0) / 5; H_ = z1 - z0; e = .024; q = []; zl = 1.60 - z0      # the leaf in its own plane: u across, v up
+    for i in range(5):
+        u0, u1 = i * W + .0010, (i + 1) * W - .0010; t = r.uniform(0, 6); bas = [(u0 + (u1 - u0) * k / 22, max(0, (.012, .020, .004, .062, .026)[i] * (.6 + .9 * noise.noise(Vector((k * .16, i * 3.1, t)))) + (.004 + .012 * (i in (1, 3))) * abs(noise.noise(Vector((k * .9, i * 5.3, t)))))) for k in range(23)]; c = bas + [(u1, H_), (u0, H_)]; T = [c]
+        if i == 2:
+            m = (u0 + u1) / 2; T.append([(m, zl - .075), (m - .036, zl), (m, zl + .075), (m + .036, zl)])
+        w = plaque(T, e, .0032, b); w.data.transform(Tr(r.uniform(-1, 1) * .0004, 0, r.uniform(-.0012, .0012))); q.append(w)
+    M = Matrix(((-1, 0, 0, a1), (0, 0, 1, ye - .006 - e / 2), (0, 1, 0, z0), (0, 0, 0, 1))); poser(q, M=M); yi = ye - .006 - e - .0125
+    for z in (.33, 1.72):
+        q.append(planche((a0 + .012, yi, z), (a1 - .012, yi, z), .095, .024, int(z * 50), (0, -1, 0), b, 5, .15))
+    q.append(planche((a1 - .05, yi, .395), (a0 + .05, yi, 1.655), .085, .023, 91, (0, -1, 0), b, 7, .15)); yo = ye - .006
+    for z in (.33, 1.72):                                                      # strap hinges, forged
+        L = .40; pr = [(0, -.022), (.05, -.020), (L - .05, -.011), (L - .030, -.018), (L - .010, -.012), (L, 0), (L - .010, .012), (L - .030, .018), (L - .05, .011), (.05, .020), (0, .022)]; k = plaque([pr], .0044, .0010, "fer_rouille"); q += poser([k] + [v for u in (.045, .16, .29) for v in (tour(arrondi([(0, .0052), (.0062, .0040), (.0070, .0010), (0, .0010)], .001, 1), "fer_rouille", 9, (u, .004 * math.sin(u * 40), .0012)),)], M=Matrix(((1, 0, 0, a0 - .004), (0, 0, -1, yo + .0022), (0, 1, 0, z), (0, 0, 0, 1))) @ Matrix.Rotation(PI, 4, "X")); q.append(tour([(0, -.024), (.0085, -.024), (.0085, .024), (0, .024)], "fer_rouille", 12, (a0 - .008, yo + .004, z)))
+    q += [box((.052, .003, .105), (a1 - .075, yo + .0015, 1.02), "fer_rouille", bev=.0008), tube([(a1 - .075 + .027 * math.sin(t), yo + .012 + .004 * math.cos(t), .985 + .031 * math.cos(t)) for t in np.linspace(0, 2 * PI, 19)], .0046, "fer_rouille", 8, cap=False), tour([(0, 0), (.0075, 0), (.0070, .012), (0, .014)], "fer_rouille", 9, (a1 - .075, yo, 1.018), (-PI / 2, 0, 0))]
+    q += [tour([(0, 0), (.0045, 0), (.0045, .007), (0, .007)], "fer_rouille", 8, (a1 - .020, yo, 1.12), (-PI / 2, 0, 0)), tube(spline([(a1 - .020, yo + .006, 1.12), (a1 - .012, yo + .010, 1.075), (a1 - .010, yo + .009, 1.03), (a1 - .017, yo + .008, 1.012)], 5), .0026, "fer_rouille", 7)]
+    P.append(Piece("porte_salle_eau", q, "ouvrant", (a0 - .008, yo + .004, z0), (0, 0, 1), 105, masse=13, son="bois", note="s'ouvre vers la cour ; fermée au crochet, de l'extérieur", contact=("encadrement_salle_eau",))); return P
+
+
+@objet((1.55, CY0 - .04, 2.22), (2.14, CY0 + .17, 2.66), (2.9, 5.55, 1.75), (1.92, 3.95, 2.40), (3.3, 5.2, 2.2), angle=22, expo=.5, fond=("cour_mur_sud", "toit_terrasse"))
+def applique_cour():
+    """Round bulkhead lamp over the kitchen door: cast rim, glass, wire guard with one bar pushed in, its lead tube."""
+    m, f = "alu", "fer_rouille"; M = Matrix(((-1, 0, 0, 1.95), (0, 0, 1, CY0 - .003), (0, 1, 0, 2.42), (0, 0, 0, 1))); o = [tour(arrondi([(0, 0), (.098, 0), (.098, .010), (.090, .034), (.090, .046), (.078, .046), (.078, .020), (0, .020)], [0, .002, .003, .004, .003, .003, .003, 0], 3), m, 40)]
+    o.append(tour([(0, .020), (.017, .020), (.017, .046), (.012, .050), (0, .050)], "porcelaine", 16)); g = [tube([(.086 * math.cos(a), .086 * math.sin(a), .052) for a in np.linspace(0, 2 * PI, 37)], .0036, m, 7, cap=False)]
+    for a, k in ((0, 0), (PI / 3, .014), (2 * PI / 3, 0)):                     # bars of the guard
+        pr = [(-.086, .052), (-.072, .086), (-.040, .110 - k), (0, .117 - k * 1.6), (.040, .110 - k), (.072, .086), (.086, .052)]; g.append(tube(spline([(x * math.cos(a), x * math.sin(a), z + .001 * a) for x, z in pr], 3), .0030, m, 7))
+    g.append(tube([(.050 * math.cos(a), .050 * math.sin(a), .104) for a in np.linspace(0, 2 * PI, 25)], .0026, m, 6, cap=False)); o += g
+    for a in (.52, 2.62, 4.71):
+        o += [box((.022, .016, .010), (.094 * math.cos(a), .094 * math.sin(a), .046), m, (0, 0, a), .002, 1)] + vis((.098 * math.cos(a), .098 * math.sin(a), .051), (0, 0, 1), .0034, f, .6)
+    o += [tube(spline([(.094, 0, .016), (.115, 0, .015), (.20, .004, .012), (.30, .010, .012), (.345, .012, .008), (.360, .012, -.020)], 4), .0062, "plastique_gris_use", 9), tour(arrondi([(.006, .000), (.016, .000), (.016, .005), (.006, .009)], .002, 1), "ciment_use", 12, (.356, .012, 0))]
+    for x in (.17, .29):
+        o.append(tube([(x, -.013, .002), (x, -.009, .010), (x, .005, .0205), (x, .018, .010), (x, .022, .002)], .0018, f, 6))
+    v = [tour(arrondi([(.076, .030), (.076, .046), (.070, .078), (.040, .100), (0, .106)], [0, .008, .02, .03, 0], 4), "verre", 32)]; amp = [tour(prof([(0, .098), (.012, .095), (.022, .082), (.022, .070), (.013, .055), (.011, .049), (0, .049)], 3), "ampoule", 18)]
+    return [Piece("applique_cour", poser(o, M=M), son="métal", note="s'allume quand le courant revient ; la seule lampe de la cour"), Piece("applique_cour_verre", poser(v, M=M), son="verre", note="verre seul"), Piece("applique_cour_ampoule", poser(amp, M=M), son="verre", note="lumière au centre de l'ampoule")]
+
+
+@objet((4.62, 3.90, -.16), (5.10, 4.42, .56), (4.0, 5.75, .95), (4.86, 4.16, .22), (3.9, 5.2, 1.9), angle=26, expo=.5, fond=("cour_mur_sud", "cour_trottoir", "cour_sol"))
+def bouteille_gaz_pleine():
+    """The full bottle, delivered and never brought in: seal still on the valve, the delivery man's chalk mark."""
+    x, y = 4.86, 4.155; z = haut(x, y)[0] - .0035; o = corps_gaz(); o += [tour(arrondi([(.0200, .505), (.0215, .505), (.0215, .548), (0, .552)], [0, .001, .005, 0], 2), "plastique_rouge", 20), tube(spline([(.0215, 0, .512), (.034, .006, .520), (.044, .004, .508), (.040, -.004, .497)], 4), .0014, "plastique_rouge", 5)]
+    return [Piece("bouteille_gaz_pleine", poser(o, M=Tr(x, y, z) @ Rz(3.75)), "libre", (x, y, z), masse=26, son="métal plein", note="à porter dans la cuisine, à la place de la vide ; le plombage rouge s'arrache")]
+
+
+def parpaing(graine, casse=False):
+    """Hollow concrete block, 40 x 20 x 20, its two cells open at both ends."""
+    def f(x, y, z):
+        d = rbox(x, y, z, (0, 0, 0), (.198, .098, .095), .005) + .0022 * bruit(x + graine, y, z, 28) + .0010 * bruit(x, y + graine, z, 80)
+        for s in (-1, 1):
+            d = scut(d, rbox(x, y, z, (s * .0935, 0, 0), (.0760, .0640, .2), .012), .003)
+        return np.maximum(d, x * .95 + .22 * z + .035 * bruit(x, y + graine, z, 14) - .02) if casse else d
+    return solide(f, (-.205, -.105, -.102), (.205, .105, .102), .0085, "beton_coffre", 640, "parpaing")
+
+
+@objet((6.28, 3.88, -.20), (CX1 + .02, 4.86, .60), (4.95, 5.9, 1.15), (6.82, 4.32, .12), (5.0, 5.3, 2.0), angle=30, expo=.5, fond=("cour_mur_sud", "cour_mur_est", "cour_trottoir", "cour_sol"))
+def tas_parpaings():
+    """Blocks left from the building of the kitchen, and two bags of cement the rain has turned to stone."""
+    r = random.Random(23); o = []; X = 7.115; zb = haut(7.05, 4.4)[0]; n = 0
+    for y, k, a in ((4.115, 0, .02), (4.535, 0, -.03), (4.13, 1, -.05), (4.545, 1, .04), (4.30, 2, .16)):
+        n += 1; o += poser([parpaing(n)], M=Tr(X - .012 * k - r.uniform(0, .02), y, zb + .096 + .1915 * k) @ Rz(PI / 2 + a))
+    P = [Piece("tas_parpaings", o, son="ciment", note="empilement ; la trémie du bas peut cacher un objet")]; h, _ = haut(6.42, 4.10); P.append(Piece("parpaing_casse", poser([parpaing(9, True)], M=Tr(6.46, 4.08, h + .096) @ Rz(2.4)), "libre", masse=7, son="ciment", note="on peut le pousser")); sacs = []
+    for i, (x, y, dz, a) in enumerate(((6.77, 4.33, 0, .12), (6.75, 4.36, .118, -.20))):
+        def f(X, Y, Z, i=i):
+            e = np.clip(1 - (np.abs(X) / .325) ** 4, 0, 1); d = rbox(X, Y, Z, (0, 0, 0), (.305, .200, .022 + .040 * e), .020); return d + .010 * bruit(X * 1.3 + i * 5, Y, Z, 7) + .0035 * bruit(X + i, Y, Z * 2, 26) + .003 * np.sin(X * 60 + 2 * np.sin(Y * 9)) * np.exp(-((np.abs(X) - .27) / .05) ** 2)
+        s = solide(f, (-.33, -.225, -.080), (.33, .225, .085), .0105, "sac_papier", 1500, "sac"); boxuv(s)
+        for l in s.data.uv_layers.active.data:                                 # the print in the middle of the bag
+            l.uv = (l.uv[0] + .5, l.uv[1] + .5)
+        g = lambda c, n_, i=i: noise.noise(Vector((c.x * 5 + i * 7, c.y * 5, 3))) > (.10 if i else .30) and c.z > -.03; repeindre(s, "ciment_use", g); s.data.transform(Tr(x, y, haut(x, y)[0] + .066 + dz) @ Rz(a + PI / 2 * 0)); sacs.append(s)
+    P.append(Piece("sacs_ciment", sacs, son="ciment", note="durcis par la pluie : une seule masse")); return P
+
+
+# ------------------------------------------------------------------ the dog, the grass, the steps
+def arbre():
+    from mathutils.bvhtree import BVHTree
+    o = charger("cour", ("figuier",))[0]; b = BVHTree.FromPolygons([tuple(v.co) for v in o.data.vertices], [tuple(q.vertices) for q in o.data.polygons]); bpy.data.objects.remove(o); return b
+
+
+@objet((2.75, 8.75, -.30), (5.15, 10.55, .16), (2.55, 8.35, .80), (3.55, 9.38, -.12), (2.5, 9.9, 1.8), angle=44, expo=.5, fond=("cour_sol", "figuier", "cour_mur_axxam", "puits"))
+def chaine_chien():
+    """Dog chain fastened to the fig tree, pulled out to its full length towards the house. At the end the collar, still buckled."""
+    r = random.Random(3); z = lambda x, y: float(sol(x, y)); c = Vector((AR[0], AR[1], z(*AR) + .16)); B_ = arbre(); tour_ = []
+    for a in np.linspace(-.6, 2 * PI - .75, 27):                               # it lies on the bark
+        h = c.z + .045 * math.sin(a + 2.3); d = Vector((math.cos(a), math.sin(a), 0)); q = B_.ray_cast(Vector((c.x, c.y, h)) + d * .6, -d, .6)[0]; tour_.append(tuple(q + d * .010))
+    ch = [(tour_[-1][0] - .02, tour_[-1][1] - .06, c.z - .05), (4.62, 9.78, z(4.62, 9.78) + .012)] + [(x, y, z(x, y) + .008) for x, y in ((4.48, 9.70), (4.30, 9.74), (4.12, 9.62), (3.92, 9.58), (3.72, 9.44), (3.50, 9.40), (3.30, 9.28), (3.16, 9.22))]; o = maillons(tour_, .0040, .040) + maillons(spline(ch, 4), .0040, .040); P = [Piece("chaine_chien", o, son="chaîne", note="tendue vers la maison ; physique de chaîne possible")]
+    x, y = 3.085, 9.165; h = z(x, y); a0 = np.linspace(0, 2 * PI, 27); anneau = [(.066 * math.cos(a) * (1 + .10 * math.cos(2 * a)), .066 * math.sin(a), 0) for a in a0]; V, U = [], []; T = SIZE["cuir_use"]; pro = [(-.0016, -.0125), (.0016, -.0125), (.0021, 0), (.0016, .0125), (-.0016, .0125), (-.0021, 0)]
+    A = [[tuple(Vector(p) * (1 + e / .066) + Vector((0, 0, t + .0135))) for e, t in pro] for p in anneau[:-1]]; q = [loft(A + [A[0]], "cuir_use", deg=50)]; q += [box((.004, .034, .003), (.0745, 0, .0290), "chrome", bev=.0008), box((.004, .034, .003), (.0745, 0, -.0020 + .0135 * .0 + .0005), "chrome", bev=.0008), box((.0035, .003, .031), (.0750, .0165, .0135), "chrome", bev=.0008), box((.0035, .003, .031), (.0750, -.0165, .0135), "chrome", bev=.0008), tube([(.0765, -.016, .0135), (.0780, .006, .0135)], .0014, "chrome", 6), tube([(-.079 - .011 * math.sin(t), .0, .0135 + .011 * math.cos(t)) for t in np.linspace(0, 2 * PI, 15)], .0018, "chrome", 6, cap=False)]
+    for i in range(8):
+        a = .7 + i * .62; q.append(tour(prof([(0, .0030), (.0024, .0022), (.0032, 0)], 2), "laiton", 8, (.0685 * math.cos(a) * (1 + .10 * math.cos(2 * a)), .0685 * math.sin(a), .0135), (0, PI / 2, 0)))
+        q[-1].data.transform(Matrix.Identity(4))
+    P.append(Piece("collier_chien", poser(q, M=Tr(x, y, h + .001) @ Rz(.55) @ Rx(.10)), "libre", masse=.08, son="cuir", note="bouclé, et vide : la bête n'a pas été détachée")); return P
+
+
+@objet((CX0 - .02, 3.95, -.36), (CX1 + .02, CY1 + .06, .34), (4.3, 7.0, 1.25), (6.6, 10.6, -.05), (4.4, 7.2, 2.6), angle=58, expo=.45, fond=("cour_sol", "cour_mur_nord", "cour_mur_est", "cour_mur_ouest", "cour_mur_axxam", "puits", "figuier"))
+def herbes_cour():
+    """Dead grass where nobody treads: foot of the walls, round the well, along the edge of the walk."""
+    r = random.Random(9); V, F_, U = [], [], []; L = []
+    def rang(x, y, a, l, h, b, pen):
+        """One card, l long, h high, along direction a, leaning by pen; b: 0 thick row, 1 thin."""
+        n = max(2, round(l / .13)); d, k = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0)); u0 = r.random(); m = len(V)
+        for i in range(n + 1):
+            p = Vector((x, y, 0)) + d * l * (i / n - .5) + k * .012 * math.sin(i * 1.7 + u0 * 9); z = float(sol(p.x, p.y)) - .012
+            for j, t in enumerate((0, .5, 1)):
+                e = p + k * pen * h * t * t; V.append((min(max(e.x, CX0 + .012), CX1 - .012), min(e.y, CY1 - .004 - .02 * (e.x > XA)), z + h * t)); U.append((u0 + l * i / n / .62, (.5 if b == 0 else 0) + .006 + .488 * t))
+        for i in range(n):
+            for j in range(2):
+                F_.append((m + i * 3 + j, m + i * 3 + 3 + j, m + i * 3 + 4 + j, m + i * 3 + 1 + j))
+    libre = lambda x, y: not (CX1 - .5 < x and PORTAIL[0] - .1 < y < PORTAIL[1] + .1) and not (x > 6.7 and y < 6.6) and not (x < 2.15 and 8.05 < y < 9.05) and not (5.2 < x < 6.95 and y > 10.2) and not (1.6 < x < 2.6 and y > 10.7)
+    for _ in range(120):                                                       # at the foot of the walls
+        c = r.randrange(4); x, y, a = ((CX1 - r.uniform(.05, .14), r.uniform(6.7, 10.9), PI / 2), (r.uniform(3.8, 7.1), CY1 - r.uniform(.05, .14), 0), (CX0 + r.uniform(.04, .12), r.uniform(5.5, 10.8), PI / 2), (r.uniform(1.4, 3.6), CY1 - .06 - r.uniform(.05, .12), 0))[c]
+        if libre(x, y):
+            for q in range(2):
+                rang(x + r.uniform(-.03, .03), y + r.uniform(-.03, .03), a + r.uniform(-.25, .25) + (q * .5), r.uniform(.24, .56), r.uniform(.13, .36), r.choice((0, 0, 1)), r.uniform(-.35, .35))
+    for i in range(14):                                                        # round the well and the tree
+        t = r.uniform(0, 6.28); R_, cx, cy = (.74, PUITS[0], PUITS[1]) if i < 9 else (.30, AR[0], AR[1]); rang(cx + R_ * math.cos(t), cy + R_ * math.sin(t), t + PI / 2 + r.uniform(-.2, .2), r.uniform(.18, .34), r.uniform(.08, .17), r.choice((0, 1)), r.uniform(-.3, .3))
+    for i in range(14):                                                        # edge of the cement walk
+        x = r.choice((r.uniform(2.9, 5.2), r.uniform(6.4, 7.1))); rang(x, 4.875 + r.uniform(0, .02), r.uniform(-.12, .12), r.uniform(.18, .36), r.uniform(.05, .13), 1, r.uniform(.1, .5))
+    return [Piece("herbes_cour", [lisser(maille("herbes", V, F_, ["herbes_seches"], [0] * len(F_), [[U[i] for i in f] for f in F_]), 80)], son="", note="cartes à deux faces ; sans collision ; vent léger possible")]
+
+
+@objet((1.50, 3.90, -.30), (5.0, 6.2, .02), (3.35, 6.15, 1.30), (2.45, 4.45, -.08), (3.4, 5.6, 2.2), angle=48, expo=.5, fond=("cour_sol", "cour_trottoir", "cour_mur_sud", "cour_mur_ouest"))
+def empreintes_cour():
+    """Bare muddy feet, out of the puddle and up to the kitchen door, where they stop, side by side. None goes back."""
+    V, F_, U = [], [], []; P = [(4.42, 5.62, 0), (3.72, 5.24, 1), (3.18, 4.72, 0), (2.58, 4.52, 1), (2.04, 4.36, 0), (1.875, 4.11, 1), (2.035, 4.09, 0)]; r = random.Random(4)
+    for i, (x, y, g) in enumerate(P):
+        a = P[min(i + 1, 5)]; b = P[max(i - 1, 0)] if i < 6 else P[5]; d = Vector((a[0] - b[0], a[1] - b[1])).normalized() if i < 5 else Vector((-.04 if g else .06, -1)).normalized(); an = math.atan2(d.y, d.x) + (.10 if g else -.10) * (i < 5); t = Vector((math.cos(an), math.sin(an), 0)); k = Vector((-t.y, t.x, 0)); m = len(V); W_, L_ = .155, .315; nu, nv = 4, 8      # k: to the left
+        for j in range(nv + 1):
+            for q in range(nu + 1):
+                p = Vector((x, y, 0)) + t * L_ * (j / nv - .5) - k * W_ * (q / nu - .5); V.append((p.x, p.y, haut(p.x, p.y)[0] + .0022)); U.append(((.004 + .492 * q / nu) + .5 * (g == 1), .004 + .992 * j / nv))
+        F_ += [(m + j * (nu + 1) + q, m + j * (nu + 1) + q + 1, m + (j + 1) * (nu + 1) + q + 1, m + (j + 1) * (nu + 1) + q) for j in range(nv) for q in range(nu)]
+    return [Piece("empreintes_cour", [lisser(maille("pas", V, F_, ["empreintes_boue"], [0] * len(F_), [[U[i] for i in f] for f in F_]), 80)], son="", note="à poser en décalque dans Unreal ; peut n'apparaître qu'après une étape de l'histoire")]
 
 
 if __name__ == "__main__":

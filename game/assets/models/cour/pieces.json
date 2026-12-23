@@ -31,6 +31,54 @@
   "note": "le câble part vers le salon ; il est coupé avant d'y arriver : la télévision s'allume quand même",
   "montre": 0.0
  },
+ "applique_cour": {
+  "objet": "applique_cour",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "métal",
+  "note": "s'allume quand le courant revient ; la seule lampe de la cour",
+  "montre": 0.0
+ },
+ "applique_cour_ampoule": {
+  "objet": "applique_cour",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "verre",
+  "note": "lumière au centre de l'ampoule",
+  "montre": 0.0
+ },
+ "applique_cour_verre": {
+  "objet": "applique_cour",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "verre",
+  "note": "verre seul",
+  "montre": 0.0
+ },
  "auge_poules": {
   "objet": "poulailler",
   "genre": "libre",
@@ -151,6 +199,22 @@
   "note": "se dévisse ; verser l'eau du seau pour amorcer",
   "montre": 0.0
  },
+ "bouteille_gaz_pleine": {
+  "objet": "bouteille_gaz_pleine",
+  "genre": "libre",
+  "origine": [
+   4.86,
+   4.155,
+   -0.0577
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 26,
+  "son": "métal plein",
+  "note": "à porter dans la cuisine, à la place de la vide ; le plombage rouge s'arrache",
+  "montre": 0.0
+ },
  "brosse_lavoir": {
   "objet": "lavoir",
   "genre": "libre",
@@ -219,6 +283,22 @@
   "note": "neuf, brillant : quelqu'un a fermé la grille depuis peu ; à retirer quand le joueur a la clé",
   "montre": 0.0
  },
+ "chaine_chien": {
+  "objet": "chaine_chien",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "chaîne",
+  "note": "tendue vers la maison ; physique de chaîne possible",
+  "montre": 0.0
+ },
  "chaine_portail": {
   "objet": "portail",
   "genre": "libre",
@@ -249,6 +329,22 @@
   "masse": null,
   "son": "métal creux",
   "note": "citerne galvanisée de 350 litres : elle alimente la cuisine et la salle d'eau",
+  "montre": 0.0
+ },
+ "collier_chien": {
+  "objet": "chaine_chien",
+  "genre": "libre",
+  "origine": [
+   3.0841,
+   9.1642,
+   -0.1108
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.08,
+  "son": "cuir",
+  "note": "bouclé, et vide : la bête n'a pas été détachée",
   "montre": 0.0
  },
  "corde_puits": {
@@ -427,6 +523,38 @@
   "note": "mène au toit-terrasse ; le septième barreau est cassé",
   "montre": 0.0
  },
+ "empreintes_cour": {
+  "objet": "empreintes_cour",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "à poser en décalque dans Unreal ; peut n'apparaître qu'après une étape de l'histoire",
+  "montre": 0.0
+ },
+ "encadrement_salle_eau": {
+  "objet": "porte_salle_eau",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "dormant et seuil ; la salle d'eau vient ensuite",
+  "montre": 0.0
+ },
  "fers_attente": {
   "objet": "fers_attente",
   "genre": "fixe",
@@ -603,6 +731,22 @@
   "note": "plantée dans le billot ; on peut la prendre",
   "montre": 0.0
  },
+ "herbes_cour": {
+  "objet": "herbes_cour",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "cartes à deux faces ; sans collision ; vent léger possible",
+  "montre": 0.0
+ },
  "houe": {
   "objet": "outils_cour",
   "genre": "libre",
@@ -745,6 +889,22 @@
   "masse": 1.2,
   "son": "vannerie",
   "note": "renversé",
+  "montre": 0.0
+ },
+ "parpaing_casse": {
+  "objet": "tas_parpaings",
+  "genre": "libre",
+  "origine": [
+   6.5177,
+   4.027,
+   0.0541
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 7,
+  "son": "ciment",
+  "note": "on peut le pousser",
   "montre": 0.0
  },
  "peigne_olives": {
@@ -951,6 +1111,26 @@
   "note": "charnières de cuir ; bat au vent",
   "montre": 0.55
  },
+ "porte_salle_eau": {
+  "objet": "porte_salle_eau",
+  "genre": "ouvrant",
+  "origine": [
+   5.65,
+   3.894,
+   0.045
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 105,
+  "unite": "degres",
+  "masse": 13,
+  "son": "bois",
+  "note": "s'ouvre vers la cour ; fermée au crochet, de l'extérieur",
+  "montre": 0.0
+ },
  "poulailler": {
   "objet": "poulailler",
   "genre": "fixe",
@@ -1051,6 +1231,22 @@
   "note": "solidaire du robinet",
   "montre": 0.0
  },
+ "sacs_ciment": {
+  "objet": "tas_parpaings",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "ciment",
+  "note": "durcis par la pluie : une seule masse",
+  "montre": 0.0
+ },
  "savon_lavoir": {
   "objet": "lavoir",
   "genre": "libre",
@@ -1117,6 +1313,22 @@
   "masse": 5,
   "son": "eau",
   "note": "disparaît quand on verse le seau dans la pompe",
+  "montre": 0.0
+ },
+ "tas_parpaings": {
+  "objet": "tas_parpaings",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "ciment",
+  "note": "empilement ; la trémie du bas peut cacher un objet",
   "montre": 0.0
  },
  "tessons_est": {

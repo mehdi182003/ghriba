@@ -255,6 +255,40 @@ def plumes_poule():
     save("plumes_poule", C, H, .62, size=.24, ao_k=.4, alpha=A_)
 
 
+@mat(.80, "nouvelle matière : bois peint en bleu, écaillé (porte de la salle d'eau)", 1024)
+def bois_bleu():
+    """Outdoor boards under blue gloss paint that comes off in curls: chalked by the sun, grey wood where it is gone."""
+    n = 1024; ring, pore, soie, e = veines(n, 12651, 9); ring = ring ** 2.2; lo = champ(n, 12652, 1.5, 6, None, (1, .03)); bo = mix(rgb(148, 139, 124), rgb(86, 78, 67), np.clip(ring * .45 + (lo - .5) * .9 + .18, 0, 1)); g_ = spectral(n, 12653, 1.0, 40, None, (1, .012)); big, b2 = champ(n, 12654, 2.4, 1), champ(n, 12655, 1.6, 7)
+    pe = mix(rgb(58, 104, 126), rgb(92, 134, 146), big) * (1 + g_ * .03 + (b2 - .5) * .10)[..., None]; nu, rim = ecailles(n, 12656, .26, taille=.7); nu2, _ = ecailles(n, 12657, .10, taille=.35); nu = np.maximum(nu, nu2); crq = cracks(n, 1500, 12658, .0007, .0026, .5) * (1 - nu); c = mix(pe, rgb(140, 160, 160), smooth(b2, .55, .95) * .35); c = mix(c, bo, nu); c = mix(c, rgb(40, 48, 50), np.clip(crq * .7 + blur(nu, 3) * (1 - nu) * .45, 0, 1)); s = champ(n, 12659, 2.0, 3); c = mix(c, rgb(92, 78, 58), smooth(s, .55, .95) * .35)
+    save("bois_bleu", c, ring * .0005 * (.3 + nu) + g_ * .0002 * (.3 + nu) - nu * .00030 + rim * .00065 - crq * .00018, .52 + nu * .36 + smooth(s, .5, .9) * .15, size=.80, ao_k=.7)
+
+
+@mat(.34, "nouvelle matière : empreintes de pieds nus dans la boue (découpées par l'alpha ; gauche et droite)", 1024, True)
+def empreintes_boue():
+    """Bare feet, long and narrow, toes too long: left foot in the left half, right foot in the right half, toes up."""
+    n = 1024; C = np.zeros((n, n, 3), np.float32); al = np.zeros((n, n), np.float32); y, x = np.mgrid[0:n, 0:n].astype(np.float32); y = 1 - (y + .5) / n; x = (x + .5) / n; f = champ(n, 12671, 1.7, 9); g = champ(n, 12672, 1.3, 40)
+    def el(a, b, cx, cy, rx, ry, an=0.0):
+        c, s = math.cos(an), math.sin(an); u, v = (a - cx) * c + (b - cy) * s, -(a - cx) * s + (b - cy) * c; return (1 - np.hypot(u / rx, v / ry)) * min(rx, ry)
+    for sg, c0 in ((1, .25), (-1, .75)):                                       # x runs from the outer edge to the big toe
+        a = (x - c0) * sg; d = el(a, y, -.004, .155, .070, .105); d = np.maximum(d, el(a, y, -.034, .37, .052, .26, .05)); d = np.maximum(d, el(a, y, .002, .585, .098, .120, -.25)); d = np.maximum(d, el(a, y, -.014, .47, .066, .17, -.12)); d = blur(np.maximum(d, -.05), 9) + .004
+        for cx, cy, r, l, an in ((.066, .770, .031, .105, -.04), (.024, .790, .0205, .112, .02), (-.014, .765, .0190, .102, .08), (-.049, .722, .0180, .090, .14), (-.081, .670, .0175, .072, .22)):
+            d = np.maximum(d, el(a, y, cx, cy, r, l, an)); d = np.maximum(d, el(a, y, cx + math.sin(-an) * l * .72, cy + l * .72, r * 1.25, r * 1.6, an))
+        dans = np.abs(x - c0) < .245; k = smooth(d + (f - .5) * .016, 0, .004) * (1 - smooth(g, .80, .86) * smooth(.020 - d, 0, .02)) * dans; al = np.maximum(al, k); bourr = np.exp(-(np.clip(d, 0, 1) / .010) ** 2) * k; C = np.where(dans[..., None], mix(mix(rgb(62, 49, 37), rgb(38, 30, 23), f), rgb(88, 72, 55), bourr * .5 + smooth(g, .6, .9) * .25), C); H = bourr if sg == 1 else np.maximum(H, bourr)
+    gt = smooth(champ(n, 12673, 1.0, 30), .90, .915) * (1 - blur(al, 40)) * .0; save("empreintes_boue", C, H * .0016 + f * .0006 * al + g * .0003, .42 + g * .25, size=.34, ao_k=.4, alpha=np.maximum(al, gt))
+
+
+@mat(.66, "nouvelle matière : sac de ciment en papier kraft (imprimé, mouillé, séché)", 1024)
+def sac_papier():
+    """Kraft paper of a cement bag, printed in blue, soaked and dried a hundred times. The print sits in the middle of the sheet."""
+    n = 1024; a, b, f = champ(n, 12681, 2.3, 2), champ(n, 12682, 1.7, 7), spectral(n, 12683, 1.0, 60); c = mix(rgb(158, 142, 114), rgb(122, 108, 86), a) * (1 + f * .035)[..., None]; pli = np.zeros((n, n), np.float32)
+    for k in range(4):                                                         # creases
+        q = spectral(n, 12684 + k, 1.9, 2, 40); pli = np.maximum(pli, np.exp(-(np.abs(q) / .055) ** 1.4) * smooth(champ(n, 12690 + k, 2.0, 3), .35, .75))
+    im = Image.new("L", (n, n), 0); d = ImageDraw.Draw(im); F = lambda k: __import__("PIL.ImageFont", fromlist=["x"]).load_default(k)
+    d.rectangle((90, 356, n - 90, 372), fill=255); d.rectangle((90, 652, n - 90, 668), fill=255); d.text((n // 2, 460), "CIMENT", font=F(170), anchor="mm", fill=255, stroke_width=4, stroke_fill=255); d.text((n // 2, 594), "PORTLAND ARTIFICIEL  -  50 KG", font=F(46), anchor="mm", fill=255, stroke_width=1, stroke_fill=255)
+    t = blur(np.asarray(im, np.float32) / 255, .8) * (1 - smooth(b, .58, .72) * .75) * (1 - pli * .8); c = mix(c, rgb(62, 78, 102), t * .72); c = mix(c, rgb(184, 172, 148), pli * .45); w = smooth(b, .60, .85); c = mix(c, rgb(96, 88, 76), w * .5); g = smooth(champ(n, 12695, 1.5, 12), .62, .85); c = mix(c, rgb(150, 148, 142), g * .45)
+    save("sac_papier", c, pli * .0016 + f * .00004 + a * .0010, .86, size=.66, ao_k=.5)
+
+
 def blur3(c, s):
     return np.stack([blur(c[..., i].astype(np.float32), s) for i in range(3)], -1)
 

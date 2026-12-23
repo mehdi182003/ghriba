@@ -28,7 +28,7 @@ CLAIR = dict(verre_the=((.86, .93, .88), .06), verre_vitre=((.80, .86, .84), .12
 FLAT.update({k: (c, r, 0) for k, (c, r) in CLAIR.items()}); FLAT.update(the=((.030, .011, .004), .10, 0), dorure=((.62, .42, .16), .30, 1), meche=((.020, .017, .015), .95, 0))
 
 
-DECOUPES = ("toison_poil", "paille_brins", "cheveux_meches", "feuilles_figuier", "grillage_poule", "herbes_seches", "plumes_poule")                              # cut out by the alpha of their colour, seen from both sides
+DECOUPES = ("toison_poil", "paille_brins", "cheveux_meches", "feuilles_figuier", "grillage_poule", "herbes_seches", "plumes_poule", "empreintes_boue")                              # cut out by the alpha of their colour, seen from both sides
 
 
 def souder(o, d=1e-6):
