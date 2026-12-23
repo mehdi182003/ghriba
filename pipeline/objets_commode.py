@@ -92,8 +92,8 @@ def dessus_co(x, y, a=0.0, dz=0.0):
 
 @objet((-2.525 - CW / 2 - .02, 7.80, .62), (-2.525 + CW / 2 + .02, 8.33, CH + .01), (-3.10, 9.25, 1.35), (-2.52, 8.15, .84), (-3.4, 9.5, 2.0), angle=34, expo=.4, fond=COM)
 def napperon():
-    """Crochet runner on the marble, one end falling in front."""
-    T = SIZE["dentelle"]; W = .60; y1 = CD - .075; nu, nv = 28, 40; V, UV = [], []; L = y1 + .010 + .165; av = -.0125
+    """Crochet runner on the marble, one end just over the edge."""
+    T = SIZE["dentelle"]; W = .60; y1 = CD - .075; nu, nv = 28, 40; V, UV = [], []; L = y1 + .010 + .048; av = -.0125
     for j in range(nv):
         for i in range(nu):
             a, s = i / (nu - 1) - .5, j / (nv - 1) * L; x = a * W; ouv = .012 * math.sin(a * 21 + .8) ; t = s - (y1 - av)
@@ -210,7 +210,7 @@ def cle_moulin():
         p = np.maximum(np.maximum(np.abs(x - .0165) - .0165, np.abs(y + .164) - .0150), np.abs(z) - .0026); p = np.maximum(p, -np.maximum(np.abs(x - .0245) - .0040, np.abs(y + .164) - .0022)); p = np.maximum(p, -np.maximum(np.abs(x - .036) - .0070, np.abs(y + .1555) - .0021)); p = np.maximum(p, -np.maximum(np.abs(x - .0150) - .0018, np.abs(y + .1790) - .0052)); return sunion(d, p, .001) + .00035 * bruit(x, y, z, 190)
     o = [solide(f, (-.030, -.186, -.008), (.036, .004, .008), .0011, "fer_rouille", 2600, "cle")]; l = spline([(-.004, -.046, .003), (-.016, -.052, .006), (-.020, -.066, .008), (-.0195, -.078, .0085)], 4); o += [tube(l, .0011, "laine_rouge", 5), tube([(p[0] + .0035 * (1 + math.sin(i)), p[1] + .001, p[2] - .0015) for i, p in enumerate(l)], .0011, "laine_rouge", 5)]
     C = rrect(.030, .052, .010, 4); t = [plaque([C, [(.0024 * math.cos(a), .019 + .0024 * math.sin(a)) for a in np.linspace(0, 2 * PI, 11)[:-1]][::-1]], .0060, .0010, "ecorce_olivier" if 0 else "bois_vieux")]; t += [tube([(.0085 * math.cos(a), -.006 + .0085 * math.sin(a), .0031) for a in np.linspace(0, 2 * PI, 21)], .0006, "noir_use", 4, cap=False)] + [tube([(.0085 * math.cos(a), -.006 + .0085 * math.sin(a), .0031), (-.0085 * math.cos(a), -.006 - .0085 * math.sin(a), .0031)], .0005, "noir_use", 4) for a in (0, PI / 3, 2 * PI / 3)]; o += poser(t, (-.0190, -.0965, .0085), .10)
-    G = N_SAL @ Tr(2.42, 1.7205, .0102) @ Rz(-.035) @ Tr(0, .0010, 0); return [Piece("cle_moulin", poser(o, M=G), "libre", tuple(G @ Vector((0, 0, 0))), masse=.35, son="fer", note="clé du moulin ; n'existe d'abord que dans le miroir : le clou est nu quand on le regarde en face", contact=("chambre_mur_salon",))]
+    G = N_SAL @ Tr(2.42, 1.7205, .0102) @ Rz(-.035) @ Tr(0, .0010, 0); return [Piece("cle_moulin", poser(o, M=G), "rechange", tuple(G @ Vector((0, 0, 0))), masse=.35, son="fer", note="clé du moulin, à prendre (devient libre une fois prise) ; n'existe d'abord que dans le miroir : le clou est nu quand on le regarde en face", contact=("chambre_mur_salon",))]
 
 
 if __name__ == "__main__":

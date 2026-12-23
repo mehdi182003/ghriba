@@ -140,7 +140,7 @@ def amendil():
     z = (s * 28) % 1; t = (e - .078) / .044; dent = (t > 0) & (t < 1); c = np.where((dent & (np.abs(z - .5) * 2 < 1 - np.abs(t - .5) * 2))[..., None], np.where(((np.floor(s * 28) % 2) == 0)[..., None], O, J), c); c = np.where((dent & (np.abs(z - .5) * 2 < .45 - np.abs(t - .5) * 2))[..., None], R, c)
     for cx, cy, R_ in ((.27, .27, .070), (.73, .27, .070), (.27, .73, .070), (.73, .73, .070), (.5, .5, .095), (.5, .26, .035), (.5, .74, .035), (.26, .5, .035), (.74, .5, .035)):      # roses
         dx, dy = u - cx, v - cy; r, w = np.hypot(dx, dy) / R_, np.arctan2(dy, dx); c = np.where(((r < 1.55) & (np.abs(np.sin(w * 2 + .8)) > .80 + .18 * np.abs(r - 1.25) / .3) & (r > .9))[..., None], V_, c); p = .86 + .14 * np.cos(w * 5); c = np.where((r < p)[..., None], R, c); sp = np.sin(np.log(np.maximum(r, .05)) * 7 + w * 2); c = np.where(((r < p) & (sp > .45))[..., None], O, c); c = np.where((r < .20)[..., None], J, c)
-    c = c * (1 + sat * .06 + f * .05)[..., None]; c = mix(c, rgb(92, 84, 72), smooth(a, .55, .95) * .20); save("amendil", c, sat * .00004 + f * .00003, .52 + a * .12, size=1.0, ao_k=.3)
+    c = c * (1 + sat * .06 + f * .05)[..., None]; c = mix(c, rgb(92, 84, 72), smooth(a, .55, .95) * .20); c = (c * .70 + (c @ np.array([.3, .59, .11], np.float32))[..., None] * np.array([1.08, 1.0, .88], np.float32) * .30) * .80; save("amendil", c, sat * .00004 + f * .00003, .52 + a * .12, size=1.0, ao_k=.3)
 
 
 @mat(.50, "nouvelle matière : carton gaufré (valise)", 1024)

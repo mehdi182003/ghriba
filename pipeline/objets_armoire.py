@@ -116,7 +116,7 @@ def armoire():
     P[0].objs = [q for q in P[0].objs]; poser(P[0].objs, M=M_AR); w, h = 2 * CB - .008, ZD - .024 - (Z0 + .042)
     P.append(Piece("armoire_tiroir", poser(poser(tiroir(w, h, D - .040 + AV, m), (0, y0 - AV - .006, Z0 + .044)) + poser(bouton(.0125, .026), M=Tr(-.17, y0 - AV - .005, Z0 + .044 + h / 2) @ AXE_Y) + poser(bouton(.0125, .026), M=Tr(.17, y0 - AV - .005, Z0 + .044 + h / 2) @ AXE_Y), M=M_AR), "ouvrant", tuple(M_AR @ Vector((0, y0 - AV - .006, Z0 + .044 + h / 2))), (0, -1, 0), .36, False, 4, "bois", "grand tiroir du bas", montre=0, contact=("armoire",)))
     x0, x1 = -CB + .001, W / 2 - .040; q = [planche(x1 - x0 - .004, D - .070, .013, ((x0 + x1) / 2, D / 2 + .018, ZD - .0125), b, .0010, .0003), tour([(.0090, 0), (.0120, .0004), (.0120, -.0060), (.0090, -.0060)], "noir", 16, (x1 - .06, D - .10, ZD - .0050))]
-    P.append(Piece("armoire_double_fond", poser(q, M=M_AR), "ouvrant", tuple(M_AR @ Vector(((x0 + x1) / 2, D - .022, ZD - .012))), (1, 0, 0), 62, masse=2.4, son="bois", note="plancher de la penderie : se soulève par le trou du fond, 19 cm de cache dessous à droite du tiroir", contact=("armoire", "armoire_tiroir"))); return P
+    P.append(Piece("armoire_double_fond", poser(q, M=M_AR), "ouvrant", tuple(M_AR @ Vector(((x0 + x1) / 2, D - .022, ZD - .012))), (1, 0, 0), -62, masse=2.4, son="bois", note="plancher de la penderie : se soulève par le trou du fond, 19 cm de cache dessous à droite du tiroir", contact=("armoire", "armoire_tiroir"))); return P
 
 
 # ------------------------------------------------------------------ the sheet over the mirror
@@ -172,10 +172,10 @@ def mains_glace():
 # ------------------------------------------------------------------ what hangs in it
 def cintre(l=.335):
     """Wooden coat hanger in the XZ plane, hook centred above the origin (rod at z = 0)."""
-    A = []; n = 16
+    A = []; n = 10
     for i in range(n + 1):
-        t = i / n * 2 - 1; z = -.075 - .055 * abs(t) ** 1.6; h = .013 - .003 * abs(t); w = .0062 + .0035 * abs(t); A.append([(t * l / 2, w * math.cos(a), z + h * math.sin(a)) for a in np.linspace(0, 2 * PI, 11)[:-1]])
-    return [loft(A, "bois_vieux", (True, True), deg=50), tube(spline([(0, 0, -.066), (0, 0, -.036), (.010, 0, -.022), (.017, 0, -.003), (.010, 0, .0150), (-.004, 0, .0168), (-.0155, 0, .008), (-.0165, 0, -.004)], 3), .0017, "fer_rouille", 6)]
+        t = i / n * 2 - 1; z = -.075 - .055 * abs(t) ** 1.6; h = .013 - .003 * abs(t); w = .0062 + .0035 * abs(t); A.append([(t * l / 2, w * math.cos(a), z + h * math.sin(a)) for a in np.linspace(0, 2 * PI, 9)[:-1]])
+    return [loft(A, "bois_vieux", (True, True), deg=50), tube(spline([(0, 0, -.066), (0, 0, -.036), (.010, 0, -.022), (.017, 0, -.003), (.010, 0, .0150), (-.004, 0, .0168), (-.0155, 0, .008), (-.0165, 0, -.004)], 2), .0017, "fer_rouille", 5)]
 
 
 def robe_pendue(L, mat, graine, manche=.46, ampleur=1.0, pose=0.0, gal=True):
@@ -266,15 +266,34 @@ def cachette():
                     a = i / nx; V.append(((a - .5) * w, (j - .5) * h, z + e * s + bombe * math.sin(PI * a) ** 2)); U.append((c[0] + (c[2] - c[0]) * (a if s else 1 - a), c[1] + (c[3] - c[1]) * j))
         k = nx + 1; F_ = [(i, i + 1, k + i + 1, k + i) for i in range(nx)] + [(2 * k + i, 3 * k + i, 3 * k + i + 1, 2 * k + i + 1) for i in range(nx)] + [(2 * k + i, 2 * k + i + 1, i + 1, i) for i in range(nx)] + [(k + i, k + i + 1, 3 * k + i + 1, 3 * k + i) for i in range(nx)] + [(nx, 2 * k + nx, 3 * k + nx, k + nx), (0, k, 3 * k, 2 * k)]; return make("feuille", V, F_, "cahier_nna", False, U)
     c1, p1, p2 = (.02, .515, .48, .985), (.02, .02, .48, .48), (.52, .02, .98, .48); dos = (.52, .515, .98, .985)
-    o = [feuille_(0, .0004, dos), feuille_(.0005, .0040, p2, .0006), feuille_(.0047, .0004, c1, .0012)]; o.append(tube([(-w / 2 - .0002, y, .0027) for y in np.linspace(-h / 2, h / 2, 6)], .0026, "corail", 8, flat=1.0)); G = Tr(AX + .445, AY + .205, Z + .0245) @ Rz(.22)
+    o = [feuille_(0, .0004, dos), feuille_(.0005, .0040, p2, .0006), feuille_(.0047, .0004, c1, .0012)]; o.append(tube([(-w / 2 - .0002, y, .0027) for y in np.linspace(-h / 2, h / 2, 6)], .0026, "corail", 8, flat=1.0)); G = Tr(AX + .485, AY + .205, Z + .0245) @ Rz(.22)
     P.append(Piece("cahier_nna", poser(o, M=G), "libre", masse=.12, son="papier", montre=0, note="objet à trouver : cahier fermé ; à lire avec cahier_nna_ouvert"))
     nu, nv = 34, 30; V, UV = [], []; T2 = SIZE["amendil"]                      # the scarf it was wrapped in, opened out
     for j in range(nv):
         for i in range(nu):
-            a, b = i / (nu - 1), j / (nv - 1); x, y = (a - .5) * .38, (b - .5) * .30; bo = max(abs(a - .5), abs(b - .5)) * 2; z = .0165 + .012 * noise.noise(Vector((x * 11, y * 11, 6))) + .007 * noise.noise(Vector((x * 25, y * 25, 2))) + .010 * smooth_(np.float64(bo), .72, .9) - .016 * float(smooth_(np.float64(bo), .90, 1.0)); z = .0195 + (z - .0195) * float(smooth_(np.float64(max(abs(x) / .115, abs(y) / .135)), .85, 1.15)); V.append((x + .010 * math.sin(y * 20), y + .010 * math.sin(x * 17), max(.0024, z))); UV.append((a * .55 + .2, b * .42 + .02))
-    s = make("foulard", V, [(j * nu + i, j * nu + i + 1, (j + 1) * nu + i + 1, (j + 1) * nu + i) for j in range(nv - 1) for i in range(nu - 1)], "amendil", True, UV); m = s.modifiers.new("e", "SOLIDIFY"); m.thickness, m.offset = .0012, 0; apply(s); P.append(Piece("foulard_cachette", poser([lisser(s, 80)], M=Tr(AX + .445, AY + .205, Z + .0006) @ Rz(.16)), "libre", masse=.08, son="tissu", contact=("armoire", "cahier_nna")))
+            a, b = i / (nu - 1), j / (nv - 1); x, y = (a - .5) * .34, (b - .5) * .30; bo = max(abs(a - .5), abs(b - .5)) * 2; z = .0165 + .012 * noise.noise(Vector((x * 11, y * 11, 6))) + .007 * noise.noise(Vector((x * 25, y * 25, 2))) + .010 * smooth_(np.float64(bo), .72, .9) - .016 * float(smooth_(np.float64(bo), .90, 1.0)); z = .0195 + (z - .0195) * float(smooth_(np.float64(max(abs(x) / .115, abs(y) / .135)), .85, 1.15)); V.append((x + .010 * math.sin(y * 20), y + .010 * math.sin(x * 17), max(.0024, z))); UV.append((a * .55 + .2, b * .42 + .02))
+    s = make("foulard", V, [(j * nu + i, j * nu + i + 1, (j + 1) * nu + i + 1, (j + 1) * nu + i) for j in range(nv - 1) for i in range(nu - 1)], "amendil", True, UV); m = s.modifiers.new("e", "SOLIDIFY"); m.thickness, m.offset = .0012, 0; apply(s); P.append(Piece("foulard_cachette", poser([lisser(s, 80)], M=Tr(AX + .492, AY + .205, Z + .0006) @ Rz(.16)), "libre", masse=.08, son="tissu", contact=("armoire", "cahier_nna")))
     bt = [tour(arrondi([(0, 0), (.072, 0), (.075, .003), (.075, .070), (.0735, .070), (.0735, .0035), (0, .0035)], [0, .002, .001, 0, 0, .001, 0], 2), "boites_fer", 40)]; cv = [tour(arrondi([(0, .0735), (.066, .0735), (.070, .0765), (.0762, .0760), (.0765, .058), (.0758, .058), (.0754, .0745), (.0700, .0750), (.066, .0722), (0, .0722)], [0, .002, .002, .001, 0, 0, .001, .002, .002, 0], 2), "boites_fer", 40)]
     G = Tr(AX + .600, AY + .430, Z) @ Rz(.8); P.append(Piece("boite_billets", poser(bt, M=G), "libre", masse=.2, son="tôle", contact=("armoire",))); P.append(Piece("boite_billets_couvercle", poser(cv, M=G), "ouvrant", tuple(G @ Vector((0, 0, .058))), (0, 0, 1), .16, False, .05, "tôle", "se soulève", contact=("boite_billets",))); return P
+
+
+@objet((AX + .22, AY + .02, Z0), (AX + .72, AY + AD, .20), (-3.61, 10.33, .74), (-3.612, 10.52, .13), (-3.5, 9.5, 1.7), angle=40, expo=.8, fond=("armoire", "armoire_tiroir"))
+def cahier_ouvert():
+    """The notebook open in the middle: on the left the one behind the loom, on the right the mill that has to be turned the wrong way."""
+    w, h = .170, .220; Z = Z0 + .012 + .0072; o = []; n = 14; p1, p2, c1, dos = (.02, .02, .48, .48), (.52, .02, .98, .48), (.02, .515, .48, .985), (.52, .515, .98, .985)
+    zf = lambda a: .0008 + .0052 * (1 - math.exp(-a * 9)) * (1 - .55 * a) + .0010 * math.sin(a * 5)          # a: 0 at the fold, 1 at the edge
+    for s, c, cv in ((-1, p1, dos), (1, p2, c1)):
+        V, U, F_ = [], [], []
+        for k in range(n + 1):                                                 # page block: top, edges, cover under it
+            a = k / n; x = s * a * w; u = c[0] + (c[2] - c[0]) * (a if s > 0 else 1 - a)
+            for j in (0, 1):
+                y = (j - .5) * h; V += [(x, y, .0012 + zf(a)), (x, y, .0008)]; U += [(u, c[1] + (c[3] - c[1]) * j), (u, c[1] + (c[3] - c[1]) * j * .98 + .002)]
+        for k in range(n):
+            b = 4 * k; F_ += [(b, b + 4, b + 6, b + 2)[::s], (b, b + 1, b + 5, b + 4)[::s], (b + 2, b + 6, b + 7, b + 3)[::s]]
+        b = 4 * n; F_.append((b, b + 1, b + 3, b + 2)[::s]); o.append(make("page", V, F_, "cahier_nna", True, U)); lisser(o[-1], 40); W = w + .0025; q = [(cv[0], cv[1]), (cv[2], cv[1]), (cv[2], cv[3]), (cv[0], cv[3])]
+        for z, d in ((.0007, 1), (.0002, -1)):
+            x0, x1 = (0, W) if s > 0 else (-W, 0); o.append(make("couv", [(x0, -h / 2 - .002, z), (x1, -h / 2 - .002, z), (x1, h / 2 + .002, z), (x0, h / 2 + .002, z)], [(0, 1, 2, 3)[::d]], "cahier_nna", False, [(cv[0] + (.02 + .06 * (e % 2)), cv[1] + .02 + .04 * (e // 2)) for e in range(4)] if d > 0 else q))
+    G = Tr(AX + .485, AY + .215, Z + .0290) @ Rz(.10); return [Piece("cahier_ouvert", poser(o, M=G), "rechange", masse=.12, son="papier", note="cahier_nna ouvert, à montrer au joueur quand il le lit : deux dessins")]
 
 
 if __name__ == "__main__":

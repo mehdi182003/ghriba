@@ -157,6 +157,7 @@ Fichiers `game/assets/textures/<nom>_{albedo,normal,orm}.webp`, relief OpenGL (i
 | `bois_gris` | nouvelle matière : bois grisé par la pluie | 1024 | 0,8 m |
 | `alfa_tresse` | nouvelle matière : alfa tressé (paniers) | 1024 | 0,24 m |
 | `grillage_poule` | nouvelle matière : grillage à poules (découpé par l'alpha, deux faces) | 1024 | 0,1 m |
+| `terre_four` | nouvelle matière : terre du four à pain | 1024 | 1 m |
 | `four_dome` | nouvelle matière : dôme du four à pain (vu de dessus, posé une fois) | 2048 | posée une fois, UV de 0 à 1 |
 | `herbes_seches` | nouvelle matière : herbes sèches (découpées par l'alpha, deux faces ; 50 x 25 cm) | 1024 | posée une fois, UV de 0 à 1 |
 | `suie` | nouvelle matière : suie | 1024 | 0,6 m |
@@ -166,8 +167,30 @@ Fichiers `game/assets/textures/<nom>_{albedo,normal,orm}.webp`, relief OpenGL (i
 | `bois_bleu` | nouvelle matière : bois peint en bleu, écaillé (porte de la salle d'eau) | 1024 | 0,8 m |
 | `empreintes_boue` | nouvelle matière : empreintes de pieds nus dans la boue (découpées par l'alpha ; gauche et droite) | 1024 | posée une fois, UV de 0 à 1 |
 | `sac_papier` | nouvelle matière : sac de ciment en papier kraft (imprimé, mouillé, séché) | 1024 | 0,66 m |
+| `eau_flaque` | nouvelle matière : eau de pluie dans la boue (flaque) | 1024 | 1,6 m |
+| `chambre_haut` | nouvelle matière : haut des murs de la chambre, à partir de 1 m (motif au rouleau) | 2048 | 2 m |
+| `chambre_bas` | nouvelle matière : bas des murs de la chambre, de 0 à 1 m (V = hauteur) | 2048 | 2 m |
+| `ciment_rouge` | nouvelle matière : ciment teinté rouge, ciré (sol de la chambre) | 2048 | 2,4 m |
+| `toile_matelas` | nouvelle matière : toile à matelas rayée | 1024 | 0,6 m |
+| `couverture_laine` | nouvelle matière : couverture de laine tissée, bandes rouges et noires | 2048 | 1,2 m |
+| `tapis_brun` | nouvelle matière : tapis tissé, fond brun (descente de lit) | 1024 | 0,8 m |
+| `dentelle` | nouvelle matière : rideau au crochet (découpé par l'alpha, deux faces) | 1024 | posée une fois, UV de 0 à 1 |
+| `amendil` | nouvelle matière : foulard kabyle noir à fleurs et bandes (posé une fois) | 1024 | posée une fois, UV de 0 à 1 |
+| `carton_valise` | nouvelle matière : carton gaufré (valise) | 1024 | 0,5 m |
+| `marbre_gris` | nouvelle matière : marbre gris (dessus de commode) | 1024 | 1 m |
+| `fer_laque` | nouvelle matière : fer laqué noir (lit) | 1024 | 0,8 m |
+| `toile_araignee` | nouvelle matière : toile d'araignée d'angle (découpée par l'alpha, deux faces, posée une fois) | 1024 | posée une fois, UV de 0 à 1 |
+| `cahier_nna` | nouvelle matière : cahier de Nna Tassadit (planche : couverture, dos, deux pages dessinées) | 2048 | posée une fois, UV de 0 à 1 |
+| `tirage_date` | nouvelle matière : photographie datée (planche : image et dos) | 1024 | posée une fois, UV de 0 à 1 |
+| `glace_armoire` | nouvelle matière : glace de l'armoire (posée une fois, au milieu) | 2048 | posée une fois, UV de 0 à 1 |
+| `mains_glace` | nouvelle matière : mains sur la glace (découpées par l'alpha, posées une fois) | 1024 | posée une fois, UV de 0 à 1 |
+| `robe_fete` | nouvelle matière : robe de fête kabyle (galons en bas, uni en haut) | 1024 | 1,2 m |
+| `fouta_rayee` | nouvelle matière : fouta rayée (tissu de hanches kabyle) | 1024 | 0,8 m |
+| `email_brun` | nouvelle matière : émail brun (poêle à mazout) | 1024 | 0,6 m |
+| `tole_noire` | nouvelle matière : tôle noire (tuyau de poêle) | 1024 | 0,5 m |
+| `papiers_chambre` | nouvelle matière : papiers, étiquettes et cadran (planche) | 2048 | posée une fois, UV de 0 à 1 |
 
-Matières du couloir réutilisées : `bakelite`, `cuir_brut`, `cuir_use`, `email_jauni`, `fer_rouille`, `laiton`, `paille`, `plastique_gris_use`.
+Matières du couloir réutilisées : `bakelite`, `cuir_brut`, `cuir_use`, `drap`, `email_jauni`, `fer_rouille`, `laiton`, `paille`, `plastique_gris_use`.
 
 Matières transparentes, à faire dans Unreal : `the` (liquide sombre : thé dans les verres, huile dans les lampes), `verre_lampe` (verre de lampe), `verre_martele` (verre martelé des portes : laisse passer la lumière, pas la vue), `verre_the` (verre à thé, légèrement vert), `verre_vert` (verre à bouteille vert), `verre_vitre` (vitre ancienne).
 
@@ -175,6 +198,14 @@ Matières unies, sans texture : `ampoule`, `ecran`, `mur_c`, `verre`.
 
 Réglages particuliers :
 
+- `dentelle` : découpée par l'alpha (Masked), deux faces ; laisse passer un peu de lumière.
+- `toile_araignee` : alpha (Translucent ou Masked), deux faces, sans collision.
+- `mains_glace` : alpha (Translucent), à faire apparaître en fondu sur la glace.
+- `glace_armoire` : miroir : métal 1 et rugosité presque nulle au milieu, tain mort sur les bords ; voir docs/LIEUX.md pour le reflet.
+- `eau_flaque` : eau : transparence, reflet, rides légères.
+- `drap_lave` : tissu fin : cocher Two Sided ; laisse deviner une lumière placée derrière.
+- `robe_fete` : deux faces.
+- `amendil` : deux faces.
 - `feuilles_figuier` : découpée par l'alpha (Masked), deux faces ; vent léger possible.
 - `grillage_poule` : découpée par l'alpha (Masked), deux faces.
 - `herbes_seches` : découpée par l'alpha (Masked), deux faces ; vent léger possible.
@@ -183,7 +214,6 @@ Réglages particuliers :
 - `raquette` : peau de cactus : un peu de Subsurface aide.
 - `four_dome` : dessin unique, déroulé depuis le sommet du four.
 - `robe_fleurie` : tissu fin : cocher Two Sided.
-- `drap_lave` : tissu fin : cocher Two Sided ; laisse deviner une lumière placée derrière.
 - `mur_c` : matière du mur du couloir, déjà faite dans Unreal (bas peint, haut enduit) : à réutiliser telle quelle sur `couloir_mur_d_ouvert`.
 - `toison_poil` : découpée par l'alpha de l'albedo (Masked), deux faces : neuf feuilles empilées font l'épaisseur de la toison.
 - `paille_brins` : découpée par l'alpha (Masked), deux faces.
@@ -581,7 +611,7 @@ Notes :
 | `chaise_cuisine_1` | libre | 2.350 1.473 0.434 | 2.06 1.19 0.00 | 2.64 1.75 0.87 | 2636 | — | 4,2 kg | métal | caoutchouc, chrome, formica_jaune, noir_use |
 | `chaise_cuisine_2` | libre | 3.457 1.760 0.434 | 3.22 1.54 0.00 | 3.70 1.98 0.87 | 2636 | — | 4,2 kg | métal | caoutchouc, chrome, formica_jaune, noir_use |
 | `claustra` | fixe | 0 0 0 | 4.63 2.20 2.22 | 4.70 2.80 2.62 | 6600 | — | — | ciment | ciment_use |
-| `couloir_mur_d_ouvert` | rechange | 0 0 0 | 0.94 0.00 -0.01 | 1.26 11.06 2.86 | 1584 | — | — | plâtre | mur_c |
+| `couloir_mur_d_ouvert` | rechange | 0 0 0 | 0.94 0.00 0.00 | 1.26 11.05 2.86 | 1584 | — | — | plâtre | mur_c |
 | `couloir_plinthe_d_ouverte` | rechange | 0 0 0 | 0.93 0.00 0.00 | 0.95 11.00 0.10 | 216 | — | — | bois | bois_vieux |
 | `couscoussier_bande` | fixe | 0 0 0 | 4.25 2.74 1.01 | 4.50 2.97 1.06 | 940 | — | — | tissu | coton |
 | `couscoussier_couvercle` | libre | 4.379 2.851 1.187 | 4.24 2.71 1.16 | 4.52 2.99 1.22 | 1807 | — | 0,3 kg | aluminium | alu_cuisine, bakelite |
@@ -897,7 +927,7 @@ Notes :
 | `figuier` | fixe | 0 0 0 | 3.66 8.56 -0.41 | 6.55 11.10 2.92 | 28960 | — | — | bois | ecorce_figuier |
 | `figuier_feuilles` | fixe | 0 0 0 | 3.86 8.42 1.00 | 6.50 11.10 2.60 | 368 | — | — | feuillage | feuilles_figuier |
 | `figuier_barbarie` | fixe | 0 0 0 | 7.30 5.60 -0.35 | 8.35 8.49 3.19 | 22782 | — | — | plante | raquette |
-| `flaque` | fixe | 0 0 0 | 4.23 5.45 -0.19 | 5.67 6.45 -0.19 | 38 | — | — | eau | eau_noire |
+| `flaque` | fixe | 0 0 0 | 4.23 5.45 -0.19 | 5.67 6.45 -0.19 | 38 | — | — | eau | eau_flaque |
 | `four_pain` | fixe | 0 0 0 | 5.58 6.68 -0.22 | 7.11 8.03 0.90 | 17877 | — | — | terre | cendre_fine, charbon_bois, four_dome, moellons_cour, pierre_meule, suie |
 | `porte_four` | libre | 5.703 6.973 0.012 | 5.61 6.79 -0.16 | 5.80 7.16 0.18 | 976 | — | 2,4 kg | métal | fer_rouille |
 | `herbes_cour` | fixe | 0 0 0 | 1.28 4.86 -0.18 | 7.24 11.08 0.23 | 1984 | — | — |  | herbes_seches |
@@ -1007,6 +1037,229 @@ Notes :
 - `pelle_four` : pelle à enfourner.
 - `toit_terrasse` : dalle au-dessus du couloir, de la cuisine et de la salle d'eau ; débord de 30 à 55 cm sur la cour.
 - `toit_tuiles` : pan avant du toit de l'axxam, au-dessus de axxam_toit_avant : cacher la peau unie « couverture » de ce fichier si elle dépasse.
+
+## Chambre de Nna Tassadit
+
+`game/assets/models/chambre/` : 115 fichiers, 391 787 triangles (sans les pièces de rechange : 44650). Limites et origines en mètres, axes de Blender, repère de la maison, à gauche du couloir : x de -5,35 à -1,15, y de 7,80 à 10,85, sol à z = 0, plafond à 2,85 m.
+
+| Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
+|---|---|---|---|---|---|---|---|---|---|
+| `fil_plafond_chambre` | fixe | 0 0 0 | -3.20 9.32 2.84 | -1.16 9.33 2.85 | 2988 | — | — | métal | fer_rouille, noir_use |
+| `plafonnier_chambre` | fixe | 0 0 0 | -3.30 9.27 2.29 | -3.20 9.38 2.85 | 2720 | — | 0,4 kg | porcelaine | laiton, noir_use, porcelaine |
+| `abat_jour_chambre` | libre | -3.250 9.325 2.850 | -3.45 9.13 2.20 | -3.05 9.52 2.32 | 4320 | — | 0,8 kg | verre | porcelaine |
+| `ampoule_chambre` | libre | -3.250 9.325 2.260 | -3.28 9.30 2.22 | -3.22 9.35 2.30 | 3600 | — | 0,03 kg | verre | ampoule_poudree |
+| `armoire` | fixe | 0 0 0 | -4.88 10.24 0.00 | -3.32 10.86 2.24 | 13642 | — | 96 kg | bois creux | bois_blanc, laiton, noyer_use, noyer_verni |
+| `armoire_double_fond` | ouvrant | -3.905 10.813 0.322 | -4.40 10.35 0.31 | -3.41 10.82 0.33 | 110 | tourne autour de +x, de 0 à -62° | 2,4 kg | bois | bois_blanc, noir_use |
+| `armoire_porte_c` | ouvrant | -4.397 10.288 1.114 | -4.40 10.24 0.34 | -3.80 10.31 1.89 | 2952 | tourne autour de +z, de 0 à -100° | 16 kg | bois | bois_blanc, laiton, noir_use, noyer_verni |
+| `armoire_porte_d` | ouvrant | -3.411 10.316 1.114 | -3.77 10.31 0.34 | -3.41 10.34 1.89 | 4424 | tourne autour de +z, de 0 à 105° | 7 kg | bois | laiton, noir_use, noyer_verni |
+| `armoire_porte_g` | ouvrant | -4.789 10.316 1.114 | -4.79 10.31 0.34 | -4.43 10.34 1.89 | 4424 | tourne autour de +z, de 0 à -105° | 7 kg | bois | laiton, noir_use, noyer_verni |
+| `armoire_tiroir` | ouvrant | -4.100 10.286 0.230 | -4.40 10.26 0.15 | -3.80 10.81 0.31 | 3952 | glisse le long de -y, de 0 à 36 cm | 4 kg | bois | bois_blanc, laiton, noyer_verni |
+| `glace_armoire` | ouvrant | -4.397 10.288 1.114 | -4.32 10.30 0.41 | -3.88 10.30 1.82 | 73 | tourne autour de +z, de 0 à -100° | 4 kg | verre | glace_armoire |
+| `fenetre_chambre` | fixe | 0 0 0 | -5.52 9.35 0.96 | -5.32 10.31 2.12 | 304 | — | — | bois | bois_creme, granito_coule |
+| `battant_chambre_d` | ouvrant | -5.425 10.254 1.558 | -5.46 9.83 1.04 | -5.42 10.26 2.07 | 932 | tourne autour de +z, de 0 à 95° | 4,5 kg | bois | bois_creme, fer_rouille, verre_vitre |
+| `battant_chambre_g` | ouvrant | -5.425 9.406 1.558 | -5.46 9.40 1.04 | -5.38 9.86 2.07 | 1892 | tourne autour de +z, de 0 à -95° | 4,5 kg | bois | bois_creme, fer_rouille, verre_vitre |
+| `persienne_d` | ouvrant | -5.599 10.294 1.558 | -5.61 9.77 1.00 | -5.55 10.30 2.12 | 4196 | tourne autour de +z, de 0 à -95° | 7 kg | bois | bois_bleu, fer_rouille |
+| `persienne_g` | ouvrant | -5.599 9.366 1.558 | -5.61 9.36 1.00 | -5.56 9.83 2.12 | 3376 | tourne autour de +z, de 0 à 95° | 7 kg | bois | bois_bleu, fer_rouille |
+| `boite_billets` | libre | -3.500 10.730 0.159 | -3.57 10.66 0.12 | -3.43 10.80 0.19 | 448 | — | 0,2 kg | tôle | boites_fer |
+| `boite_billets_couvercle` | ouvrant | -3.500 10.730 0.182 | -3.58 10.65 0.18 | -3.42 10.81 0.20 | 784 | glisse le long de +z, de 0 à 16 cm | 0,05 kg | tôle | boites_fer |
+| `cahier_nna` | libre | -3.616 10.505 0.152 | -3.72 10.38 0.15 | -3.51 10.63 0.15 | 224 | — | 0,12 kg | papier | cahier_nna, corail |
+| `foulard_cachette` | libre | -3.608 10.505 0.141 | -3.80 10.33 0.13 | -3.42 10.68 0.16 | 4076 | — | 0,08 kg | tissu | amendil |
+| `boite_coraline` | libre | -5.167 9.375 0.676 | -5.20 9.33 0.66 | -5.14 9.42 0.69 | 12 | — | 0,05 kg | carton | papiers_chambre |
+| `boite_serenol` | libre | -5.170 9.370 0.650 | -5.20 9.32 0.64 | -5.14 9.42 0.66 | 12 | — | 0,03 kg | carton | papiers_chambre |
+| `lunettes` | libre | -5.024 9.358 0.659 | -5.05 9.30 0.64 | -4.99 9.42 0.68 | 2644 | — | 0,03 kg | métal | coton_file, laiton, verre_vitre |
+| `ordonnance` | libre | -5.100 9.425 0.646 | -5.17 9.35 0.64 | -5.03 9.50 0.65 | 308 | — | 0,003 kg | papier | papiers_chambre |
+| `verre_eau` | libre | -5.190 9.573 0.690 | -5.22 9.54 0.64 | -5.16 9.61 0.74 | 756 | — | 0,17 kg | verre | verre_the |
+| `verre_eau_niveau` | libre | -5.190 9.573 0.700 | -5.22 9.54 0.70 | -5.16 9.60 0.70 | 54 | — | 0,02 kg | eau | eau_flaque |
+| `cuvette_eau` | fixe | 0 0 0 | -2.63 7.91 0.92 | -2.35 8.18 0.92 | 185 | — | — |  | eau_flaque |
+| `broc` | libre | -2.500 8.030 1.026 | -2.58 7.94 0.88 | -2.42 8.12 1.17 | 4120 | — | 0,9 kg | tôle | email_blanc, email_bleu |
+| `cuvette` | libre | -2.490 8.048 0.918 | -2.69 7.85 0.87 | -2.29 8.24 0.96 | 3886 | — | 0,7 kg | tôle | email_blanc, email_bleu |
+| `patere` | fixe | 0 0 0 | -2.31 10.75 1.67 | -1.45 10.85 1.80 | 3516 | — | 2 kg | bois | fer_laque, fer_rouille, noir_use, noyer_use, porcelaine |
+| `burnous` | libre | -1.990 10.779 1.766 | -2.26 10.68 0.39 | -1.69 10.88 1.95 | 8234 | — | 2,2 kg | tissu | laine, laine_filee, suie |
+| `canne_nna` | libre | -1.618 10.805 0.831 | -1.67 10.78 0.01 | -1.56 10.83 1.65 | 1152 | — | 0,4 kg | bois | bois_vieux, caoutchouc |
+| `cahier_ouvert` | rechange | 0 0 0 | -3.80 10.39 0.15 | -3.43 10.64 0.16 | 180 | — | 0,12 kg | papier | cahier_nna |
+| `chaise_chambre` | libre | -2.620 10.441 0.460 | -2.90 10.14 0.00 | -2.34 10.74 0.92 | 11796 | — | 3,4 kg | bois | bois_verni, paille |
+| `fouta_chaise` | libre | -2.706 10.622 0.717 | -2.85 10.52 0.55 | -2.56 10.73 0.88 | 4412 | — | 0,4 kg | tissu | fouta_rayee |
+| `chambre_mur_axxam` | fixe | 0 0 0 | -5.35 10.84 0.00 | -1.15 11.05 2.85 | 3557 | — | — | plâtre | chambre_bas, chambre_haut, ciment_rouge, moellons, platre_casse |
+| `chambre_mur_couloir` | fixe | 0 0 0 | -1.16 7.80 0.00 | -1.12 10.85 2.85 | 2936 | — | — | plâtre | brique_creuse, chambre_bas, chambre_haut, ciment_rouge, platre_casse |
+| `chambre_mur_fenetre` | fixe | 0 0 0 | -5.60 7.80 0.00 | -5.34 10.85 2.85 | 3071 | — | — | plâtre | brique_creuse, chambre_bas, chambre_haut, ciment_rouge, platre_casse |
+| `chambre_mur_salon` | fixe | 0 0 0 | -5.35 7.77 0.00 | -1.15 7.82 2.85 | 3834 | — | — | plâtre | brique_creuse, chambre_bas, chambre_haut, ciment_rouge, fer_rouille, platre_casse |
+| `chambre_plafond` | fixe | 0 0 0 | -5.35 7.80 2.84 | -1.15 10.85 3.02 | 4140 | — | — | plâtre | brique_creuse, fer_rouille, platre_casse, salon_plafond |
+| `chambre_sol` | fixe | 0 0 0 | -5.35 7.80 -0.12 | -1.15 10.85 0.00 | 4594 | — | — | ciment | ciment_rouge, platre_casse |
+| `cheveux_peigne` | fixe | 0 0 0 | -2.71 8.21 0.65 | -2.52 8.32 0.88 | 3280 | — | — |  | noir_use |
+| `peigne` | libre | -2.599 8.241 0.873 | -2.67 8.21 0.87 | -2.52 8.27 0.88 | 1276 | — | 0,05 kg | os | os_vieux |
+| `cintre_vide` | libre | -3.580 10.589 1.777 | -3.65 10.42 1.62 | -3.52 10.74 1.80 | 318 | — | 0,15 kg | bois | bois_vieux, fer_rouille |
+| `robe_fete_1` | libre | -4.315 10.589 1.777 | -4.41 10.36 0.55 | -4.21 10.82 1.80 | 6410 | — | 0,8 kg | tissu | bois_vieux, fer_rouille, laine_rouge, robe_fete |
+| `robe_fete_2` | libre | -4.025 10.589 1.777 | -4.11 10.35 0.53 | -3.92 10.82 1.80 | 6410 | — | 0,8 kg | tissu | bois_vieux, fer_rouille, laine_rouge, robe_fete |
+| `robe_maison` | libre | -4.205 10.589 1.777 | -4.30 10.35 0.58 | -4.12 10.82 1.80 | 6410 | — | 0,8 kg | tissu | bois_vieux, fer_rouille, laine_rouge, robe_fleurie |
+| `robe_maison_2` | libre | -3.770 10.589 1.777 | -3.86 10.35 0.60 | -3.67 10.82 1.80 | 6410 | — | 0,8 kg | tissu | bois_vieux, fer_rouille, laine_rouge, robe_fleurie |
+| `robe_velours` | libre | -3.900 10.589 1.777 | -4.00 10.36 0.50 | -3.80 10.82 1.80 | 5470 | — | 0,8 kg | tissu | bois_vieux, fer_rouille, velours_uni |
+| `cle_moulin` | rechange | -3.570 7.810 1.722 | -3.60 7.80 1.54 | -3.53 7.82 1.72 | 3528 | — | 0,35 kg | fer | bois_vieux, fer_rouille, laine_rouge, noir_use |
+| `coffret_bijoux` | libre | -2.855 8.078 0.891 | -2.97 7.99 0.87 | -2.74 8.17 0.91 | 1628 | — | 0,6 kg | bois | cedre, velours_uni |
+| `coffret_bijoux_couvercle` | ouvrant | -2.870 8.010 0.915 | -2.97 7.99 0.91 | -2.74 8.17 0.93 | 432 | tourne autour de (-0.98 0.22 0.00), de 0 à -102° | 0,2 kg | bois | cedre, velours_uni |
+| `collier_corail` | libre | -2.850 8.107 0.882 | -2.90 8.08 0.88 | -2.79 8.13 0.88 | 2208 | — | 0,05 kg | métal | argent_use, corail |
+| `fibules` | libre | -2.859 8.080 0.883 | -2.92 8.03 0.88 | -2.80 8.13 0.89 | 4868 | — | 0,12 kg | métal | argent_emaille, argent_use, corail |
+| `commode` | fixe | 0 0 0 | -3.03 7.82 0.00 | -2.02 8.29 0.97 | 9148 | — | 62 kg | bois creux | bois_blanc, marbre_gris, noyer_verni |
+| `commode_tiroir_b` | ouvrant | -2.525 8.273 0.273 | -2.96 7.86 0.16 | -2.09 8.29 0.39 | 3320 | glisse le long de +y, de 0 à 32 cm | 3 kg | bois | bois_blanc, laiton, noir_use, noyer_verni |
+| `commode_tiroir_hd` | ouvrant | -2.751 8.273 0.737 | -2.96 7.86 0.66 | -2.54 8.29 0.81 | 1276 | glisse le long de +y, de 0 à 30 cm | 1,2 kg | bois | bois_blanc, laiton, noyer_verni |
+| `commode_tiroir_hg` | ouvrant | -2.299 8.273 0.737 | -2.51 7.86 0.66 | -2.09 8.29 0.81 | 1276 | glisse le long de +y, de 0 à 30 cm | 1,2 kg | bois | bois_blanc, laiton, noyer_verni |
+| `commode_tiroir_m` | ouvrant | -2.525 8.273 0.525 | -2.96 7.86 0.41 | -2.09 8.29 0.64 | 3320 | glisse le long de +y, de 0 à 32 cm | 3 kg | bois | bois_blanc, laiton, noir_use, noyer_verni |
+| `couloir_mur_g_ouvert` | rechange | 0 0 0 | -1.16 0.00 -0.01 | -0.94 11.06 2.86 | 1548 | — | — | plâtre | mur_c |
+| `couloir_plinthe_g_ouverte` | rechange | 0 0 0 | -0.95 0.00 0.00 | -0.93 11.00 0.10 | 324 | — | — | bois | bois_vieux |
+| `couverture_lit` | fixe | 0 0 0 | -4.34 7.89 0.22 | -3.28 9.26 0.71 | 17648 | — | 4 kg | tissu | couverture_laine |
+| `descente_lit` | libre | -4.061 9.727 0.017 | -4.81 9.33 0.00 | -3.31 10.13 0.04 | 9740 | — | 1,6 kg | tissu | coton_file, tapis_brun |
+| `drap_glace` | libre | -4.085 10.319 1.215 | -4.68 10.19 0.18 | -3.49 10.45 2.25 | 12544 | — | 1 kg | tissu | drap_lave |
+| `drap_lit` | fixe | 0 0 0 | -5.22 7.92 0.42 | -3.35 9.20 0.64 | 12500 | — | 0,9 kg | tissu | drap_lave |
+| `drap_tombe` | rechange | 0 0 0 | -4.46 9.44 0.00 | -3.35 10.23 0.22 | 15716 | — | 1 kg | tissu | drap_lave |
+| `eau_fleur_oranger` | libre | -2.135 8.013 0.958 | -2.17 7.98 0.87 | -2.10 8.04 1.05 | 1635 | — | 0,4 kg | verre | eau_flaque, ecorce_olivier, papiers_chambre, verre_the |
+| `henne` | libre | -2.105 8.118 0.910 | -2.14 8.09 0.87 | -2.07 8.15 0.95 | 12 | — | 0,1 kg | carton | papiers_chambre |
+| `henne_coupelle` | libre | -2.190 8.178 0.877 | -2.24 8.13 0.87 | -2.14 8.22 0.89 | 876 | — | 0,08 kg | verre | porcelaine, terre_four |
+| `parfum_jasmin` | libre | -2.225 8.078 0.920 | -2.25 8.06 0.87 | -2.20 8.09 0.97 | 476 | — | 0,15 kg | verre | cire_use, laiton, papiers_chambre, verre_the |
+| `encadrement_chambre` | fixe | 0 0 0 | -1.18 8.96 -0.04 | -0.92 9.94 2.13 | 7148 | — | — | bois | bois_peint, fer_rouille, noir_use, pierre |
+| `forme_couverte` | rechange | 0 0 0 | -5.21 7.93 0.22 | -3.36 9.23 1.06 | 23352 | — | — | tissu | couverture_laine |
+| `foulard_lit` | libre | -3.289 9.163 0.612 | -3.35 9.06 0.40 | -3.23 9.27 0.83 | 5832 | — | 0,12 kg | tissu | amendil, cordon, laine_rouge, noir_use |
+| `gravats_chambre` | fixe | 0 0 0 | -5.31 7.85 0.00 | -1.72 10.72 0.03 | 2125 | — | 0,8 kg | gravier | platre_casse |
+| `interrupteur_chambre` | fixe | 0 0 0 | -1.18 8.82 1.16 | -1.15 9.33 2.84 | 4284 | — | — | porcelaine | email_jauni, fer_rouille, laiton, noir_use |
+| `interrupteur_chambre_levier` | ouvrant | -1.174 8.860 1.200 | -1.19 8.86 1.20 | -1.17 8.86 1.21 | 176 | tourne autour de +y, de 0 à -50° | 0,01 kg | porcelaine | email_jauni |
+| `lettres_valise` | libre | -3.700 8.621 0.025 | -3.78 8.53 0.01 | -3.62 8.71 0.04 | 1182 | — | 0,1 kg | papier | laine_rouge, papiers_chambre |
+| `lit_fer` | fixe | 0 0 0 | -5.28 7.88 0.00 | -3.29 9.17 1.39 | 16164 | — | 42 kg | métal | fer_laque, laiton, noir_use |
+| `pommeau_lit` | libre | -3.315 9.145 0.886 | -3.34 9.12 0.83 | -3.29 9.17 0.92 | 704 | — | 0,18 kg | laiton | laiton |
+| `mains_glace` | rechange | 0 0 0 | -4.34 10.28 0.94 | -3.86 10.28 1.46 | 2 | — | — | bois | mains_glace |
+| `matelas` | fixe | 0 0 0 | -5.24 7.89 0.44 | -3.33 9.16 0.63 | 11239 | — | 14 kg | tissu | coton_file, toile_matelas |
+| `mercerie` | ouvrant | -2.299 8.273 0.737 | -2.45 7.98 0.67 | -2.13 8.18 0.72 | 5404 | glisse le long de +y, de 0 à 30 cm | 0,4 kg | bois | acier_bleui, bois_blanc, carton, corail, cordon, coton_file, email_blanc, email_bleu, laine_rouge, laiton, noir_use, os_vieux, velours_uni |
+| `napperon` | fixe | 0 0 0 | -2.83 7.90 0.83 | -2.22 8.31 0.87 | 2106 | — | — | tissu | dentelle |
+| `oreiller` | libre | -4.846 8.617 0.783 | -5.13 8.33 0.63 | -4.56 8.90 0.93 | 7020 | — | 0,8 kg | tissu | coton_file, drap_lave |
+| `traversin` | libre | -5.095 8.534 0.711 | -5.20 7.97 0.64 | -4.99 9.10 0.79 | 5200 | — | 1,2 kg | tissu | drap_lave |
+| `pantoufle_d` | libre | -4.204 9.485 0.028 | -4.26 9.36 -0.01 | -4.15 9.61 0.06 | 2960 | — | 0,12 kg | tissu | cordon, laine_ballot, velours_uni |
+| `pantoufle_g` | libre | -4.310 9.470 0.028 | -4.36 9.34 -0.01 | -4.26 9.60 0.06 | 2960 | — | 0,12 kg | tissu | cordon, laine_ballot, velours_uni |
+| `photo_datee` | libre | -2.737 7.877 0.953 | -2.78 7.86 0.87 | -2.69 7.90 1.04 | 32 | — | 0,01 kg | papier | tirage_date |
+| `pile_linge_1` | libre | -4.612 10.535 0.453 | -4.78 10.35 0.33 | -4.44 10.72 0.58 | 872 | — | 1,5 kg | tissu | couverture_laine |
+| `pile_linge_2` | libre | -4.606 10.534 0.720 | -4.77 10.36 0.63 | -4.44 10.71 0.81 | 2360 | — | 1,5 kg | tissu | drap, drap_lave |
+| `pile_linge_3` | libre | -4.605 10.542 0.984 | -4.78 10.36 0.93 | -4.43 10.72 1.04 | 1504 | — | 1,5 kg | tissu | amendil, fouta_rayee, vichy_rouge |
+| `pile_linge_4` | libre | -4.606 10.551 1.274 | -4.78 10.37 1.23 | -4.43 10.73 1.32 | 872 | — | 1,5 kg | tissu | drap_lave, tissage_axxam |
+| `pile_linge_5` | libre | -4.614 10.540 1.553 | -4.77 10.39 1.53 | -4.45 10.69 1.58 | 376 | — | 1,5 kg | tissu | jute |
+| `savons_armoire` | libre | -4.625 10.491 1.352 | -4.72 10.40 1.32 | -4.53 10.58 1.38 | 888 | — | 0,7 kg | mou | bois_vieux, cire_use |
+| `planche_clouee_b` | libre | -0.917 9.460 1.145 | -0.93 8.79 1.04 | -0.87 10.13 1.25 | 1078 | — | 1,4 kg | bois | bois_gris, fer_rouille |
+| `planche_clouee_h` | libre | -0.918 9.450 1.478 | -0.93 8.83 1.39 | -0.87 10.07 1.57 | 1078 | — | 1,4 kg | bois | bois_gris, fer_rouille |
+| `poele` | fixe | 0 0 0 | -1.75 7.87 0.00 | -1.28 8.34 0.73 | 7737 | — | 38 kg | tôle | bakelite, chrome, email_blanc, email_brun, fonte_grasse, laiton, noir_use |
+| `poele_tuyau` | fixe | 0 0 0 | -1.72 7.89 0.72 | -1.49 8.20 2.85 | 2690 | — | 6 kg | tôle | fer_rouille, fonte_grasse, tole_noire |
+| `porte_chambre` | ouvrant | -1.164 9.855 1.040 | -1.22 9.04 0.01 | -1.06 9.86 2.05 | 7772 | tourne autour de +z, de 0 à -100° | 26 kg | bois | bois_peint, fer_rouille, noir_use |
+| `reveil` | libre | -5.066 9.522 0.708 | -5.10 9.47 0.64 | -5.03 9.57 0.78 | 3409 | — | 0,32 kg | métal | chrome, email_vert, laiton, papiers_chambre |
+| `reveil_aiguille_heures` | ouvrant | -5.050 9.522 0.694 | -5.05 9.51 0.69 | -5.05 9.54 0.70 | 126 | tourne autour de (0.98 0.16 0.10), de 0 à 360° | 0,001 kg | métal | laiton, noir_use |
+| `reveil_aiguille_minutes` | ouvrant | -5.049 9.522 0.694 | -5.05 9.51 0.69 | -5.05 9.56 0.70 | 126 | tourne autour de (0.98 0.16 0.10), de 0 à 360° | 0,001 kg | métal | laiton, noir_use |
+| `reveil_vitre` | libre | -5.046 9.523 0.694 | -5.05 9.48 0.65 | -5.04 9.57 0.74 | 210 | — | 0,01 kg | verre | verre_vitre |
+| `rideau_dentelle_d` | fixe | 0 0 0 | -5.32 9.93 0.63 | -5.23 10.42 2.29 | 3570 | — | — | tissu | dentelle, laiton |
+| `rideau_dentelle_g` | fixe | 0 0 0 | -5.30 9.22 0.79 | -5.23 9.81 2.29 | 3716 | — | — | tissu | dentelle, laiton |
+| `tringle_chambre` | fixe | 0 0 0 | -5.35 9.13 2.26 | -5.25 10.59 2.31 | 1406 | — | — | métal | laiton |
+| `sel_seuil` | fixe | 0 0 0 | -1.44 9.03 0.00 | -1.21 9.87 0.01 | 8400 | — | — | gravier | gros_sel |
+| `sommier` | fixe | 0 0 0 | -5.24 7.92 0.40 | -3.33 9.12 0.43 | 14636 | — | — | métal | fer_rouille |
+| `table_nuit` | fixe | 0 0 0 | -5.28 9.26 0.00 | -4.93 9.63 0.64 | 3464 | — | 13 kg | bois creux | bois_blanc, laiton, marbre_gris, noyer_verni |
+| `table_nuit_porte` | ouvrant | -4.950 9.302 0.294 | -4.98 9.30 0.12 | -4.93 9.59 0.47 | 3780 | tourne autour de +z, de 0 à -105° | 1,1 kg | bois | laiton, noir_use, noyer_verni |
+| `table_nuit_tiroir` | ouvrant | -4.941 9.445 0.548 | -5.23 9.30 0.49 | -4.92 9.59 0.60 | 1528 | glisse le long de +x, de 0 à 21 cm | 1 kg | bois | bois_blanc, laiton, noyer_verni |
+| `toiles_araignee` | fixe | 0 0 0 | -5.35 7.81 1.62 | -1.16 10.85 2.85 | 516 | — | — |  | toile_araignee |
+| `valise` | libre | -3.659 8.520 0.062 | -3.90 8.19 0.00 | -3.42 8.85 0.12 | 1842 | — | 3,2 kg | carton | carton_valise, cuir_use, fer_rouille, laiton, papiers_chambre |
+| `valise_couvercle` | ouvrant | -3.869 8.499 0.119 | -3.89 8.19 0.12 | -3.44 8.85 0.19 | 852 | tourne autour de (-0.10 1.00 0.00), de 0 à -98° | 0,9 kg | carton | carton_valise, fer_rouille, laiton, papiers_chambre |
+| `valise_sangles` | libre | -3.663 8.523 0.097 | -3.88 8.38 0.00 | -3.45 8.66 0.20 | 896 | — | 0,2 kg | cuir | cuir_use, laiton |
+
+Notes :
+
+- `plafonnier_chambre` : le fil peut se balancer.
+- `abat_jour_chambre` : opaline ; se balance avec le fil.
+- `ampoule_chambre` : grillée.
+- `armoire` : penderie à droite et au milieu, étagères à gauche, tiroir en bas ; un plancher se soulève sous les robes.
+- `armoire_double_fond` : plancher de la penderie : se soulève par le trou du fond, 19 cm de cache dessous à droite du tiroir.
+- `armoire_porte_c` : porte à glace, clé sur la serrure.
+- `armoire_porte_d` : devant la penderie.
+- `armoire_porte_g` : devant les étagères.
+- `armoire_tiroir` : grand tiroir du bas.
+- `glace_armoire` : solidaire de armoire_porte_c ; pièce à part pour y brancher le vrai reflet (Planar Reflection ou seconde pièce).
+- `fenetre_chambre` : dormant et appui.
+- `battant_chambre_d` : s'ouvre vers la chambre ; vitres : matériau verre_vitre.
+- `battant_chambre_g` : s'ouvre vers la chambre ; vitres : matériau verre_vitre.
+- `persienne_d` : s'ouvre vers dehors ; lames manquantes d'origine : la lune passe par là.
+- `persienne_g` : s'ouvre vers dehors ; lames manquantes d'origine : la lune passe par là.
+- `boite_billets_couvercle` : se soulève.
+- `cahier_nna` : objet à trouver : cahier fermé ; à lire avec cahier_nna_ouvert.
+- `boite_coraline` : gouttes pour le coeur ; posée sur l'autre boîte.
+- `lunettes` : branches repliées, une charnière réparée au fil.
+- `ordonnance` : datée du 12 novembre 1989 ; écriture illisible.
+- `verre_eau_niveau` : surface de l'eau, voilée de poussière ; solidaire du verre.
+- `cuvette_eau` : eau : transparence, reflet, rides légères ; quelques cheveux dessus.
+- `broc` : dans la cuvette ; il manque de l'émail au bec.
+- `burnous` : burnous de laine blanche, capuche dressée ; de loin, on croit voir quelqu'un debout ; l'intérieur de la capuche est noir.
+- `canne_nna` : canne d'olivier ; on l'entendait la nuit dans le couloir.
+- `cahier_ouvert` : cahier_nna ouvert, à montrer au joueur quand il le lit : deux dessins.
+- `chaise_chambre` : chaise de paille.
+- `fouta_chaise` : fouta posée sur le dossier.
+- `chambre_mur_axxam` : adossé au vieux mur de l'axxam : la pierre apparaît sous le plâtre.
+- `chambre_mur_couloir` : face côté chambre du mur gauche du couloir ; percer ce mur de y = 9,02 à 9,88, sur 2,08 m de haut.
+- `chambre_mur_fenetre` : ouverture de la fenêtre comprise.
+- `chambre_mur_salon` : deux clous nus : des cadres ont été décrochés.
+- `chambre_plafond` : ferraille visible au-dessus du poêle.
+- `chambre_sol` : d'une seule pièce.
+- `cheveux_peigne` : cheveux noirs, trop longs : tombent devant le tiroir.
+- `cintre_vide` : cintre vide : manque une robe ; peut encore se balancer quand on ouvre.
+- `robe_fete_1` : robe de fête à galons ; glisse et se balance sur la tringle.
+- `robe_fete_2` : robe de fête, plus usée ; glisse et se balance sur la tringle.
+- `robe_maison` : robe de tous les jours ; glisse et se balance sur la tringle.
+- `robe_maison_2` : robe de tous les jours ; glisse et se balance sur la tringle.
+- `robe_velours` : velours, à peine portée ; glisse et se balance sur la tringle.
+- `cle_moulin` : clé du moulin, à prendre (devient libre une fois prise) ; n'existe d'abord que dans le miroir : le clou est nu quand on le regarde en face.
+- `fibules` : paire de fibules et leur chaîne.
+- `commode` : dessus de marbre gris ; quatre tiroirs qui s'ouvrent.
+- `commode_tiroir_b` : coince : à ouvrir en deux temps.
+- `commode_tiroir_hd` : petits papiers.
+- `commode_tiroir_hg` : mercerie.
+- `commode_tiroir_m` : bas, châles.
+- `couloir_mur_g_ouvert` : remplace le mur gauche du couloir : même mur, percé en plus pour la porte de la chambre (y 9,02 à 9,88, hauteur 2,08).
+- `couloir_plinthe_g_ouverte` : remplace la plinthe gauche du couloir, coupée de chaque côté de la porte.
+- `couverture_lit` : laine tissée, rejetée vers le pied ; tissu simulable.
+- `descente_lit` : un coin retourné.
+- `drap_glace` : voile la glace ; à tirer (fait place à drap_tombe) ; tant qu'il est là, les trois portes restent fermées.
+- `drap_lit` : empreinte du corps.
+- `drap_tombe` : drap_glace une fois tiré, en tas devant l'armoire.
+- `henne_coupelle` : reste de henné en poudre.
+- `parfum_jasmin` : bouchon à facettes.
+- `encadrement_chambre` : cache les bords du trou à percer dans le mur du couloir : y de 9,02 à 9,88, 2,08 m de haut.
+- `forme_couverte` : visible seulement dans le miroir de l'armoire : y remplace couverture_lit. Quelqu'un est couché, visage couvert.
+- `foulard_lit` : foulard noir à franges, noué au montant.
+- `gravats_chambre` : crisse sous les pas.
+- `interrupteur_chambre_levier` : bascule ; l'ampoule est grillée.
+- `lettres_valise` : dans la valise ; paquet de lettres de France.
+- `lit_fer` : on peut se cacher dessous : 36 cm sous les ressorts.
+- `pommeau_lit` : se dévisse : le montant du lit est creux.
+- `mains_glace` : buée de deux mains sur la glace, côté reflet ; à montrer après la chute du drap ; solidaire de armoire_porte_c.
+- `matelas` : le creux de son corps y est resté.
+- `mercerie` : solidaire de commode_tiroir_hg : même axe, même course.
+- `napperon` : dentelle au crochet : alpha, deux faces.
+- `oreiller` : creux de la tête, quelques cheveux blancs très longs.
+- `pantoufle_d` : bout vers la chambre.
+- `pantoufle_g` : bout vers la chambre ; dans le miroir, elles sont tournées vers le lit.
+- `photo_datee` : objet à trouver : à retourner, la date est au dos (21 nov. 1959).
+- `pile_linge_1` : couvertures de laine.
+- `pile_linge_2` : draps du trousseau.
+- `pile_linge_3` : foutas, foulard, torchons.
+- `pile_linge_4` : tenture tissée et drap.
+- `pile_linge_5` : vieux sac de jute.
+- `savons_armoire` : savon à l'huile d'olive, mis entre les draps.
+- `planche_clouee_b` : clouée sur l'encadrement, côté couloir : à arracher avec un outil (la hachette de la cour).
+- `planche_clouee_h` : clouée sur l'encadrement, côté couloir : à arracher avec un outil (la hachette de la cour).
+- `poele` : poêle à mazout, froid.
+- `poele_tuyau` : traverse le plafond ; un bruit peut y descendre.
+- `porte_chambre` : condamnée par deux planches clouées côté couloir ; s'ouvre vers la chambre.
+- `reveil` : arrêté à 3 h 15 ; remontoir et sonnerie.
+- `reveil_aiguille_heures` : tourne autour du centre du cadran ; aiguille livrée à 3 h 15.
+- `reveil_aiguille_minutes` : tourne autour du centre du cadran ; aiguille livrée à 3 h 15.
+- `reveil_vitre` : solidaire du réveil ; à enlever si on règle l'heure.
+- `rideau_dentelle_d` : dentelle découpée par l'alpha, deux faces ; tissu simulable, tenu en haut.
+- `rideau_dentelle_g` : dentelle découpée par l'alpha, deux faces ; tissu simulable, tenu en haut.
+- `sel_seuil` : ligne de sel posée côté chambre : elle enferme au lieu de protéger ; déjà rompue par une trace de pied.
+- `sommier` : grince : un son pour qui s'assoit ou se cache dessous.
+- `table_nuit` : un tiroir, une niche fermée avec étagère.
+- `table_nuit_tiroir` : tiroir.
+- `toiles_araignee` : alpha, deux faces, sans collision.
+- `valise` : vide ou à remplir : 58 × 36 × 17 cm ; glissée sous le pied du lit.
+- `valise_couvercle` : solidaire de la valise ; à ouvrir une fois la valise tirée de sous le lit.
+- `valise_sangles` : à retirer pour ouvrir la valise.
 
 ## Petits objets
 

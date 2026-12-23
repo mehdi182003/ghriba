@@ -4,7 +4,7 @@ usage: fiche.py
 """
 import json, os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import textures_sous_sol, textures_cuisine, textures_cour                      # they register their materials
+import textures_sous_sol, textures_cuisine, textures_cour, textures_chambre                      # they register their materials
 from textures_maison import TAILLE_M, REMPLACE_M
 from textures_objets import TAILLE
 
@@ -13,11 +13,12 @@ LIEUX = (("salon", "Salon", "repère de la maison, comme `couloir.glb` : le salo
          ("axxam", "Axxam", "repère de la maison : x de -4,3 à 3,2, y de 11,6 à 18,5, sol à z = -0,16"),
          ("cuisine", "Cuisine", "repère de la maison, à droite du couloir : x de 1,26 à 4,56, y de 0 à 3,60, sol à z = 0, plafond à 2,85 m"),
          ("cour", "Cour", "repère de la maison : x de 1,27 à 7,25, y de 3,90 à 11,08, sol vers z = -0,15 ; à ciel ouvert"),
+         ("chambre", "Chambre de Nna Tassadit", "repère de la maison, à gauche du couloir : x de -5,35 à -1,15, y de 7,80 à 10,85, sol à z = 0, plafond à 2,85 m"),
          ("objets", "Petits objets", "chacun autour de sa propre origine : le jeu les pose et les met en main"),
          ("sous_sol", "Sous-sol", "repère de la maison, sous l'étable de l'axxam"))
 ZONES = (("escalier, silos et galerie", lambda y, z: y < 28.9 and z > -5.9 or y < 19.5), ("ossuaire", lambda y, z: y >= 28.9 and z > -5.9), ("descente et garde-manger", lambda y, z: z <= -5.9))
 AUSSI = (("noir", "noir_use"), ("fil", "coton_file"), ("miroir", "miroir_pique"), ("verre", "vitre_sale"), ("ampoule", "ampoule_poudree"), ("ampoule_morte", "ampoule_poudree"), ("dorure", "dorure_usee"), ("meche", "meche_brulee"))
-SPECIAL = {"feuilles_figuier": "découpée par l'alpha (Masked), deux faces ; vent léger possible", "grillage_poule": "découpée par l'alpha (Masked), deux faces", "herbes_seches": "découpée par l'alpha (Masked), deux faces ; vent léger possible", "plumes_poule": "découpée par l'alpha (Masked), deux faces",
+SPECIAL = {"dentelle": "découpée par l'alpha (Masked), deux faces ; laisse passer un peu de lumière", "toile_araignee": "alpha (Translucent ou Masked), deux faces, sans collision", "mains_glace": "alpha (Translucent), à faire apparaître en fondu sur la glace", "glace_armoire": "miroir : métal 1 et rugosité presque nulle au milieu, tain mort sur les bords ; voir docs/LIEUX.md pour le reflet", "eau_flaque": "eau : transparence, reflet, rides légères", "drap_lave": "deux faces ; laisse passer un peu de lumière", "robe_fete": "deux faces", "amendil": "deux faces", "feuilles_figuier": "découpée par l'alpha (Masked), deux faces ; vent léger possible", "grillage_poule": "découpée par l'alpha (Masked), deux faces", "herbes_seches": "découpée par l'alpha (Masked), deux faces ; vent léger possible", "plumes_poule": "découpée par l'alpha (Masked), deux faces",
            "empreintes_boue": "empreintes de pieds nus : découpée par l'alpha, posée à 2 mm du sol ; mieux en Decal", "raquette": "peau de cactus : un peu de Subsurface aide", "four_dome": "dessin unique, déroulé depuis le sommet du four", "robe_fleurie": "tissu fin : cocher Two Sided", "drap_lave": "tissu fin : cocher Two Sided ; laisse deviner une lumière placée derrière",
            "mur_c": "matière du mur du couloir, déjà faite dans Unreal (bas peint, haut enduit) : à réutiliser telle quelle sur `couloir_mur_d_ouvert`", "toison_poil": "découpée par l'alpha de l'albedo (Masked), deux faces : neuf feuilles empilées font l'épaisseur de la toison", "paille_brins": "découpée par l'alpha (Masked), deux faces", "orge_moisie_bord": "découpée par l'alpha (Masked) : grains épars autour des tas", "cendre_fine_bord": "découpée par l'alpha (Masked) : cendre éparse autour du foyer", "cheveux_meches": "découpée par l'alpha (Masked), deux faces : mèches du nid",
            "mains_roche": "empreintes au henné : transparente par l'alpha, posée à 1 cm devant la roche ; peut devenir un Decal", "linceul": "tissu à une seule épaisseur par endroits : cocher Two Sided", "tissage_axxam": "chiffons du nid à une seule épaisseur : cocher Two Sided", "jute": "chiffons du nid à une seule épaisseur : cocher Two Sided",

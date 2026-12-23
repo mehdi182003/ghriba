@@ -1,6 +1,6 @@
 """Whole rooms, put back together from the delivered files and lit as in the story.
 
-usage: vue_piece.py <salon|axxam|sous_sol|cuisine|cour> <picture> --cam=x,y,z --cible=x,y,z [--angle=70] [--torche] [--expo=0] [--res=1280x720] [--spp=32] [--jour] [--sauf=a,b] [--avec=a,b] [--ouvert] [--pose=trappe:1,...] [--plus=lieu/objet,...]
+usage: vue_piece.py <salon|axxam|sous_sol|cuisine|cour|chambre> <picture> --cam=x,y,z --cible=x,y,z [--angle=70] [--torche] [--expo=0] [--res=1280x720] [--spp=32] [--jour] [--sauf=a,b] [--avec=a,b] [--ouvert] [--pose=trappe:1,...] [--plus=lieu/objet,...]
 --torche: the player's lamp, held a little below and to the right of the eye. --jour: flat light, to check shapes.
 """
 import importlib, sys
@@ -80,6 +80,14 @@ def cour(opt):
         point("applique", (1.95, 3.985, 2.42), (1, .72, .38), 34, .045)
 
 
+def chambre(opt):
+    """Moon low in the west, as in the living room: bars of light through the shutters, across the bed and the wardrobe; the opaline lamp when the power is back (--courant)."""
+    c = Vector((-5.35, 9.83, 1.60)); d = Vector((4.25, 1.3, -3.65)).normalized(); spot("lune", c - d * 7, c, (.55, .70, 1), 16000, 14, .05); l = bpy.data.lights.new("ciel", "AREA"); l.energy, l.color, l.shape, l.size, l.size_y = 7, (.45, .60, 1), "RECTANGLE", 1.4, 1.4
+    o = bpy.data.objects.new("ciel", l); o.location = (-5.95, 9.83, 1.7); o.rotation_euler = Vector((1, 0, -.15)).to_track_quat("-Z", "Y").to_euler(); o.visible_camera = o.visible_transmission = o.visible_glossy = False; bpy.context.scene.collection.objects.link(o)
+    if "courant" in opt:
+        point("plafonnier", (-3.25, 9.325, 2.20), (1, .72, .40), 42, .03)
+
+
 def main():
     noms = [a for a in sys.argv[1:] if not a.startswith("--")]; opt = {a[2:].split("=")[0]: a.split("=")[1] if "=" in a else True for a in sys.argv[1:] if a.startswith("--")}; v3 = lambda k: Vector(tuple(float(x) for x in opt[k].split(",")))
     l, img = noms; importlib.import_module("objets_" + l); preparer(); room("vue"); sauf = str(opt.get("sauf", "")).split(","); pose = dict(q.split(":") for q in str(opt.get("pose", "")).split(",") if q); [charger(l, [k], float(t)) for k, t in pose.items()]; charger(l, [k for k, v in carnet(l).items() if k not in sauf and k not in pose and (v["genre"] != "rechange" or k in str(opt.get("avec", "")).split(","))], "ouvert" in opt); sc = bpy.context.scene; cam, c = v3("cam"), v3("cible"); d = (c - cam).normalized(); s = d.cross(Vector((0, 0, 1))).normalized()
@@ -98,6 +106,8 @@ def main():
         cuisine(opt)
     if l == "cour":
         cour(opt)
+    if l == "chambre":
+        chambre(opt)
     if "jour" in opt:
         point("jour", cam + Vector((0, 0, .5)), (1, .95, .88), 160, .5); point("jour2", (cam + c) / 2 + Vector((0, 0, .6)), (1, .95, .88), 60, .5)
     if "torche" in opt:

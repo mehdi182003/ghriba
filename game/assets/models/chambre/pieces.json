@@ -60,7 +60,7 @@
    0,
    0
   ],
-  "course": 62,
+  "course": -62,
   "unite": "degres",
   "masse": 2.4,
   "son": "bois",
@@ -291,7 +291,7 @@
   "objet": "cachette",
   "genre": "libre",
   "origine": [
-   -3.6564,
+   -3.6164,
    10.5047,
    0.1518
   ],
@@ -302,6 +302,22 @@
   "son": "papier",
   "note": "objet à trouver : cahier fermé ; à lire avec cahier_nna_ouvert",
   "montre": 0
+ },
+ "cahier_ouvert": {
+  "objet": "cahier_ouvert",
+  "genre": "rechange",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.12,
+  "son": "papier",
+  "note": "cahier_nna ouvert, à montrer au joueur quand il le lit : deux dessins",
+  "montre": 0.0
  },
  "canne_nna": {
   "objet": "patere",
@@ -465,7 +481,7 @@
  },
  "cle_moulin": {
   "objet": "cle_moulin",
-  "genre": "libre",
+  "genre": "rechange",
   "origine": [
    -3.57,
    7.8102,
@@ -476,7 +492,7 @@
   "unite": null,
   "masse": 0.35,
   "son": "fer",
-  "note": "clé du moulin ; n'existe d'abord que dans le miroir : le clou est nu quand on le regarde en face",
+  "note": "clé du moulin, à prendre (devient libre une fois prise) ; n'existe d'abord que dans le miroir : le clou est nu quand on le regarde en face",
   "montre": 0.0
  },
  "coffret_bijoux": {
@@ -871,9 +887,9 @@
   "objet": "cachette",
   "genre": "libre",
   "origine": [
-   -3.655,
+   -3.6081,
    10.505,
-   0.1436
+   0.1413
   ],
   "axe": null,
   "course": null,

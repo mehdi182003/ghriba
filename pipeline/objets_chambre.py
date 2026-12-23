@@ -35,6 +35,8 @@ def piece(nom, q):
     J = carnet("chambre")
     for k in SURFACES + ("fenetre_chambre", "battant_chambre_g", "battant_chambre_d", "persienne_g", "persienne_d", "encadrement_chambre", "porte_chambre") + AUTOUR.get(nom, ()):
         if k in J and J[k]["objet"] != nom and k not in q["fond"]:
+            if nom in ("encadrement_chambre", "planches_clouees") and k == "chambre_mur_couloir":      # seen from the corridor: its own wall, already cut
+                k = "couloir_mur_g_ouvert"
             charger("chambre", (k,))
 
 

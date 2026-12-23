@@ -25,6 +25,12 @@ python pipeline/textures_cour.py              # materials of the courtyard
 python pipeline/objets_cour.py --image        # ground, walls, roofs, gate
 python pipeline/objets_jardin.py --image      # props of the courtyard; one of them lies in the kitchen dresser
 python pipeline/objets_vaisselle.py --image   # crockery and food of the kitchen
+python pipeline/textures_chambre.py           # materials of the bedroom
+python pipeline/objets_chambre.py --image     # walls, door, boards, window, lace
+python pipeline/objets_lit.py --image         # bed and bedside; the cloths are dropped by simulation
+python pipeline/objets_armoire.py --image     # wardrobe, sheet over the mirror, dresses, notebook
+python pipeline/objets_commode.py --image     # chest of drawers and what stands on it
+python pipeline/objets_poele.py --image       # stove, chair, clothes, lamp, salt
 python pipeline/robe.py                   # cloth simulation, cached in build/
 python pipeline/cheveux.py
 python pipeline/teryel.py peindre
