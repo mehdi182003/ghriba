@@ -23,7 +23,7 @@ SURFACES = ("axxam_sol", "axxam_sol_etable", "axxam_mur_fond", "axxam_mur_porte"
 @decor
 def piece(nom, q):
     """The real room round the prop, for the pictures."""
-    for k in SURFACES + {"marche_etable": (), "axxam_soupente": ("axxam_charpente",)}.get(nom, ()):
+    for k in SURFACES + {"axxam_soupente": ("axxam_charpente", "poteau_etable"), "jarres_banquette": ("axxam_banquette",), "bols": ("axxam_banquette",), "jarres_soupente": ("axxam_soupente", "axxam_charpente"), "bougies_axxam": ("axxam_banquette",), "lampe_huile_1": ("axxam_banquette",), "lampe_huile_2": ("foyer",), "outils_tissage": ("metier",), "sacs_laine": ("axxam_soupente", "axxam_charpente"), "marmite": ("foyer",)}.get(nom, ()):
         if k != nom:
             charger("axxam", (k,))
 
@@ -457,7 +457,7 @@ def ecuelle(r, h, tex="poterie_kabyle", seed=1.0, seg=40):
     for p in me.polygons:                                                      # U round, V from the rim to the middle
         ref = math.atan2(p.center.y, p.center.x)
         for li in p.loop_indices:
-            v = me.vertices[me.loops[li].vertex_index].co; q = math.hypot(v.x, v.y); a = math.atan2(v.y, v.x) if q > 1e-5 else ref; a += 2 * PI * round((ref - a) / (2 * PI)); lay.data[li].uv = (a / PI if tex.startswith("poterie") else a * r * .5 / SIZE[tex], (.10 + .85 * min(1, q / r)) if tex.startswith("poterie") else q / SIZE[tex])
+            v = me.vertices[me.loops[li].vertex_index].co; q = math.hypot(v.x, v.y); a = math.atan2(v.y, v.x) if q > 1e-5 else ref; a += 2 * PI * round((ref - a) / (2 * PI)); lay.data[li].uv = ((a / PI, .10 + .85 * min(1, q / r)) if tex.startswith("poterie") else ((v.x + .5 * v.z) / SIZE[tex] + .31, v.y / SIZE[tex] + .1) if tex == "cedre" else (a * r * .5 / SIZE[tex], q / SIZE[tex]))      # wood: sawn from one plank, straight grain
     o["uv"] = 1; return [o]
 
 
@@ -487,10 +487,13 @@ def jarre_renversee():
     r = random.Random(9); s = .86; o = poser(cruche(s, "poterie_kabyle", 9.9), M=Matrix.Translation((-1.10, 15.62, FZ + .0)) @ Rz(-.35) @ Ry(math.radians(98))); z = min(v.co.z for q in o for v in q.data.vertices); o = poser(o, (0, 0, sol(-.95, 15.6) + .001 - z)); lev = [v.co for v in o[0].data.vertices]; G = []; bx, by = -1.10 + .43 * s * math.cos(-.35), 15.62 + .43 * s * math.sin(-.35); V, F_ = [], []
     def grain(p, d, l, e):                                                     # one grain: a small spindle
         d = d.normalized(); x = d.cross(Vector((0, 0, 1)) if abs(d.z) < .9 else Vector((1, 0, 0))).normalized(); y = d.cross(x); k = len(V); V.extend([p - d * l, p + d * l] + [p + x * math.cos(a) * e + y * math.sin(a) * e for a in (0, 2.09, 4.19)]); F_.extend([(k, k + 2 + (i + 1) % 3, k + 2 + i) for i in range(3)] + [(k + 1, k + 2 + i, k + 2 + (i + 1) % 3) for i in range(3)])
-    tas = lambda x, y: .034 * math.exp(-(((x - bx - .10) * .88 + (y - by) * -.3) / .115) ** 2 - (((y - by) + .3 * (x - bx - .10)) / .085) ** 2)
-    for i in range(1150):
-        t = abs(r.gauss(0, 1)); a = r.gauss(-.35, .55); q = .02 + t * .12; x, y = bx + math.cos(a) * q, by + math.sin(a) * q; grain(Vector((x, y, sol(x, y) + tas(x, y) + .0016 * r.random() + .0006)), Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, .35))), r.uniform(.0030, .0042), r.uniform(.0013, .0018))
-    g = make("grains", V, F_, "grain_orge", True); boxuv(g); X = np.linspace(bx - .16, bx + .50, 27); Y = np.linspace(by - .34, by + .30, 26); n = nappe("tas", np.vectorize(lambda x, y: sol(x, y) + tas(x, y) - .0020), X, Y, "grain_orge", lambda x, y: tas(x, y) > .0006)
+    tas = lambda x, y: .050 * math.exp(-(((x - bx - .075) * .90 + (y - by) * -.3) / .088) ** 2 - (((y - by) + .3 * (x - bx - .075)) / .070) ** 2) * (1 + .30 * noise.noise(Vector((x * 26, y * 26, 4)))); k = 0
+    while k < 1900:                                                            # grains thick on the heap, thinner and thinner around it
+        t = abs(r.gauss(0, 1)); a = r.uniform(-PI, PI); q = r.random() ** .5 * .23 if k < 1500 else .05 + t * .16; x, y = bx + .075 + math.cos(a) * q * (1.1 if math.cos(a) > 0 else .8), by - .015 + math.sin(a) * q * .85; h_ = tas(x, y)
+        if k < 1500 and r.random() > min(1, (h_ / .0075) ** 1.2):
+            continue
+        grain(Vector((x, y, sol(x, y) + h_ + .0010 + .0016 * r.random())), Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, .35))), r.uniform(.0030, .0042), r.uniform(.0013, .0018)); k += 1
+    g = make("grains", V, F_, "grain_orge", True); boxuv(g); X = np.linspace(bx - .16, bx + .36, 46); Y = np.linspace(by - .24, by + .22, 42); n = nappe("tas", np.vectorize(lambda x, y: sol(x, y) + tas(x, y) - .0030), X, Y, "grain_orge", lambda x, y: tas(x, y) > .0022, 1500)
     return [Piece("jarre_9", o, "libre", masse=2.4, **TERRE), Piece("grain_repandu", [g, n], son="gravier", note="orge répandue : crisse sous les pas")]
 
 
@@ -500,6 +503,8 @@ def plat_bois():
     o = ecuelle(.272, .096, "cedre", 2.0, 52); z = sol(.45, 14.1) + .003
     for k, a in enumerate((.34, .42, .50)):                                       # wire staples across the split
         o.append(tube([(math.cos(1.1) * .272 * q * 1.02 - math.sin(1.1) * d, math.sin(1.1) * .272 * q * 1.02 + math.cos(1.1) * d, h_) for q, d, h_ in ((a + .32, -.014, .046 + k * .013), (a + .325, -.014, .0535 + k * .013), (a + .325, .014, .0535 + k * .013), (a + .32, .014, .046 + k * .013))], .0011, "fer_rouille", 5))
+    c1, s1 = math.cos(1.1), math.sin(1.1); f = lambda q, d, up: (c1 * .272 * q - s1 * d, s1 * .272 * q + c1 * d, .096 * (.16 + .84 * max(0, (q - .44) / .56) ** 1.55) + .0042 + up); C = [(q, .0045 * noise.noise(Vector((q * 26, 0, 3))), .0012 * min(1, (q - .30) * 9) * (1 - .3 * noise.noise(Vector((q * 60, 0, 1))))) for q in np.linspace(.32, .955, 26)]      # the split itself, from the rim inwards
+    V = [f(q, d + e * w, .0012) for q, d, w in C for e in (-1, 1)]; from mathutils.bvhtree import BVHTree as B_; t_ = arbre(o[0]); V = [(a, b, (t_.ray_cast(Vector((a, b, .2)), Vector((0, 0, -1)))[0] or Vector((0, 0, h_))).z + .0003) for a, b, h_ in V]; o.append(make("fente", V, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(C) - 1)], "noir"))
     return [Piece("plat_bois", poser(o, M=Matrix.Translation((.45, 14.1, z + .004)) @ Rx(.02) @ Rz(.7)), "libre", masse=1.9, son="bois", note="plat à rouler le couscous")]
 
 
@@ -668,7 +673,7 @@ def tissage_en_cours():
     return Piece("metier_tissage", o, son="tissu", note="fils cassés, travail interrompu ; quatre fils peuvent vibrer")
 
 
-@objet((.20, 16.62, FZ - .03), (1.02, 17.10, FZ + .12), (.30, 16.15, .32), (.62, 16.86, -.12), (.2, 17.0, .8), angle=26, expo=.2)
+@objet((.20, 16.62, FZ - .03), (1.02, 17.10, FZ + .12), (.52, 15.98, .44), (.62, 16.83, -.13), (.1, 16.7, .8), angle=43, expo=.3)
 def outils_tissage():
     """Iron weaving comb and two balls of wool, dropped at the foot of the loom."""
     dents = []; c = [(-.030, 0), (-.034, .012), (-.012, .060), (-.0105, .150), (-.014, .172), (-.008, .180), (.008, .180), (.014, .172), (.0105, .150), (.012, .060), (.034, .012), (.030, 0)]; o = [plaque([c], .0052, .0014, "fer_rouille", "manche")]

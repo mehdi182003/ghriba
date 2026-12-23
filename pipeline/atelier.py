@@ -5,7 +5,7 @@ then exported around its own origin. game/assets/models/<lieu>/pieces.json keeps
 """
 import json, math, os, random, struct, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import bpy
+import bpy, mathutils
 from mathutils.bvhtree import BVHTree
 import objets_couloir as oc
 from objets_couloir import *
@@ -13,6 +13,8 @@ from textures_objets import TAILLE
 from textures_maison import TAILLE_M, REMPLACE_M
 
 SIZE.update(TAILLE); SIZE.update(TAILLE_M)
+VRAIES = dict(noir="noir_use", fil="coton_file", dorure="dorure_usee", meche="meche_brulee")      # plain colours of the first import -> real materials, same scale
+SIZE.update({k: SIZE[v] for k, v in VRAIES.items()})
 MODELES = os.path.join(ROOT, "game/assets/models")
 LIEU, ATELIER, DECOR = "", {}, {}
 Rz = lambda a: Matrix.Rotation(a, 4, "Z")
@@ -48,8 +50,8 @@ def preparer():
 
 class Piece:
     """genre: fixe, ouvrant (axe + course: degrees if tourne, else metres) or libre. origine: pivot in house space; None: centre of the part."""
-    def __init__(s, nom, objs, genre="fixe", origine=None, axe=None, course=None, tourne=True, masse=None, son="bois", note="", montre=0.0, contact=()):
-        s.nom, s.objs, s.genre, s.origine, s.axe, s.course, s.tourne, s.masse, s.son, s.note, s.montre, s.contact = nom, [o for o in objs if o], genre, origine, axe, course, tourne, masse, son, note, montre, contact
+    def __init__(s, nom, objs, genre="fixe", origine=None, axe=None, course=None, tourne=True, masse=None, son="bois", note="", montre=0.0, contact=(), rot=None):
+        s.nom, s.objs, s.genre, s.origine, s.axe, s.course, s.tourne, s.masse, s.son, s.note, s.montre, s.contact, s.rot = nom, [o for o in objs if o], genre, origine, axe, course, tourne, masse, son, note, montre, contact, rot
 
     def pose(s, t):
         """Transform in house space at the fraction t of the travel."""
@@ -111,16 +113,20 @@ def fabriquer(nom, img, res, spp, dessus=None):
         for o in p.objs:
             if not o.get("uv") and not o.data.uv_layers:
                 boxuv(o)
-        o = join(p.objs, p.nom); oc.OBJETS[p.nom] = dict(lo=q["lo"], hi=q["hi"]); i = controle(p.nom, o); bon &= i["ok"]; tot += i["tris"]; faits.append((p, o))
+        o = join(p.objs, p.nom)
+        for i, m in enumerate(o.data.materials):
+            if m and m.name in VRAIES:
+                o.data.materials[i] = material(VRAIES[m.name])
+        oc.OBJETS[p.nom] = dict(lo=q["lo"], hi=q["hi"]); i = controle(p.nom, o); bon &= i["ok"]; tot += i["tris"]; faits.append((p, o))
         if p.genre == "libre" and p.origine is None:
             c = np.array([v.co for v in o.data.vertices]); p.origine = tuple(float(x) for x in np.round((c.min(0) + c.max(0)) / 2, 4))
     x = croisements(faits)
     if x:
         bon = False; print("   PROBLEME : " + " ; ".join(x[:6]), flush=True)
     for p, o in faits:
-        O = Vector(p.origine or (0, 0, 0)); o.data.transform(Tr(-O)); bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o
+        O = Vector(p.origine or (0, 0, 0)); place = Tr(O) @ (mathutils.Euler([math.radians(a) for a in p.rot]).to_matrix().to_4x4() if p.rot else Matrix.Identity(4)); o.data.transform(place.inverted()); bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o
         bpy.ops.export_scene.gltf(filepath=os.path.join(d, p.nom + ".glb"), use_selection=True, export_image_format="NONE", export_yup=True, export_animations=False, export_apply=False, export_vertex_color="NONE", export_extras=False)
-        o.data.transform(Tr(O)); fiche_[p.nom] = dict(objet=nom, genre=p.genre, origine=[round(float(v), 4) for v in O], axe=list(p.axe) if p.axe else None, course=p.course, unite=("degres" if p.tourne else "metres") if p.genre == "ouvrant" else None, masse=p.masse, son=p.son, note=p.note, montre=p.montre)
+        o.data.transform(place); fiche_[p.nom] = dict(objet=nom, genre=p.genre, origine=[round(float(v), 4) for v in O], **(dict(rotation=[round(a, 3) for a in p.rot]) if p.rot else {}), axe=list(p.axe) if p.axe else None, course=p.course, unite=("degres" if p.tourne else "metres") if p.genre == "ouvrant" else None, masse=p.masse, son=p.son, note=p.note, montre=p.montre)
     import fcntl
     with open(os.path.join(ROOT, "build", "pieces.lock") if os.path.isdir(os.path.join(ROOT, "build")) else os.path.join(d, ".lock"), "w") as v:      # several props may be built at once
         fcntl.flock(v, fcntl.LOCK_EX); J = carnet(q["lieu"]); J = {k: v_ for k, v_ in J.items() if v_["objet"] != nom}; J.update(fiche_)
@@ -150,7 +156,7 @@ def charger(l, pieces, montre=False):
         p = Piece(n, [], f["genre"], tuple(f["origine"]), f["axe"], f["course"], f["unite"] == "degres")
         for o in [x for x in bpy.data.objects if x not in a and x.type == "MESH"]:
             bpy.ops.object.select_all(action="DESELECT"); bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-            o.data.transform((p.pose(f["montre"]) if montre else Matrix.Identity(4)) @ Tr(f["origine"]))
+            o.data.transform((p.pose(f["montre"]) if montre else Matrix.Identity(4)) @ Tr(f["origine"]) @ (mathutils.Euler([math.radians(a) for a in f["rotation"]]).to_matrix().to_4x4() if f.get("rotation") else Matrix.Identity(4)))
             for i, m in enumerate(o.data.materials):
                 if m and not m.name.startswith("_"):
                     k = m.name.split(".")[0]; m.name = "_" + k

@@ -403,9 +403,9 @@
   "objet": "bols",
   "genre": "libre",
   "origine": [
-   2.851,
-   16.7511,
-   0.3191
+   2.8503,
+   16.7496,
+   0.3192
   ],
   "axe": null,
   "course": null,
@@ -419,9 +419,9 @@
   "objet": "bols",
   "genre": "libre",
   "origine": [
-   2.852,
-   16.747,
-   0.3557
+   2.8533,
+   16.7477,
+   0.3551
   ],
   "axe": null,
   "course": null,
@@ -435,9 +435,9 @@
   "objet": "bols",
   "genre": "libre",
   "origine": [
-   1.8489,
-   14.3505,
-   -0.1178
+   1.8499,
+   14.3495,
+   -0.1186
   ],
   "axe": null,
   "course": null,
@@ -631,9 +631,9 @@
   "objet": "jarres_soupente",
   "genre": "libre",
   "origine": [
-   -2.5001,
-   12.498,
-   2.3409
+   -2.5022,
+   12.4977,
+   2.3402
   ],
   "axe": null,
   "course": null,
@@ -647,9 +647,9 @@
   "objet": "jarres_soupente",
   "genre": "libre",
   "origine": [
-   -2.445,
-   15.8998,
-   2.3919
+   -2.4443,
+   15.8982,
+   2.3887
   ],
   "axe": null,
   "course": null,
@@ -664,8 +664,8 @@
   "genre": "libre",
   "origine": [
    -2.62,
-   16.3975,
-   2.2889
+   16.4004,
+   2.2882
   ],
   "axe": null,
   "course": null,
@@ -679,9 +679,9 @@
   "objet": "jarres_banquette",
   "genre": "libre",
   "origine": [
-   2.8671,
-   17.8004,
-   0.4971
+   2.8681,
+   17.8012,
+   0.5002
   ],
   "axe": null,
   "course": null,
@@ -695,9 +695,9 @@
   "objet": "jarres_banquette",
   "genre": "libre",
   "origine": [
-   2.8531,
+   2.8526,
    17.25,
-   0.5501
+   0.5488
   ],
   "axe": null,
   "course": null,
@@ -711,9 +711,9 @@
   "objet": "jarres_banquette",
   "genre": "libre",
   "origine": [
-   2.8996,
+   2.9035,
    15.75,
-   0.442
+   0.4425
   ],
   "axe": null,
   "course": null,
@@ -727,9 +727,9 @@
   "objet": "jarres_sol",
   "genre": "libre",
   "origine": [
-   2.749,
-   12.3236,
-   0.1754
+   2.7494,
+   12.3226,
+   0.1748
   ],
   "axe": null,
   "course": null,
@@ -743,9 +743,9 @@
   "objet": "jarres_sol",
   "genre": "libre",
   "origine": [
-   2.3341,
+   2.3322,
    12.05,
-   0.1115
+   0.1113
   ],
   "axe": null,
   "course": null,
@@ -760,8 +760,8 @@
   "genre": "libre",
   "origine": [
    -0.9265,
-   15.569,
-   -0.0281
+   15.5718,
+   -0.0293
   ],
   "axe": null,
   "course": null,
@@ -823,9 +823,9 @@
   "objet": "marmite",
   "genre": "libre",
   "origine": [
-   1.3498,
+   1.3495,
    15.3599,
-   -0.0648
+   -0.066
   ],
   "axe": null,
   "course": null,
@@ -839,9 +839,9 @@
   "objet": "marmite",
   "genre": "libre",
   "origine": [
-   1.3507,
-   15.3601,
-   0.0565
+   1.3496,
+   15.3595,
+   0.056
   ],
   "axe": null,
   "course": null,
@@ -1051,9 +1051,9 @@
   "objet": "plat_bois",
   "genre": "libre",
   "origine": [
-   0.4501,
-   14.0977,
-   -0.1187
+   0.4495,
+   14.0993,
+   -0.1185
   ],
   "axe": null,
   "course": null,

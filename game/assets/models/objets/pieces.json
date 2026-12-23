@@ -1,0 +1,102 @@
+{
+ "bracelet_1": {
+  "objet": "bracelets",
+  "genre": "libre",
+  "origine": [
+   0.62,
+   17.12,
+   -0.1617
+  ],
+  "rotation": [
+   0,
+   0,
+   25
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.062,
+  "son": "argent",
+  "note": "au pied du métier ; en jeu, ce sont eux qui tintent",
+  "montre": 0.0
+ },
+ "bracelet_2": {
+  "objet": "bracelets",
+  "genre": "libre",
+  "origine": [
+   0.6709,
+   17.0922,
+   -0.1506
+  ],
+  "rotation": [
+   5.37,
+   15.09,
+   -8.79
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.06,
+  "son": "argent",
+  "note": "appuyé sur l'autre ; deux pièces séparées pour pouvoir les faire tinter",
+  "montre": 0.0
+ },
+ "cle": {
+  "objet": "cle",
+  "genre": "libre",
+  "origine": [
+   -3.405,
+   5.372,
+   0.3296
+  ],
+  "rotation": [
+   0,
+   0,
+   84
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.19,
+  "son": "métal",
+  "note": "ouvre la porte ancienne ; origine au centre de l'anneau, X vers le panneton ; brin de laine rouge du métier",
+  "montre": 0.0
+ },
+ "lettre": {
+  "objet": "lettre",
+  "genre": "libre",
+  "origine": [
+   -3.185,
+   5.375,
+   0.3587
+  ],
+  "rotation": [
+   17.32,
+   0.97,
+   52.15
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.003,
+  "son": "papier",
+  "note": "page d'écolier posée contre le bord du plateau ; le texte est celui de textes.gd, lisible en main",
+  "montre": 0.0
+ },
+ "sel": {
+  "objet": "sel",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "gravier",
+  "note": "devant la vieille porte ; à garder intact, il est cité dans la règle de la maison",
+  "montre": 0.0
+ }
+}

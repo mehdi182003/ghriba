@@ -14,6 +14,7 @@ python pipeline/objets_couloir.py --fiche
 python pipeline/textures_maison.py             # materials of the living room and of the old house
 python pipeline/objets_salon.py --image
 python pipeline/objets_axxam.py --image
+python pipeline/objets_petits.py --image        # key, bracelets, letter, salt
 python pipeline/fiche.py                       # docs/OBJETS.md, written from the delivered files
 python pipeline/robe.py                   # cloth simulation, cached in build/
 python pipeline/cheveux.py

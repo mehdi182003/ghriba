@@ -529,7 +529,7 @@ def axxam_sol():
     n = 2048; a = norm01(spectral(n, 3041, 2.4, 1)); b = norm01(spectral(n, 3042, 1.7, 6)); g_ = spectral(n, 3043, .9, 90); c = mix(rgb(112, 82, 54), rgb(80, 58, 39), a) * (.88 + .22 * b + g_ * .04)[..., None]; pol = smooth(norm01(spectral(n, 3044, 2.0, 3)), .45, .80); c = mix(c, rgb(62, 46, 33), pol * .35)
     d, i = voronoi(n, 1500, 3045, 2, wobble=.003); r = np.random.default_rng(9).random((1500, 2)).astype(np.float32)[i]; ca = (r[..., 0] > .80) * (1 - smooth(d[..., 0] * 2.0, .0045, .0085 + .008 * r[..., 1])); c = mix(c, mix(rgb(136, 122, 100), rgb(92, 84, 74), r[..., 1]), ca * .9)
     pa = brins(n, 3046, 2600, .028, .0014, 2.0); c = mix(c, rgb(158, 126, 74), pa * .75); crq = cracks(n, 130, 3050, .0010, .010, .55); fin = cracks(n, 1100, 3051, .0008, .005, .35); c = mix(c, rgb(38, 28, 20), np.clip(crq + fin * .5, 0, 1) * .9)
-    ce = smooth(norm01(spectral(n, 3052, 1.9, 2)), .68, .95); c = mix(c, rgb(116, 106, 92), ce * .32); h = b * .0030 + g_ * .00025 * (1 - pol * .7) + ca * .0022 + pa * .0005 - crq * .0030 - fin * .0010; save("axxam_sol", c, h, .86 - pol * .30 - ca * .1 + ce * .08, size=2.0, ao_k=.8)
+    ce = smooth(norm01(spectral(n, 3052, 1.9, 2)), .68, .95); c = mix(c, rgb(116, 106, 92), ce * .32); h = blur(b, 9) * .0060 + blur(b, 3) * .0008 + g_ * .000060 * (1 - pol * .7) + blur(ca, 1.5) * .0022 + pa * .0005 - crq * .0030 - fin * .0010; save("axxam_sol", c, h, .86 - pol * .30 - ca * .1 + ce * .08, size=2.0, ao_k=.8)
 
 
 def brins(n, seed, nb, lon, large, taille):
@@ -580,14 +580,14 @@ def axxam_mur():
     n = 2048; u, v = grid(n); zf = (1 - v) * 2.0; a, main, br, por, c, pa, nu, rim, te = chaux(n, 3061, zf); ro, no = frise_kabyle(n, u * 2.0, zf - .16, 3081); us = norm01(spectral(n, 3082, 1.6, 5)); st = norm01(spectral(n, 3083, 1.3, 20, None, (.12, 1))); ef = (1 - .85 * smooth(us, .60, .84)) * (.55 + .45 * st)
     c = mix(c, rgb(118, 46, 28), ro * ef); c = mix(c, rgb(34, 28, 24), no * ef); gr = norm01(spectral(n, 3084, 2.0, 2)); ga = np.exp(-((zf - .95) / .38) ** 2) * smooth(gr, .35, .9); c = mix(c, rgb(74, 56, 38), ga * .5); c = mix(c, te, nu)
     bas = smooth(.30 - zf + (gr - .5) * .25, 0, .30); c = mix(c, rgb(78, 58, 40), bas * .65); sui = smooth(norm01(spectral(n, 3085, 2.2, 1)) * .6 + zf * .22, .55, 1.0); c = mix(c, rgb(40, 33, 27), sui * .42); c = mix(c, rgb(50, 38, 27), np.clip(blur(nu, 5) * (1 - nu), 0, 1) * .5)
-    crq = cracks(n, 26, 3086, .0008, .02, .55); fin = cracks(n, 700, 3087, .0006, .005, .3) * (1 - nu); c = mix(c, rgb(36, 28, 21), np.clip(crq + fin * .5, 0, 1) * .9); h = main * .0026 + br * .00006 * (1 - nu) + por * .00006 * (1 + nu * 4) + pa * nu * .0006 - nu * .0016 + rim * .0012 - crq * .0030 - fin * .0003; save("axxam_mur", c, h, .88 - ga * .28 - sui * .10 + nu * .06, size=2.0, ao_k=.8)
+    crq = cracks(n, 26, 3086, .0008, .02, .55); fin = cracks(n, 700, 3087, .0006, .005, .3) * (1 - nu); c = mix(c, rgb(36, 28, 21), np.clip(crq + fin * .5, 0, 1) * .9); h = main * .0026 + br * .000028 * (1 - nu) + por * .000035 * (1 + nu * 4) + pa * nu * .0005 - nu * .0016 + rim * .0012 - crq * .0030 - fin * .0003; save("axxam_mur", c, h, .88 - ga * .28 - sui * .10 + nu * .06, size=2.0, ao_k=.8)
 
 
 @mat(2.0, "chaux (murs de l'axxam, au-dessus de 1,84 m)", 2048)
 def axxam_haut():
     """The same limewash under the roof: brown and black with a century of smoke, drips of tar."""
     n = 2048; a, main, br, por, c, pa, nu, rim, te = chaux(n, 3101); f = norm01(spectral(n, 3111, 2.3, 1)); c = mix(c, rgb(78, 58, 38), .35 + .35 * f); go = norm01(spectral(n, 3112, 1.7, 10, None, (1, .03))); c = mix(c, rgb(26, 20, 16), smooth(go, .55, .95) * .55); c = mix(c, te * .75, nu); su = smooth(norm01(spectral(n, 3113, 1.7, 3)), .40, .90); c = mix(c, rgb(24, 20, 17), su * .60); crq = cracks(n, 22, 3114, .0009, .02, .5); c = mix(c, rgb(20, 16, 13), crq * .9)
-    h = main * .0026 + por * .00006 * (1 + nu * 4) - nu * .0016 + rim * .0012 - crq * .0030 + smooth(go, .7, 1) * .0004; save("axxam_haut", c, h, .84 - smooth(go, .55, .95) * .35 + nu * .08, size=2.0, ao_k=.8)
+    h = main * .0026 + por * .000035 * (1 + nu * 4) - nu * .0016 + rim * .0012 - crq * .0030 + smooth(go, .7, 1) * .0004; save("axxam_haut", c, h, .84 - smooth(go, .55, .95) * .35 + nu * .08, size=2.0, ao_k=.8)
 
 
 @mat(.8, "roseaux (sous-face du toit)")
@@ -617,7 +617,7 @@ def argile_ikufan():
     """Raw clay, chopped straw and dung smoothed by hand: finger strokes, drying cracks, straw prints, rubbed pale edges."""
     n = N; a = norm01(spectral(n, 3181, 2.3, 1)); doigt = spectral(n, 3182, 3.0, 8, 46, (1, .45)); g_ = spectral(n, 3183, .9, 70); c = mix(rgb(150, 121, 88), rgb(114, 88, 62), a) * (1 + doigt * .025 + g_ * .04)[..., None]; pa = brins(n, 3184, 900, .022, .0014, .8); emp = smooth(norm01(spectral(n, 3187, 1.5, 12)), .3, .8)
     c = mix(c, mix(rgb(176, 144, 90), rgb(84, 60, 40), emp), pa * .75); crq = cracks(n, 46, 3188, .0022, .02, .60); fin = cracks(n, 520, 3189, .0014, .008, .45); c = mix(c, rgb(52, 37, 25), np.clip(crq + fin * .6, 0, 1) * .9); sal = smooth(norm01(spectral(n, 3190, 2.0, 2)), .50, .95); c = mix(c, rgb(62, 46, 33), sal * .5); us = smooth(norm01(spectral(n, 3191, 1.8, 4)), .72, .90); c = mix(c, rgb(180, 150, 112), us * .30)
-    save("argile_ikufan", c, doigt * .0006 + g_ * .00012 + norm01(spectral(n, 3192, 2.0, 24, 200)) * .0008 + a * .0012 + pa * (.0008 - emp * .0016) - crq * .0030 - fin * .0010, .90 - sal * .16, size=.8, ao_k=.9)
+    save("argile_ikufan", c, doigt * .0006 + g_ * .00005 + norm01(spectral(n, 3192, 2.4, 24, 160)) * .0006 + a * .0012 + pa * (.0008 - emp * .0016) - crq * .0030 - fin * .0010, .90 - sal * .16, size=.8, ao_k=.9)
 
 
 COFFRE = (1.06, .400)                                        # carved front of the chest, in metres
@@ -765,7 +765,7 @@ def poterie_jarre():
 def terre_cuite():
     """Undecorated cooking ware: burnished red clay, fire clouds, soot baked on, greasy drips."""
     n = N; a = norm01(spectral(n, 3521, 2.2, 1)); b = spectral(n, 3522, 1.6, 12, 160, (.18, 1)); g_ = spectral(n, 3523, .8, 80); c = mix(rgb(134, 86, 58), rgb(98, 62, 44), a) * (1 + b * .05 + g_ * .03)[..., None]; su = smooth(norm01(spectral(n, 3524, 2.0, 2)), .42, .80); c = mix(c, rgb(28, 23, 20), su * .75); gr = np.clip(spectral(n, 3525, .5, 140) - 2.6, 0, 1); c = mix(c, rgb(196, 180, 150), gr * .35); ec = smooth(norm01(spectral(n, 3526, 1.5, 7)), .88, .92); c = mix(c, rgb(160, 104, 66), ec * .8)
-    save("terre_cuite", c, b * .00022 + g_ * .00005 - ec * .0006, .56 + su * .22 + ec * .2, size=.5, ao_k=.6)
+    save("terre_cuite", c, blur(b, 1.2) * .00012 + g_ * .00002 - blur(ec, 1.2) * .0005, .56 + su * .22 + ec * .2, size=.5, ao_k=.6)
 
 
 @mat(.10, "laine (sacs, liens de chiffon)")
@@ -780,7 +780,7 @@ def grain_orge():
     """Heap of barley seen close: grains lying every way."""
     n = N; b = [brins(n, 3551 + k, q, .0080, .0030, .05) for k, q in enumerate((520, 480, 360, 200))]; c = np.broadcast_to(rgb(70, 48, 26), (n, n, 3)).copy(); h = np.zeros((n, n), np.float32)
     for k, q in enumerate(b):
-        d = blur(q, 2.5); c = mix(c, mix(rgb(150, 108, 56), rgb(196, 156, 96), q) * (.55 + .13 * k) * (.6 + .5 * d)[..., None], smooth(q, .25, .4)); h = np.maximum(h, smooth(d, .1, .75) * .0010 * (k + 1))
+        d = blur(q, 2.5); c = mix(c, mix(rgb(138, 98, 52), rgb(180, 142, 88), q) * (.42 + .13 * k) * (.6 + .5 * d)[..., None], smooth(q, .25, .4)); h = np.maximum(h, smooth(d, .1, .75) * .0010 * (k + 1))
     save("grain_orge", c, h, .72, size=.05, ao_k=1.0)
 
 
@@ -788,6 +788,177 @@ def grain_orge():
 def farine():
     """Coarse flour trodden into the dust."""
     n = N; a = norm01(spectral(n, 3561, 2.0, 3)); g_ = spectral(n, 3562, .9, 70); so = brins(n, 3563, 260, .006, .0016, .4); c = mix(rgb(196, 184, 160), rgb(150, 134, 108), a) * (1 + g_ * .04)[..., None]; c = mix(c, rgb(128, 90, 48), so * .7); save("farine", c, a * .0016 + g_ * .0003, .97, size=.4, ao_k=.6)
+
+
+# ------------------------------------------------------------------ small objects held in the hand
+def poser_plan(nom, c, h, rough, metal, lx, ly, ao_k=1.0, nk=1.0):
+    """Same as save for a picture laid once on lx x ly metres: the pixels are not square."""
+    from PIL import Image
+    ny, nx = h.shape; dx = np.gradient(h, axis=1) / (lx / nx) * nk; dy = np.gradient(h, axis=0) / (ly / ny) * nk; v = np.stack([-dx, dy, np.ones_like(h)], -1); v /= np.linalg.norm(v, axis=-1, keepdims=True)
+    ao = 1 - np.clip(sum(np.clip(gaussian_filter(h, (r * ny / ly, r * nx / lx)) - h, 0, None) / r for r in (.0004, .0015, .005)) * ao_k, 0, .8); p = os.path.join(OUT, nom); f = lambda x: np.broadcast_to(np.asarray(x, np.float32), h.shape)
+    for a, s, q in ((c, "albedo", 92), (v * .5 + .5, "normal", 94), (np.stack([ao, np.clip(f(rough), .04, 1), f(metal)], -1), "orm", 91)):
+        Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(p + "_%s.webp" % s, quality=q, method=4)
+    print("ok", nom, flush=True)
+
+
+LX, LY = .148, .210                                            # the sheet: a page of a school exercise book
+
+
+def encre_lettre():
+    """The handwritten letter: how much ink, how deep the pen went. Read from the text of the game."""
+    import re
+    from PIL import Image, ImageDraw
+    from ecriture import ecrire
+    t = re.search(r'LETTRE := "(.*?)"', open(os.path.join(os.path.dirname(OUT), "../scripts/textes.gd"), encoding="utf-8").read(), re.S).group(1); S, B, _ = ecrire(t, 117, vides=(1, 0, 1, 0, 0, 1, 0, 1)); k = 40; W, H = int(148 * k), int(210 * k); X0, Y0 = 26.2, 28.0
+    im = Image.new("L", (W, H), 0); d = ImageDraw.Draw(im); rng = np.random.default_rng(12)
+    for s in S:
+        e = np.clip(1 - np.abs(np.convolve(rng.normal(0, 1, len(s) + 8), np.ones(9) / 9, "valid")) * .40, .50, 1)                    # the ball skips a little
+        for a, b, q in zip(s[:-1], s[1:], e):
+            w = k * .37 * (.62 + .45 * (a[2] + b[2]) / 2); v = int(255 * min(1, (.55 + .5 * a[2]) * (.72 + .28 * q))); P = [((X0 + p[0]) * k, (Y0 - p[1]) * k) for p in (a, b)]; d.line(P, fill=v, width=max(2, int(w)))
+            x, y = P[1]; d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=v)
+    return np.asarray(im.resize((2048, 2048), Image.LANCZOS), np.float32) / 255, {b[0]: (X0 + b[1], Y0 - b[2], b[3]) for b in B}
+
+
+def papier_ecolier(n, seed, miroir):
+    """Page of a school exercise book, 8 mm squares and 2 mm lines, folded in four, kept for years. Millimetre grids, colour, height."""
+    u, v = grid(n); x, y = u * 148, v * 210; xm = 148 - x if miroir else x; a = norm01(spectral(n, 5101, 2.4, 1)); b = norm01(spectral(n, 5102, 1.4, 6)); a, b = (a[:, ::-1], b[:, ::-1]) if miroir else (a, b); fib = spectral(n, seed, .9, 60, 700, (1, .35)) + spectral(n, seed + 1, .9, 60, 700, (.35, 1))
+    c = np.broadcast_to(rgb(214, 200, 166), (n, n, 3)) * (1 + .020 * fib + .05 * (b - .5))[..., None]; c = mix(c, rgb(184, 156, 108), smooth(a, .45, 1) * .45)
+    bord = np.minimum(np.minimum(x, 148 - x), np.minimum(y, 210 - y)) + 3 * (b - .5); c = mix(c, rgb(150, 112, 66), np.exp(-np.clip(bord, 0, None) / 5.5) * .55)                      # browned edges
+    def trait(p, w):
+        return np.clip(1.1 - np.abs(p) / w, 0, 1)
+    yy = y - 4.0; use = .55 + .45 * b; f = lambda q, m: (q + m / 2) % m - m / 2; g = np.where(xm > 0, 1, 0); c = mix(c, rgb(120, 122, 170), trait(f(yy, 2.0), .10) * .30 * use * (y > 19) * g); c = mix(c, rgb(116, 104, 160), np.maximum(trait(f(yy, 8.0), .13) * (y > 19), trait(f(xm - 24.0, 8.0), .11) * (xm > 23.9)) * .48 * use); c = mix(c, rgb(178, 62, 76), trait(xm - 24.0, .17) * .55 * use)
+    w1, w2 = .5 * spectral(n, seed + 3, 2.0, 2, 40), .5 * spectral(n, seed + 4, 2.0, 2, 40); px, py = np.abs(x - 74 + w1), np.abs(y - 105 + w2); pli = np.maximum(np.exp(-(px / .35) ** 1.2), np.exp(-(py / .35) ** 1.2)); ombre = np.maximum(np.exp(-px / 3.0), np.exp(-py / 3.0)); fr = norm01(spectral(n, seed + 5, .9, 30, 500))
+    c = mix(c, rgb(140, 108, 70), ombre * .22 * (.5 + b)); c = mix(c, rgb(232, 222, 196), pli * smooth(fr, .35, .7) * .75); c = mix(c, rgb(104, 78, 50), pli * (1 - smooth(fr, .2, .5)) * .5)
+    froisse = cracks(n, 34, seed + 6, .0010, .030, .55) * .7 + cracks(n, 90, seed + 7, .0006, .020, .35) * .5; froisse = blur(froisse.astype(np.float32), 1.6); c = mix(c, rgb(150, 122, 82), froisse * .22)
+    return x, y, xm, a, b, fib, pli, froisse, c
+
+
+def pouce(x, y, cx, cy, ang, n, graine):
+    """Thumb print: ridges looping round the core."""
+    X, Y = (x - cx) * math.cos(ang) + (y - cy) * math.sin(ang), -(x - cx) * math.sin(ang) + (y - cy) * math.cos(ang); m = np.exp(-np.clip((X / 8.2) ** 2 + (Y / 11.5) ** 2, 0, 9) ** 3); r = np.hypot(X * 1.15, np.where(Y > 0, Y * .8, Y * .42)) + .55 * spectral(n, graine, 2.2, 3, 60); rid = smooth(np.sin(r * 2 * np.pi / .62), -.35, .55); tache = norm01(spectral(n, graine + 1, 1.3, 8)); return m * (.25 + .75 * rid) * smooth(tache, .18, .62)
+
+
+@mat(.148, "papier (lettre, recto)", 2048, True)
+def lettre_recto():
+    """The letter of Nna Tassadit: ballpoint on squared paper, a thumb dipped in henna for a seal, one tear."""
+    n = 2048; x, y, xm, a, b, fib, pli, fr, c = papier_ecolier(n, 5110, False); e, B = encre_lettre(); q = B["vivante."]; lx, ly = q[0] + q[2] * .55, q[1] - 1.0; d = np.hypot(x - lx, (y - ly) * 1.08) + .35 * spectral(n, 5120, 2.0, 2, 40); larme = 1 - smooth(d, 4.6, 5.4)
+    flou = blur(e, 16) * 1.5; ei = e * (1 - larme * .62) + np.clip(flou, 0, 1) * larme * .45; c = mix(c, rgb(150, 126, 90), larme * .16 + np.exp(-((d - 5.2) / .30) ** 2) * .34)          # drop: washed ink, brown ring
+    enc = mix(np.broadcast_to(rgb(28, 36, 104), (n, n, 3)), rgb(58, 52, 122), norm01(spectral(n, 5121, 1.4, 20))); c = c * (1 - np.clip(ei, 0, 1)[..., None]) + enc * np.clip(ei, 0, 1)[..., None]
+    g = pouce(x, y, 116.0, 160.0, -.35, n, 5130); c = mix(c, rgb(132, 58, 22), g * .72); gr = 1 - smooth(np.hypot(x - 46, (y - 178) * 1.2) + 1.8 * spectral(n, 5140, 1.8, 3, 60), 6, 10.5); c = c * (1 - gr[..., None] * np.array([.10, .15, .24], np.float32))
+    h = fib * .000006 - blur(e, 1.1) * .000050 - pli * .00012 + fr * .000040 + larme * spectral(n, 5141, 2.0, 6, 80) * .000022
+    poser_plan("lettre_recto", c, h.astype(np.float32), .80 + .06 * b - np.clip(ei, 0, 1) * .22 - gr * .18, 0, LX, LY, .35)
+
+
+@mat(.148, "papier (lettre, verso)", 2048, True)
+def lettre_verso():
+    """Back of the letter: the pen stands out, the ink shows through a little."""
+    n = 2048; x, y, xm, a, b, fib, pli, fr, c = papier_ecolier(n, 5150, True); e, B = encre_lettre(); e = e[:, ::-1]; c = mix(c, rgb(92, 92, 136), blur(e, 2.0) * .20); q = B["vivante."]; d = np.hypot(148 - x - q[0] - q[2] * .55, (y - q[1] + 1.0) * 1.08) + .35 * spectral(n, 5120, 2.0, 2, 40)[:, ::-1]; larme = 1 - smooth(d, 4.6, 5.4); c = mix(c, rgb(120, 104, 110), larme * .22)
+    sale = pouce(x, y, 118, 150, .5, n, 5160) + pouce(x, y, 30, 60, -.6, n, 5162); c = mix(c, rgb(104, 82, 56), np.clip(sale, 0, 1) * .16); gr = 1 - smooth(np.hypot(102 - x, (y - 178) * 1.2) + 1.8 * spectral(n, 5140, 1.8, 3, 60)[:, ::-1], 6, 10.5); c = c * (1 - gr[..., None] * np.array([.08, .12, .20], np.float32))
+    h = fib * .000006 + blur(e, 1.3) * .000040 + pli * .00010 - fr * .000040; poser_plan("lettre_verso", c, h.astype(np.float32), .84 + .06 * b - gr * .15, 0, LX, LY, .35)
+
+
+BRX, BRY = .0581, .0180                                         # two motifs of the bracelet, height of the band
+
+
+@mat(.0581, "argent (bracelets, face émaillée)")
+def argent_emaille():
+    """Kabyle enamelled silver, original pattern: soldered wires hold cells of blue, green and yellow round the place of each coral. U: two motifs, V: height of the band."""
+    from PIL import Image, ImageDraw
+    n = 1024; k = 3; m = n * k; sx, sy = m / 58.1, m / 18.0; calque = lambda: Image.new("L", (m, m), 0); fil, bleu, vert, jaune, grain_ = [calque() for _ in range(5)]
+    def poly(im, P, v=255):
+        d = ImageDraw.Draw(im)
+        for o in (-58.1, 0, 58.1):
+            d.polygon([((x + o) * sx, (y + 9) * sy) for x, y in P], fill=v)
+    def trait(P, w=.42, im=fil):
+        P = np.asarray(P, float); t = np.gradient(P, axis=0); t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9); q = np.stack([-t[:, 1], t[:, 0]], 1) * w / 2; poly(im, [tuple(z) for z in np.concatenate([P + q, (P - q)[::-1]])])
+    cercle = lambda cx, cy, r, s=60: [(cx + r * math.cos(z), cy + r * math.sin(z)) for z in np.linspace(0, 2 * np.pi, s)]
+    def cellule(P, im, bord=.20):
+        P = np.asarray(P, float); c_ = P.mean(0); dd = P - c_; r_ = np.linalg.norm(dd, axis=1, keepdims=True); poly(im, [tuple(z) for z in c_ + dd * np.maximum(0, 1 - bord / np.maximum(r_, 1e-6))]); trait(np.vstack([P, P[:1]]))
+    for i in range(2):
+        cx = 58.1 * (i + .5) / 2; bo = cx + 58.1 / 4
+        for j in range(12):                                                    # petals round the coral
+            a0, a1 = [2 * np.pi * (j + z) / 12 for z in (.06, .94)]; am = (a0 + a1) / 2; t = np.linspace(a0, a1, 8); P = [(cx + 4.75 * math.cos(z), 4.75 * math.sin(z)) for z in t] + [(cx + 6.55 * math.cos(z), 6.55 * math.sin(z)) for z in np.linspace(a1, a0, 8)]; cellule(P, (bleu, jaune, vert)[j % 3])
+        for s in (-1, 1):                                                      # corners: triangles against the border
+            for q in (-1, 1):
+                cellule([(cx + s * 4.6, q * 6.6), (cx + s * 10.6, q * 6.6), (cx + s * 7.8, q * 2.9)], (vert, bleu)[(q > 0) ^ (i == 1)]); poly(grain_, cercle(cx + s * 11.6, q * 5.4, .50)); poly(grain_, cercle(cx + s * 7.55, q * 1.35, .42))
+        for s in (-1, 1):                                                      # column between two motifs: stacked lozenges
+            cellule([(bo, s * 6.5), (bo + 1.9, s * 4.1), (bo, s * 1.9), (bo - 1.9, s * 4.1)], jaune)
+        cellule([(bo - 3.9, 0), (bo - 1.95, 1.75), (bo, 0), (bo - 1.95, -1.75)], bleu); cellule([(bo + 3.9, 0), (bo + 1.95, 1.75), (bo, 0), (bo + 1.95, -1.75)], bleu)
+        for s in (-1, 1):
+            t = np.linspace(-1, 1, 30); trait([(bo + s * (5.0 - .9 * z * z), z * 6.3) for z in t], .36)
+    for y0 in (-6.95, 6.95):
+        trait([(z, y0) for z in np.linspace(-1, 59.1, 40)], .40)
+    f, b, v, j, g = [np.asarray(q.resize((n, n), Image.LANCZOS), np.float32) / 255 for q in (fil, bleu, vert, jaune, grain_)]; em = np.clip(b + v + j - f, 0, 1); vx, vy = grid(n)
+    fan = lambda s, be, lo, hi=None: spectral(n, s, be, lo, hi, (1, .31))                                                                # keeps the grain round: 58 mm across, 18 mm high
+    a, q = norm01(fan(5201, 2.0, 2)), norm01(fan(5202, 1.2, 14)); ecl = smooth(norm01(fan(5203, 1.7, 5)), .74, .80) * em; em2 = np.clip(em - ecl, 0, 1); ray = scratches(n, 5204, (1, .3), 2.0)
+    arg = mix(np.broadcast_to(rgb(186, 180, 166), (n, n, 3)), rgb(98, 88, 76), a * .6); prof = np.clip(1 - f - g, 0, 1); bord = np.clip(blur(f + g, 5) * 2.0, 0, 1) * prof; arg = mix(arg, rgb(30, 26, 22), np.clip(bord * .85 + (q > .72) * .25 * prof, 0, 1)); arg = mix(arg, rgb(208, 204, 194), ray * .4)
+    ce = np.clip(blur(em, 7) * 1.2 - .2, 0, 1); nua = .75 + .5 * q; cou = (b[..., None] * rgb(16, 34, 104) + v[..., None] * rgb(14, 84, 52) + j[..., None] * rgb(196, 138, 26)) / np.maximum(b + v + j, 1e-3)[..., None]; cou = cou * (nua * (.72 + .5 * ce))[..., None]; bul = (fan(5205, .8, 50, 160) > 3.3) * em2; cou = mix(cou, rgb(28, 22, 20), bul * .7)
+    c = arg * (1 - em2)[..., None] + cou * em2[..., None]; c = mix(c, rgb(52, 44, 38), ecl * .75); dome = np.sqrt(np.clip(f, 0, 1)); h = dome * .00034 + np.sqrt(np.clip(blur(g, 1), 0, 1)) * .00042 + em2 * (.00010 + .00007 * (1 - ce)) - ecl * (.00006 + .00006 * q) - ray * .00001 + a * .00003 - bul * .00004
+    poser_plan("argent_emaille", c, blur(h.astype(np.float32), .8), np.where(em2 > .5, .13 + .12 * q + bul * .3, .24 + .24 * a + bord * .3 + ecl * .3 + ray * .1), (1 - em2) * (1 - bord * .5) * (1 - ecl * .4), BRX, BRY, .5)
+
+
+@mat(.03, "piment (perles des bracelets)", 512)
+def corail():
+    """Polished Mediterranean coral: orange red, pale growth lines, tiny holes, matt where the skin has rubbed it."""
+    n = 512; a = norm01(spectral(n, 5301, 2.0, 1)); q = norm01(spectral(n, 5302, 1.2, 10)); u, v = grid(n); li = norm01(spectral(n, 5303, 1.4, 6, None, (.16, 1))); po = (voronoi(n, 520, 5304, 1)[0][..., 0] < .0048) * (norm01(spectral(n, 5305, 1.6, 3)) > .5); po = blur(po.astype(np.float32), .8); cr = cracks(n, 40, 5306, .0016, .02, .45)
+    c = mix(np.broadcast_to(rgb(176, 40, 24), (n, n, 3)), rgb(118, 20, 16), a * .8); c = mix(c, rgb(214, 96, 66), smooth(li, .62, .95) * .45); c = mix(c, rgb(52, 12, 10), np.clip(po + cr * .8, 0, 1) * .85); save("corail", c * (.9 + .2 * q)[..., None], -po * .00016 - cr * .00008 + q * .00001, .20 + .16 * a + po * .4 + cr * .2, size=.03, ao_k=.5)
+
+
+@mat(.12, "sel (ligne de sel du seuil)")
+def gros_sel():
+    """Grey coarse salt: cubes and broken faces packed together, a little dirt from the floor."""
+    n = N; d, i = voronoi(n, 3400, 5401, 2, wobble=.004); r = np.random.default_rng(5402).random((int(i.max()) + 2, 4)).astype(np.float32); ii = i if i.ndim == 2 else i[..., 0]; u, v = grid(n); g = np.clip((d[..., 1] - d[..., 0]) / .007, 0, 1); pente_ = (r[ii, 0] - .5) * d[..., 0] * 26 + r[ii, 1] * .6
+    a = norm01(spectral(n, 5403, 2.2, 1)); q = norm01(spectral(n, 5404, 1.0, 40)); c = mix(np.broadcast_to(rgb(214, 212, 206), (n, n, 3)), rgb(196, 193, 186), r[ii, 2] * .6); c = mix(c, rgb(120, 108, 92), (1 - smooth(g, 0, .55)) * .12); c = mix(c, rgb(150, 128, 100), smooth(a, .6, 1) * .30); c = c * (.94 + .12 * q)[..., None]
+    save("gros_sel", c, (smooth(g, 0, .8) * .0016 + pente_ * .0010 * smooth(g, 0, .5)).astype(np.float32), .30 + .35 * r[ii, 3] + .15 * a, size=.12, ao_k=.7)
+
+
+# ------------------------------------------------------------------ the last plain colours of the mock-up (UNIS), as real materials
+def poussiere(n, seed, bas=.45, haut_=1.0):
+    return smooth(norm01(spectral(n, seed, 1.6, 3) + .35 * spectral(n, seed + 1, .9, 60)), bas, haut_)
+
+
+@mat(.25, "noir (bakélite, fils et petites pièces noires)", 1024)
+def noir_use():
+    """Black bakelite and old rubber: brown in the light, greasy, dust in the scratches."""
+    n = N; a = norm01(spectral(n, 6101, 2.2, 2)); q = norm01(spectral(n, 6102, 1.1, 30)); scr = scratches(n, 6103, thr=2.0); pous = poussiere(n, 6104, .50); po = np.clip(spectral(n, 6106, .4, 120, 420) - 2.4, 0, 1)
+    c = mix(np.broadcast_to(rgb(22, 19, 18), (n, n, 3)), rgb(44, 34, 28), a * .7); c = mix(c, rgb(104, 94, 80), np.clip(pous * .28 + scr * .30, 0, 1)); save("noir_use", c, -scr * .00004 - po * .00005 + q * .00001, .30 + .20 * a + pous * .40 + scr * .15, size=.25, ao_k=.4)
+
+
+@mat(.12, "fil (coton : cordons, voile, ficelles)", 512)
+def coton_file():
+    """Greyed cotton yarn: twisted strands with stray fibres."""
+    n = 512; u, v = grid(n); k = 26; w = spectral(n, 6111, 2.0, 3, 40) * .12; f = ((v + u * .5) * k + w) % 1; b = np.sqrt(np.clip(1 - (2 * f - 1) ** 2, 0, 1)); fi = spectral(n, 6112, .8, 40, None, (1, .2)); a = norm01(spectral(n, 6113, 2.0, 2)); c = mix(rgb(120, 106, 82), rgb(160, 146, 118), b * .8 + .1) * (1 + .06 * fi)[..., None]; c = mix(c, rgb(92, 76, 54), smooth(a, .5, 1) * .5); save("coton_file", c, b * .0004 + fi * .00003, .92, size=.12, ao_k=.7)
+
+
+@mat(1.0, "miroir (tain piqué)", 1024)
+def miroir_pique():
+    """Old mirror: silvering eaten from the edges and in spots, brown bloom, wiped dust. Laid once or repeated."""
+    n = N; a = norm01(spectral(n, 6121, 1.7, 3)); q = norm01(spectral(n, 6122, 1.0, 40)); u, v = grid(n); bord = np.minimum(np.minimum(u, 1 - u), np.minimum(v, 1 - v)); tain = np.clip(smooth(a * .8 + q * .2, .80, .90) + smooth(.045 + .05 * (a - .5) * 2 - bord, 0, .03), 0, 1); halo = np.clip(blur(tain, 7) * 1.4 - tain, 0, 1); pt = np.clip(spectral(n, 6123, .7, 50, 260) - 3.0, 0, 1); t = np.clip(tain + pt, 0, 1); pous = poussiere(n, 6124, .45); ess = norm01(spectral(n, 6126, 1.6, 3, None, (.10, 1)))
+    c = mix(np.broadcast_to(rgb(196, 194, 184), (n, n, 3)), rgb(120, 92, 58), halo * .7); c = mix(c, rgb(30, 24, 19), t * .92); c = mix(c, rgb(120, 112, 98), pous * .22 * ess); save("miroir_pique", c, -t * .00001, .05 + t * .35 + pous * ess * .30 + halo * .12, 1 - t * .9, size=1.0, ao_k=.1)
+
+
+@mat(1.0, "verre (vitres sales)", 1024)
+def vitre_sale():
+    """Dirt on a window pane, to be used as roughness and tint over clear glass: runs, finger marks, dust in the corners."""
+    n = N; u, v = grid(n); bord = np.minimum(np.minimum(u, 1 - u), np.minimum(v, 1 - v)); a = norm01(spectral(n, 6131, 1.9, 2)); coul = norm01(spectral(n, 6132, 1.3, 4, None, (1, .06))); g = np.clip(spectral(n, 6133, .6, 30, 200) - 2.0, 0, 1); d = np.clip(.18 + .35 * a + .38 * smooth(coul, .55, 1) + .7 * smooth(.09 - bord, 0, .09) + g * .5, 0, 1); c = mix(np.broadcast_to(rgb(196, 200, 194), (n, n, 3)), rgb(122, 112, 92), d); save("vitre_sale", c, g * .00004, .05 + d * .55, size=1.0, ao_k=.1)
+
+
+@mat(.12, "ampoule (verre poussiéreux)", 512)
+def ampoule_poudree():
+    """Bulb glass: grease and dust baked by the heat, darker towards the top (V)."""
+    n = 512; a = norm01(spectral(n, 6141, 1.8, 3)); q = norm01(spectral(n, 6142, 1.0, 30)); d = np.clip(.15 + .7 * a * a + .10 * q, 0, 1); c = mix(np.broadcast_to(rgb(206, 200, 186), (n, n, 3)), rgb(118, 100, 74), d); save("ampoule_poudree", c, q * .00001, .10 + d * .45, size=.12, ao_k=.1)
+
+
+@mat(.06, "dorure (filet des verres à thé)", 512)
+def dorure_usee():
+    """Gilding fired on glass, rubbed away in places."""
+    n = 512; a = norm01(spectral(n, 6151, 1.6, 4)); scr = scratches(n, 6152, thr=1.9); u_ = np.clip(smooth(a, .62, .80) + scr * .5, 0, 1); c = mix(np.broadcast_to(rgb(204, 160, 84), (n, n, 3)), rgb(120, 104, 74), u_ * .85); save("dorure_usee", c, -u_ * .00001, .24 + .34 * u_, 1 - u_ * .7, size=.06, ao_k=.1)
+
+
+@mat(.04, "mèche (bougies, lampes à huile)", 256)
+def meche_brulee():
+    """Burnt cotton wick: charcoal braid, ash at the tip."""
+    n = 256; u, v = grid(n); f = ((v * 3 + u) * 6) % 1; b = np.sqrt(np.clip(1 - (2 * f - 1) ** 2, 0, 1)); a = norm01(spectral(n, 6161, 1.6, 4)); c = mix(rgb(16, 13, 12), rgb(44, 38, 34), b * a); save("meche_brulee", mix(c, rgb(120, 112, 104), smooth(a, .72, 1) * .7), b * .0003, .95, size=.04, ao_k=.6)
 
 
 if __name__ == "__main__":
