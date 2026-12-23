@@ -859,6 +859,38 @@
   "note": "couvercle à étrier, soupape",
   "montre": 0.0
  },
+ "couloir_mur_d_ouvert": {
+  "objet": "raccord_couloir",
+  "genre": "rechange",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "remplace le mur droit du couloir : même mur, percé pour la porte de la cuisine (y 1,06 à 1,94, hauteur 2,08)",
+  "montre": 0.0
+ },
+ "couloir_plinthe_d_ouverte": {
+  "objet": "raccord_couloir",
+  "genre": "rechange",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "remplace la plinthe droite du couloir, coupée de chaque côté de la porte",
+  "montre": 0.0
+ },
  "couscoussier_bande": {
   "objet": "couscoussier",
   "genre": "fixe",

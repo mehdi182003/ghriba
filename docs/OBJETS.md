@@ -103,15 +103,88 @@ Fichiers `game/assets/textures/<nom>_{albedo,normal,orm}.webp`, relief OpenGL (i
 | `laine_ballot` | laine des ballots | 1024 | 0,5 m |
 | `calcite` | calcite (stalactites) | 1024 | 0,8 m |
 | `mains_roche` | mains au henné (décalque) | 2048 | posée une fois, UV de 0 à 1 |
+| `faience` | nouvelle matière : faïence blanche de 15 cm, seize carreaux | 2048 | 0,6 m |
+| `faience_frise` | nouvelle matière : frise de faïence bleue et ocre, seize carreaux | 2048 | 0,6 m |
+| `carreau_ciment` | carreaux (sol de la cuisine), seize carreaux de 20 cm | 2048 | 0,8 m |
+| `cuisine_bas` | nouvelle matière : bas des murs de la cuisine, de 0 à 1,35 m | 2048 | 2 m |
+| `cuisine_haut` | nouvelle matière : haut des murs de la cuisine, de 1,35 à 2,85 m | 2048 | 2 m |
+| `cuisine_plafond` | enduit (plafond de la cuisine) | 2048 | 2 m |
+| `email_blanc` | email (cuisinière, réfrigérateur, bassines) | 1024 | 0,6 m |
+| `email_bleu` | email (casseroles bleues) | 1024 | 0,4 m |
+| `email_vert` | email (théière et gobelets) | 1024 | 0,4 m |
+| `alu_cuisine` | nouvelle matière : aluminium des marmites | 1024 | 0,3 m |
+| `fonte_grasse` | nouvelle matière : fonte des brûleurs et de la pompe | 1024 | 0,4 m |
+| `zinc_galva` | nouvelle matière : tôle galvanisée (seaux, bassines) | 1024 | 0,5 m |
+| `porcelaine` | email (fusibles, isolateurs) | 1024 | 0,12 m |
+| `tube_neon` | nouvelle matière : tube fluorescent (à rendre lumineux quand le courant revient) | 512 | posée une fois, UV de 0 à 1 |
+| `tole_gaz` | nouvelle matière : bouteille de gaz | 1024 | 0,6 m |
+| `tole_verte` | nouvelle matière : tôle peinte en vert (porte de la cour, portail) | 1024 | 1 m |
+| `carton` | nouvelle matière : carton | 1024 | 0,5 m |
+| `formica_jaune` | nouvelle matière : formica jaune (buffet, table) | 1024 | 0,5 m |
+| `formica_creme` | nouvelle matière : formica crème (portes, chaises) | 1024 | 0,5 m |
+| `plastique_rouge` | nouvelle matière : plastique rouge (bassine, passoire) | 1024 | 0,4 m |
+| `plastique_creme` | nouvelle matière : plastique crème (radio, réfrigérateur) | 1024 | 0,4 m |
+| `tuyau_orange` | nouvelle matière : tuyau de gaz | 1024 | 0,4 m |
+| `plastique_vert` | nouvelle matière : plastique vert (balai, pinces, jerrican) | 1024 | 0,4 m |
+| `vichy_rouge` | nouvelle matière : cotonnade à carreaux (rideau de la paillasse) | 1024 | 0,2 m |
+| `toile_ciree` | nouvelle matière : toile cirée de la table (posée une fois) | 2048 | posée une fois, UV de 0 à 1 |
+| `bois_creme` | bois_verni (porte, fenêtre et étagères de la cuisine) | 1024 | 0,8 m |
+| `ciment_use` | nouvelle matière : ciment lissé (paillasse, lavoir, dalles) | 2048 | 1,2 m |
+| `granito_coule` | granito (évier, appuis de fenêtre) | 2048 | 0,8 m |
+| `oignon` | nouvelle matière : oignons (U autour, V de la racine au col) | 512 | posée une fois, UV de 0 à 1 |
+| `pousse_verte` | nouvelle matière : pousse d'oignon | 512 | 0,2 m |
+| `olive_noire` | nouvelle matière : olives noires | 512 | 0,2 m |
+| `citron` | nouvelle matière : citron desséché | 512 | 0,1 m |
+| `oeuf` | nouvelle matière : coquille d'œuf | 512 | 0,1 m |
+| `semoule_grain` | nouvelle matière : semoule en grain | 1024 | 0,2 m |
+| `smen` | nouvelle matière : smen (beurre salé) | 512 | 0,3 m |
+| `pain_rassis` | nouvelle matière : pain rassis | 1024 | 0,24 m |
+| `boites_fer` | nouvelle matière : boîtes en fer, bidon d'huile, allumettes (planche d'étiquettes) | 2048 | posée une fois, UV de 0 à 1 |
+| `calendrier_1989` | nouvelle matière : calendrier de novembre 1989 (posé une fois) | 2048 | posée une fois, UV de 0 à 1 |
+| `cour_crepi` | nouvelle matière : crépi des murs de la cour, plus de 1,25 m au-dessus du sol | 2048 | 2 m |
+| `cour_crepi_bas` | nouvelle matière : crépi des murs de la cour, de 0 à 1,25 m (V = hauteur) | 2048 | 2 m |
+| `cour_parpaing` | nouvelle matière : parpaings nus (mur de clôture) | 2048 | 2 m |
+| `moellons_cour` | nouvelle matière : mur de pierres, dehors (façade de l'axxam) | 2048 | 2 m |
+| `beton_coffre` | nouvelle matière : béton coffré (dalle du toit, poteaux, margelle) | 2048 | 1,5 m |
+| `cour_terre` | nouvelle matière : terre de la cour | 2048 | 2 m |
+| `cour_dalle` | nouvelle matière : dalle de ciment du trottoir | 2048 | 2 m |
+| `ecorce_figuier` | nouvelle matière : écorce de figuier (V le long de la branche) | 1024 | 0,8 m |
+| `ecorce_olivier` | nouvelle matière : écorce d'olivier (bois de chauffage) | 1024 | 0,5 m |
+| `feuilles_figuier` | nouvelle matière : feuilles de figuier (découpées par l'alpha, deux faces ; planche 2 x 2) | 2048 | posée une fois, UV de 0 à 1 |
+| `raquette` | nouvelle matière : raquette de figuier de Barbarie | 1024 | 0,5 m |
+| `tuile_canal` | nouvelle matière : tuile canal | 1024 | 0,6 m |
+| `tole_bleue` | nouvelle matière : tôle peinte en bleu (portail) | 1024 | 1 m |
+| `bois_gris` | nouvelle matière : bois grisé par la pluie | 1024 | 0,8 m |
+| `alfa_tresse` | nouvelle matière : alfa tressé (paniers) | 1024 | 0,24 m |
+| `grillage_poule` | nouvelle matière : grillage à poules (découpé par l'alpha, deux faces) | 1024 | 0,1 m |
+| `four_dome` | nouvelle matière : dôme du four à pain (vu de dessus, posé une fois) | 2048 | posée une fois, UV de 0 à 1 |
+| `herbes_seches` | nouvelle matière : herbes sèches (découpées par l'alpha, deux faces ; 50 x 25 cm) | 1024 | posée une fois, UV de 0 à 1 |
+| `suie` | nouvelle matière : suie | 1024 | 0,6 m |
+| `robe_fleurie` | nouvelle matière : cotonnade fleurie (robe sur le fil) | 1024 | 0,6 m |
+| `drap_lave` | nouvelle matière : drap lavé, resté dehors (linge sur le fil) | 1024 | 1 m |
+| `plumes_poule` | nouvelle matière : plumes de poule (découpées par l'alpha, deux faces ; planche 2 x 2) | 1024 | posée une fois, UV de 0 à 1 |
+| `bois_bleu` | nouvelle matière : bois peint en bleu, écaillé (porte de la salle d'eau) | 1024 | 0,8 m |
+| `empreintes_boue` | nouvelle matière : empreintes de pieds nus dans la boue (découpées par l'alpha ; gauche et droite) | 1024 | posée une fois, UV de 0 à 1 |
+| `sac_papier` | nouvelle matière : sac de ciment en papier kraft (imprimé, mouillé, séché) | 1024 | 0,66 m |
 
-Matières du couloir réutilisées : `bakelite`, `cuir_brut`, `cuir_use`, `email_jauni`, `fer_rouille`, `laiton`, `paille`.
+Matières du couloir réutilisées : `bakelite`, `cuir_brut`, `cuir_use`, `email_jauni`, `fer_rouille`, `laiton`, `paille`, `plastique_gris_use`.
 
-Matières transparentes, à faire dans Unreal : `the` (liquide sombre : thé dans les verres, huile dans les lampes), `verre_the` (verre à thé, légèrement vert), `verre_vitre` (vitre ancienne).
+Matières transparentes, à faire dans Unreal : `the` (liquide sombre : thé dans les verres, huile dans les lampes), `verre_lampe` (verre de lampe), `verre_martele` (verre martelé des portes : laisse passer la lumière, pas la vue), `verre_the` (verre à thé, légèrement vert), `verre_vert` (verre à bouteille vert), `verre_vitre` (vitre ancienne).
 
-Matières unies, sans texture : `ecran`.
+Matières unies, sans texture : `ampoule`, `ecran`, `mur_c`, `verre`.
 
 Réglages particuliers :
 
+- `feuilles_figuier` : découpée par l'alpha (Masked), deux faces ; vent léger possible.
+- `grillage_poule` : découpée par l'alpha (Masked), deux faces.
+- `herbes_seches` : découpée par l'alpha (Masked), deux faces ; vent léger possible.
+- `plumes_poule` : découpée par l'alpha (Masked), deux faces.
+- `empreintes_boue` : empreintes de pieds nus : découpée par l'alpha, posée à 2 mm du sol ; mieux en Decal.
+- `raquette` : peau de cactus : un peu de Subsurface aide.
+- `four_dome` : dessin unique, déroulé depuis le sommet du four.
+- `robe_fleurie` : tissu fin : cocher Two Sided.
+- `drap_lave` : tissu fin : cocher Two Sided ; laisse deviner une lumière placée derrière.
+- `mur_c` : matière du mur du couloir, déjà faite dans Unreal (bas peint, haut enduit) : à réutiliser telle quelle sur `couloir_mur_d_ouvert`.
 - `toison_poil` : découpée par l'alpha de l'albedo (Masked), deux faces : neuf feuilles empilées font l'épaisseur de la toison.
 - `paille_brins` : découpée par l'alpha (Masked), deux faces.
 - `orge_moisie_bord` : découpée par l'alpha (Masked) : grains épars autour des tas.
@@ -434,6 +507,506 @@ Notes :
 - `toison` : peau de mouton : on peut la soulever.
 - `trappe_cadre` : scellé dans le pavé, au-dessus de l'escalier du sous-sol.
 - `trappe` : se lève par l'anneau et retombe contre le mur du fond ; cachée sous la paille.
+
+## Cuisine
+
+`game/assets/models/cuisine/` : 178 fichiers, 394 549 triangles (sans les pièces de rechange : 1800). Limites et origines en mètres, axes de Blender, repère de la maison, à droite du couloir : x de 1,26 à 4,56, y de 0 à 3,60, sol à z = 0, plafond à 2,85 m.
+
+| Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
+|---|---|---|---|---|---|---|---|---|---|
+| `allumettes` | libre | 3.925 3.095 0.868 | 3.89 3.07 0.86 | 3.96 3.12 0.87 | 16 | — | 0,02 kg | carton | boites_fer, carton |
+| `allumettes_tiroir` | ouvrant | 3.925 3.095 0.868 | 3.89 3.07 0.86 | 3.96 3.12 0.87 | 1560 | glisse le long de (0.91 0.41 0.00), de 0 à 3.4 cm | 0,01 kg | carton | bois_blanc, carton, plastique_rouge |
+| `assiette_egouttoir_1` | libre | 3.977 3.334 0.994 | 3.95 3.22 0.88 | 4.00 3.45 1.11 | 1232 | — | 0,4 kg | porcelaine | email_bleu, porcelaine |
+| `assiette_egouttoir_2` | libre | 4.020 3.334 0.994 | 4.00 3.22 0.88 | 4.04 3.45 1.11 | 1232 | — | 0,4 kg | porcelaine | email_bleu, porcelaine |
+| `assiette_egouttoir_3` | libre | 4.062 3.334 0.994 | 4.04 3.22 0.88 | 4.09 3.45 1.11 | 1232 | — | 0,4 kg | porcelaine | email_bleu, porcelaine |
+| `assiette_egouttoir_4` | libre | 4.105 3.334 0.994 | 4.08 3.22 0.88 | 4.13 3.45 1.11 | 1232 | — | 0,4 kg | porcelaine | email_bleu, porcelaine |
+| `egouttoir` | libre | 4.110 3.330 0.902 | 3.91 3.19 0.86 | 4.31 3.47 0.94 | 1974 | — | 0,5 kg | fil d'acier | caoutchouc, chrome |
+| `gobelet_egouttoir` | libre | 4.218 3.300 0.921 | 4.18 3.26 0.88 | 4.26 3.34 0.96 | 880 | — | 0,16 kg | verre | verre_the |
+| `assiette_frigo` | libre | 4.180 0.283 0.738 | 4.09 0.19 0.73 | 4.27 0.37 0.75 | 1362 | — | 0,3 kg | porcelaine | email_bleu, porcelaine |
+| `bocal_olives` | libre | 4.100 0.485 0.724 | 4.06 0.44 0.67 | 4.14 0.53 0.78 | 2533 | — | 0,5 kg | verre | alu_cuisine, olive_noire, verre_vitre |
+| `bol_frigo` | libre | 4.180 0.285 0.695 | 4.10 0.21 0.66 | 4.26 0.36 0.73 | 1400 | — | 0,4 kg | tôle émaillée | email_vert |
+| `bouteille_eau` | libre | 4.226 0.358 0.516 | 4.18 0.21 0.47 | 4.27 0.51 0.56 | 2024 | — | 0,9 kg | verre | carton, verre_vert |
+| `citrons` | libre | 4.103 0.270 0.890 | 4.04 0.21 0.86 | 4.17 0.33 0.92 | 1260 | — | 0,25 kg | fruit | citron |
+| `oeufs` | ouvrant | 3.978 0.091 0.700 | 3.91 0.34 0.76 | 3.97 0.51 0.81 | 1320 | tourne autour de +z, de 0 à 92° | 0,15 kg | œuf | oeuf |
+| `pot_smen` | libre | 4.160 0.465 0.906 | 4.09 0.39 0.86 | 4.23 0.53 0.95 | 1484 | — | 0,9 kg | terre cuite | smen, terre_cuite |
+| `assiette_table` | libre | 2.765 1.420 0.775 | 2.65 1.30 0.76 | 2.88 1.54 0.79 | 1538 | — | 0,45 kg | porcelaine | email_bleu, porcelaine |
+| `carafe` | libre | 3.000 1.495 0.865 | 2.94 1.44 0.76 | 3.06 1.55 0.97 | 2279 | — | 0,7 kg | verre | verre_the, verre_vitre |
+| `cuillere_table` | libre | 2.775 1.281 0.762 | 2.68 1.26 0.76 | 2.87 1.30 0.77 | 416 | — | 0,04 kg | métal | alu_brosse |
+| `fourchette_table` | libre | 2.767 1.566 0.762 | 2.67 1.55 0.76 | 2.86 1.58 0.77 | 556 | — | 0,04 kg | métal | alu_brosse |
+| `gobelet_table` | libre | 2.930 1.315 0.800 | 2.89 1.28 0.76 | 2.97 1.35 0.84 | 880 | — | 0,16 kg | verre | verre_the |
+| `attrape_mouches` | fixe | 0 0 0 | 2.33 2.53 2.10 | 2.37 2.57 2.85 | 2678 | — | — | papier | carton, cire_use, coton_file, fer_rouille, noir_use |
+| `balai` | libre | 1.391 3.438 0.691 | 1.25 3.30 0.00 | 1.54 3.57 1.38 | 3464 | — | 0,7 kg | bois | bois_blanc, paille |
+| `bassine` | libre | 2.770 3.330 0.920 | 2.58 3.14 0.86 | 2.96 3.52 0.98 | 2322 | — | 0,4 kg | plastique | plastique_rouge |
+| `cafetiere` | libre | 2.764 3.355 0.958 | 2.66 3.25 0.87 | 2.86 3.45 1.05 | 2180 | — | 0,5 kg | tôle émaillée | email_vert |
+| `fenetre_cuisine` | fixe | 0 0 0 | 2.95 3.57 1.16 | 3.95 3.87 2.18 | 11420 | — | — | bois | bois_creme, fer_rouille, granito_coule |
+| `battant_cuisine_d` | ouvrant | 3.904 3.740 1.688 | 3.45 3.73 1.24 | 3.91 3.77 2.13 | 1523 | tourne autour de +z, de 0 à 92° | 4 kg | bois | bois_creme, carton, fer_rouille, verre_vitre |
+| `battant_cuisine_g` | ouvrant | 2.997 3.740 1.688 | 2.99 3.69 1.24 | 3.48 3.77 2.13 | 1572 | tourne autour de +z, de 0 à -92° | 4 kg | bois | bois_creme, fer_rouille, verre_vitre |
+| `oignons` | fixe | 0 0 0 | 4.21 1.52 0.01 | 4.48 1.86 0.23 | 7640 | — | 2 kg | légumes | oignon, pousse_verte |
+| `sac_semoule` | fixe | 0 0 0 | 4.11 0.81 0.00 | 4.51 1.21 0.52 | 7566 | — | 18 kg | sac de grain | bakelite_rouge, jute, semoule_grain |
+| `bidon_huile` | libre | 4.420 1.345 0.164 | 4.35 1.26 0.00 | 4.49 1.43 0.33 | 540 | — | 3,2 kg | fer-blanc plein | boites_fer, zinc_galva |
+| `bidon_huile_bouchon` | libre | 4.448 1.309 0.309 | 4.43 1.29 0.30 | 4.47 1.33 0.32 | 182 | — | 0,01 kg | plastique | bakelite_rouge |
+| `cageot` | libre | 4.360 1.690 0.100 | 4.21 1.48 0.00 | 4.51 1.90 0.20 | 1284 | — | 0,8 kg | bois léger | bois_blanc, fer_rouille |
+| `mesure_semoule` | libre | 4.238 1.075 0.383 | 4.18 1.02 0.31 | 4.29 1.13 0.45 | 1260 | — | 0,12 kg | tôle | zinc_galva |
+| `boite_cafe` | libre | 4.460 1.755 1.434 | 4.41 1.70 1.36 | 4.51 1.81 1.51 | 1517 | — | 0,2 kg | fer-blanc | boites_fer |
+| `boite_cafe_couvercle` | libre | 4.460 1.755 1.499 | 4.40 1.70 1.49 | 4.52 1.81 1.51 | 696 | — | 0,05 kg | fer-blanc | boites_fer |
+| `boite_sucre` | libre | 4.448 1.905 1.446 | 4.38 1.84 1.36 | 4.51 1.97 1.53 | 1540 | — | 0,2 kg | fer-blanc | boites_fer |
+| `boite_sucre_couvercle` | libre | 4.448 1.905 1.523 | 4.38 1.84 1.51 | 4.51 1.97 1.53 | 754 | — | 0,05 kg | fer-blanc | boites_fer |
+| `boite_the` | libre | 4.442 1.628 1.422 | 4.40 1.58 1.36 | 4.49 1.67 1.48 | 1460 | — | 0,2 kg | fer-blanc | boites_fer |
+| `boite_the_couvercle` | libre | 4.442 1.628 1.475 | 4.40 1.58 1.46 | 4.49 1.67 1.49 | 638 | — | 0,05 kg | fer-blanc | boites_fer |
+| `paquet_sel` | libre | 4.455 1.505 1.424 | 4.41 1.45 1.36 | 4.50 1.56 1.49 | 116 | — | 0,6 kg | carton | boites_fer, carton |
+| `sachet_levure` | libre | 4.480 1.431 1.399 | 4.47 1.40 1.36 | 4.49 1.46 1.44 | 144 | — | 0,02 kg | papier | boites_fer |
+| `bouilloire` | libre | 4.134 2.592 0.930 | 4.04 2.48 0.87 | 4.23 2.70 0.99 | 3727 | — | 0,7 kg | tôle émaillée | acier_bleui, email_bleu, noir_use |
+| `bouilloire_anse` | ouvrant | 4.134 2.577 0.984 | 4.09 2.50 0.98 | 4.22 2.64 1.05 | 454 | tourne autour de (0.60 0.80 0.00), de 0 à -54° | 0,05 kg | métal | acier_bleui, teck |
+| `bouilloire_couvercle` | libre | 4.134 2.577 0.997 | 4.09 2.53 0.98 | 4.18 2.62 1.01 | 881 | — | 0,08 kg | tôle émaillée | bakelite, email_bleu |
+| `detendeur_gaz` | fixe | 0 0 0 | 2.81 2.51 0.28 | 4.57 3.57 0.62 | 2666 | — | — | métal | alu_cuisine, chrome, laiton, tuyau_orange |
+| `bouteille_gaz` | libre | 2.845 3.330 0.000 | 2.69 3.18 0.00 | 3.00 3.48 0.60 | 5111 | — | 14 kg | métal creux | email_blanc, laiton, tole_gaz |
+| `bouteille_gaz_robinet` | ouvrant | 2.845 3.330 0.546 | 2.82 3.31 0.54 | 2.87 3.35 0.55 | 635 | tourne autour de +z, de 0 à 300° | 0,05 kg | plastique | bakelite |
+| `buffet_cuisine` | fixe | 0 0 0 | 1.69 0.01 0.00 | 3.01 0.44 1.86 | 1504 | — | 44 kg | bois creux | alu_brosse, bois_blanc, formica_creme, noyer_verni |
+| `buffet_cuisine_porte_d` | ouvrant | 1.708 0.414 0.390 | 1.71 0.40 0.11 | 2.35 0.45 0.67 | 356 | tourne autour de +z, de 0 à 95° | 2,8 kg | bois | alu_brosse, formica_jaune |
+| `buffet_cuisine_porte_g` | ouvrant | 2.993 0.414 0.390 | 2.35 0.40 0.11 | 2.99 0.45 0.67 | 356 | tourne autour de +z, de 0 à -95° | 2,8 kg | bois | alu_brosse, formica_jaune |
+| `buffet_cuisine_tiroir_d` | ouvrant | 2.027 0.436 0.764 | 1.71 0.05 0.68 | 2.35 0.45 0.85 | 360 | glisse le long de +y, de 0 à 28 cm | 1,6 kg | bois | alu_brosse, bois_blanc, formica_creme |
+| `buffet_cuisine_tiroir_g` | ouvrant | 2.672 0.436 0.764 | 2.35 0.05 0.68 | 2.99 0.45 0.85 | 448 | glisse le long de +y, de 0 à 28 cm | 1,6 kg | bois | alu_brosse, bois_blanc, formica_creme |
+| `buffet_cuisine_vitre_d` | ouvrant | 2.045 0.274 1.530 | 1.72 0.27 1.24 | 2.37 0.28 1.84 | 187 | glisse le long de +x, de 0 à 56 cm | 1,4 kg | verre | alu_brosse, verre_vitre |
+| `buffet_cuisine_vitre_g` | ouvrant | 2.655 0.284 1.530 | 2.33 0.28 1.24 | 2.98 0.29 1.84 | 187 | glisse le long de -x, de 0 à 56 cm | 1,4 kg | verre | alu_brosse, verre_vitre |
+| `calendrier` | libre | 1.265 2.830 1.747 | 1.26 2.69 1.53 | 1.27 2.97 1.96 | 925 | — | 0,15 kg | papier | alu_brosse, calendrier_1989, carton, coton_file, fer_rouille |
+| `carreau_parti_1` | libre | 3.696 1.585 -0.001 | 3.58 1.47 -0.02 | 3.81 1.70 0.02 | 26 | — | 1,4 kg | carreau de ciment | carreau_ciment, platre_casse |
+| `carreau_parti_2` | libre | 3.980 2.020 0.009 | 3.84 1.88 0.00 | 4.12 2.16 0.02 | 20 | — | 1,4 kg | carreau de ciment | carreau_ciment, platre_casse |
+| `casserole_1` | libre | 4.411 1.448 1.775 | 4.28 1.31 1.73 | 4.55 1.59 1.82 | 1986 | — | 0,45 kg | aluminium | alu_cuisine, bakelite, chrome |
+| `casserole_2` | libre | 4.398 1.460 1.789 | 4.26 1.35 1.75 | 4.53 1.57 1.83 | 1848 | — | 0,35 kg | aluminium | alu_cuisine, bakelite, chrome |
+| `casserole_3` | libre | 4.425 1.430 1.803 | 4.33 1.30 1.77 | 4.52 1.56 1.84 | 1756 | — | 0,25 kg | aluminium | alu_cuisine, bakelite, chrome |
+| `cocotte` | libre | 4.432 1.830 1.799 | 4.32 1.69 1.73 | 4.55 1.97 1.87 | 2404 | — | 1,6 kg | aluminium | alu_cuisine, bakelite |
+| `cocotte_couvercle` | libre | 4.432 1.830 1.899 | 4.32 1.71 1.85 | 4.55 1.95 1.95 | 3530 | — | 0,9 kg | aluminium | alu_cuisine, bakelite, chrome |
+| `mortier` | libre | 4.442 1.100 1.794 | 4.37 1.02 1.73 | 4.51 1.18 1.86 | 2768 | — | 2,4 kg | laiton | laiton |
+| `pilon` | libre | 4.453 1.063 1.856 | 4.43 1.03 1.77 | 4.47 1.10 1.94 | 650 | — | 0,6 kg | laiton | laiton |
+| `chaise_cuisine_1` | libre | 2.350 1.473 0.434 | 2.06 1.19 0.00 | 2.64 1.75 0.87 | 2636 | — | 4,2 kg | métal | caoutchouc, chrome, formica_jaune, noir_use |
+| `chaise_cuisine_2` | libre | 3.457 1.760 0.434 | 3.22 1.54 0.00 | 3.70 1.98 0.87 | 2636 | — | 4,2 kg | métal | caoutchouc, chrome, formica_jaune, noir_use |
+| `claustra` | fixe | 0 0 0 | 4.63 2.20 2.22 | 4.70 2.80 2.62 | 6600 | — | — | ciment | ciment_use |
+| `couloir_mur_d_ouvert` | rechange | 0 0 0 | 0.94 0.00 -0.01 | 1.26 11.06 2.86 | 1584 | — | — | plâtre | mur_c |
+| `couloir_plinthe_d_ouverte` | rechange | 0 0 0 | 0.93 0.00 0.00 | 0.95 11.00 0.10 | 216 | — | — | bois | bois_vieux |
+| `couscoussier_bande` | fixe | 0 0 0 | 4.25 2.74 1.01 | 4.50 2.97 1.06 | 940 | — | — | tissu | coton |
+| `couscoussier_couvercle` | libre | 4.379 2.851 1.187 | 4.24 2.71 1.16 | 4.52 2.99 1.22 | 1807 | — | 0,3 kg | aluminium | alu_cuisine, bakelite |
+| `couscoussier_haut` | libre | 4.380 2.853 1.091 | 4.24 2.69 1.02 | 4.52 3.02 1.16 | 4736 | — | 0,7 kg | aluminium | alu_cuisine |
+| `couscoussier_marmite` | libre | 4.380 2.853 0.961 | 4.25 2.69 0.87 | 4.51 3.01 1.06 | 4128 | — | 0,9 kg | aluminium | alu_cuisine |
+| `miettes_pain` | fixe | 0 0 0 | 2.80 1.73 0.76 | 3.13 2.02 0.78 | 680 | — | — | pain | pain_rassis |
+| `couteau_pain` | libre | 3.018 1.774 0.784 | 2.89 1.74 0.77 | 3.15 1.81 0.79 | 1144 | — | 0,14 kg | métal | acier_bleui, laiton, teck |
+| `morceau_pain` | libre | 2.882 1.729 0.770 | 2.84 1.66 0.76 | 2.93 1.80 0.78 | 1000 | — | 0,08 kg | pain dur | pain_rassis |
+| `pain` | libre | 3.038 1.895 0.789 | 2.95 1.79 0.77 | 3.13 2.00 0.80 | 2599 | — | 0,5 kg | pain dur | pain_rassis |
+| `planche_pain` | libre | 3.005 1.880 0.766 | 2.81 1.72 0.76 | 3.20 2.04 0.78 | 1500 | — | 0,9 kg | bois | bois_blanc |
+| `couverts_tiroir` | ouvrant | 2.672 0.436 0.764 | 2.51 0.16 0.70 | 2.94 0.38 0.73 | 6592 | glisse le long de +y, de 0 à 28 cm | 0,9 kg | métal | acier_bleui, alu_brosse, laiton, teck |
+| `cuisine_mur_couloir` | fixe | 0 0 0 | 1.23 0.00 0.00 | 1.27 3.60 2.85 | 3600 | — | — | plâtre | brique_creuse, carreau_ciment, cuisine_bas, cuisine_haut, platre_casse |
+| `cuisine_mur_cour` | fixe | 0 0 0 | 1.26 3.59 0.00 | 4.56 3.88 2.85 | 2339 | — | — | plâtre | brique_creuse, carreau_ciment, cuisine_bas, cuisine_haut, platre_casse |
+| `cuisine_mur_droit` | fixe | 0 0 0 | 4.55 0.00 0.00 | 4.76 3.60 2.85 | 4248 | — | — | plâtre | brique_creuse, carreau_ciment, cuisine_bas, cuisine_haut, platre_casse |
+| `cuisine_mur_rue` | fixe | 0 0 0 | 1.26 -0.20 0.00 | 4.56 0.01 2.85 | 5183 | — | — | plâtre | brique_creuse, carreau_ciment, cuisine_bas, cuisine_haut, platre_casse |
+| `cuisine_plafond` | fixe | 0 0 0 | 1.26 0.00 2.84 | 4.56 3.60 3.02 | 4385 | — | — | plâtre | brique_creuse, cuisine_plafond, fer_rouille, platre_casse |
+| `cuisine_sol` | fixe | 0 0 0 | 1.26 0.00 -0.12 | 4.56 3.60 0.00 | 4558 | — | — | carrelage | carreau_ciment, platre_casse |
+| `cuisiniere` | fixe | 0 0 0 | 3.96 2.43 0.00 | 4.56 2.99 1.32 | 11479 | — | 46 kg | tôle émaillée | alu_cuisine, bakelite, chrome, email_blanc, email_bleu, fer_rouille, fonte_grasse, laiton, noir_use, tole_gaz |
+| `cuisiniere_bouton_1` | ouvrant | 3.960 2.915 0.806 | 3.93 2.90 0.79 | 3.96 2.93 0.82 | 358 | tourne autour de -x, de 0 à -90° | 0,04 kg | plastique | bakelite, email_jauni |
+| `cuisiniere_bouton_2` | ouvrant | 3.960 2.815 0.806 | 3.93 2.80 0.79 | 3.96 2.83 0.82 | 358 | tourne autour de -x, de 0 à -90° | 0,04 kg | plastique | bakelite, email_jauni |
+| `cuisiniere_bouton_3` | ouvrant | 3.960 2.715 0.806 | 3.93 2.70 0.79 | 3.96 2.73 0.82 | 358 | tourne autour de -x, de 0 à -90° | 0,04 kg | plastique | bakelite, email_jauni |
+| `cuisiniere_bouton_4` | ouvrant | 3.960 2.615 0.806 | 3.93 2.60 0.79 | 3.96 2.63 0.82 | 358 | tourne autour de -x, de 0 à -90° | 0,04 kg | plastique | bakelite, email_jauni |
+| `cuisiniere_bouton_5` | ouvrant | 3.960 2.515 0.806 | 3.93 2.50 0.79 | 3.96 2.53 0.82 | 358 | tourne autour de -x, de 0 à -90° | 0,04 kg | plastique | bakelite, email_jauni |
+| `cuisiniere_four` | ouvrant | 3.992 2.715 0.262 | 3.93 2.44 0.26 | 4.01 2.99 0.74 | 792 | tourne autour de -y, de 0 à 84° | 5 kg | tôle émaillée | chrome, email_blanc, email_bleu, verre_lampe |
+| `cuisiniere_grille_d` | libre | 4.252 2.580 0.852 | 4.00 2.46 0.84 | 4.50 2.70 0.87 | 756 | — | 1,1 kg | fonte | fonte_grasse |
+| `cuisiniere_grille_g` | libre | 4.252 2.850 0.852 | 4.00 2.73 0.84 | 4.50 2.97 0.87 | 756 | — | 1,1 kg | fonte | fonte_grasse |
+| `cuisiniere_tiroir` | ouvrant | 3.962 2.715 0.132 | 3.94 2.44 0.05 | 4.42 2.99 0.22 | 928 | glisse le long de -x, de 0 à 36 cm | 2,5 kg | tôle | chrome, email_blanc, fer_rouille |
+| `tableau_fusibles` | fixe | 0 0 0 | 1.26 0.23 1.39 | 1.32 0.63 2.83 | 10744 | — | 3 kg | bois | bakelite, caoutchouc, cuivre, email_jauni, email_vert, laiton, noir_use, noyer_verni, porcelaine |
+| `disjoncteur` | ouvrant | 1.311 0.430 1.782 | 1.30 0.40 1.77 | 1.44 0.46 1.83 | 454 | tourne autour de +y, de 0 à -62° | 0,2 kg | métal | bakelite, cuivre |
+| `fusible_chambres` | libre | 1.312 0.430 1.615 | 1.29 0.41 1.59 | 1.34 0.45 1.64 | 1296 | — | 0,06 kg | porcelaine | alu, laiton, porcelaine |
+| `fusible_pompe` | libre | 1.312 0.322 1.615 | 1.29 0.31 1.59 | 1.34 0.34 1.64 | 1296 | — | 0,06 kg | porcelaine | alu, laiton, porcelaine |
+| `dormant_porte_cour` | fixe | 0 0 0 | 1.55 3.60 -0.05 | 2.35 3.90 2.08 | 2848 | — | — | métal | ciment_use, tole_verte |
+| `porte_cour` | ouvrant | 1.559 3.844 1.040 | 1.55 3.73 0.01 | 2.34 3.89 2.06 | 5680 | tourne autour de +z, de 0 à 105° | 34 kg | métal | fer_rouille, noir_use, tole_verte, verre_martele |
+| `verrou_cour_bas` | ouvrant | 2.279 3.784 0.620 | 2.21 3.75 0.57 | 2.34 3.79 0.63 | 372 | glisse le long de +x, de 0 à 3.4 cm | 0,3 kg | métal | fer_rouille |
+| `verrou_cour_haut` | ouvrant | 2.279 3.784 1.720 | 2.21 3.75 1.67 | 2.34 3.79 1.73 | 372 | glisse le long de +x, de 0 à 3.4 cm | 0,3 kg | métal | fer_rouille |
+| `eclat_assiette_1` | libre | 2.625 2.499 0.015 | 2.55 2.46 0.00 | 2.70 2.54 0.03 | 136 | — | 0,05 kg | porcelaine cassée | porcelaine |
+| `eclat_assiette_2` | libre | 2.449 2.705 0.013 | 2.40 2.67 0.00 | 2.50 2.74 0.02 | 136 | — | 0,05 kg | porcelaine cassée | porcelaine |
+| `eclat_assiette_3` | libre | 2.317 2.592 0.015 | 2.27 2.52 0.00 | 2.37 2.66 0.03 | 136 | — | 0,05 kg | porcelaine cassée | porcelaine |
+| `eclat_assiette_4` | libre | 2.443 2.365 0.012 | 2.40 2.33 0.00 | 2.48 2.40 0.02 | 136 | — | 0,05 kg | porcelaine cassée | porcelaine |
+| `eclat_assiette_5` | libre | 2.612 2.237 0.013 | 2.55 2.19 0.00 | 2.67 2.28 0.03 | 136 | — | 0,05 kg | porcelaine cassée | porcelaine |
+| `eclat_assiette_6` | libre | 2.700 2.428 0.013 | 2.66 2.38 0.00 | 2.74 2.48 0.02 | 136 | — | 0,05 kg | porcelaine cassée | porcelaine |
+| `eclat_assiette_7` | libre | 2.496 2.694 0.004 | 2.45 2.67 0.00 | 2.54 2.72 0.01 | 136 | — | 0,05 kg | porcelaine cassée | porcelaine |
+| `eclat_assiette_8` | libre | 2.417 2.402 0.004 | 2.38 2.38 0.00 | 2.45 2.43 0.01 | 136 | — | 0,05 kg | porcelaine cassée | porcelaine |
+| `eclat_assiette_9` | libre | 2.601 2.375 0.004 | 2.56 2.35 0.00 | 2.64 2.40 0.01 | 136 | — | 0,05 kg | porcelaine cassée | porcelaine |
+| `ecumoire` | libre | 4.503 1.615 1.101 | 4.49 1.56 0.92 | 4.52 1.67 1.28 | 2692 | — | 0,13 kg | aluminium | alu_cuisine, chrome |
+| `louche` | libre | 4.467 1.760 1.137 | 4.42 1.72 0.99 | 4.52 1.80 1.28 | 1612 | — | 0,15 kg | aluminium | alu_cuisine, chrome |
+| `poele` | libre | 4.513 1.168 1.082 | 4.49 1.06 0.88 | 4.53 1.28 1.28 | 1648 | — | 0,9 kg | fer | chrome, fonte_grasse |
+| `rape` | libre | 4.504 1.000 1.147 | 4.49 0.95 1.01 | 4.52 1.04 1.28 | 2640 | — | 0,15 kg | tôle | chrome, zinc_galva |
+| `tamis` | libre | 4.512 1.405 1.152 | 4.48 1.29 1.02 | 4.55 1.52 1.28 | 1518 | — | 0,3 kg | bois | alu_brosse, bois_blanc, chrome |
+| `encadrement_cuisine` | fixe | 0 0 0 | 0.92 1.00 -0.04 | 1.29 2.00 2.13 | 7928 | — | — | bois | bois_creme, laiton, noir_use, pierre |
+| `etagere_cuisine` | fixe | 0 0 0 | 4.34 0.78 1.17 | 4.56 2.02 1.73 | 9724 | — | 6 kg | bois | bois_creme, chrome, fer_rouille, laiton, noir_use, vichy_rouge |
+| `faience_cuisine` | fixe | 0 0 0 | 2.46 1.95 0.71 | 4.56 3.60 1.46 | 2498 | — | — | carrelage | faience, faience_frise, platre_casse |
+| `gobelet_1` | libre | 2.885 0.181 1.579 | 2.85 0.14 1.54 | 2.92 0.22 1.62 | 880 | — | 0,16 kg | verre | verre_the |
+| `gobelet_2` | libre | 2.793 0.181 1.579 | 2.75 0.14 1.54 | 2.83 0.22 1.62 | 880 | — | 0,16 kg | verre | verre_the |
+| `gobelet_3` | libre | 2.701 0.181 1.579 | 2.66 0.14 1.54 | 2.74 0.22 1.62 | 880 | — | 0,16 kg | verre | verre_the |
+| `gobelet_4` | libre | 2.885 0.089 1.579 | 2.85 0.05 1.54 | 2.92 0.13 1.62 | 880 | — | 0,16 kg | verre | verre_the |
+| `gobelet_5` | libre | 2.793 0.089 1.579 | 2.75 0.05 1.54 | 2.83 0.13 1.62 | 880 | — | 0,16 kg | verre | verre_the |
+| `gobelet_6` | libre | 2.701 0.089 1.579 | 2.66 0.05 1.54 | 2.74 0.13 1.62 | 880 | — | 0,16 kg | verre | verre_the |
+| `pile_assiettes` | libre | 2.805 0.136 1.276 | 2.69 0.02 1.23 | 2.92 0.25 1.32 | 5888 | — | 2,6 kg | porcelaine | email_bleu, porcelaine |
+| `pile_bols` | libre | 2.585 0.116 1.294 | 2.51 0.05 1.23 | 2.66 0.19 1.35 | 4482 | — | 1 kg | porcelaine | porcelaine |
+| `plat_buffet` | libre | 2.080 0.096 1.667 | 1.95 0.07 1.54 | 2.21 0.13 1.79 | 1622 | — | 0,7 kg | porcelaine | email_bleu, porcelaine |
+| `soupiere` | libre | 2.305 0.136 1.292 | 2.17 0.03 1.23 | 2.44 0.24 1.35 | 3098 | — | 1,3 kg | porcelaine | email_bleu, porcelaine |
+| `soupiere_couvercle` | libre | 2.305 0.136 1.379 | 2.21 0.04 1.34 | 2.40 0.23 1.41 | 1718 | — | 0,5 kg | porcelaine | porcelaine |
+| `tasse_1` | libre | 2.115 0.191 1.262 | 2.05 0.13 1.23 | 2.17 0.25 1.29 | 1412 | — | 0,25 kg | porcelaine | porcelaine |
+| `tasse_2` | libre | 1.980 0.191 1.262 | 1.92 0.13 1.23 | 2.04 0.25 1.29 | 1412 | — | 0,25 kg | porcelaine | porcelaine |
+| `tasse_3` | libre | 2.095 0.066 1.262 | 2.03 0.01 1.23 | 2.15 0.13 1.29 | 1412 | — | 0,25 kg | porcelaine | porcelaine |
+| `tasse_4` | libre | 1.960 0.066 1.262 | 1.90 0.01 1.23 | 2.02 0.13 1.29 | 1412 | — | 0,25 kg | porcelaine | porcelaine |
+| `verre_buffet_1` | libre | 2.545 0.171 1.575 | 2.52 0.14 1.54 | 2.57 0.20 1.61 | 918 | — | 0,09 kg | verre | dorure_usee, verre_the |
+| `verre_buffet_2` | libre | 2.479 0.171 1.575 | 2.45 0.14 1.54 | 2.51 0.20 1.61 | 918 | — | 0,09 kg | verre | dorure_usee, verre_the |
+| `verre_buffet_3` | libre | 2.413 0.171 1.575 | 2.39 0.14 1.54 | 2.44 0.20 1.61 | 918 | — | 0,09 kg | verre | dorure_usee, verre_the |
+| `verre_buffet_4` | libre | 2.545 0.101 1.575 | 2.52 0.07 1.54 | 2.57 0.13 1.61 | 918 | — | 0,09 kg | verre | dorure_usee, verre_the |
+| `verre_buffet_5` | libre | 2.479 0.101 1.575 | 2.45 0.07 1.54 | 2.51 0.13 1.61 | 918 | — | 0,09 kg | verre | dorure_usee, verre_the |
+| `verre_buffet_6` | libre | 2.413 0.101 1.575 | 2.39 0.07 1.54 | 2.44 0.13 1.61 | 918 | — | 0,09 kg | verre | dorure_usee, verre_the |
+| `interrupteur_cuisine` | fixe | 0 0 0 | 1.26 0.86 1.21 | 1.27 0.94 1.29 | 1980 | — | — | plastique | email_jauni, laiton, noir_use |
+| `interrupteur_cuisine_touche` | ouvrant | 1.267 0.900 1.250 | 1.26 0.89 1.23 | 1.28 0.91 1.27 | 188 | tourne autour de +y, de 0 à -16° | 0,01 kg | plastique | email_jauni |
+| `lampe_petrole` | libre | 2.680 0.201 0.974 | 2.62 0.14 0.88 | 2.74 0.26 1.07 | 3172 | — | 0,7 kg | verre | laiton, meche_brulee, verre_vert |
+| `lampe_petrole_verre` | libre | 2.680 0.201 1.126 | 2.64 0.16 1.04 | 2.72 0.24 1.21 | 1558 | — | 0,12 kg | verre | verre_lampe |
+| `moulin_cafe` | libre | 2.200 0.226 0.966 | 2.12 0.14 0.88 | 2.28 0.31 1.05 | 1794 | — | 0,9 kg | bois | fer_rouille, laiton, teck |
+| `moulin_cafe_manivelle` | ouvrant | 2.200 0.226 1.053 | 2.19 0.16 1.05 | 2.30 0.23 1.11 | 494 | tourne autour de +z, de 0 à 360° | 0,1 kg | fer | fer_rouille, teck |
+| `moulin_cafe_tiroir` | ouvrant | 2.200 0.226 0.914 | 2.14 0.17 0.89 | 2.25 0.30 0.94 | 1752 | glisse le long de (-0.30 0.96 0.00), de 0 à 8 cm | 0,1 kg | bois | laiton, teck |
+| `nappe_ciree` | fixe | 0 0 0 | 2.59 1.06 0.63 | 3.32 2.17 0.76 | 5998 | — | 0,5 kg | toile cirée | toile_ciree |
+| `neon_cuisine` | fixe | 0 0 0 | 1.26 0.90 1.31 | 3.52 1.83 2.85 | 6924 | — | 2 kg | tôle | coton_file, email_blanc, plastique_creme, porcelaine |
+| `neon_cuisine_tube` | libre | 2.900 1.800 2.749 | 2.30 1.78 2.73 | 3.50 1.82 2.77 | 396 | — | 0,2 kg | verre | alu_brosse, tube_neon |
+| `paillasse` | fixe | 0 0 0 | 2.49 3.01 0.00 | 4.55 3.61 1.15 | 16359 | — | — | ciment | ciment_use, cuisine_bas, faience, fer_rouille, granito_coule, laiton, noir_use, plastique_gris_use, platre_casse, zinc_galva |
+| `robinet_evier` | ouvrant | 3.360 3.512 1.151 | 3.33 3.48 1.15 | 3.39 3.54 1.17 | 495 | tourne autour de +z, de 0 à 270° | 0,1 kg | métal | laiton |
+| `porte_cuisine` | ouvrant | 1.266 1.915 1.040 | 1.16 1.08 0.01 | 1.32 1.92 2.05 | 8720 | tourne autour de +z, de 0 à 100° | 19 kg | bois | bois_creme, laiton, noir_use, verre_martele |
+| `radio_cuisine` | libre | 4.472 1.140 1.445 | 4.42 1.00 1.36 | 4.52 1.28 1.53 | 10794 | — | 1,1 kg | bois creux | alu_brosse, bakelite, caoutchouc, chrome, dorure_usee, email_jauni, noyer_verni, plastique_noir, plastique_rouge |
+| `radio_cuisine_antenne` | ouvrant | 4.477 1.255 1.531 | 4.47 1.25 1.53 | 4.48 1.33 1.67 | 108 | tourne autour de (0.99 0.16 0.00), de 0 à 60° | 0,02 kg | métal | chrome |
+| `radio_cuisine_bouton_stations` | ouvrant | 4.458 1.036 1.418 | 4.44 1.02 1.40 | 4.46 1.05 1.44 | 429 | tourne autour de (-0.99 -0.16 0.00), de 0 à -270° | 0,01 kg | plastique | alu_brosse, plastique_noir, plastique_rouge |
+| `radio_cuisine_bouton_volume` | ouvrant | 4.450 1.084 1.418 | 4.44 1.06 1.40 | 4.45 1.10 1.44 | 429 | tourne autour de (-0.99 -0.16 0.00), de 0 à -270° | 0,01 kg | plastique | alu_brosse, plastique_noir, plastique_rouge |
+| `radio_cuisine_poignee` | ouvrant | 4.474 1.140 1.504 | 4.45 1.00 1.50 | 4.50 1.28 1.56 | 192 | tourne autour de (0.16 -0.99 0.00), de 0 à 85° | 0,05 kg | métal | chrome, plastique_noir |
+| `refrigerateur` | fixe | 0 0 0 | 3.98 0.08 0.00 | 4.51 0.65 1.30 | 8104 | — | 52 kg | tôle émaillée | alu_brosse, bakelite, chrome, email_blanc, gros_sel, plastique_creme |
+| `refrigerateur_clayette_1` | libre | 4.210 0.365 0.470 | 4.04 0.13 0.47 | 4.38 0.60 0.47 | 460 | — | 0,5 kg | fil d'acier | chrome |
+| `refrigerateur_clayette_2` | libre | 4.210 0.365 0.660 | 4.04 0.13 0.66 | 4.38 0.60 0.66 | 460 | — | 0,5 kg | fil d'acier | chrome |
+| `refrigerateur_clayette_3` | libre | 4.210 0.365 0.860 | 4.04 0.13 0.86 | 4.38 0.60 0.86 | 460 | — | 0,5 kg | fil d'acier | chrome |
+| `refrigerateur_porte` | ouvrant | 3.978 0.091 0.700 | 3.88 0.08 0.11 | 4.05 0.65 1.30 | 8222 | tourne autour de +z, de 0 à 92° | 11 kg | tôle émaillée | caoutchouc, chrome, email_blanc, plastique_creme |
+| `refrigerateur_volet` | ouvrant | 4.052 0.365 1.201 | 4.04 0.16 1.06 | 4.05 0.57 1.20 | 216 | tourne autour de -y, de 0 à -85° | 0,3 kg | aluminium | alu_brosse, bakelite |
+| `tringles_paillasse` | fixe | 0 0 0 | 2.58 3.05 0.74 | 3.84 3.06 0.75 | 408 | — | — | métal | fer_rouille |
+| `rideau_paillasse_c` | ouvrant | 3.075 3.056 0.745 | 3.07 3.03 0.06 | 3.44 3.09 0.76 | 1956 | glisse le long de +x, de 0 à -18 cm | 0,15 kg | tissu | vichy_rouge |
+| `rideau_paillasse_d` | ouvrant | 3.830 3.056 0.745 | 3.42 3.03 0.06 | 3.83 3.08 0.76 | 2276 | glisse le long de +x, de 0 à 18 cm | 0,15 kg | tissu | vichy_rouge |
+| `rideau_paillasse_g` | ouvrant | 2.600 3.056 0.745 | 2.60 3.03 0.06 | 2.76 3.09 0.76 | 1636 | glisse le long de +x, de 0 à -10 cm | 0,15 kg | tissu | vichy_rouge |
+| `rideau_perles` | fixe | 0 0 0 | 1.52 3.54 0.15 | 2.38 3.57 2.14 | 21198 | — | 1,2 kg | perles | plastique_creme, plastique_rouge, plastique_vert, teck |
+| `tringle_perles` | fixe | 0 0 0 | 1.50 3.55 2.13 | 2.40 3.60 2.17 | 684 | — | 0,5 kg | bois | fer_rouille, teck |
+| `seau_evier` | libre | 3.340 3.345 0.129 | 3.21 3.21 0.00 | 3.47 3.48 0.26 | 1954 | — | 1,1 kg | zinc | zinc_galva |
+| `seau_evier_anse` | ouvrant | 3.340 3.345 0.231 | 3.20 3.28 0.23 | 3.46 3.48 0.26 | 248 | tourne autour de (0.88 0.48 0.00), de 0 à 78° | 0,1 kg | métal | zinc_galva |
+| `serpilliere` | libre | 3.381 3.238 0.139 | 3.28 3.17 0.02 | 3.48 3.30 0.26 | 2104 | — | 0,3 kg | tissu | coton |
+| `table_cuisine` | fixe | 0 0 0 | 2.61 1.06 0.00 | 3.30 2.14 0.75 | 1976 | — | 17 kg | bois creux | alu_brosse, caoutchouc, chrome, fer_rouille, formica_creme, formica_jaune |
+| `table_cuisine_tiroir` | ouvrant | 2.955 1.122 0.691 | 2.69 1.10 0.66 | 3.22 1.44 0.72 | 332 | glisse le long de -y, de 0 à 22 cm | 0,9 kg | bois | alu_brosse, bois_blanc, formica_creme |
+| `tabouret` | libre | 1.560 0.660 0.220 | 1.36 0.48 0.00 | 1.76 0.84 0.44 | 2052 | — | 2,4 kg | bois | bois_creme |
+| `torchon` | libre | 4.538 2.228 1.347 | 4.52 2.12 1.04 | 4.56 2.33 1.65 | 2728 | — | 0,12 kg | tissu | fer_rouille, vichy_rouge |
+
+Notes :
+
+- `allumettes` : boîte d'allumettes : pour le gaz, la lampe à pétrole et les bougies.
+- `allumettes_tiroir` : solidaire de la boîte.
+- `bocal_olives` : olives noires.
+- `bol_frigo` : restes, couverts d'une assiette.
+- `bouteille_eau` : couchée sur la grille du bas.
+- `citrons` : desséchés.
+- `oeufs` : dans la porte : même axe et même course que refrigerateur_porte.
+- `pot_smen` : pot de smen (beurre rance salé) : l'odeur couvre celle du joueur, idée à garder ou non.
+- `assiette_table` : couvert mis pour une seule personne.
+- `carafe` : un fond d'eau, la dernière avant la coupure.
+- `attrape_mouches` : papier tue-mouches ; peut tourner lentement.
+- `fenetre_cuisine` : dormant, appui et grille.
+- `battant_cuisine_d` : s'ouvre vers la cuisine ; un carton remplace la vitre du haut.
+- `battant_cuisine_g` : s'ouvre vers la cuisine ; la buée peut s'y déposer (vitre à part : matériau verre_vitre).
+- `oignons` : germés dans le noir ; solidaires du cageot.
+- `sac_semoule` : sac ouvert ; on peut y enfouir un objet.
+- `bidon_huile` : huile d'olive : sert aussi à dégripper la pompe du puits.
+- `mesure_semoule` : mesure en zinc à demi enfoncée.
+- `boite_cafe` : un fond de café moulu.
+- `boite_sucre` : vide.
+- `boite_the` : peut cacher le fusible, au choix du scénario.
+- `paquet_sel` : paquet de sel fin entamé.
+- `bouilloire` : vide ; à remplir au robinet, une fois la pompe réamorcée.
+- `bouilloire_anse` : anse rabattue ; se redresse.
+- `detendeur_gaz` : détendeur et tuyau jusqu'à la cuisinière ; à rebrancher sur la bouteille pleine.
+- `bouteille_gaz` : vide ; la pleine est dans la cour (bouteille_gaz_pleine).
+- `bouteille_gaz_robinet` : se visse et se dévisse ; solidaire de la bouteille.
+- `buffet_cuisine` : deux placards, deux tiroirs, vitrine : vaisselle à part (vaisselle_buffet).
+- `buffet_cuisine_tiroir_d` : tiroir à tout : la manivelle du puits y est rangée (objet à part).
+- `buffet_cuisine_tiroir_g` : tiroir à couverts.
+- `buffet_cuisine_vitre_d` : vitre coulissante.
+- `buffet_cuisine_vitre_g` : vitre coulissante.
+- `calendrier` : novembre 1989 ; jours barrés jusqu'au 17, le 21 entouré : à relier au scénario.
+- `carreau_parti_1` : à demi reposé sur le trou : cachette.
+- `carreau_parti_2` : posé à côté.
+- `casserole_1` : emboîtées.
+- `casserole_2` : emboîtées.
+- `casserole_3` : emboîtées.
+- `cocotte` : cocotte-minute, creuse.
+- `cocotte_couvercle` : couvercle à étrier, soupape.
+- `mortier` : mortier de laiton : lourd, sonne clair.
+- `chaise_cuisine_1` : reculée, tournée vers la porte.
+- `claustra` : on voit dehors et on entend la nuit par ces trous.
+- `couloir_mur_d_ouvert` : remplace le mur droit du couloir : même mur, percé pour la porte de la cuisine (y 1,06 à 1,94, hauteur 2,08).
+- `couloir_plinthe_d_ouverte` : remplace la plinthe droite du couloir, coupée de chaque côté de la porte.
+- `couscoussier_bande` : bande de tissu qui bouche le joint ; solidaire de la marmite.
+- `couscoussier_haut` : panier percé ; peut cacher un petit objet.
+- `couscoussier_marmite` : marmite du bas, vide.
+- `miettes_pain` : miettes, décor.
+- `couteau_pain` : couteau à pain, objet utile.
+- `pain` : aghroum (galette de semoule) entamé, trop dur pour être coupé.
+- `couverts_tiroir` : solidaire du tiroir gauche du buffet : même axe, même course.
+- `cuisine_mur_couloir` : face côté cuisine du mur droit du couloir ; percer ce mur de y = 1,06 à 1,94, sur 2,08 m de haut.
+- `cuisine_mur_cour` : ouvertures de la porte de la cour et de la fenêtre comprises.
+- `cuisine_mur_droit` : trou d'aération du claustra compris.
+- `cuisine_plafond` : trou au-dessus de la cuisinière, ferraille visible.
+- `cuisine_sol` : deux carreaux manquent devant la cuisinière : ils sont à côté (carreaux_partis).
+- `cuisiniere` : four et tiroir vides : on peut y cacher un objet.
+- `cuisiniere_bouton_1` : grand feu.
+- `cuisiniere_bouton_2` : petit feu.
+- `cuisiniere_bouton_3` : petit feu (resté ouvert).
+- `cuisiniere_bouton_4` : feu moyen.
+- `cuisiniere_bouton_5` : four.
+- `cuisiniere_four` : porte du four, bascule vers l'avant.
+- `cuisiniere_tiroir` : tiroir à casseroles.
+- `tableau_fusibles` : le fusible « cuisine » manque : c'est celui à retrouver ; voyant éteint sous les fusibles.
+- `disjoncteur` : interrupteur à couteau, ouvert ; il se ferme une fois le fusible remis.
+- `dormant_porte_cour` : cornière et seuil.
+- `porte_cour` : s'ouvre vers la cour ; se bloque avec les deux verrous.
+- `verrou_cour_bas` : coulisse de 34 mm vers la droite pour verrouiller ; solidaire de la porte.
+- `verrou_cour_haut` : coulisse de 34 mm vers la droite pour verrouiller ; solidaire de la porte.
+- `eclat_assiette_1` : marcher dessus fait du bruit.
+- `eclat_assiette_2` : marcher dessus fait du bruit.
+- `eclat_assiette_3` : marcher dessus fait du bruit.
+- `eclat_assiette_4` : marcher dessus fait du bruit.
+- `eclat_assiette_5` : marcher dessus fait du bruit.
+- `eclat_assiette_6` : marcher dessus fait du bruit.
+- `eclat_assiette_7` : marcher dessus fait du bruit.
+- `eclat_assiette_8` : marcher dessus fait du bruit.
+- `eclat_assiette_9` : marcher dessus fait du bruit.
+- `ecumoire` : pendu à la barre.
+- `louche` : pendu à la barre.
+- `poele` : pendu à la barre.
+- `rape` : pendu à la barre.
+- `tamis` : tamis à semoule.
+- `encadrement_cuisine` : cache les bords du trou à percer dans le mur du couloir : y de 1,06 à 1,94, 2,08 m de haut.
+- `faience_cuisine` : carreaux de 15 cm posés un par un ; quatre sont tombés près de la cuisinière.
+- `pile_assiettes` : six assiettes, en une seule pièce.
+- `pile_bols` : quatre bols, en une seule pièce.
+- `plat_buffet` : plat posé debout contre le fond.
+- `soupiere` : soupière ; assez grande pour cacher un objet.
+- `tasse_1` : tasse à café et sa soucoupe.
+- `tasse_2` : tasse à café et sa soucoupe.
+- `tasse_3` : tasse à café et sa soucoupe.
+- `tasse_4` : tasse à café et sa soucoupe.
+- `verre_buffet_1` : verre à thé.
+- `verre_buffet_2` : verre à thé.
+- `verre_buffet_3` : verre à thé.
+- `verre_buffet_4` : verre à thé.
+- `verre_buffet_5` : verre à thé.
+- `verre_buffet_6` : verre à thé.
+- `interrupteur_cuisine_touche` : allume le néon quand le courant est là.
+- `lampe_petrole` : éclaire sans courant ; flamme à poser 18 cm au-dessus de la base, il faut des allumettes.
+- `lampe_petrole_verre` : verre de lampe : à soulever pour allumer la mèche.
+- `moulin_cafe` : le tiroir cache la place d'un petit objet.
+- `nappe_ciree` : posée sur la table ; dessin unique, taches comprises.
+- `neon_cuisine` : réglette et fil jusqu'à l'interrupteur.
+- `neon_cuisine_tube` : matière tube_neon : la rendre lumineuse quand le courant revient ; lumière froide, 1,2 m de long.
+- `paillasse` : évier en granito, plomberie et support du robinet.
+- `robinet_evier` : croisillon du robinet ; rien ne coule tant que la pompe de la cour n'est pas réamorcée.
+- `porte_cuisine` : vitre martelée : une silhouette se devine derrière ; un éclat manque en bas.
+- `radio_cuisine` : marche sur piles : peut grésiller sans courant quand Teryel approche.
+- `radio_cuisine_antenne` : antenne orientable, repliée aux deux tiers.
+- `refrigerateur` : intérieur complet, trois clayettes ; débranché (pas de courant).
+- `refrigerateur_porte` : joint collé : bruit de ventouse à l'ouverture.
+- `refrigerateur_volet` : volet du compartiment à glace, se relève quand la porte est ouverte.
+- `tringles_paillasse` : fils de fer tendus sous la paillasse.
+- `rideau_paillasse_c` : glisse sur le fil ; à simuler comme un tissu fixé en haut.
+- `rideau_paillasse_d` : glisse sur le fil ; à simuler comme un tissu fixé en haut.
+- `rideau_paillasse_g` : glisse sur le fil ; à simuler comme un tissu fixé en haut.
+- `rideau_perles` : 22 fils entiers, deux cassés ; à simuler fil par fil (câbles) ou en tissu fixé en haut. Le bruit rappelle les bracelets.
+- `seau_evier` : sous l'évier, derrière le rideau.
+- `serpilliere` : raide, sèche.
+- `table_cuisine_tiroir` : petit tiroir de la table.
+- `tabouret` : pour atteindre le tableau de fusibles ou le haut du buffet.
+- `torchon` : à simuler comme un tissu fixé au clou, ou à laisser fixe.
+
+## Cour
+
+`game/assets/models/cour/` : 88 fichiers, 394 138 triangles. Limites et origines en mètres, axes de Blender, repère de la maison : x de 1,27 à 7,25, y de 3,90 à 11,08, sol vers z = -0,15 ; à ciel ouvert.
+
+| Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
+|---|---|---|---|---|---|---|---|---|---|
+| `abri_pompe` | fixe | 0 0 0 | 1.28 8.20 -0.28 | 2.00 8.90 0.32 | 3620 | — | — | ciment | beton_coffre, ciment_use |
+| `pompe_cour` | fixe | 0 0 0 | 1.28 8.45 -0.07 | 1.77 8.74 0.18 | 8847 | — | — | fonte | alu, fer_rouille, fonte_grasse, noir_use, tole_gaz, zinc_galva |
+| `axe_pompe` | ouvrant | 1.300 8.550 0.047 | 1.59 8.53 0.02 | 1.65 8.57 0.07 | 208 | tourne autour de +x, de 0 à 360° | 0,6 kg | métal | fer_rouille |
+| `bouchon_amorcage` | ouvrant | 1.692 8.520 0.153 | 1.67 8.50 0.15 | 1.71 8.54 0.18 | 388 | tourne autour de +z, de 0 à 720° | 0,09 kg | laiton | laiton |
+| `pierres_tole` | libre | 2.076 8.347 -0.124 | 1.94 8.16 -0.17 | 2.21 8.54 -0.08 | 400 | — | 4 kg | pierre | pierre_meule |
+| `tole_abri` | ouvrant | 1.304 8.550 0.373 | 1.30 8.13 0.28 | 2.10 8.97 0.38 | 1604 | tourne autour de +y, de 0 à -72° | 6 kg | tôle | zinc_galva |
+| `antenne_tele` | fixe | 0 0 0 | -1.24 4.34 3.02 | 1.28 6.10 5.21 | 1884 | — | — | métal | alu, beton_coffre, fer_rouille, noir_use, plastique_noir, zinc_galva |
+| `applique_cour` | fixe | 0 0 0 | 1.58 3.87 2.31 | 2.05 4.02 2.52 | 3250 | — | — | métal | alu, ciment_use, fer_rouille, noir_use, plastique_gris_use, porcelaine |
+| `applique_cour_ampoule` | fixe | 0 0 0 | 1.93 3.95 2.40 | 1.97 4.00 2.44 | 544 | — | — | verre | ampoule |
+| `applique_cour_verre` | fixe | 0 0 0 | 1.87 3.93 2.34 | 2.03 4.00 2.50 | 644 | — | — | verre | verre |
+| `plumes` | fixe | 0 0 0 | 5.43 9.66 -0.17 | 6.94 11.01 -0.07 | 1376 | — | — |  | plumes_poule |
+| `poulailler` | fixe | 0 0 0 | 5.35 10.15 -0.21 | 6.90 11.10 0.78 | 5684 | — | — | bois | bois_gris, grillage_poule, paille_litiere, zinc_galva |
+| `auge_poules` | libre | 6.620 9.977 -0.117 | 6.45 9.85 -0.15 | 6.79 10.10 -0.09 | 4054 | — | 0,5 kg | tôle | zinc_galva |
+| `oeuf_nid` | libre | 5.684 10.700 -0.102 | 5.66 10.67 -0.12 | 5.71 10.73 -0.08 | 690 | — | 0,055 kg | oeuf | oeuf |
+| `porte_poulailler` | ouvrant | 5.934 10.370 -0.080 | 5.93 10.35 -0.09 | 6.34 10.38 0.53 | 626 | tourne autour de +z, de 0 à -115° | 1,2 kg | bois | bois_gris, cuir_use, grillage_poule |
+| `bois_four` | fixe | 0 0 0 | 6.14 5.29 -0.16 | 7.24 6.56 0.66 | 3632 | — | — | bois | bois_coupe, bois_gris, ecorce_olivier |
+| `billot` | libre | 6.344 5.129 0.017 | 6.15 4.93 -0.19 | 6.54 5.33 0.23 | 2200 | — | 22 kg | bois | bois_coupe, ecorce_olivier |
+| `hachette` | libre | 6.394 5.275 0.249 | 6.27 5.11 0.17 | 6.52 5.44 0.33 | 180 | — | 0,9 kg | métal | bois_gris, fer_rouille |
+| `boite_fusible` | libre | 3.195 8.388 0.764 | 3.16 8.35 0.73 | 3.23 8.43 0.80 | 1420 | — | 0,06 kg | fer-blanc | boites_fer |
+| `boite_fusible_couvercle` | libre | 3.191 8.384 0.788 | 3.15 8.35 0.77 | 3.23 8.42 0.81 | 580 | — | 0,02 kg | fer-blanc | boites_fer |
+| `fusible_cuisine` | libre | 3.192 8.387 0.765 | 3.17 8.36 0.73 | 3.21 8.41 0.80 | 1296 | — | 0,05 kg | porcelaine | alu, laiton, porcelaine |
+| `seau_puits` | libre | 3.225 8.371 0.640 | 3.08 8.22 0.64 | 3.37 8.52 0.86 | 5856 | — | 2,2 kg | caoutchouc | caoutchouc, fer_rouille |
+| `seau_puits_anse` | ouvrant | 3.225 8.371 0.815 | 3.09 8.29 0.81 | 3.36 8.45 0.95 | 248 | tourne autour de (0.85 0.52 0.00), de 0 à 95° | 0,15 kg | métal | fer_rouille |
+| `seau_puits_eau` | libre | 3.225 8.371 0.760 | 3.10 8.25 0.76 | 3.35 8.49 0.76 | 26 | — | 5 kg | eau | eau_noire |
+| `bouteille_gaz_pleine` | libre | 4.860 4.155 -0.058 | 4.71 4.00 -0.05 | 5.01 4.31 0.54 | 5402 | — | 26 kg | métal plein | email_blanc, laiton, plastique_rouge, tole_gaz |
+| `lavoir` | fixe | 0 0 0 | 3.00 3.90 -0.13 | 4.46 4.93 0.72 | 12614 | — | — | ciment | beton_coffre, chrome, ciment_use, plastique_gris_use |
+| `robinet_lavoir` | fixe | 0 0 0 | 3.34 3.90 0.89 | 3.38 4.04 0.97 | 1554 | — | — | métal | laiton |
+| `brosse_lavoir` | libre | 4.072 4.262 0.642 | 4.03 4.19 0.60 | 4.11 4.34 0.68 | 1020 | — | 0,15 kg | bois | bois_gris, corde_alfa |
+| `robinet_lavoir_clef` | ouvrant | 3.360 3.982 0.980 | 3.33 3.97 0.96 | 3.39 4.00 0.99 | 446 | tourne autour de +z, de 0 à -90° | 0,05 kg | métal | laiton |
+| `savon_lavoir` | libre | 4.240 3.938 0.738 | 4.20 3.91 0.72 | 4.28 3.97 0.75 | 800 | — | 0,2 kg | savon | cire_use |
+| `brouette` | libre | 3.255 10.634 0.098 | 2.47 10.29 -0.15 | 4.04 10.98 0.35 | 3530 | — | 16 kg | métal | caoutchouc, ciment_use, fer_rouille, tole_verte |
+| `brouette_roue` | ouvrant | 4.013 10.686 0.047 | 3.83 10.64 -0.14 | 4.20 10.73 0.24 | 2256 | tourne autour de (0.07 -1.00 0.00), de 0 à 360° | 2 kg | caoutchouc | caoutchouc, tole_verte |
+| `gonds_portail` | fixe | 0 0 0 | 7.25 8.56 0.20 | 7.28 10.24 1.64 | 816 | — | — | métal | fer_rouille |
+| `cadenas_portail` | libre | 7.219 9.399 1.064 | 7.21 9.36 1.04 | 7.23 9.44 1.09 | 1072 | — | 0,18 kg | métal | chrome, laiton, noir_use |
+| `chaine_portail` | libre | 7.256 9.399 1.034 | 7.21 9.20 0.89 | 7.30 9.60 1.17 | 3800 | — | 1,4 kg | métal | fer_rouille |
+| `portail_d` | ouvrant | 7.264 8.604 0.925 | 7.25 8.59 -0.07 | 7.29 9.39 2.13 | 6420 | tourne autour de +z, de 0 à 95° | 46 kg | métal | fer_rouille, tole_bleue |
+| `portail_g` | ouvrant | 7.264 10.197 0.925 | 7.25 9.41 -0.07 | 7.29 10.21 2.13 | 6420 | tourne autour de +z, de 0 à -95° | 46 kg | métal | fer_rouille, tole_bleue |
+| `chaine_chien` | fixe | 0 0 0 | 3.19 9.22 -0.17 | 4.94 10.26 0.06 | 7100 | — | — | chaîne | fer_rouille |
+| `collier_chien` | libre | 3.084 9.164 -0.111 | 3.01 9.10 -0.13 | 3.16 9.23 -0.09 | 1268 | — | 0,08 kg | cuir | chrome, cuir_use, laiton |
+| `citerne_toit` | fixe | 0 0 0 | 0.34 8.62 3.02 | 1.07 9.32 4.28 | 3036 | — | — | métal creux | beton_coffre, zinc_galva |
+| `tuyaux_cour` | fixe | 0 0 0 | 1.04 8.51 -3.60 | 2.76 8.99 4.12 | 3384 | — | — | métal | fer_rouille, zinc_galva |
+| `puits` | fixe | 0 0 0 | 2.45 7.66 -3.95 | 3.75 8.94 1.58 | 20325 | — | — | pierre | bois_gris, ciment_use, fer_rouille, moellons_cour |
+| `puits_eau` | fixe | 0 0 0 | 2.63 7.83 -3.38 | 3.57 8.77 -3.38 | 30 | — | — | eau | eau_noire |
+| `corde_puits` | libre | 3.225 8.371 1.360 | 3.21 8.35 0.91 | 3.25 8.40 1.36 | 406 | — | 0,6 kg | corde | corde_alfa |
+| `treuil_puits` | ouvrant | 3.100 8.300 1.360 | 2.48 8.22 1.28 | 3.77 8.38 1.44 | 3192 | tourne autour de +x, de 0 à 360° | 11 kg | bois | bois_gris, corde_alfa, fer_rouille |
+| `cour_mur_axxam` | fixe | 0 0 0 | 1.25 10.93 -0.19 | 3.72 11.41 2.45 | 15702 | — | — | pierre | moellons_cour, pierre_meule |
+| `cour_mur_est` | fixe | 0 0 0 | 7.17 3.90 -0.20 | 7.53 11.08 2.64 | 4896 | — | — | ciment | beton_coffre, ciment_use, cour_parpaing |
+| `tessons_est` | fixe | 0 0 0 | 7.28 3.96 2.27 | 7.43 11.05 2.41 | 4048 | — | — | verre | verre_the, verre_vert, verre_vitre |
+| `cour_mur_nord` | fixe | 0 0 0 | 3.70 11.06 -0.15 | 7.45 11.30 2.30 | 1108 | — | — | ciment | ciment_use, cour_parpaing |
+| `tessons_nord` | fixe | 0 0 0 | 3.74 11.11 2.27 | 7.40 11.25 2.41 | 2596 | — | — | verre | verre_the, verre_vert, verre_vitre |
+| `cour_mur_ouest` | fixe | 0 0 0 | 1.23 3.90 -0.15 | 1.38 11.10 2.86 | 9725 | — | — | ciment | brique_creuse, ciment_use, cour_crepi, cour_crepi_bas, platre_casse |
+| `cour_mur_sud` | fixe | 0 0 0 | 1.25 3.86 -0.15 | 7.25 4.01 2.86 | 8751 | — | — | ciment | brique_creuse, ciment_use, cour_crepi, cour_crepi_bas, platre_casse |
+| `cour_sol` | fixe | 0 0 0 | 1.22 4.52 -0.22 | 7.30 11.14 -0.08 | 15681 | — | — | terre | cour_terre, moellons_cour |
+| `cour_trottoir` | fixe | 0 0 0 | 1.28 3.90 -0.20 | 7.24 4.97 -0.03 | 2897 | — | — | ciment | cour_dalle |
+| `fil_linge` | fixe | 0 0 0 | 1.25 5.42 2.02 | 7.28 6.02 2.14 | 734 | — | — | métal | fer_rouille |
+| `pinces_linge` | fixe | 0 0 0 | 2.01 5.48 1.99 | 6.66 5.98 2.16 | 1672 | — | — | bois | bois_gris, fer_rouille |
+| `drap_linge_1` | libre | 3.512 5.653 1.272 | 2.99 5.56 0.42 | 4.03 5.75 2.13 | 9048 | — | 0,9 kg | tissu | drap_lave |
+| `drap_linge_2` | libre | 5.650 5.872 1.294 | 5.09 5.77 0.55 | 6.21 5.97 2.04 | 9032 | — | 0,9 kg | tissu | drap_lave |
+| `perche_linge` | libre | 4.183 5.919 0.982 | 4.04 5.70 -0.22 | 4.32 6.14 2.19 | 342 | — | 1,4 kg | bois | bois_gris |
+| `robe_linge` | libre | 4.633 5.753 1.389 | 4.25 5.57 0.69 | 5.02 5.94 2.09 | 14192 | — | 0,5 kg | tissu | laine_rouge, robe_fleurie |
+| `echelle` | libre | 2.300 10.280 -0.172 | 1.51 10.01 -0.18 | 2.33 10.55 3.50 | 2272 | — | 9 kg | bois | bois_gris, fer_rouille |
+| `empreintes_cour` | fixe | 0 0 0 | 1.79 3.93 -0.19 | 4.60 5.75 -0.04 | 448 | — | — |  | empreintes_boue |
+| `encadrement_salle_eau` | fixe | 0 0 0 | 5.60 3.60 -0.07 | 6.30 3.95 2.03 | 1340 | — | — | bois | bois_bleu, ciment_use, fer_rouille |
+| `porte_salle_eau` | ouvrant | 5.650 3.894 0.045 | 5.64 3.84 0.05 | 6.24 3.91 1.97 | 3864 | tourne autour de +z, de 0 à 105° | 13 kg | bois | bois_bleu, fer_rouille |
+| `fers_attente` | fixe | 0 0 0 | 0.81 -0.20 2.97 | 7.49 11.00 3.90 | 7908 | — | — | métal | beton_coffre, fer_rouille |
+| `feuilles_mortes` | fixe | 0 0 0 | 1.34 4.89 -0.17 | 7.21 11.13 0.02 | 1656 | — | — | feuilles | feuilles_figuier |
+| `figuier` | fixe | 0 0 0 | 3.66 8.56 -0.41 | 6.55 11.10 2.92 | 28960 | — | — | bois | ecorce_figuier |
+| `figuier_feuilles` | fixe | 0 0 0 | 3.86 8.42 1.00 | 6.50 11.10 2.60 | 368 | — | — | feuillage | feuilles_figuier |
+| `figuier_barbarie` | fixe | 0 0 0 | 7.30 5.60 -0.35 | 8.35 8.49 3.19 | 22782 | — | — | plante | raquette |
+| `flaque` | fixe | 0 0 0 | 4.23 5.45 -0.19 | 5.67 6.45 -0.19 | 38 | — | — | eau | eau_noire |
+| `four_pain` | fixe | 0 0 0 | 5.58 6.68 -0.22 | 7.11 8.03 0.90 | 17877 | — | — | terre | cendre_fine, charbon_bois, four_dome, moellons_cour, pierre_meule, suie |
+| `porte_four` | libre | 5.703 6.973 0.012 | 5.61 6.79 -0.16 | 5.80 7.16 0.18 | 976 | — | 2,4 kg | métal | fer_rouille |
+| `herbes_cour` | fixe | 0 0 0 | 1.28 4.86 -0.18 | 7.24 11.08 0.23 | 1984 | — | — |  | herbes_seches |
+| `houe` | libre | 1.601 5.225 0.358 | 1.32 5.15 -0.13 | 1.88 5.30 0.85 | 692 | — | 1,7 kg | métal | bois_gris, fer_rouille |
+| `peigne_olives` | libre | 1.498 5.336 0.545 | 1.28 5.17 -0.12 | 1.71 5.50 1.21 | 548 | — | 0,7 kg | bois | bois_gris |
+| `pelle` | libre | 1.494 5.013 0.583 | 1.25 4.91 -0.16 | 1.74 5.12 1.32 | 1276 | — | 1,9 kg | métal | bois_gris, fer_rouille |
+| `jerrycan_1` | libre | 1.600 9.420 0.094 | 1.42 9.29 -0.14 | 1.78 9.55 0.33 | 3782 | — | 18,5 kg | métal creux | fer_rouille, tole_verte |
+| `jerrycan_2` | libre | 1.796 9.698 0.085 | 1.65 9.52 -0.15 | 1.94 9.88 0.32 | 3782 | — | 4,2 kg | métal creux | fer_rouille, tole_verte |
+| `manivelle_puits` | libre | 2.105 0.178 0.722 | 1.95 0.11 0.70 | 2.26 0.25 0.74 | 1892 | — | 1,3 kg | métal | bois_fume, fer_rouille |
+| `olives_renversees` | fixe | 0 0 0 | 1.89 7.07 -0.17 | 2.32 7.37 -0.14 | 3420 | — | — |  | olive_noire |
+| `panier_olives` | libre | 1.600 7.720 0.031 | 1.37 7.50 -0.15 | 1.83 7.94 0.21 | 7718 | — | 9 kg | vannerie | alfa_tresse, corde_alfa, olive_noire |
+| `panier_renverse` | libre | 1.878 7.271 0.076 | 1.66 7.05 -0.16 | 2.09 7.49 0.32 | 1970 | — | 1,2 kg | vannerie | alfa_tresse, corde_alfa |
+| `sacs_ciment` | fixe | 0 0 0 | 6.41 4.10 -0.05 | 7.10 4.61 0.21 | 3000 | — | — | ciment | ciment_use, sac_papier |
+| `tas_parpaings` | fixe | 0 0 0 | 6.95 3.91 -0.05 | 7.21 4.75 0.53 | 3200 | — | — | ciment | beton_coffre |
+| `parpaing_casse` | libre | 6.518 4.027 0.054 | 6.36 3.87 -0.04 | 6.67 4.18 0.15 | 640 | — | 7 kg | ciment | beton_coffre |
+| `pelle_four` | libre | 7.056 8.193 0.848 | 6.90 8.04 -0.15 | 7.21 8.35 1.84 | 284 | — | 1,6 kg | bois | bois_gris, suie |
+| `toit_terrasse` | fixe | 0 0 0 | -1.25 -0.35 2.86 | 7.55 11.08 3.02 | 4860 | — | — | ciment | beton_coffre, fer_rouille |
+| `toit_tuiles` | fixe | 0 0 0 | -4.62 10.81 2.27 | 3.80 15.17 4.53 | 32029 | — | — | terre cuite | bois_gris, moellons_cour, tuile_canal |
+
+Notes :
+
+- `abri_pompe` : socle et murets.
+- `pompe_cour` : tourne si : fusible en place, disjoncteur POMPE levé, axe dégrippé à l'huile, corps rempli d'eau par le bouchon.
+- `axe_pompe` : tourne sans fin quand la pompe marche ; grippé au départ : le bidon d'huile de la cuisine le libère.
+- `bouchon_amorcage` : se dévisse ; verser l'eau du seau pour amorcer.
+- `pierres_tole` : elles tenaient la tôle ; quelqu'un les a ôtées.
+- `tole_abri` : tôle ondulée posée sur les murets ; se relève contre le mur pour atteindre la pompe.
+- `antenne_tele` : le câble part vers le salon ; il est coupé avant d'y arriver : la télévision s'allume quand même.
+- `applique_cour` : s'allume quand le courant revient ; la seule lampe de la cour.
+- `applique_cour_ampoule` : lumière au centre de l'ampoule.
+- `applique_cour_verre` : verre seul.
+- `plumes` : plumes de poule ; quelques-unes peuvent s'envoler.
+- `poulailler` : grillage déchiré vers l'extérieur ; nid dans le compartiment de gauche : cachette.
+- `auge_poules` : renversée quand on la pousse.
+- `oeuf_nid` : un seul œuf, intact, encore tiède.
+- `porte_poulailler` : charnières de cuir ; bat au vent.
+- `bois_four` : bûches d'olivier ; les cinq du devant peuvent devenir libres.
+- `billot` : billot entaillé.
+- `hachette` : plantée dans le billot ; on peut la prendre.
+- `boite_fusible` : flotte dans le seau ; contient fusible_cuisine.
+- `boite_fusible_couvercle` : s'enlève.
+- `fusible_cuisine` : dans la boîte ; va dans l'emplacement vide du tableau de la cuisine.
+- `seau_puits` : au départ : 3,85 m plus bas, au ras de l'eau ; ici remonté à hauteur de main ; cinq litres d'eau, de quoi amorcer la pompe.
+- `seau_puits_anse` : solidaire du seau.
+- `seau_puits_eau` : disparaît quand on verse le seau dans la pompe.
+- `bouteille_gaz_pleine` : à porter dans la cuisine, à la place de la vide ; le plombage rouge s'arrache.
+- `lavoir` : bac à rincer et planche à laver ; l'eau s'écoule sur le trottoir.
+- `robinet_lavoir` : laiton ; coule quand la pompe tourne.
+- `brosse_lavoir` : brosse de chiendent, oubliée sur la planche.
+- `robinet_lavoir_clef` : solidaire du robinet.
+- `savon_lavoir` : savon de Marseille fendu.
+- `brouette` : croûte de ciment au fond.
+- `brouette_roue` : tourne sans fin ; solidaire de la brouette.
+- `gonds_portail` : scellés dans les poteaux.
+- `cadenas_portail` : neuf, brillant : quelqu'un a fermé la grille depuis peu ; à retirer quand le joueur a la clé.
+- `chaine_portail` : passe entre les deux derniers barreaux.
+- `portail_d` : s'ouvre vers la cour, une fois la chaîne ôtée.
+- `portail_g` : s'ouvre vers la cour, une fois la chaîne ôtée.
+- `chaine_chien` : tendue vers la maison ; physique de chaîne possible.
+- `collier_chien` : bouclé, et vide : la bête n'a pas été détachée.
+- `citerne_toit` : citerne galvanisée de 350 litres : elle alimente la cuisine et la salle d'eau.
+- `tuyaux_cour` : aspiration dans le puits, refoulement jusqu'à la citerne du toit ; ruisselle quand la pompe tourne.
+- `puits` : margelle, conduit de 4,5 m, poteaux ; passer sous la terre : cour_sol est percé.
+- `puits_eau` : 3,4 m plus bas ; à remplacer si possible par une matière d'eau.
+- `corde_puits` : partie pendante : l'allonger (échelle Z) quand le seau descend, jusqu'à 4,3 m.
+- `treuil_puits` : tourne sans fin ; un tour remonte le seau de 45 cm ; la manivelle s'emmanche sur le carré à droite.
+- `cour_mur_axxam` : face extérieure du mur d'entrée de l'axxam ; trois pierres saillantes servent d'échelons.
+- `cour_mur_est` : mur de clôture et poteaux du portail.
+- `tessons_est` : verre planté dans le mortier.
+- `cour_mur_nord` : parpaings nus ; il en manque un au dernier rang.
+- `tessons_nord` : verre planté dans le mortier : blesse si on grimpe.
+- `cour_mur_ouest` : face extérieure du mur droit du couloir, avec l'appui de sa fenêtre.
+- `cour_mur_sud` : face extérieure de la cuisine et de la salle d'eau.
+- `cour_sol` : trou de 50 cm de rayon sous la margelle du puits.
+- `cour_trottoir` : 10 cm sous le sol de la cuisine.
+- `fil_linge` : fil de fer tendu entre deux murs.
+- `pinces_linge` : pinces en bois.
+- `drap_linge_1` : à simuler (tissu, vent faible) ; tenu par trois pinces.
+- `drap_linge_2` : à simuler (tissu, vent faible).
+- `perche_linge` : perche fourchue qui soutient le fil.
+- `robe_linge` : robe de Nna Tassadit, tenue aux épaules par deux pinces ; à simuler avec un vent faible ; de loin, on croit voir quelqu'un.
+- `echelle` : mène au toit-terrasse ; le septième barreau est cassé.
+- `empreintes_cour` : à poser en décalque dans Unreal ; peut n'apparaître qu'après une étape de l'histoire.
+- `encadrement_salle_eau` : dormant et seuil ; la salle d'eau vient ensuite.
+- `porte_salle_eau` : s'ouvre vers la cour ; fermée au crochet, de l'extérieur.
+- `fers_attente` : fers en attente d'un étage jamais construit.
+- `feuilles_mortes` : bruit de pas différent dessus ; deux faces, découpe par l'alpha.
+- `figuier` : nu en novembre ; branches au-dessus du mur et du toit.
+- `figuier_feuilles` : dernières feuilles ; à faire trembler au vent (sommets) ; deux faces, découpe par l'alpha.
+- `figuier_barbarie` : dehors, contre le mur de clôture ; dépasse au-dessus des tessons, en contre-jour de la lune.
+- `flaque` : plan d'eau immobile ; reflète le ciel ; à remplacer si possible par une matière d'eau.
+- `four_pain` : creux : on peut y cacher un objet, au fond de la cendre.
+- `porte_four` : plaque de tôle qui ferme la bouche ; ici posée contre le four.
+- `herbes_cour` : cartes à deux faces ; sans collision ; vent léger possible.
+- `houe` : aggelzim, la houe kabyle.
+- `peigne_olives` : peigne pour la cueillette des olives.
+- `pelle` : contre le mur.
+- `jerrycan_1` : presque plein d'eau.
+- `jerrycan_2` : vide.
+- `manivelle_puits` : rangée dans le tiroir droit du buffet de la cuisine ; s'emmanche sur le carré du treuil, en (3.748, 8.30, 1.36), le long de X.
+- `olives_renversees` : roulent sous le pied.
+- `panier_olives` : plein.
+- `panier_renverse` : renversé.
+- `sacs_ciment` : durcis par la pluie : une seule masse.
+- `tas_parpaings` : empilement ; la trémie du bas peut cacher un objet.
+- `parpaing_casse` : on peut le pousser.
+- `pelle_four` : pelle à enfourner.
+- `toit_terrasse` : dalle au-dessus du couloir, de la cuisine et de la salle d'eau ; débord de 30 à 55 cm sur la cour.
+- `toit_tuiles` : pan avant du toit de l'axxam, au-dessus de axxam_toit_avant : cacher la peau unie « couverture » de ce fichier si elle dépasse.
 
 ## Petits objets
 

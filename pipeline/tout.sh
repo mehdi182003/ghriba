@@ -19,6 +19,12 @@ python pipeline/textures_sous_sol.py           # rock, bones, shrouds, hair, yar
 python pipeline/ossements.py                   # skulls and stacked bones
 python pipeline/caverne.py                     # hollow of the basement, cached in build/
 python pipeline/objets_sous_sol.py --image
+python pipeline/textures_cuisine.py           # materials of the kitchen
+python pipeline/objets_cuisine.py --image
+python pipeline/textures_cour.py              # materials of the courtyard
+python pipeline/objets_cour.py --image        # ground, walls, roofs, gate
+python pipeline/objets_jardin.py --image      # props of the courtyard; one of them lies in the kitchen dresser
+python pipeline/objets_vaisselle.py --image   # crockery and food of the kitchen
 python pipeline/robe.py                   # cloth simulation, cached in build/
 python pipeline/cheveux.py
 python pipeline/teryel.py peindre

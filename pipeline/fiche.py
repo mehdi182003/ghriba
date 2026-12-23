@@ -4,22 +4,26 @@ usage: fiche.py
 """
 import json, os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import textures_sous_sol                                                       # registers its materials
+import textures_sous_sol, textures_cuisine, textures_cour                      # they register their materials
 from textures_maison import TAILLE_M, REMPLACE_M
 from textures_objets import TAILLE
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIEUX = (("salon", "Salon", "repère de la maison, comme `couloir.glb` : le salon va de x = -5,35 à -1,15, de y = 3,0 à 7,6, plafond à 2,85 m"),
          ("axxam", "Axxam", "repère de la maison : x de -4,3 à 3,2, y de 11,6 à 18,5, sol à z = -0,16"),
+         ("cuisine", "Cuisine", "repère de la maison, à droite du couloir : x de 1,26 à 4,56, y de 0 à 3,60, sol à z = 0, plafond à 2,85 m"),
+         ("cour", "Cour", "repère de la maison : x de 1,27 à 7,25, y de 3,90 à 11,08, sol vers z = -0,15 ; à ciel ouvert"),
          ("objets", "Petits objets", "chacun autour de sa propre origine : le jeu les pose et les met en main"),
          ("sous_sol", "Sous-sol", "repère de la maison, sous l'étable de l'axxam"))
 ZONES = (("escalier, silos et galerie", lambda y, z: y < 28.9 and z > -5.9 or y < 19.5), ("ossuaire", lambda y, z: y >= 28.9 and z > -5.9), ("descente et garde-manger", lambda y, z: z <= -5.9))
 AUSSI = (("noir", "noir_use"), ("fil", "coton_file"), ("miroir", "miroir_pique"), ("verre", "vitre_sale"), ("ampoule", "ampoule_poudree"), ("ampoule_morte", "ampoule_poudree"), ("dorure", "dorure_usee"), ("meche", "meche_brulee"))
-SPECIAL = {"toison_poil": "découpée par l'alpha de l'albedo (Masked), deux faces : neuf feuilles empilées font l'épaisseur de la toison", "paille_brins": "découpée par l'alpha (Masked), deux faces", "orge_moisie_bord": "découpée par l'alpha (Masked) : grains épars autour des tas", "cendre_fine_bord": "découpée par l'alpha (Masked) : cendre éparse autour du foyer", "cheveux_meches": "découpée par l'alpha (Masked), deux faces : mèches du nid",
+SPECIAL = {"feuilles_figuier": "découpée par l'alpha (Masked), deux faces ; vent léger possible", "grillage_poule": "découpée par l'alpha (Masked), deux faces", "herbes_seches": "découpée par l'alpha (Masked), deux faces ; vent léger possible", "plumes_poule": "découpée par l'alpha (Masked), deux faces",
+           "empreintes_boue": "empreintes de pieds nus : découpée par l'alpha, posée à 2 mm du sol ; mieux en Decal", "raquette": "peau de cactus : un peu de Subsurface aide", "four_dome": "dessin unique, déroulé depuis le sommet du four", "robe_fleurie": "tissu fin : cocher Two Sided", "drap_lave": "tissu fin : cocher Two Sided ; laisse deviner une lumière placée derrière",
+           "mur_c": "matière du mur du couloir, déjà faite dans Unreal (bas peint, haut enduit) : à réutiliser telle quelle sur `couloir_mur_d_ouvert`", "toison_poil": "découpée par l'alpha de l'albedo (Masked), deux faces : neuf feuilles empilées font l'épaisseur de la toison", "paille_brins": "découpée par l'alpha (Masked), deux faces", "orge_moisie_bord": "découpée par l'alpha (Masked) : grains épars autour des tas", "cendre_fine_bord": "découpée par l'alpha (Masked) : cendre éparse autour du foyer", "cheveux_meches": "découpée par l'alpha (Masked), deux faces : mèches du nid",
            "mains_roche": "empreintes au henné : transparente par l'alpha, posée à 1 cm devant la roche ; peut devenir un Decal", "linceul": "tissu à une seule épaisseur par endroits : cocher Two Sided", "tissage_axxam": "chiffons du nid à une seule épaisseur : cocher Two Sided", "jute": "chiffons du nid à une seule épaisseur : cocher Two Sided",
            "roche_taillee": "les UV sont propres, mais une projection sur trois axes (World Aligned Texture) efface les derniers raccords", "roche_caverne": "même conseil que `roche_taillee`", "sol_caverne": "même conseil que `roche_taillee`",
            "eau_noire": "surface d'eau immobile ; à remplacer si possible par une matière d'eau (Single Layer Water)", "braise_vive": "à rendre lumineuse : l'albedo sert de couleur d'émission", "crane_ancien": "un seul dessin pour tous les crânes, UV de 0 à 1, sans répétition", "cire_use": "gagne beaucoup avec Subsurface"}
-VITRES = {"verre_the": "verre à thé, légèrement vert", "verre_vitre": "vitre ancienne", "verre_lampe": "verre de lampe", "the": "liquide sombre : thé dans les verres, huile dans les lampes"}
+VITRES = {"verre_martele": "verre martelé des portes : laisse passer la lumière, pas la vue", "verre_vert": "verre à bouteille vert", "verre_the": "verre à thé, légèrement vert", "verre_vitre": "vitre ancienne", "verre_lampe": "verre de lampe", "the": "liquide sombre : thé dans les verres, huile dans les lampes"}
 
 
 def entete(p):

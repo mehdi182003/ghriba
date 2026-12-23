@@ -756,5 +756,16 @@ def bouteille_gaz():
     P.append(Piece("detendeur_gaz", poser(d, M=B) + [q] + q2, son="métal", note="détendeur et tuyau jusqu'à la cuisinière ; à rebrancher sur la bouteille pleine", contact=("bouteille_gaz",))); return P
 
 
+
+# ------------------------------------------------------------------ the way in, from the corridor
+@objet((.92, -.02, -.02), (1.28, 11.08, 2.89), (-.70, 3.35, 1.55), (1.0, 1.45, 1.10), (-.5, 2.4, 2.4), angle=66, expo=.4)
+def raccord_couloir():
+    """Right wall of the corridor with the kitchen door cut out of it: same plaster, same bumps, same UVs as in couloir.glb; and its skirting, in two lengths."""
+    L, H = 11.05, 2.85; y0, y1, h = PORTE_C; m = slab((.95, L, 0), (0, -1, 0), (0, 0, 1), L, H, .3, "mur_c", [(3.85, 1.0, 4.85, 2.2), (L - y1, 0, L - y0, h)], .3, .010, .9, name="mur_d", seed=2)
+    p = [box((.022, b - a, .10), (.94, (a + b) / 2, .05), "bois_vieux", bev=.004) for a, b in ((0, y0 - .095), (y1 + .095, 11.0))]
+    return [Piece("couloir_mur_d_ouvert", [m], "rechange", (0, 0, 0), son="plâtre", note="remplace le mur droit du couloir : même mur, percé pour la porte de la cuisine (y 1,06 à 1,94, hauteur 2,08)"),
+            Piece("couloir_plinthe_d_ouverte", p, "rechange", (0, 0, 0), son="bois", note="remplace la plinthe droite du couloir, coupée de chaque côté de la porte")]
+
+
 if __name__ == "__main__":
     principal()

@@ -1,6 +1,8 @@
 # Lieux du jeu
 
-Deux parties. Le **sous-sol** est accordé par Mehdi (23 décembre 2026) : le plan ci-dessous est celui qui est modélisé. Les **autres lieux** sont des propositions : rien n'est modélisé avant l'accord de Mehdi, qui écrit le scénario.
+Le **sous-sol**, puis la **cuisine et la cour**, sont accordés par Mehdi (23 décembre 2026) : les plans ci-dessous sont ceux qui sont modélisés. La **chambre de Nna Tassadit**, la **salle d'eau** et la **façade** sont accordées aussi, et viennent ensuite. Les **autres lieux** sont des propositions : rien n'est modélisé avant l'accord de Mehdi, qui écrit le scénario.
+
+L'histoire se passe en **novembre 1989** : tous les objets sont de cette époque ou plus anciens.
 
 Repère : celui de la maison, en mètres. x vers la droite, y vers le fond, z vers le haut, sol de l'axxam à z = 0.
 
@@ -66,14 +68,85 @@ La capsule par défaut d'Unreal (rayon 34 cm) passe donc partout, à condition d
 | Ossuaire, morts dans des niches | **Invention**. Les musulmans enterrent leurs morts en pleine terre : ces tombes sont donc soit bien plus anciennes, soit l'œuvre de Teryel. Ne montrer ni croix, ni verset, ni symbole religieux |
 | Bracelets suspendus comme pièges | **Invention** |
 
+## La cuisine et la cour
+
+Le refuge : aucun monstre n'y entre, on y revient entre deux lieux. On passe du couloir à la cuisine par une nouvelle porte, puis de la cuisine à la cour.
+
+```
+ vue de dessus                                         (nord en haut)
+
+  y
+  11   mur de l'axxam     | mur de parpaings, tessons
+       échelle  brouette  |  figuier   poulailler
+  10   jerrycans          |                        \
+       pompe      PUITS      chien                  portail (enchaîné)
+   8   paniers                                     /  figuiers de Barbarie
+                                       four à pain
+   6   fenêtre du couloir     flaque         bois, billot
+       lavoir                     étendoir (deux draps, une robe)
+   4   trottoir ----- fenêtre ---- gaz ---- porte bleue --- parpaings
+       +--porte------------------+         |
+       |  évier, paillasse       |         |  salle d'eau (à venir)
+   2   |  table        cuisinière|         |
+  porte|  buffet     réfrigérateur
+   0   +-------------------------+
+       1,3                      4,6       5,6               7,2   x
+```
+
+| Lieu | Limites (x ; y) | Ce qu'on y voit |
+|---|---|---|
+| **Cuisine** | 1,26 à 4,56 ; 0 à 3,60 | Refaite en 1978 : carreaux de ciment, bas de mur bleu, faïence tombée. Un seul couvert mis, une chaise reculée, du pain de trois jours. Réfrigérateur arrêté. Calendrier de novembre 1989 du moulin à huile, jours barrés jusqu'au 17, le 21 entouré |
+| **Cour** | 1,27 à 7,25 ; 3,90 à 11,08 | Puits et son treuil, figuier de novembre, four à pain, lavoir, poulailler vide, linge resté sur le fil, portail enchaîné. Au-dessus du mur, des figuiers de Barbarie et le ciel |
+
+### Raccords avec le couloir
+
+- Le mur droit du couloir est percé de y = 1,06 à 1,94, sur 2,08 m. Il est livré tout fait : `cuisine/couloir_mur_d_ouvert.glb` remplace l'ancien mur, `cuisine/couloir_plinthe_d_ouverte.glb` remplace la plinthe. Mêmes bosses et mêmes UV : rien ne bouge ailleurs.
+- La fenêtre du couloir donne sur la cour : `cour_mur_ouest` a l'ouverture qui correspond.
+- `toit_tuiles` couvre l'avant de l'axxam. Si l'ancienne couverture unie dépasse, la cacher.
+
+### Passage du joueur
+
+Mesuré sur les fichiers livrés, objets compris, debout (1,70 m), par pas de 10 cm. Pas encore essayé dans Unreal.
+
+| Endroit | Rayon de 28 cm |
+|---|---|
+| Cour : portail, puits, pompe, échelle, four, lavoir, porte de la salle d'eau | tout se rejoint |
+| Cuisine : porte, buffet, évier, gaz | passe |
+| Cuisine : entre la table et la cuisinière | tout juste. Avec la capsule par défaut d'Unreal (34 cm), il faut pousser la chaise |
+
+### Ce qu'on y joue (proposition)
+
+Remettre l'eau et le courant. Rien n'est montré du doigt, mais chaque étape se voit.
+
+1. **La manivelle** du treuil n'est plus au puits : elle est dans un tiroir du buffet de la cuisine.
+2. On remonte **le seau**. Il est au fond, à 3,85 m. Dedans, une boîte de conserve fermée : quelqu'un y a caché le **fusible** en porcelaine de la cuisine.
+3. **La pompe** est désamorcée et grippée. L'huile de la cuisine libère son axe, l'eau du seau la réamorce par le bouchon de laiton. La tôle de l'abri se relève.
+4. Le fusible remis au **tableau** et le disjoncteur levé, le tube au néon grésille, la lampe de la cour s'allume, la pompe tourne, la citerne du toit se remplit et le robinet crache.
+5. **La bouteille de gaz pleine** est dehors, livrée mais jamais rentrée. Avec les allumettes, la bouilloire chauffe, et la buée fait apparaître un mot tracé au doigt sur la vitre de la fenêtre.
+
+**Ce qui inquiète sans attaquer** : un collier de chien bouclé et vide au bout de sa chaîne tendue vers la maison ; le grillage du poulailler déchiré vers l'extérieur, des plumes, et un seul œuf intact ; des empreintes de pieds nus, trop longues, qui sortent de la flaque et s'arrêtent côte à côte devant la porte de la cuisine. Aucune ne repart. Une robe qui sèche depuis des semaines, à hauteur de femme.
+
+**Le son** : le vent dans le linge et la tôle, la chaîne, le portail. Quand la pompe tourne, elle couvre les autres bruits : on a l'eau, mais on n'entend plus rien venir.
+
+### Tradition et invention
+
+| Élément | Statut |
+|---|---|
+| Four à pain en terre, puits, figuier, figuiers de Barbarie, peigne à olives, houe *aggelzim* | Usage réel |
+| Cueillette des olives en novembre | Usage réel : elle commence à cette période |
+| Week-end jeudi et vendredi, calendrier du samedi au vendredi | Usage réel en Algérie en 1989 |
+| Marques, prix et noms sur les boîtes et le calendrier | **Inventés** |
+| La cour comme lieu où aucun monstre n'entre | **Invention**, règle du jeu |
+| Empreintes, chien, fusible caché dans le puits | **Invention** |
+
 ## Autres lieux proposés
 
 Classés dans l'ordre où je les ferais. Chacun ajoute **une règle** au jeu, sonore ou lumineuse, comme la porte et les bracelets. La colonne « Travail » compare au salon (71 fichiers).
 
 | # | Lieu | Règle et figure | Énigme principale | À trouver | Travail |
 |---|---|---|---|---|---|
-| 1 | **Cour et cuisine** de la maison : figuier, puits, four à pain, cuisine de 1980 | Aucun monstre : c'est le refuge, où l'on revient entre deux lieux | Remettre l'eau et le courant : fusible en porcelaine, pompe du puits, bouteille de gaz | Fusible, manivelle, huile, allumettes | 1 salon |
-| 2 | **Chambre de Nna Tassadit**, fermée à clé depuis l'enterrement | **Le miroir** : le découvrir montre la pièce telle qu'elle est vraiment, mais elle te voit aussi | La chambre n'est pas rangée pareil dans le miroir. Remettre les objets à leur place réelle ouvre l'armoire | Cahier de la grand-mère, photo datée, clé du moulin | 1 salon |
+| 1 | **Cour et cuisine** de la maison (**fait**, voir plus haut) : figuier, puits, four à pain, cuisine de 1980 | Aucun monstre : c'est le refuge, où l'on revient entre deux lieux | Remettre l'eau et le courant : fusible en porcelaine, pompe du puits, bouteille de gaz | Fusible, manivelle, huile, allumettes | 1 salon |
+| 2 | **Chambre de Nna Tassadit** (**accordé**, en cours), fermée à clé depuis l'enterrement | **Le miroir** : le découvrir montre la pièce telle qu'elle est vraiment, mais elle te voit aussi | La chambre n'est pas rangée pareil dans le miroir. Remettre les objets à leur place réelle ouvre l'armoire | Cahier de la grand-mère, photo datée, clé du moulin | 1 salon |
 | 3 | **Moulin à huile** du village : meule, pressoir à vis, jarres | **Settut**, la vieille qui ment toujours. Ses conseils s'inversent | Faire tourner la meule en suivant l'inverse de ce qu'elle dit | Huile pour les lampes, vis du pressoir | 1,5 salon |
 | 4 | **La source** (*tala*) : bassins, voûte, lavoir, nuit | **La mariée de la source**. Elle n'approche que si l'eau ne reflète aucune lumière | Placer des lampes pour que chaque bassin garde un reflet jusqu'au passage | Voile, bague, seconde moitié du bracelet | 1,5 salon |
 | 5 | **École abandonnée**, fermée en cours d'année | **Bou Berrak**, qui pèse sur les dormeurs. Quand il est là, ne plus bouger ni respirer | Reconstituer la dernière leçon au tableau pour savoir quel enfant manquait | Registre d'appel, cloche, chaussure d'enfant | 2 salons |
@@ -88,3 +161,5 @@ Ce que disent les traditions sur Settut, Bou Berrak et la mariée de la source v
 1. Quels lieux garder, et dans quel ordre.
 2. Le garde-manger est-il la fin du premier chapitre, ou un endroit où l'on revient plusieurs fois ?
 3. Qui est l'enfant à la chaussure ? Le sous-sol et l'école y font tous les deux allusion.
+4. Que se passe-t-il le **mardi 21 novembre 1989** ? Le jour est entouré sur le calendrier de la cuisine, sans explication : c'est à toi de choisir.
+5. Le chien et les empreintes de la cour : les garder dès le début, ou les faire apparaître après une étape ?
