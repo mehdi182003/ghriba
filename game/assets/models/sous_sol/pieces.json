@@ -1,0 +1,290 @@
+{
+ "descente_parois": {
+  "objet": "descente_coque",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "descente_plafond": {
+  "objet": "descente_coque",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "descente_sol": {
+  "objet": "descente_coque",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "marches de 22 cm",
+  "montre": 0.0
+ },
+ "escalier_parois": {
+  "objet": "escalier_coque",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "escalier_plafond": {
+  "objet": "escalier_coque",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "escalier_sol": {
+  "objet": "escalier_coque",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "marches de 24 cm, taillées raides ; le haut arrive au ras de la trappe",
+  "montre": 0.0
+ },
+ "galerie_parois": {
+  "objet": "galerie_coque",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "galerie_plafond": {
+  "objet": "galerie_coque",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "galerie_sol": {
+  "objet": "galerie_coque",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "se franchit courbé ; cinq lits creusés dans les parois",
+  "montre": 0.0
+ },
+ "garde_manger_parois": {
+  "objet": "garde_manger_coque",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "garde_manger_plafond": {
+  "objet": "garde_manger_coque",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "garde_manger_sol": {
+  "objet": "garde_manger_coque",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "roche naturelle ; creux de la mare et faille d'où vient le courant d'air",
+  "montre": 0.0
+ },
+ "ossuaire_parois": {
+  "objet": "ossuaire_coque",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "ossuaire_plafond": {
+  "objet": "ossuaire_coque",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "ossuaire_sol": {
+  "objet": "ossuaire_coque",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "salle ronde",
+  "montre": 0.0
+ },
+ "silos_parois": {
+  "objet": "silos_coque",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "silos_plafond": {
+  "objet": "silos_coque",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "silos_sol": {
+  "objet": "silos_coque",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "trois bouches de silo dans le sol ; celui du milieu est crevé et donne sur le garde-manger",
+  "montre": 0.0
+ }
+}
