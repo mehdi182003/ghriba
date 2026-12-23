@@ -1,8 +1,11 @@
 """Human bones by distance fields, life size in metres. Skull: face towards -Y, Z up, origin under the middle of the skull base. Long bones: along Z from 0."""
+import atelier, bl, textures_sous_sol
+from textures_maison import TAILLE_M
 from rustique import *
 from formes import *
 
 OS = "os_ancien"
+TAILLE_M.update(crane_ancien=1.0, ossuaire_os=1.20); SIZE.update(TAILLE_M); atelier.SIZE.update(TAILLE_M)
 def ouv(d, q, k): return scut(d, q, k)
 
 
@@ -17,17 +20,6 @@ def champ_crane(x, y, z, dents=0xBADDAF3, use=1.0):
         a = (i - 7.5) / 7.5 * 1.36; c = (.0285 * math.sin(a), -.046 - .036 * math.cos(a)); g = abs(i - 7.5) > 3.8
         d = np.minimum(d, rbox(x, y, z, (c[0], c[1] - .0010, -.0195 + .0006 * (i % 3)), (.0038 if g else .0030, .0040 if g else .0028, .0062), .0022)) if dents >> i & 1 else ouv(d, capsule(x, y, z, (c[0], c[1], -.021), (c[0], c[1], -.009), .0024), .001)
     s = np.abs(x + .004 * np.sin(z * 260)) ; d = d + .0009 * np.exp(-(s / .0011) ** 2) * (z > .10) * (y > -.02); s2 = np.abs(y + .012 + .004 * np.sin(x * 240)); return d + .0009 * np.exp(-(s2 / .0011) ** 2) * (z > .10) + use * (.0009 * bruit(x, y, z, 60) + .0005 * bruit(x, y, z, 190, 1))
-
-
-def crane(tris=2600, graine=0, dents=None, troue=False):
-    """troue: hole of a blow in the vault, so that the hollow shows."""
-    rg = random.Random(graine); dents = rg.getrandbits(16) | (0x3C0 if rg.random() < .5 else 0) if dents is None else dents; k = (rg.uniform(.94, 1.05), rg.uniform(.95, 1.04), rg.uniform(.94, 1.05)); gx = rg.uniform(0, 9)
-    def f(x, y, z):
-        d = champ_crane(x / k[0], y / k[1], z / k[2], dents) + .0012 * bruit(x + gx, y, z, 22)
-        if troue:
-            d = np.maximum(d, -(ellips(x, y, z, (0, .018, .083), (.063, .083, .059)))); d = np.maximum(d, -(np.sqrt((x - .034) ** 2 + (y + .004) ** 2 + (z - .140) ** 2) - .026 - .010 * bruit(x, y, z, 50)))
-        return d
-    o = solide(f, (-.082, -.115, -.034), (.082, .125, .160), .0024 if tris > 1500 else .0034, OS, tris, "crane"); boxuv(o); return o
 
 
 def mandibule(tris=1100, graine=0):
@@ -88,4 +80,166 @@ def cote(i, seg=9, n=11, s=1):
     k = math.sin((i + 1.6) / 13.5 * PI); w, p = .066 + .066 * k, .060 + .058 * k; l = 2.55 if i < 8 else 2.55 - (i - 7) * .38; pts = []
     for j in range(n):
         t = j / (n - 1) * l; pts.append((s * w * math.sin(t) ** .9 if 0 < t < PI else 0, .046 - p * (1 - math.cos(t)), -.105 * (t / PI) ** 1.2 - .004 * i))
-    return tube(pts, [.0050 + .0014 * math.sin(PI * j / (n - 1)) for j in range(n)], OS, 6, flat=.62)
+    return tube(pts, [.0056 + .0016 * math.sin(PI * j / (n - 1)) for j in range(n)], OS, 6, flat=.62)
+
+
+def omoplate(tris=320):
+    """Shoulder blade: thin curved triangle, thick outer edge, spine and socket. Socket towards +X, tip down."""
+    def f(x, y, z):
+        c = 5.5 * (x * x + .35 * z * z) - .004; d = np.abs(y - c) - .0026 - .0035 * np.clip((x + z * .30 - .012) / .03, 0, 1); h = np.clip((z + .082) / .125, 0, 1); d = np.maximum(d, np.maximum(-(x + .040 * h ** .8 + .004), x - (.012 + .036 * h ** 1.3))); d = np.maximum(d, np.maximum(-z - .086, z - .050 + .35 * np.abs(x + .012))); d = sunion(d, capsule(x, y, z, (-.032, .008, .020), (.052, .024, .046), .0040, .0065), .008); d = sunion(d, ellips(x, y, z, (.050, .008, .026), (.0090, .0115, .0180)), .010); return sunion(d, capsule(x, y, z, (.034, .004, .044), (.054, -.022, .050), .0060, .0050), .006) + .0010 * bruit(x, y, z, 40)
+    o = solide(f, (-.050, -.034, -.09), (.064, .040, .060), .0030, OS, tris, "omoplate"); boxuv(o); return o
+
+
+def petit_os(l=.06, r=.0045, tris=44):
+    """Hand and foot bone, along Z."""
+    o = solide(lambda x, y, z: sunion(capsule(x, y, z, (0, 0, r), (0, 0, l - r), r * .62), np.minimum(ellips(x, y, z, (0, 0, r), (r * 1.3, r * 1.1, r * 1.2)), ellips(x, y, z, (0, 0, l - r), (r * 1.15, r * 1.1, r))), r), (-r * 2, -r * 2, -r), (r * 2, r * 2, l + r), r * .42, OS, tris, "petit"); enrouler_os(o); return o
+
+
+# ------------------------------------------------------------------ skulls: one picture for all, read off the field itself
+CC, OUVRE, RD = np.array((0, .008, .062), F), math.radians(108), .243
+VARIANTE = (0b1011101111101101, 0b0110100111000110)                             # teeth that are left
+CR = "crane_ancien"
+
+
+def carte(d, v):
+    """Directions from the middle of the skull -> texture coordinates. Front disc on the left, back disc on the right; variant 0 above, 1 below."""
+    ar = d[:, 1] > 0; t = np.arccos(np.clip(np.where(ar, d[:, 1], -d[:, 1]), -1, 1)); q = np.hypot(d[:, 0], d[:, 2]) + 1e-9; r = t / OUVRE * RD
+    return np.stack([np.where(ar, .75, .25) + r * d[:, 0] / q * np.where(ar, -1, 1), .75 - .5 * v + r * d[:, 2] / q], 1)
+
+
+def _disque(a):
+    from noise import rgb
+    v, ar, n = a; g = lambda x, y, z: champ_crane(x, y, z, VARIANTE[v], 0.0); mix = lambda a, b, t: a * (1 - t[:, None]) + b * t[:, None]; k = n // 2
+    def dirs(k):
+        X, Y = np.meshgrid((np.arange(k) + .5) / k * .5 - .25, .25 - (np.arange(k) + .5) / k * .5); r = np.hypot(X, Y); t = np.minimum(r / RD, 1.03) * OUVRE; q = r + 1e-9; s = np.sin(t); return r < RD * 1.02, np.stack([X / q * s * (-1 if ar else 1), np.cos(t) * (1 if ar else -1), Y / q * s], -1).astype(F)
+    _, d = dirs(k // 4); d = d.reshape(-1, 3); R_ = np.full(len(d), .150, F)
+    for _ in range(46):
+        R_ -= np.clip(g(*(CC + d * R_[:, None]).T), -.004, .02) * .75
+    from scipy.ndimage import zoom; R_ = zoom(R_.reshape(k // 4, -1), 4, order=1, grid_mode=True, mode="nearest"); m, d = dirs(k); R_, d = R_[m], d[m]
+    if 1:
+        if 1:
+            for _ in range(7):
+                R_ -= np.clip(g(*(CC + d * R_[:, None]).T), -.004, .02) * .75
+            p = CC + d * R_[:, None]; nn = gradient(g, p, .0012); ao = np.ones(len(p), F)
+            for h in (.004, .011, .026):
+                ao *= np.clip(.25 + .75 * np.clip(g(*(p + nn * h).T) / h, 0, 1), 0, 1)
+            x, y, z = p.T; W = lambda f, k=0: bruit(x + v * 3.1, y, z, f, k); a, b, c_ = W(9), W(26, 1), W(80, 2); fin = W(260); gr = W(700, 1)
+            zig = .0030 * W(330, 1) + .0022 * W(700) + .0050 * W(38, 2); voute = np.clip((z - .085) / .015, 0, 1)
+            cor = np.abs(y + .010 + zig); sag = np.where(y > -.010, np.abs(x + zig), 1); lam = np.where(y > .070, np.abs(np.abs(x) * .75 - (.112 - z) - .004 + zig), 1); sag = np.where((y > .075) & (z < .112), 1, sag); sq = np.where(np.abs(x) > .045, np.abs(np.hypot(y - .018, z - .055) - .040 + zig * .8) + .004 * (z < .055), 1); sut = np.minimum(np.minimum(np.where(voute > 0, cor, 1), np.where(z > .085, sag, 1)), np.minimum(lam, sq)); st = np.exp(-(sut / .00055) ** 2); halo = np.exp(-(sut / .0035) ** 2)
+            fend = np.exp(-(np.abs(W(14, 2) + .25 * W(60)) / .007) ** 2) * np.clip((a - .22) * 5, 0, 1) * (z > .05); po = np.clip((W(560, 2) + .4 * W(230) - .62) * 4, 0, 1) * np.clip(.35 + 1.5 * b, 0, 1)
+            dents = np.clip((-.0095 - z) / .003, 0, 1) * (y < -.05); cav = 1 - np.clip(ao, 0, 1)
+            c = mix(rgb(184, 163, 122), rgb(134, 106, 70), np.clip(.5 + .55 * a, 0, 1)) * (.90 + .10 * b + .05 * c_ + .03 * gr)[:, None]; c = mix(c, rgb(203, 187, 150), np.clip((nn[:, 2] - .35) * 1.2 + .4 * b, 0, 1) * .45); c = mix(c, rgb(170, 146, 98), dents * .8); c = mix(c, rgb(60, 41, 25), np.clip(cav * 1.15 - .12 + .15 * c_, 0, 1) * .86); c = mix(c, rgb(92, 68, 42), np.clip(-.1 - z * 6 + .5 * b, 0, 1) * .6 * (1 - dents)); c = mix(c, rgb(78, 80, 54), np.clip(W(12, 1) * 2 - .75, 0, 1) * .5); c = mix(c, rgb(42, 28, 18), np.clip(st * .85 + halo * .22 + fend * .55 + po * .22, 0, 1)); c *= (.45 + .55 * ao)[:, None]
+            C = np.zeros((k, k, 3), F); C[:] = rgb(150, 126, 90); H = np.zeros((k, k), F); Ro = np.full((k, k), .8, F); AO = np.ones((k, k), F); C[m] = np.clip(c, 0, 1); H[m] = -st * .0007 - fend * .0009 + .00022 * c_ + .00010 * fin + .00005 * gr - po * .0003; Ro[m] = np.clip(.72 + .12 * cav - .20 * dents + .06 * b, 0, 1); AO[m] = ao; return C, H, Ro, AO
+
+
+def peindre_cranes(n=2048):
+    from concurrent.futures import ProcessPoolExecutor; import multiprocessing as mp
+    from textures_maison import save, TAILLE_M
+    with ProcessPoolExecutor(4, mp_context=mp.get_context("fork")) as ex:
+        q = list(ex.map(_disque, [(0, 0, n), (0, 1, n), (1, 0, n), (1, 1, n)]))
+    C, H, Ro, AO = (np.concatenate([np.concatenate([q[0][i], q[1][i]], 1), np.concatenate([q[2][i], q[3][i]], 1)], 0) for i in range(4))
+    save(CR, C, H, Ro, size=.66, ao_k=.6); TAILLE_M[CR] = 1.0
+    from PIL import Image; f = os.path.join(ROOT, "game/assets/textures/%s_orm.webp" % CR); o = np.asarray(Image.open(f).convert("RGB")).copy(); o[..., 0] = (o[..., 0] * AO).astype(np.uint8); Image.fromarray(o).save(f, quality=92)
+
+
+# ------------------------------------------------------------------ stacked long bones seen from their ends: picture and relief share the same layout
+MUR, COTE_M, NB = "ossuaire_os", 1.20, 25                                            # material, metres per repeat, bones across
+
+
+def empilement():
+    """Ends of long bones, packed like logs, repeating every COTE_M. Rows: x, y (metres), half sizes, turn, depth, kind (0 knuckles, 1 ball, 2 tibia, 3 broken shaft)."""
+    r = random.Random(41); L = []; m = 28; dx, dy = COTE_M / NB, COTE_M / m
+    for j in range(m):
+        for i in range(NB):
+            L.append(((i + .5 * (j % 2) + r.uniform(-.13, .13)) * dx, (j + .5 + r.uniform(-.12, .12)) * dy, r.uniform(.0285, .0335), r.uniform(.0205, .0250), r.gauss(0, .5), r.gauss(0, .008) - (.03 if r.random() < .05 else 0), r.choices((0, 1, 2, 3), (52, 20, 20, 8))[0], r.random()))
+    return np.array(L)
+
+
+def _relief(a):
+    """Depth of the ends over one tile and which bone is on top."""
+    n, L = a; H = np.full((n, n), -.075, F); Q = np.full((n, n), -1, np.int32); U = np.zeros((n, n, 2), F); px = COTE_M / n
+    for k, (x, y, a_, b_, g, z, t, h) in enumerate(L):
+        w = int(.046 / px); cx, cy = int(x / px), int(y / px); i, j = np.meshgrid(np.arange(cx - w, cx + w + 1), np.arange(cy - w, cy + w + 1)); X, Y = (i + .5) * px - x, (j + .5) * px - y; c, s = math.cos(g), math.sin(g); u, v = X * c + Y * s, -X * s + Y * c
+        def bille(cu, cv, ru, rv, e): return e * np.sqrt(np.clip(1 - ((u - cu) / ru) ** 2 - ((v - cv) / rv) ** 2, 0, 1)) - .2 * (((u - cu) / ru) ** 2 + ((v - cv) / rv) ** 2 >= 1)
+        if t == 0: d = np.maximum(np.maximum(bille(-.0155, -.002, .0165, b_, .026), bille(.0155, .001, .0165, b_ * .94, .024)), bille(0, .005, .017, .014, .015))
+        elif t == 1: d = np.maximum(bille(-.004, 0, .0235, .0235, .030), bille(.020, .004, .013, .015, .008)); d = d - .005 * np.exp(-((u + .008) ** 2 + (v - .003) ** 2) / .003 ** 2)
+        elif t == 2: d = np.maximum(np.minimum(bille(0, 0, a_ * 1.05, b_, .04), .014 + .003 * np.cos(u * 130)), bille(0, 0, .006, .008, .018))
+        else: q = np.hypot(u, v * 1.1); d = np.where(q < .0150, np.where(q < .0085, -.03, .010 + .004 * np.sin(np.arctan2(v, u) * 3 + h * 9)), -.2)
+        d = d + z; i, j = i % n, j % n; m = d > H[j, i]; H[j[m], i[m]] = d[m]; Q[j[m], i[m]] = k; U[j[m], i[m]] = np.stack([u, v], -1)[m]
+    return H, Q, U
+
+
+def peindre_mur(n=2048):
+    from noise import spectral, norm01, smooth, mix, rgb
+    from scipy.ndimage import gaussian_filter, maximum_filter
+    from textures_maison import save, TAILLE_M
+    L = empilement(); H, Q, U = _relief((n, L)); trou = Q < 0; t = np.where(trou, .5, L[np.maximum(Q, 0), 7]).astype(F); k = n / 2048; M = gaussian_filter(maximum_filter(H, int(46 * k), mode="wrap"), 16 * k, mode="wrap"); fond = np.clip((M - H - .006) / .034, 0, 1); gy, gx = np.gradient(gaussian_filter(np.maximum(H, -.045), 1.5 * k, mode="wrap"), COTE_M / n); pente = 1 - 1 / np.sqrt(1 + gx ** 2 + gy ** 2); cav = np.clip(fond ** .8 * .9 + pente * .55, 0, 1)
+    a, b, f = norm01(spectral(n, 9401, 2.0, 2)), norm01(spectral(n, 9402, 1.5, 12)), spectral(n, 9403, .8, 120); po = smooth(norm01(spectral(n, 9404, .7, 110, 420)), .72, .86); c = mix(rgb(182, 160, 118), rgb(128, 99, 63), np.clip(t * .9 + .35 * (a - .5), 0, 1)) * (.86 + .22 * b + .04 * f)[..., None]; c = mix(c, rgb(200, 184, 146), smooth(H, .010, .036) * .40); c = mix(c, rgb(80, 82, 54), smooth(a, .62, .9) * .35 * (t > .4)); c = mix(c, rgb(62, 42, 25), smooth(b, .60, .92) * .5); c = mix(c, rgb(40, 28, 18), po * .16); c = mix(c, rgb(40, 27, 16), np.clip(cav, 0, 1) * .93); c = mix(c, rgb(17, 12, 8), trou * 1.0)
+    save(MUR, np.clip(c, 0, 1), np.maximum(H, -.045) * .55 + b * .0006 - po * .0003 + f * .00006, np.clip(.74 + .16 * cav, 0, 1), size=COTE_M, ao_k=1.0); TAILLE_M[MUR] = COTE_M
+
+
+# ------------------------------------------------------------------ library of bones, laid by the hundred without weighing on Blender
+_B, CACHE_OS = {}, os.path.join(ROOT, "build/ossements.npz")
+
+
+def _lire(o):
+    me = o.data; me.calc_loop_triangles(); t = np.empty(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get("loops", t); vi = np.empty(len(me.loops), np.int32); me.loops.foreach_get("vertex_index", vi); v = np.empty(len(me.vertices) * 3, F); me.vertices.foreach_get("co", v); n = np.empty(len(me.loops) * 3, F); me.corner_normals.foreach_get("vector", n); uv = np.zeros(len(me.loops) * 2, F)
+    if me.uv_layers.active: me.uv_layers.active.data.foreach_get("uv", uv)
+    r = v.reshape(-1, 3), vi[t].reshape(-1, 3), n.reshape(-1, 3)[t].reshape(-1, 3, 3), uv.reshape(-1, 2)[t].reshape(-1, 3, 2); bpy.data.objects.remove(o); return r
+
+
+def biblio():
+    if _B:
+        return _B
+    if os.path.exists(CACHE_OS) and os.path.getmtime(CACHE_OS) > os.path.getmtime(os.path.abspath(__file__)):
+        d = np.load(CACHE_OS)
+        for k in d.files:
+            a, i = k.rsplit("|", 1); _B.setdefault(a, [None] * 4)[int(i)] = d[k]
+        return _B
+    for v in (0, 1):
+        for niv, tris in (("fin", 3000), ("moyen", 760), ("loin", 300)):
+            o = solide(lambda x, y, z: champ_crane(x, y, z, VARIANTE[v], 0.0), (-.082, -.115, -.034), (.082, .125, .160), .0022 if tris > 1000 else .0030, CR, tris, "crane"); V, t, n, _ = _lire(o); d = V - CC; d /= np.linalg.norm(d, axis=1, keepdims=True); ar = d[t][:, :, 1].mean(1) > 0; q = np.empty((len(t), 3, 2), F)
+            for k in (False, True):                                             # the whole triangle on one disc
+                e = d[t[ar == k]].reshape(-1, 3).copy(); th = np.arccos(np.clip(e[:, 1] * (1 if k else -1), -1, 1)); h = np.hypot(e[:, 0], e[:, 2]) + 1e-9; r = th / OUVRE * RD; q[ar == k] = np.stack([(.75 if k else .25) + r * e[:, 0] / h * (-1 if k else 1), .75 - .5 * v + r * e[:, 2] / h], 1).reshape(-1, 3, 2)
+            _B["crane%d_%s" % (v, niv)] = [V, t, n, q]
+    for k, o in dict(mandibule=mandibule(700), femur=long_os("femur", 420), femur_loin=long_os("femur", 110, 3), tibia=long_os("tibia", 300), tibia_loin=long_os("tibia", 90, 3), humerus=long_os("humerus", 280), humerus_loin=long_os("humerus", 90, 3), femur_casse=long_os("femur", 260, 5, .38), tibia_casse=long_os("tibia", 220, 6, .5), radius=long_os("radius", 110), bassin=bassin(1300), vertebre=vertebre(130), omoplate=omoplate(), petit=petit_os()).items():
+        _B[k] = list(_lire(o))
+    for i in range(12):
+        _B["cote%d" % i] = list(_lire(cote(i)))
+    np.savez_compressed(CACHE_OS, **{"%s|%d" % (k, i): a for k, q in _B.items() for i, a in enumerate(q)}); return _B
+
+
+class Amas:
+    """Many bones in one mesh."""
+    def __init__(s, nom="os"):
+        s.nom, s.q, s.boites = nom, [], []
+
+    def os(s, k, M, miroir=False, uv=None):
+        M = np.array(M, F); V, t, n, q = biblio()[k]; m = (s.nom, k)
+        if miroir:
+            V, n, t = V * F(-1) * np.array((1, -1, -1), F), n * np.array((-1, 1, 1), F), t
+        A_ = M[:3, :3]; N_ = np.linalg.inv(A_).T; v = V @ A_.T + M[:3, 3]; w = n @ N_.T; w /= np.linalg.norm(w, axis=-1, keepdims=True) + 1e-9
+        if miroir:
+            t, w, q = t[:, ::-1], w[:, ::-1], q[:, ::-1]
+        if not k.startswith("crane"):
+            q = q + np.array(random.Random(len(s.q) * 7 + 3).sample([i / 17 for i in range(17)], 2), F)
+        s.q.append((v, t, w, q, 0 if k.startswith("crane") else 1)); return v
+
+    def tris(s): return sum(len(q[1]) for q in s.q)
+
+    def objet(s):
+        if not s.q: return None
+        V = np.concatenate([q[0] for q in s.q]); d = np.cumsum([0] + [len(q[0]) for q in s.q]); T = np.concatenate([q[1] + k for q, k in zip(s.q, d)]); N = np.concatenate([q[2] for q in s.q]); U = np.concatenate([q[3] for q in s.q]); K = np.concatenate([np.full(len(q[1]), q[4], np.int32) for q in s.q]); pr = [k for k in (0, 1) if (K == k).any()]
+        me = bpy.data.meshes.new(s.nom); me.from_pydata(V.tolist(), [], T.tolist()); o = bpy.data.objects.new(s.nom, me); bpy.context.collection.objects.link(o)
+        for k in pr: me.materials.append(material((CR, OS)[k]))
+        me.polygons.foreach_set("material_index", np.searchsorted(pr, K).astype(np.int32)); me.polygons.foreach_set("use_smooth", [True] * len(T)); l = me.uv_layers.new(name="UVMap"); l.data.foreach_set("uv", U.astype(F).ravel()); o["mat"], o["room"] = me.materials[0].name, bl.ROOM; me.normals_split_custom_set(N.reshape(-1, 3).tolist()); o["uv"] = 1; return o
+
+
+def aligne(a, b, tourne=0.0, k=1.0):
+    """Matrix that lays a bone (Z axis, from 0) from a towards b."""
+    a, b = Vector(a), Vector(b); return Matrix.Translation(a) @ (b - a).normalized().to_track_quat("Z", "Y").to_matrix().to_4x4() @ Matrix.Rotation(tourne, 4, "Z") @ Matrix.Scale(k, 4)
+
+
+if __name__ == "__main__":
+    if "mur" not in sys.argv: peindre_cranes()
+    peindre_mur(); print("ok ossuaire_os"); biblio(); print({k: len(q[1]) for k, q in biblio().items()})

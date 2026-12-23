@@ -95,6 +95,54 @@
   "note": "marches de 24 cm, taillées raides ; le haut arrive au ras de la trappe",
   "montre": 0.0
  },
+ "etai_1": {
+  "objet": "etais_galerie",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "etai_2": {
+  "objet": "etais_galerie",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "bois de mine ; le deuxième a cédé",
+  "montre": 0.0
+ },
+ "etai_3": {
+  "objet": "etais_galerie",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
  "galerie_parois": {
   "objet": "galerie_coque",
   "genre": "fixe",
@@ -191,6 +239,150 @@
   "note": "roche naturelle ; creux de la mare et faille d'où vient le courant d'air",
   "montre": 0.0
  },
+ "lit_vide": {
+  "objet": "lit_vide",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "tissu",
+  "note": "le corps n'est plus là ; les cordes sont coupées",
+  "montre": 0.0
+ },
+ "mort_1": {
+  "objet": "mort_1",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "tissu",
+  "note": "linceul intact",
+  "montre": 0.0
+ },
+ "mort_2": {
+  "objet": "mort_2",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "tissu",
+  "note": "visage à découvert",
+  "montre": 0.0
+ },
+ "mort_3": {
+  "objet": "mort_3",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "os",
+  "note": "linceul déchiré ; un bras pend dans le passage, à hauteur du joueur accroupi",
+  "montre": 0.0
+ },
+ "mort_4": {
+  "objet": "mort_4",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "tissu",
+  "note": "affaissé : presque plus rien sous le tissu",
+  "montre": 0.0
+ },
+ "ossuaire_cranes_1": {
+  "objet": "ossuaire_cranes_1",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "os",
+  "note": "trois rangées de crânes",
+  "montre": 0.0
+ },
+ "ossuaire_cranes_2": {
+  "objet": "ossuaire_cranes_2",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "os",
+  "note": "",
+  "montre": 0.0
+ },
+ "ossuaire_mur_1": {
+  "objet": "ossuaire_mur_1",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "os",
+  "note": "os longs empilés ; plus bas sous la niche de la lampe",
+  "montre": 0.0
+ },
+ "ossuaire_mur_2": {
+  "objet": "ossuaire_mur_2",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "os",
+  "note": "le haut s'est effondré",
+  "montre": 0.0
+ },
  "ossuaire_parois": {
   "objet": "ossuaire_coque",
   "genre": "fixe",
@@ -237,6 +429,118 @@
   "masse": null,
   "son": "terre",
   "note": "salle ronde",
+  "montre": 0.0
+ },
+ "poterie_tombe_1": {
+  "objet": "poteries_tombes",
+  "genre": "libre",
+  "origine": [
+   0.7182,
+   24.0386,
+   -4.0656
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.4,
+  "son": "terre cuite",
+  "note": "",
+  "montre": 0.0
+ },
+ "poterie_tombe_2": {
+  "objet": "poteries_tombes",
+  "genre": "libre",
+  "origine": [
+   0.8829,
+   24.1225,
+   -4.3106
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.4,
+  "son": "terre cuite",
+  "note": "",
+  "montre": 0.0
+ },
+ "poterie_tombe_3": {
+  "objet": "poteries_tombes",
+  "genre": "libre",
+  "origine": [
+   1.8859,
+   25.6223,
+   -4.395
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.4,
+  "son": "terre cuite",
+  "note": "",
+  "montre": 0.0
+ },
+ "poterie_tombe_4": {
+  "objet": "poteries_tombes",
+  "genre": "libre",
+  "origine": [
+   4.3569,
+   28.2442,
+   -5.2523
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.4,
+  "son": "terre cuite",
+  "note": "",
+  "montre": 0.0
+ },
+ "poterie_tombe_5": {
+  "objet": "poteries_tombes",
+  "genre": "libre",
+  "origine": [
+   4.457,
+   28.4162,
+   -5.2138
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.4,
+  "son": "terre cuite",
+  "note": "",
+  "montre": 0.0
+ },
+ "poterie_tombe_6": {
+  "objet": "poteries_tombes",
+  "genre": "libre",
+  "origine": [
+   5.7917,
+   30.1056,
+   -5.517
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.4,
+  "son": "terre cuite",
+  "note": "",
+  "montre": 0.0
+ },
+ "poterie_tombe_7": {
+  "objet": "poteries_tombes",
+  "genre": "libre",
+  "origine": [
+   5.4382,
+   31.1731,
+   -5.6014
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.4,
+  "son": "terre cuite",
+  "note": "",
   "montre": 0.0
  },
  "silos_parois": {

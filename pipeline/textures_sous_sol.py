@@ -57,10 +57,14 @@ def sol_caverne():
 def linceul():
     """Hand-woven shroud: uneven threads, brown tide marks, earth, holes eaten by damp showing as dark spots."""
     n = 1024; u, v = grid(n); w1, w2 = spectral(n, 9301, 2.2, 3) * .0024, spectral(n, 9302, 2.2, 3) * .0024; k = 300; f = lambda t: np.sin(t * np.pi * k); ch, tr = f(u + w1), f(v + w2); dess = np.where(np.sign(np.sin((u + w1) * np.pi * k / 1)) * np.sign(np.sin((v + w2) * np.pi * k / 1)) > 0, np.abs(ch) ** .5, np.abs(tr) ** .5); fil = spectral(n, 9303, 1.0, 2, None, (.02, 1)) + spectral(n, 9304, 1.0, 2, None, (1, .02)); a = norm01(spectral(n, 9305, 2.1, 2)); b = norm01(spectral(n, 9306, 1.7, 9)); g_ = spectral(n, 9307, .8, 60)
-    c = mix(rgb(176, 160, 128), rgb(140, 120, 90), a) * (.72 + .30 * dess + fil * .045 + g_ * .03)[..., None]
-    for s, lo in ((9308, .70), (9309, .76)):
-        t = norm01(spectral(n, s, 2.9, 1, 24)); tache = smooth(t, lo, lo + .05); bord = tache * (1 - smooth(t, lo + .03, lo + .10)); c = mix(c, rgb(98, 66, 38), tache * .30 + bord * .34)
-    c = mix(c, rgb(58, 45, 32), smooth(b, .58, .88) * .55); h = dess * .00022 + fil * .00005 + a * .0010; mo = smooth(norm01(spectral(n, 9310, 1.2, 20)), .76, .84); c = mix(c, rgb(34, 30, 24), mo * .75); save("linceul", c, h, .93 - 0 * a, size=.60, ao_k=.8)
+    c = mix(rgb(182, 170, 144), rgb(146, 129, 101), a) * (.72 + .30 * dess + fil * .045 + g_ * .03)[..., None]
+    for s, lo in ((9308, .66), (9309, .72)):
+        t = norm01(spectral(n, s, 2.6, 1, 60)); tache = smooth(t, lo - .03, lo + .16); bord = smooth(t, lo - .02, lo + .02) * (1 - smooth(t, lo + .03, lo + .12)); c = mix(c, rgb(104, 72, 44), tache * .40 + bord * .22)
+    pl = 0                                                                      # set creases: sharp ridges, soft valleys, dust in the hollows
+    for sd, f0, e_, q in ((9311, 1, (1, .35), 1.0), (9312, 2, (.40, 1), .7), (9313, 4, (1, .5), .35)):
+        z = spectral(n, sd, 3.0, f0, f0 * 8, e_); z = z / (np.abs(z).mean() * 2.2); pl = pl + q * np.exp(-(np.abs(z) / .10)) * (.10 + .90 * norm01(spectral(n, sd + 20, 2.0, 2)))
+    pl = blur(pl, 1.6); cr = np.clip((blur(pl, 16) - pl) * 1.6 + .1, 0, 1); c = c * (1 + .16 * np.clip(pl - .3, -.5, 1))[..., None]; c = mix(c, rgb(66, 52, 37), cr * .30)
+    c = mix(c, rgb(58, 45, 32), smooth(b, .58, .88) * .42); h = pl * .0036 + dess * .00022 + fil * .00005 + a * .0010; mo = smooth(norm01(spectral(n, 9310, 1.2, 20)), .76, .84); c = mix(c, rgb(34, 30, 24), mo * .75); save("linceul", c, h, .93 - 0 * a, size=.60, ao_k=.8)
 
 
 @mat(.30, "os anciens", 1024)
@@ -69,6 +73,21 @@ def os_ancien():
     n = 1024; a = norm01(spectral(n, 9351, 2.0, 2)); b = norm01(spectral(n, 9352, 1.6, 9)); g_ = spectral(n, 9353, .9, 70); fi = spectral(n, 9354, 1.2, 5, None, (1, .06)); fen = smooth(norm01(spectral(n, 9355, 2.2, 3, 60, (1, .04))), .80, .86); po = smooth(norm01(spectral(n, 9356, .8, 90, 380)), .84, .92)
     c = mix(rgb(176, 154, 114), rgb(130, 102, 66), a) * (.84 + .26 * b + g_ * .03 + fi * .03)[..., None]; e = norm01(spectral(n, 9357, 2.0, 4)); ec = smooth(e, .58, .62); c = mix(c, rgb(196, 178, 142), ec * .45); c = mix(c, rgb(70, 50, 32), smooth(b, .58, .88) * .6 + (smooth(e, .55, .58) - ec) * .5); c = mix(c, rgb(38, 27, 18), np.clip(fen * .8 + po * .30, 0, 1)); c = mix(c, rgb(84, 80, 56), smooth(norm01(spectral(n, 9358, 2.0, 2)), .66, .9) * .4)
     save("os_ancien", c, b * .0006 - fen * .0010 - po * .0005 + ec * .00025 + g_ * .00003, .82 - ec * .14, size=.30, ao_k=.9)
+
+
+@mat(1.0, "eau noire", 1024)
+def eau_noire():
+    """Still water in the dark: almost black, dust and grease on the film, faint rings."""
+    n = 1024; a = norm01(spectral(n, 9501, 2.4, 1, 20)); p = brins(n, 9502, 260, .012, .0012, 1.0); f = smooth(norm01(spectral(n, 9503, 1.4, 4)), .66, .9); c = mix(rgb(14, 13, 11), rgb(24, 21, 16), a); c = mix(c, rgb(70, 60, 46), np.clip(p * .5 + f * .22, 0, 1)); save("eau_noire", c, spectral(n, 9504, 2.6, 3, 24) * .00016 + p * .00008, .045 + f * .30 + p * .3, size=1.0, ao_k=0)
+
+
+@mat(.50, "cheveux feutrés", 1024)
+def cheveux_feutres():
+    """Hair matted by the years, V along the locks: dark strands crossing, grey ones, dust, bits of straw."""
+    n = 1024; u, v = grid(n); W = spectral(n, 9511, 2.6, 1, 10) * .035 + spectral(n, 9512, 2.2, 3, 30) * .010; h = 0; g_ = np.zeros((n, n), np.float32)
+    for i, (k, q) in enumerate(((9, 1.0), (31, .6), (96, .35))):
+        t = (u + W * (1 + .4 * i)) * k; j = np.floor(t); fr = np.abs(t - j - .5) * 2; al = (np.sin(j * 12.9898 + i) * 43758.5453) % 1; h = h + q * (np.sqrt(np.clip(1 - fr ** 2, 0, 1)) * (.55 + .45 * al)); g_ = g_ + (al - .5) * q
+    fi = spectral(n, 9513, 1.0, 40, None, (1, .04)); h = h + fi * .12; hn = norm01(h); c = mix(rgb(20, 16, 13), rgb(70, 60, 50), np.clip(hn * .8 + g_ * .35, 0, 1)); c = mix(c, rgb(132, 124, 112), smooth(norm01(fi + g_), .74, .92) * .5); c = mix(c, rgb(92, 78, 58), smooth(norm01(spectral(n, 9514, 1.8, 4)), .6, .9) * .4); pa = brins(n, 9515, 60, .022, .0012, .5); c = mix(c, rgb(128, 102, 60), pa * .8); save("cheveux_feutres", c, hn * .0030 + pa * .0004, .60 + .2 * (1 - hn), size=.50, ao_k=1.0)
 
 
 @mat(.80, "calcite (stalactites)", 1024)
