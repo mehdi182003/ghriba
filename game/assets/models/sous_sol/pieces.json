@@ -939,9 +939,9 @@
   "objet": "jarres_ogresse",
   "genre": "libre",
   "origine": [
-   -5.2378,
+   -5.2391,
    24.7499,
-   -9.7204
+   -9.7214
   ],
   "axe": null,
   "course": null,
@@ -956,8 +956,8 @@
   "genre": "libre",
   "origine": [
    -5.0319,
-   24.1369,
-   -9.7397
+   24.1399,
+   -9.7385
   ],
   "axe": null,
   "course": null,
@@ -971,9 +971,9 @@
   "objet": "jarres_ogresse",
   "genre": "libre",
   "origine": [
-   -4.5334,
+   -4.5377,
    23.7966,
-   -9.7548
+   -9.7566
   ],
   "axe": null,
   "course": null,
@@ -988,8 +988,8 @@
   "genre": "libre",
   "origine": [
    -5.0486,
-   24.306,
-   -4.1669
+   24.3054,
+   -4.1639
   ],
   "axe": null,
   "course": null,
@@ -1003,9 +1003,9 @@
   "objet": "outils_silos",
   "genre": "libre",
   "origine": [
-   -4.7251,
+   -4.7236,
    24.018,
-   -4.2711
+   -4.2712
   ],
   "axe": null,
   "course": null,
@@ -1099,8 +1099,8 @@
   "objet": "chaudron",
   "genre": "libre",
   "origine": [
-   -3.8008,
-   25.9387,
+   -3.8009,
+   25.9388,
    -9.3575
   ],
   "axe": null,
@@ -1387,9 +1387,9 @@
   "objet": "paniers",
   "genre": "libre",
   "origine": [
-   -0.619,
-   22.8738,
-   -4.2167
+   -0.6192,
+   22.8788,
+   -4.2184
   ],
   "axe": null,
   "course": null,
@@ -1403,9 +1403,9 @@
   "objet": "paniers",
   "genre": "libre",
   "origine": [
-   -1.0985,
-   22.55,
-   -4.2228
+   -1.0972,
+   22.5507,
+   -4.2204
   ],
   "axe": null,
   "course": null,
@@ -1419,9 +1419,9 @@
   "objet": "paniers",
   "genre": "libre",
   "origine": [
-   -0.768,
-   23.5525,
-   -4.2469
+   -0.7677,
+   23.5558,
+   -4.239
   ],
   "axe": null,
   "course": null,
