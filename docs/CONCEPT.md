@@ -2,7 +2,17 @@
 
 ## Pitch
 
-Kabylie, novembre. Tu reviens dans la maison de ta grand-mère, Nna Tassadit, trois jours après l'enterrement. Le couloir date des années 80. Au bout, une porte bien plus vieille donne sur l'*axxam*, la maison de terre où personne n'entre plus. On y frappe, de l'intérieur.
+Kabylie, novembre 1989. Tu reviens dans la maison de ta grand-mère, Nna Tassadit, trois jours après l'enterrement. Le couloir date des années 80. Au bout, une porte bien plus vieille donne sur l'*axxam*, la maison de terre où personne n'entre plus. On y frappe, de l'intérieur.
+
+## Époque
+
+**Novembre 1989**, choisi par Mehdi le 23 décembre 2026 (« fin des années 80, 89 ou 90 »). Les objets déjà modélisés correspondent.
+
+- La maison est restée équipée comme dans les années 70 et 80 : téléphone à cadran, télévision à tube avec antenne intérieure, prises rondes en bakélite, compteur à disque, bidons pour les coupures d'eau.
+- Pas de téléphone portable, pas d'internet, pas d'écran plat, pas de lampe à LED : la lampe torche est à ampoule, avec une lumière chaude.
+- Une seule chaîne de télévision, qui s'arrête la nuit : la neige à l'écran est normale à cette heure. Ce qui ne l'est pas, c'est que le poste soit débranché.
+- Plus on s'enfonce dans la maison, plus on remonte le temps : salon et couloir (années 70-80), portraits (avant 1960), axxam (un siècle ou plus), sous-sol (sans âge).
+- Tout journal, calendrier ou date au dos d'une photo doit rester avant la fin de novembre 1989.
 
 ## La règle du jeu
 
