@@ -1,6 +1,6 @@
 """Whole rooms, put back together from the delivered files and lit as in the story.
 
-usage: vue_piece.py <salon|axxam|sous_sol|cuisine|cour|chambre|salle_eau> <picture> --cam=x,y,z --cible=x,y,z [--angle=70] [--torche] [--expo=0] [--res=1280x720] [--spp=32] [--jour] [--sauf=a,b] [--avec=a,b] [--ouvert] [--pose=trappe:1,...] [--plus=lieu/objet,...]
+usage: vue_piece.py <salon|axxam|sous_sol|cuisine|cour|chambre|salle_eau|facade> <picture> --cam=x,y,z --cible=x,y,z [--angle=70] [--torche] [--expo=0] [--res=1280x720] [--spp=32] [--jour] [--sauf=a,b] [--avec=a,b] [--ouvert] [--pose=trappe:1,...] [--plus=lieu/objet,...]
 --torche: the player's lamp, held a little below and to the right of the eye. --jour: flat light, to check shapes.
 """
 import importlib, sys
@@ -80,6 +80,30 @@ def cour(opt):
         point("applique", (1.95, 3.985, 2.42), (1, .72, .38), 34, .045)
 
 
+def facade(opt):
+    """The lane by night: the moon of the courtyard grazing the front, the snow on the ridge, five windows across the valley; the street lamp when the power is back (--courant)."""
+    du_couloir("porte_entree"); importlib.import_module("objets_cour"); J = carnet("cour"); charger("cour", [k for k in ("toit_terrasse", "cour_mur_est", "portail_g", "portail_d", "gonds_portail", "toit_tuiles", "cour_mur_axxam", "figuier", "figuier_feuilles") if k in J]); cour({}); sc = bpy.context.scene; sc.world.node_tree.nodes["Background"].inputs[1].default_value = .30
+    for l in bpy.data.lights:
+        if l.name.startswith("lune"):
+            l.energy = 1.5
+    air = (.020, .032, .064, 1)
+    for m in bpy.data.materials:                                               # night haze: far things take the colour of the sky
+        if m.name.lstrip("_").split(".")[0] in ("montagne", "versant", "oliviers_loin", "facade_chaux", "tuile_canal", "cour_terre") and m.node_tree:
+            t = m.node_tree; s_ = next(n for n in t.nodes if n.type == "OUTPUT_MATERIAL"); a = s_.inputs[0].links[0].from_socket; cd, ma, mi, em = (t.nodes.new("ShaderNode" + k) for k in ("CameraData", "Math", "MixShader", "Emission")); ma.operation = "MULTIPLY"; ma.inputs[1].default_value = -1 / 1500; ex = t.nodes.new("ShaderNodeMath"); ex.operation = "EXPONENT"; t.links.new(cd.outputs["View Distance"], ma.inputs[0]); t.links.new(ma.outputs[0], ex.inputs[0]); em.inputs[0].default_value = air; em.inputs[1].default_value = 1.0; t.links.new(ex.outputs[0], mi.inputs[0]); t.links.new(em.outputs[0], mi.inputs[1]); t.links.new(a, mi.inputs[2]); t.links.new(mi.outputs[0], s_.inputs[0]); al = next((n.inputs["Alpha"].links[0].from_socket for n in t.nodes if n.type == "BSDF_PRINCIPLED" and n.inputs["Alpha"].links), None)
+            if al:                                                             # no haze where the card is cut out
+                m2, tr = t.nodes.new("ShaderNodeMixShader"), t.nodes.new("ShaderNodeBsdfTransparent"); t.links.new(al, m2.inputs[0]); t.links.new(tr.outputs[0], m2.inputs[1]); t.links.new(mi.outputs[0], m2.inputs[2]); t.links.new(m2.outputs[0], s_.inputs[0])
+    def luit(m, f):
+        t = m.node_tree; e = t.nodes.new("ShaderNodeEmission"); e.inputs[0].default_value = (1, .62, .25, 1); e.inputs[1].default_value = f; t.links.new(e.outputs[0], next(n for n in t.nodes if n.type == "OUTPUT_MATERIAL").inputs[0])
+    for m in bpy.data.materials:
+        k = m.name.lstrip("_").split(".")[0]
+        if k == "ampoule":
+            luit(m, 5)
+        if k == "ampoule_poudree" and "courant" in opt:
+            luit(m, 60)
+    if "courant" in opt:
+        f = carnet("facade")["lampadaire_ampoule"]["origine"]; spot("lampadaire", Vector(f) - Vector((0, 0, .12)), Vector(f) - Vector((0, 0, 5)), (1, .70, .36), 900, 150, .05, .6)
+
+
 def chambre(opt):
     """Moon low in the west, as in the living room: bars of light through the shutters, across the bed and the wardrobe; the opaline lamp when the power is back (--courant)."""
     c = Vector((-5.35, 9.83, 1.60)); d = Vector((4.25, 1.3, -3.65)).normalized(); spot("lune", c - d * 7, c, (.55, .70, 1), 16000, 14, .05); l = bpy.data.lights.new("ciel", "AREA"); l.energy, l.color, l.shape, l.size, l.size_y = 7, (.45, .60, 1), "RECTANGLE", 1.4, 1.4
@@ -99,7 +123,7 @@ def salle_eau(opt):
 
 def main():
     noms = [a for a in sys.argv[1:] if not a.startswith("--")]; opt = {a[2:].split("=")[0]: a.split("=")[1] if "=" in a else True for a in sys.argv[1:] if a.startswith("--")}; v3 = lambda k: Vector(tuple(float(x) for x in opt[k].split(",")))
-    l, img = noms; importlib.import_module("objets_" + {"salle_eau": "bain"}.get(l, l)); preparer(); room("vue"); sauf = str(opt.get("sauf", "")).split(","); pose = dict(q.split(":") for q in str(opt.get("pose", "")).split(",") if q); [charger(l, [k], float(t)) for k, t in pose.items()]; charger(l, [k for k, v in carnet(l).items() if k not in sauf and k not in pose and (v["genre"] != "rechange" or k in str(opt.get("avec", "")).split(","))], "ouvert" in opt); sc = bpy.context.scene; cam, c = v3("cam"), v3("cible"); d = (c - cam).normalized(); s = d.cross(Vector((0, 0, 1))).normalized()
+    l, img = noms; importlib.import_module("objets_" + {"salle_eau": "bain", "facade": "rue"}.get(l, l)); preparer(); room("vue"); sauf = str(opt.get("sauf", "")).split(","); pose = dict(q.split(":") for q in str(opt.get("pose", "")).split(",") if q); [charger(l, [k], float(t)) for k, t in pose.items()]; charger(l, [k for k, v in carnet(l).items() if k not in sauf and k not in pose and (v["genre"] != "rechange" or k in str(opt.get("avec", "")).split(","))], "ouvert" in opt); sc = bpy.context.scene; cam, c = v3("cam"), v3("cible"); d = (c - cam).normalized(); s = d.cross(Vector((0, 0, 1))).normalized()
     w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; b = w.node_tree.nodes["Background"]; b.inputs[0].default_value = (.25, .36, .60, 1); b.inputs[1].default_value = .02 if "jour" not in opt else .15
     if l == "salon":
         neige(); q = make("noir", [(-1.10, 3.8, -.1), (-1.10, 5.1, -.1), (-1.10, 5.1, 2.3), (-1.10, 3.8, 2.3)], [(0, 1, 2, 3)], "noir")
@@ -119,6 +143,8 @@ def main():
         chambre(opt)
     if l == "salle_eau":
         salle_eau(opt)
+    if l == "facade":
+        facade(opt)
     if "jour" in opt:
         point("jour", cam + Vector((0, 0, .5)), (1, .95, .88), 160, .5); point("jour2", (cam + c) / 2 + Vector((0, 0, .6)), (1, .95, .88), 60, .5)
     if "torche" in opt:

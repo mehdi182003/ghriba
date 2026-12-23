@@ -27,7 +27,7 @@ def chaux(nom, seed, bas):
     c = mix(rgb(196, 188, 166), rgb(172, 162, 138), big) * (1 + br * .035 + g * .02)[..., None]; c = c * (.90 + .12 * grain)[..., None]; oc = smooth(champ(n, seed + 7, 2.1, 3), .55, .80); c = mix(c, rgb(178, 146, 98), oc * .35)
     if bas:                                                                    # the blue, two coats of different years
         ligne = np.interp(np.arange(n) / n, np.arange(65) / 64, np.append(q_ := np.random.default_rng(seed + 8).normal(0, 1, 64), q_[0])); bord = 1.10 + blur(np.broadcast_to(ligne, (n, n)).astype(np.float32), 14) * .009 + (g * .0016 + (grain - .4) * .003); m = 1 - smooth(z, bord - .002, bord + .002); bl = mix(rgb(66, 96, 122), rgb(104, 130, 140), b2 * .6 + big * .4) * (1 + br * .07 + g * .03)[..., None]; bl = mix(bl, rgb(128, 156, 160), smooth(champ(n, seed + 9, 1.9, 7), .52, .88) * .7); bl = mix(bl, rgb(152, 160, 150), smooth(champ(n, seed + 11, 1.7, 14, None, (1, .035)), .56, .90) * .55); us = smooth(b2 * .5 + champ(n, seed + 10, 1.6, 22) * .5, .58, .70); m = m * (1 - us * .75); c = mix(c, bl, m)
-    cou = champ(n, seed + 12, 1.7, 10, None, (1, .028)); al = smooth(cou, .50, .86) * smooth(champ(n, seed + 13, 2.3, 1), .22, .70) * (.45 if bas else .85); c = mix(c, rgb(62, 58, 48), al * .72); fin = smooth(champ(n, seed + 14, 1.4, 40, None, (1, .02)), .78, .97); c = mix(c, rgb(88, 78, 60), fin * .35)
+    cou = champ(n, seed + 12, 2.0, 2, 13, (1, .10)); al = smooth(cou, .50, .86) * smooth(champ(n, seed + 13, 2.3, 1), .22, .70) * .45; c = mix(c, rgb(84, 78, 64), al * .50); fin = smooth(champ(n, seed + 14, 1.9, 5, 90), .52, .86); c = mix(c, rgb(150, 138, 112), fin * .30)
     nu, rim = ecailles(n, seed + 15, .12 + (.22 * smooth(.75 - z, 0, .75) if bas else 0)); ci = mix(rgb(136, 122, 98), rgb(104, 94, 78), b2) * (1 + g * .08)[..., None] * (.85 + .18 * grain)[..., None]; c = mix(c, ci, nu); f = cracks(n, 11, seed + 20, .0009, .02, .45); c = mix(c, rgb(46, 40, 33), f * .9); fa = cracks(n, 420, seed + 21, .0004, .004, .6) * smooth(champ(n, seed + 22, 2.0, 3), .5, .75) * (1 - nu); c = mix(c, rgb(96, 88, 72), fa * .5)
     h = grain * .0011 * (1 - nu * .3) + b2 * .0016 + br * .00010 - nu * .0022 + rim * .0008 - f * .0024 - fa * .0003; ro = .88 + nu * .05
     if bas:
@@ -61,7 +61,7 @@ def rue_terre():
     for nb, p, r0, s in ((300, .52, .0190, 0), (1100, .55, .0095, 1), (6000, .55, .0044, 2), (26000, .42, .0019, 3)):
         d, i = voronoi(n, nb, 15130 + s * 7, 1, wobble=.0024 if s == 0 else .0016); r = np.random.default_rng(15150 + s).random((nb, 4)).astype(np.float32)[i]; R_ = r0 * (.5 + r[..., 1]); k = np.clip(1 - (d[..., 0] * 2.0 / R_) ** 2, 0, 1); q = (r[..., 0] < p * (1.10 - hu * .75)) * smooth(k, .05, .30); col = np.stack([rgb(136, 128, 114), rgb(104, 98, 90), rgb(148, 134, 108), rgb(112, 84, 64)])[(r[..., 2] * 3.999).astype(int)] * (.82 + .28 * r[..., 3])[..., None]; c = mix(c, col * (1 + g_ * .05)[..., None], q * .90); h = h + q * np.sqrt(k) * R_ * (.40 if s == 0 else .55)
     fe = brins(n, 15160, 900, .022, .0026, 1.6); c = mix(c, mix(rgb(92, 92, 62), rgb(74, 56, 38), b), fe * .85); br = brins(n, 15161, 260, .060, .0024, 2.0); c = mix(c, rgb(56, 44, 34), br * .8); c = c * (1 - .42 * hu)[..., None]; fil = smooth(champ(n, 15162, 2.6, 2), .74, .82) * hu; h = h * (1 - fil * .7)
-    save("rue_terre", c, h + fe * .0007 + br * .0013, .90 - hu * .34 - fil * .28, size=2.0, ao_k=.8)
+    save("rue_terre", c, h + fe * .0007 + br * .0013, .95 - hu * .20 - fil * .25, size=2.0, ao_k=.8)
 
 
 @mat(9.0, "nouvelle matière : versant vu de loin (herbe sèche, terre, buissons)", 2048)
@@ -157,8 +157,27 @@ def oliviers_loin():
 def bache():
     """Lorry canvas, waxed green long ago: weave, creases rubbed white, mildew, bird droppings, dried puddles of rain and dust."""
     n = 2048; u, v = grid(n); a, b, g_ = champ(n, 15601, 2.3, 2), champ(n, 15602, 1.8, 8), spectral(n, 15603, .9, 90); f = 420; tr = .5 + .5 * np.sin(u * f * 2 * np.pi) * np.sin(v * f * 2 * np.pi); c = mix(rgb(82, 90, 66), rgb(62, 68, 52), a) * (.90 + .14 * tr + g_ * .04)[..., None]; c = mix(c, rgb(118, 116, 92), smooth(b, .52, .90) * .45)
-    pl = cracks(n, 46, 15604, .0012, .02, .65); pf = cracks(n, 420, 15605, .0006, .006, .5); c = mix(c, rgb(150, 146, 120), pl * .55 + pf * .22); mo = smooth(champ(n, 15606, 1.0, 40) * .6 + champ(n, 15607, 2.1, 3) * .5, .70, .88); c = mix(c, rgb(38, 40, 30), mo * .75); fl = champ(n, 15608, 2.5, 2); au = np.exp(-((fl - .62) / .012) ** 2); c = mix(c, rgb(146, 128, 94), au * .6 + smooth(fl, .62, .75) * .28); d, i = voronoi(n, 60, 15609, 1, wobble=.010); r = np.random.default_rng(15610).random((60, 2)).astype(np.float32)[i]; fi = (r[..., 0] > .72) * (1 - smooth(d[..., 0], .006 + .008 * r[..., 1], .009 + .010 * r[..., 1])); c = mix(c, rgb(186, 184, 170), fi * .85)
+    pl = cracks(n, 46, 15604, .0012, .02, .65); pf = cracks(n, 420, 15605, .0006, .006, .5); c = mix(c, rgb(150, 146, 120), pl * .55 + pf * .22); mo = smooth(champ(n, 15606, 1.0, 40) * .6 + champ(n, 15607, 2.1, 3) * .5, .70, .88); c = mix(c, rgb(38, 40, 30), mo * .75); fl = champ(n, 15608, 2.5, 2); au = np.exp(-((fl - .62) / .012) ** 2); c = mix(c, rgb(146, 128, 94), au * .6 + smooth(fl, .62, .75) * .28); d, i = voronoi(n, 60, 15609, 1, wobble=.010); r = np.random.default_rng(15610).random((60, 2)).astype(np.float32)[i]; fi = (r[..., 0] > .92) * (1 - smooth(d[..., 0], .006 + .008 * r[..., 1], .009 + .010 * r[..., 1])); c = mix(c, rgb(186, 184, 170), fi * .85)
     save("bache", c, tr * .00016 + pl * .0009 + pf * .0003 + b * .0010 + fi * .0002, .58 + mo * .25 + smooth(fl, .6, .8) * .15, size=1.5, ao_k=.6)
+
+
+@mat(1.0, "nouvelle matière : roche nue, calcaire et schiste (blocs éboulés, pierres isolées, dessus des murets)", 2048)
+def rocher():
+    """Broken limestone and schist: beds, fresh breaks, white veins, grey and orange lichen. Grey in one corner of the sheet, ochre in another, so that no two stones match."""
+    n = 2048; u, v = grid(n); a, b, k = champ(n, 15801, 2.6, 1, 4), champ(n, 15802, 1.8, 7), spectral(n, 15803, .9, 90); lit = spectral(n, 15804, 1.5, 12, 260, (.12, 1)); f = champ(n, 15805, 2.0, 5, 70); d, i = voronoi(n, 700, 15806, 2, (.5, 1), wobble=.010); r = np.random.default_rng(15807).random((700, 2)).astype(np.float32)[i]; q = r[..., 0] * .6 + f * .6; ar = smooth(d[..., 1] - d[..., 0], .0002, .0035); g_ = champ(n, 15808, 1.3, 60)
+    c = mix(rgb(132, 127, 115), rgb(142, 127, 104), smooth(a, .30, .75)); c = mix(c, rgb(106, 102, 95), smooth(champ(n, 15809, 2.4, 1, 5), .50, .85) * .75) * (.80 + .30 * q + lit * .09 + k * .06)[..., None]; ve = cracks(n, 16, 15811, .0042, .03, .6); c = mix(c, rgb(186, 180, 166), ve * .6); fi = cracks(n, 130, 15812, .0018, .012, .6); c = mix(c, rgb(44, 38, 32), fi * .8); c = c * (.80 + .20 * ar)[..., None]
+    li = smooth(champ(n, 15813, 1.35, 14) * .75 + b * .3, .57, .66); c = mix(c, mix(rgb(160, 162, 144), rgb(168, 124, 48), smooth(champ(n, 15814, 1.9, 5), .60, .68)), li * .62); sp = smooth(g_, .80, .90) * .5; c = mix(c, rgb(58, 56, 50), sp); mo = smooth(champ(n, 15815, 1.9, 4) * .8 + (1 - q) * .2, .66, .84); c = mix(c, rgb(62, 68, 36), mo * .55)
+    save("rocher", c, q * .0090 + f * .0040 + lit * .0010 + k * .0003 - fi * .0030 + ve * .0008 + li * .0005 + mo * .0012, .90, size=1.0, ao_k=.9)
+
+
+@mat(1.0, "nouvelle matière : écorce d'un olivier très vieux (V le long du tronc)", 2048)
+def ecorce_ancienne():
+    """Bark five centuries old: long furrows that part and meet again, plates cracked across, silver grey, a rust lichen on the side of the rain."""
+    n = 2048; u, v = grid(n); w = spectral(n, 15701, 2.6, 2, 30, (1, .25)); w = w / (np.abs(w).max() + 1e-6); d, i = voronoi(n, 300, 15702, 2, (1, .20), wobble=.010); e = d[..., 1] - d[..., 0]; r = np.random.default_rng(15703).random((300, 3)).astype(np.float32)[i]; d2, i2 = voronoi(n, 5200, 15704, 2, (1, .55), wobble=.006); e2 = d2[..., 1] - d2[..., 0]; r2 = np.random.default_rng(15705).random((5200, 2)).astype(np.float32)[i2]
+    fi = spectral(n, 15706, 1.3, 20, 300, (1, .10)); a, b, g_ = champ(n, 15707, 2.3, 2), champ(n, 15708, 1.7, 9), spectral(n, 15709, .9, 90); sil = smooth(e, .0003 + .0012 * a, .0034 + .0030 * a); pl = smooth(e2, .0002, .0013); dome = 1 - np.exp(-np.clip(e, 0, None) / .0060); esc = smooth(r2[..., 0], .80, .84) * pl * sil
+    c = mix(rgb(112, 106, 94), rgb(82, 74, 64), r[..., 0] * .6 + b * .4) * (1 + fi * .13 + g_ * .06 + (r2[..., 1:2][..., 0] - .5) * .22)[..., None]; c = mix(c, rgb(138, 132, 116), smooth(dome * .6 + a * .5, .62, .95) * .45); c = mix(c, rgb(122, 86, 58), esc * .75); c = mix(c, rgb(52, 42, 33), (1 - pl) * .60); c = mix(c, rgb(24, 19, 15), (1 - sil) * .93)
+    li = smooth(champ(n, 15711, 1.35, 16) * .7 + a * .35, .66, .76) * sil; c = mix(c, mix(rgb(150, 150, 128), rgb(164, 128, 62), smooth(champ(n, 15712, 2.0, 4), .60, .68)), li * .55 * (.7 + .3 * pl)); mo = smooth(champ(n, 15713, 1.8, 5) * .7 + (1 - dome) * .35, .66, .86); c = mix(c, rgb(56, 62, 34), mo * .62)
+    save("ecorce_ancienne", c, sil * (.0060 + .0050 * r[..., 1]) + dome * .0040 + pl * sil * .0016 - esc * .0018 + fi * .0007 + g_ * .0002 + li * .0004, .93, size=1.0, ao_k=1.0)
 
 
 @mat(1.2, "nouvelle matière : poteau de bois créosoté (V le long du poteau)", 1024)

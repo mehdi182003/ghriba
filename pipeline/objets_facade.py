@@ -7,7 +7,7 @@ The front door is the one of the corridor (couloir/porte_entree); its outside st
 """
 from objets_cour import *
 from textures_facade import PAPIERS_F
-import textures_facade, textures_eau
+import importlib, textures_facade, textures_eau
 from maconnerie import gravat
 
 AVANT = set(ATELIER)
@@ -38,6 +38,10 @@ def rue(nom, q):
         if k in J and J[k]["objet"] != nom and k not in q["fond"]:
             charger("facade", (k,))
     charger("couloir", ("porte_entree",)); charger("cour", ("toit_terrasse",))
+    if nom in ("facade_mur_ouest", "facade_toit", "facade_pignon"):            # its two windows
+        importlib.import_module("objets_salon"); importlib.import_module("objets_chambre")
+        for l, k in (("salon", "fenetre_salon"), ("chambre", "fenetre_chambre")):
+            charger(l, [a for a, v in carnet(l).items() if v["objet"] == k])
     if nom in ("chemin_ruelle", "mur_ruelle"):
         charger("cour", ("cour_mur_est", "portail_g", "portail_d", "gonds_portail"))
 
@@ -53,13 +57,27 @@ def sol(x, y):
         for a, c in zip(Q, Q[1:]):
             e = c - a; L = e @ e; t = np.clip(((x - a[0]) * e[0] + (y - a[1]) * e[1]) / L, 0, 1); px, py = x - a[0] - e[0] * t, y - a[1] - e[1] * t; q = np.hypot(px, py); m = q < d; d = np.where(m, q, d)
         f = .055 if i == 0 else .042; w = .5 + .5 * np.clip(bz(b, .35, 41 + i) * 2 + .5, 0, 1); z = z - f * w * np.exp(-((d - .675) / .13) ** 2) + .016 * np.exp(-((d - .47) / .10) ** 2) * w + .014 * np.exp(-((d - .90) / .10) ** 2) * w
-    for cx, cy, a, c, p in FLAQUES:
-        z = z - p * np.exp(-(((x - cx) / a) ** 2 + ((y - cy) / c) ** 2) ** 1.3)
+    for i, (cx, cy, a, c, p) in enumerate(FLAQUES):                            # smooth bowls with a wandering edge
+        q = np.hypot((x - cx) / a, (y - cy) / c) + .16 * bz(b, 1.6, 71 + i) + .06 * bz(b, 6, 81 + i); w = 1 - np.clip((q - .85) / .85, 0, 1); w = w * w * (3 - 2 * w); z = z * (1 - w) + (niveau(cx, cy, p) + p * (np.clip(q, 0, 2) ** 2 - .72)) * w + .004 * bz(b, 7, 91) * w
     mur = np.minimum.reduce([np.where((x > FXO - .4) & (x < FXE + .4), np.abs(y - FY), 9), np.where((y > FY - .3) & (y < FYS + .1), np.abs(x - FXO), 9), np.where(x < FXO + .2, np.abs(y - FYS), 9), np.where(y > FY - .3, np.abs(x - FXE), 9), np.abs(y + 6.2)]); porte = np.exp(-(x / 1.5) ** 4) * (y < 0)
     return z + .060 * np.exp(-mur / .17) * (.7 + .6 * bz(b, 3, 15)) * (1 - porte)
 
 
-FLAQUES = ((2.35, -2.78, .95, .30, .050), (-4.3, -3.95, .80, .26, .045), (8.85, -.45, .42, .62, .048))
+FLAQUES = ((2.45, -2.80, 1.15, .40, .042), (-4.2, -3.55, .85, .34, .040), (8.75, -.35, .42, .80, .042), (-1.55, -2.50, .60, .26, .034))      # middle, half axes, depth
+
+
+def niveau(cx, cy, p):
+    """Level of the water of a puddle: a little under the ground round it."""
+    return -.40 + .012 * cx + (.004 if cy > -.4 else 0) - .030 * max(0, (-3.2 - cy) / 3) - .030
+
+
+def coin(o, M, *S):
+    """Takes the hidden edge of the wall away at an outer corner: it would lie in the face of the next wall."""
+    I = M.inverted()
+    for q in o:
+        if q.name.startswith("dos"):
+            bm = bmesh.new(); bm.from_mesh(q.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if any(all(abs((I @ v.co).x - s) < 1e-4 for v in f.verts) for s in S)], context="FACES"); bm.to_mesh(q.data); bm.free()
+    return o
 
 
 # ------------------------------------------------------------------ walls
@@ -69,17 +87,17 @@ def facade_mur_rue():
     L = FXE - FXO; s = lambda x: x - FXO; z = -FZ; T = (s(PORTE_E[0]), z - .005, s(PORTE_E[1]), PORTE_E[2] + z)
     o = paroi("mur", F_S, L, FH, ZF, [breche(s(3.35), .52, .40, .24, 601), breche(s(6.75), 2.72, .30, .26, 602), breche(s(1.42), 2.92, .24, .15, 603), breche(s(5.05), 1.62, .17, .13, 604), breche(s(-1.02), .60, .13, .22, 605)], [T], .16, 61, onde=.008, du=.0,
               fissures=[fissure((T[2] + .01, T[3]), (s(1.32), 2.86), 301, .0040), fissure((T[0] - .01, T[3]), (s(-.98), 3.16), 302, .0036), fissure((s(3.55), .74), (s(4.62), 2.55), 303, .0036), fissure((s(6.62), 2.50), (s(5.75), .95), 304, .0034), fissure((s(5.12), 1.72), (s(4.98), 3.10), 305, .0028)])
-    return [Piece("facade_mur_rue", o, son="ciment", note="face extérieure du couloir, de la cuisine et de la salle d'eau, côté rue ; la porte d'entrée (couloir/porte_entree) est au fond du renfoncement")]
+    return [Piece("facade_mur_rue", coin(o, F_S, 0, L), son="ciment", note="face extérieure du couloir, de la cuisine et de la salle d'eau, côté rue ; la porte d'entrée (couloir/porte_entree) est au fond du renfoncement")]
 
 
 @objet((FXO - .06, FY - .02, FZ - .02), (FXO + .16, FYS + .04, CH + .02), (-4.6, -.9, 1.25), (FXO, 1.2, 1.05), (-3.6, -2.2, 2.6), angle=62, fond=("rue_sol",))
 def facade_mur_couloir():
-    o = paroi("mur", F_C, FYS - FY, FH, ZF, [breche(1.05, .55, .22, .30, 611), breche(2.12, 2.42, .20, .16, 612)], (), .14, 62, onde=.008, du=.83, fissures=[fissure((1.12, .80), (1.72, 2.35), 311, .0034), fissure((2.20, 2.55), (2.72, 3.16), 312, .0030)]); return [Piece("facade_mur_couloir", o, son="ciment", note="face extérieure du mur gauche du couloir")]
+    o = paroi("mur", F_C, FYS - FY, FH, ZF, [breche(1.05, .55, .22, .30, 611), breche(2.12, 2.42, .20, .16, 612)], (), .14, 62, onde=.008, du=.83, fissures=[fissure((1.12, .80), (1.72, 2.35), 311, .0034), fissure((2.20, 2.55), (2.72, 3.16), 312, .0030)]); return [Piece("facade_mur_couloir", coin(o, F_C, FYS - FY), son="ciment", note="face extérieure du mur gauche du couloir")]
 
 
 @objet((FXW - .04, FYS - .06, FZ - .02), (FXO + .02, FYS + .16, CH + .02), (-3.2, -3.0, 1.25), (-3.4, FYS, 1.05), (-2.2, -2.4, 2.7), angle=62, fond=("rue_sol",))
 def facade_mur_salon():
-    o = paroi("mur", F_L, FXO - FXW, FH, ZF, [breche(.62, 2.74, .34, .24, 621), breche(2.86, 1.42, .15, .20, 622), breche(3.72, .42, .28, .20, 623)], (), .14, 63, onde=.008, du=.37, fissures=[fissure((.86, 2.60), (2.02, 1.10), 321, .0040), fissure((2.95, 1.64), (3.42, 3.05), 322, .0030)]); return [Piece("facade_mur_salon", o, son="ciment", note="mur du salon, en retrait de la rue")]
+    o = paroi("mur", F_L, FXO - FXW, FH, ZF, [breche(.62, 2.74, .34, .24, 621), breche(2.86, 1.42, .15, .20, 622), breche(3.72, .42, .28, .20, 623)], (), .14, 63, onde=.008, du=.37, fissures=[fissure((.86, 2.60), (2.02, 1.10), 321, .0040), fissure((2.95, 1.64), (3.42, 3.05), 322, .0030)]); return [Piece("facade_mur_salon", coin(o, F_L, 0), son="ciment", note="mur du salon, en retrait de la rue")]
 
 
 @objet((FXW - .20, FYS - .02, FZ - .02), (FXW + .18, CY1 + .04, CH + .02), (-11.2, 4.6, 1.5), (FXW, 6.7, 1.10), (-9.5, 3.4, 2.9), angle=60, fond=("rue_sol",))
@@ -87,6 +105,7 @@ def facade_mur_ouest():
     s = lambda y: CY1 - y; z = -FZ; T = [(s(b), c + z, s(a), d + z) for a, b, c, d in (FEN_CH, FEN_SAL)]
     o = paroi("mur", F_W, CY1 - FYS, FH, ZF, [breche(3.20, .62, .36, .24, 631), breche(4.35, 2.66, .26, .22, 632), breche(7.55, 1.62, .16, .24, 633), breche(.40, 1.72, .16, .22, 634)], T, .13, 64, onde=.008, du=.61,
               fissures=[fissure((T[0][2] + .01, T[0][1]), (2.95, .80), 331, .0036), fissure((T[1][0] - .01, T[1][3]), (4.52, 2.60), 332, .0034), fissure((T[1][2], T[1][1]), (7.10, .55), 333, .0034), fissure((T[0][0], T[0][3]), (.32, 3.10), 334, .0030)])
+    coin(o, F_W, CY1 - FYS)
     for a, b, c, d in T:
         o += appui(a, c, b, F_W)
     return [Piece("facade_mur_ouest", o, son="ciment", note="côté du soleil couchant : fenêtres du salon et de la chambre")]
@@ -96,7 +115,7 @@ def facade_mur_ouest():
 def facade_mur_est():
     """Side of the washroom, with its louvres high up; the last hand's breadth over the enclosure is closed with blocks."""
     s = lambda y: y - FY; z = -FZ; y0, y1, z0, z1 = 1.78, 2.34, 1.78, 2.26; t = (s(y0), z0 + z, s(y1), z1 + z)
-    o = paroi("mur", F_E, CY0 - FY, FH, ZF, [breche(1.05, .58, .30, .22, 641), breche(3.42, 2.58, .26, .30, 642)], [t], .205, 65, onde=.008, du=1.13, fissures=[fissure((t[2] + .01, t[1]), (3.25, 1.10), 341, .0034), fissure((t[0] - .01, t[3]), (1.22, 3.10), 342, .0030)]); o += appui(t[0], t[2], t[1], F_E)
+    o = paroi("mur", F_E, CY0 - FY, FH, ZF, [breche(1.05, .58, .30, .22, 641), breche(3.42, 2.58, .26, .30, 642)], [t], .205, 65, onde=.008, du=1.13, fissures=[fissure((t[2] + .01, t[1]), (3.25, 1.10), 341, .0034), fissure((t[0] - .01, t[3]), (1.22, 3.10), 342, .0030)]); coin(o, F_E, 0); o += appui(t[0], t[2], t[1], F_E)
     q = box((FXE - .01 - CX1 + .02, .06, .66), ((CX1 + FXE - .03) / 2, CY0 - .031, 2.53), "cour_parpaing", bev=.004); boxuv(q); return [Piece("facade_mur_est", o + [q], son="ciment", note="mur de la salle d'eau, le long de la ruelle du portail")]
 
 
@@ -198,15 +217,15 @@ def boite_lettres():
     o += [loft([[(x, h - .001, -.002), (x, h - .001 - .028, p + .022), (x, h - .001 - .034, p + .022), (x, h - .006, p + .020), (x, h + .008, -.002)][:0] or [(x, h + .012, 0), (x, h - .006, p + .024), (x, h - .018, p + .024), (x, h - .018, p + .0226), (x, h - .0075, p + .0226), (x, h + .0105, 0)] for x in (-w / 2 - .012, w / 2 + .012)], m, (True, True), 20)]
     o += [box((.016, .012, .0016), (s * (w / 2 - .010), .012, p - .0025), m, bev=.0003) for s in (-1, 1)] + [tour(arrondi([(.006, 0), (.0055, .002), (0, .003)], .001, 1), "fer_rouille", 9, (x, y, e)) for x in (-.09, .09) for y in (.05, .29)]
     P = [Piece("boite_lettres", poser(o, M=G), masse=1.6, son="tôle", note="vrai intérieur, 28 x 34 x 11 cm : où cacher une lettre ou une clé")]
-    dw, dh = w - .006, h - .030; c = [rrect(dw, dh, .004, 2), [(a, b + dh / 2 - .062) for a, b in rrect(.200, .020, .003, 2)][::-1]]; d = [plaque(c, .0016, .0003, m)]; d[0].data.transform(Tr(0, dh / 2 + .004, p + .0012)); yf = dh + .004 - .062
-    d += [box((.222, .0016, .012), (0, yf + .0165, p + .0070), m, (.5, 0, 0), .0004), box((.222, .034, .0014), (0, yf + .0030, p + .0125), m, (-.30, 0, 0), .0004), box((dw, .010, .003), (0, .010, p + .0030), m, bev=.0008)]
+    dw, dh = w - .006, h - .0235; c = [rrect(dw, dh, .004, 2), [(a, b + dh / 2 - .062) for a, b in rrect(.200, .020, .003, 2)][::-1]]; d = [plaque(c, .0016, .0003, m)]; d[0].data.transform(Tr(0, dh / 2 + .004, p + .0012)); yf = dh + .004 - .062
+    d += [box((.222, .0016, .012), (0, yf + .0165, p + .0070), m, (.5, 0, 0), .0004), box((.222, .034, .0014), (0, yf + .0165 - .017 * math.cos(1.0), p + .0078 + .017 * math.sin(1.0)), m, (-1.0, 0, 0), .0004), box((dw, .010, .003), (0, .010, p + .0030), m, bev=.0008)]
     k = plaque([rrect(.128, .047, .002, 2)], .0010, .0002, "papiers_facade"); k.data.transform(Tr(-.020, .170, p + .0026)); etiq(k, "boite", Tr(-.020, .170, 0), .128, .047); d.append(k); d += [tour(arrondi([(.0110, 0), (.0105, .0030), (.0085, .0040), (0, .0040)], .0006, 1), "laiton", 18, (.108, .130, p + .0018)), box((.0016, .0070, .0006), (.108, .130, p + .0059), "noir", bev=0)] + [box((.004, .030, .0045), (.108, .130, p - .0030), "fer_rouille", bev=.0006)]
     d += [tour([(0, -.018), (.0035, -.018), (.0035, .018), (0, .018)], "fer_rouille", 8, (-dw / 2 - .0005, y, p + .0040), (PI / 2, 0, 0)) for y in (.055, .270)]; H_ = G @ Tr(-dw / 2 - .0005, 0, p + .0040)
-    P.append(Piece("boite_lettres_porte", poser(d, M=G), "ouvrant", tuple(H_.translation), (0, 0, 1), -112, masse=.4, son="tôle", note="fermée à clé ; ou à forcer avec la pelle", montre=.42, contact=("boite_lettres", "lettre_fente")))
+    P.append(Piece("boite_lettres_porte", poser(d, M=G), "ouvrant", tuple(H_.translation), (0, 0, 1), -112, masse=.4, son="tôle", note="fermée à clé ; ou à forcer avec la pelle", montre=0, contact=("boite_lettres", "lettre_fente")))
     r = random.Random(661); z = .0040
     for i, (cle, dos, l) in enumerate((("facture", "facture", .110), ("avion", "avion_dos", .160), ("carte", "carte_dos", .140), ("avion", "avion_dos", .160))):      # leaning in a heap
         f = lambda x, y, i=i: .0030 * math.sin(x * 14 + i) + .0022 * math.sin(y * 17 + i * 2); q, hh = papier(cle, l, f, dos, 10); a = (.02, -.10, .06, .13)[i]; q.data.transform(Tr((-.055, .035, .020, -.030)[i], hh / 2 * math.cos(a) + .5 * l * abs(math.sin(a)) + .0035, .020 + i * .0135) @ Rx(-.055) @ Rz(a)); P.append(Piece("lettre_boite_%d" % (i + 1), poser([q], M=G), "libre", masse=.012, son="papier", note=("facture d'électricité, dernier rappel", "lettre par avion, timbrée le 24 octobre 1989", "carte postale de Marseille", "seconde lettre par avion")[i], contact=("boite_lettres", "boite_lettres_porte") + tuple("lettre_boite_%d" % j for j in range(1, 5))))
-    q, hh = papier("avion", .160, lambda x, y: .0016 * math.sin(x * 20), "avion_dos", 8); q.data.transform(Tr(.012, yf + .002, p + .012) @ Rz(PI / 2 * 0) @ Rx(-1.36) @ Tr(0, 0, 0)); P.append(Piece("lettre_fente", poser([q], M=G), "libre", masse=.012, son="papier", note="lettre restée dans la fente", contact=("boite_lettres", "boite_lettres_porte"))); return P
+    q, hh = papier("avion", .160, lambda x, y: .0016 * math.sin(x * 20), "avion_dos", 8); q.data.transform(Tr(.012, yf + .002, p + .012) @ Rz(PI / 2 * 0) @ Rx(-1.36) @ Tr(0, 0, 0)); P.append(Piece("lettre_fente", poser([q], M=G), "libre", masse=.012, son="papier", note="lettre restée dans la fente ; tombe quand la porte s'ouvre", contact=("boite_lettres", "boite_lettres_porte"))); return P
 
 
 # ------------------------------------------------------------------ seats
@@ -215,7 +234,7 @@ def banc_pierre():
     """The bench of the old men: a slab of schist on two piles of stones, shiny where they sat; a coffee glass was left on it."""
     zt = .055; o = []; r = random.Random(671); xs = (2.58, 4.06)
     for x in xs:
-        zb = float(sol(x, -.45)) - .10
+        gs = float(sol(x, -.45)); zb = gs - (zt - .075 - gs) / 3.3 * .72
         for i in range(4):                                                     # dry courses
             for j in range(2):
                 h = (zt - .075 - zb) / 4; a, b = r.uniform(.105, .135), r.uniform(.095, .115); cx, cy, cz = x + (j - .5) * .19 * (1 if i % 2 else 0) + r.uniform(-.015, .015), FY - .235 + (j - .5) * .20 * (0 if i % 2 else 1), zb + h * (i + .5); a = a if i % 2 else a * 1.45; b = b * (1.55 if i % 2 else 1); g = i * 7 + j * 3 + x

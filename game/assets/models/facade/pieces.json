@@ -15,6 +15,22 @@
   "note": "affiche de la mairie : eau coupée, bétail à rentrer la nuit",
   "montre": 0.0
  },
+ "bache_voiture": {
+  "objet": "voiture_bachee",
+  "genre": "libre",
+  "origine": [
+   -8.1933,
+   -4.395,
+   0.2224
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 9,
+  "son": "toile",
+  "note": "à simuler au vent, ou à soulever d'un coin",
+  "montre": 0.0
+ },
  "banc_pierre": {
   "objet": "banc_pierre",
   "genre": "fixe",
@@ -29,6 +45,22 @@
   "masse": null,
   "son": "pierre",
   "note": "banc des vieux, contre la façade",
+  "montre": 0.0
+ },
+ "barriere_rue": {
+  "objet": "barriere_rue",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "ferme la rue de l'autre côté",
   "montre": 0.0
  },
  "boite_lettres": {
@@ -65,7 +97,23 @@
   "masse": 0.4,
   "son": "tôle",
   "note": "fermée à clé ; ou à forcer avec la pelle",
-  "montre": 0.42
+  "montre": 0
+ },
+ "cailloux_rue": {
+  "objet": "cailloux_rue",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "pierres tombées des murets ; sans collision sous 5 cm",
+  "montre": 0.0
  },
  "chaise_pliante_1": {
   "objet": "chaises_veillee",
@@ -163,6 +211,22 @@
   "note": "renversée",
   "montre": 0.0
  },
+ "cordes_bache": {
+  "objet": "voiture_bachee",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "à cacher si on retire la bâche",
+  "montre": 0.0
+ },
  "descente_pluie": {
   "objet": "descente_pluie",
   "genre": "fixe",
@@ -177,6 +241,22 @@
   "masse": null,
   "son": "tôle",
   "note": "descente d'eau du toit",
+  "montre": 0.0
+ },
+ "eboulis_rue": {
+  "objet": "eboulis_rue",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "ferme la rue côté village : on ne repart pas par là",
   "montre": 0.0
  },
  "facade_mur_couloir": {
@@ -291,6 +371,38 @@
   "note": "dalle au-dessus du salon et de la chambre ; continue cour/toit_terrasse",
   "montre": 0.0
  },
+ "fil_telephone_coupe": {
+  "objet": "poteau_rue",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "caoutchouc",
+  "note": "ligne du téléphone du couloir, coupée net : s'il sonne quand même…",
+  "montre": 0.0
+ },
+ "flaques_rue": {
+  "objet": "flaques_rue",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "eau",
+  "note": "surface de l'eau, sans collision ; reflète la lune et le lampadaire",
+  "montre": 0.0
+ },
  "fut_eau": {
   "objet": "descente_pluie",
   "genre": "libre",
@@ -321,6 +433,38 @@
   "masse": null,
   "son": "eau",
   "note": "surface de l'eau, sans collision",
+  "montre": 0.0
+ },
+ "herbes_rue": {
+  "objet": "herbes_rue",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "cartes à deux faces, sans collision ; vent",
+  "montre": 0.0
+ },
+ "lampadaire_ampoule": {
+  "objet": "poteau_rue",
+  "genre": "libre",
+  "origine": [
+   -1.895,
+   -4.1,
+   4.7467
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.05,
+  "son": "verre",
+  "note": "rendre la matière lumineuse quand la rue est éclairée ; grésille, puis s'éteint",
   "montre": 0.0
  },
  "lettre_boite_1": {
@@ -393,14 +537,110 @@
   "origine": [
    1.142,
    -0.368,
-   1.3792
+   1.3857
   ],
   "axe": null,
   "course": null,
   "unite": null,
   "masse": 0.012,
   "son": "papier",
-  "note": "lettre restée dans la fente",
+  "note": "lettre restée dans la fente ; tombe quand la porte s'ouvre",
+  "montre": 0.0
+ },
+ "montagne_fond": {
+  "objet": "montagne_fond",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "décor lointain ; à noyer dans la brume, sans collision ni ombre",
+  "montre": 0.0
+ },
+ "mur_jardin": {
+  "objet": "mur_jardin",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "muret du jardin, contre le salon",
+  "montre": 0.0
+ },
+ "mur_ruelle": {
+  "objet": "mur_ruelle",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "mur de soutènement de la ruelle",
+  "montre": 0.0
+ },
+ "mur_talus": {
+  "objet": "mur_talus",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "mur de soutènement, après la ruelle",
+  "montre": 0.0
+ },
+ "muret_rue_est": {
+  "objet": "muret_rue_est",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "muret de pierre sèche, soulevé par les racines de l'olivier",
+  "montre": 0.0
+ },
+ "muret_rue_ouest": {
+  "objet": "muret_rue_ouest",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "muret de pierre sèche ; éboulé à x = -5,9 : on peut l'enjamber",
   "montre": 0.0
  },
  "numero_maison": {
@@ -417,6 +657,54 @@
   "masse": 0.15,
   "son": "métal",
   "note": "le 17",
+  "montre": 0.0
+ },
+ "olivier": {
+  "objet": "olivier",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "creux dans le tronc, côté rue, à 80 cm du sol : où cacher un objet",
+  "montre": 0.0
+ },
+ "olivier_feuilles": {
+  "objet": "olivier",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "à faire trembler au vent (sommets) ; deux faces, découpe par l'alpha",
+  "montre": 0.0
+ },
+ "oliviers_versant": {
+  "objet": "oliviers_versant",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "décor ; cartes à deux faces, découpe par l'alpha",
   "montre": 0.0
  },
  "perron": {
@@ -467,6 +755,70 @@
   "note": "basilic mort ; bidon d'huile",
   "montre": 0.0
  },
+ "poteau_rue": {
+  "objet": "poteau_rue",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "poteau, lampadaire, fils jusqu'à la façade et aux deux poteaux suivants",
+  "montre": 0.0
+ },
+ "rue_sol": {
+  "objet": "rue_sol",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "boue",
+  "note": "rue, renfoncement devant le salon et ruelle jusqu'au portail de la cour",
+  "montre": 0.0
+ },
+ "terrain_loin": {
+  "objet": "terrain_loin",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "versant, vallée et colline d'en face ; décor, sans collision",
+  "montre": 0.0
+ },
+ "terrain_proche": {
+  "objet": "terrain_proche",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "derrière les murets : le joueur n'y va pas",
+  "montre": 0.0
+ },
  "verre_cafe": {
   "objet": "banc_pierre",
   "genre": "libre",
@@ -481,6 +833,38 @@
   "masse": 0.11,
   "son": "verre",
   "note": "café de la veillée, séché au fond",
+  "montre": 0.0
+ },
+ "village_loin": {
+  "objet": "village_loin",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "décor ; cinq fenêtres éclairées (matière « ampoule »)",
+  "montre": 0.0
+ },
+ "voiture_bachee": {
+  "objet": "voiture_bachee",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1100,
+  "son": "tôle",
+  "note": "berline des années 70, pneus à plat, jamais bâchée pour rien",
   "montre": 0.0
  }
 }

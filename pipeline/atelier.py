@@ -28,7 +28,7 @@ CLAIR = dict(verre_the=((.86, .93, .88), .06), verre_vitre=((.80, .86, .84), .12
 FLAT.update({k: (c, r, 0) for k, (c, r) in CLAIR.items()}); FLAT.update(the=((.030, .011, .004), .10, 0), dorure=((.62, .42, .16), .30, 1), meche=((.020, .017, .015), .95, 0))
 
 
-DECOUPES = ("toison_poil", "paille_brins", "cheveux_meches", "feuilles_figuier", "grillage_poule", "herbes_seches", "plumes_poule", "empreintes_boue", "dentelle", "toile_araignee", "mains_glace", "griffures")                              # cut out by the alpha of their colour, seen from both sides
+DECOUPES = ("toison_poil", "paille_brins", "cheveux_meches", "feuilles_figuier", "grillage_poule", "herbes_seches", "plumes_poule", "empreintes_boue", "dentelle", "toile_araignee", "mains_glace", "griffures", "cheveux_trempes", "feuilles_olivier", "oliviers_loin")                              # cut out by the alpha of their colour, seen from both sides
 
 
 def souder(o, d=1e-6):
@@ -188,8 +188,11 @@ def image(nom, objs, res, spp, vue=None):
     def aire(loc, e, col, size):
         l = bpy.data.lights.new("l", "AREA"); l.energy, l.color, l.size = e, col, size; b = bpy.data.objects.new("l", l); b.location = loc
         b.rotation_euler = (c - Vector(loc)).to_track_quat("-Z", "Y").to_euler(); sc.collection.objects.link(b); b.visible_camera = False
-    key = Vector(q["lampe"]) if q["lampe"] else cam - s * L * .55 + Vector((0, 0, L * .55)); k = (key - c).length
-    aire(key, 17 * k * k, (1, .80, .58), .16 * k); aire(cam + s * L * .5 + Vector((0, 0, .1)), 2.6 * L * L, (.62, .76, 1), .5 * L)
+    lune = q["lampe"] == "lune"; key = Vector(q["lampe"]) if q["lampe"] and not lune else cam - s * L * .55 + Vector((0, 0, L * .55)); k = (key - c).length
+    if lune:                                           # far things: moonlight, as bright as a photograph would make it
+        l = bpy.data.lights.new("lune", "SUN"); l.energy, l.color, l.angle = 3.2, (.72, .82, 1), math.radians(.6); o = bpy.data.objects.new("lune", l); o.rotation_euler = Vector((-.62, .52, -.58)).to_track_quat("-Z", "Y").to_euler(); sc.collection.objects.link(o)
+    else:
+        aire(key, 17 * k * k, (1, .80, .58), .16 * k); aire(cam + s * L * .5 + Vector((0, 0, .1)), 2.6 * L * L, (.62, .76, 1), .5 * L)
     w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; b = w.node_tree.nodes["Background"]; b.inputs[0].default_value = (.10, .12, .16, 1); b.inputs[1].default_value = .35
     cd = bpy.data.cameras.new("c"); cd.clip_start = .005; co = bpy.data.objects.new("c", cd); sc.collection.objects.link(co); co.location = cam; co.rotation_euler = d.to_track_quat("-Z", "Y").to_euler(); sc.camera = co
     p = np.concatenate([np.array([v.co for v in o.data.vertices])[::7] for o in objs]); r = np.array(co.rotation_euler.to_matrix().inverted()) @ (p - np.array(cam)).T
