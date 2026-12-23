@@ -216,7 +216,7 @@ def relief(nom, x, y):
 
 def moellons_nus(b, epais, mat="moellons", pas=.024):
     """The rubble seen through a hole in the plaster."""
-    P = np.array(b); (x0, y0), (x1, y1) = P.min(0) - .03, P.max(0) + .03; X, Y = np.arange(x0, x1 + pas, pas), np.arange(y0, y1 + pas, pas); gx, gy = np.meshgrid(X, Y); Z = relief(mat, gx, gy) - .030 - epais; n = len(X); V = np.stack([gx, gy, Z], -1).reshape(-1, 3); T = SIZE[mat]; F, UV = [], []
+    P = np.array(b); (x0, y0), (x1, y1) = P.min(0) - .03, P.max(0) + .03; X, Y = np.arange(x0, x1 + pas, pas), np.arange(y0, y1 + pas, pas); gx, gy = np.meshgrid(X, Y); Z = relief(mat, gx, gy) - .013 - epais; n = len(X); V = np.stack([gx, gy, Z], -1).reshape(-1, 3); T = SIZE[mat]; F, UV = [], []
     for j in range(len(Y) - 1):
         for i in range(n - 1):
             c = ((X[i] + X[i + 1]) / 2, (Y[j] + Y[j + 1]) / 2)

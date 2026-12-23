@@ -1,0 +1,1182 @@
+{
+ "ail_1": {
+  "objet": "chapelets",
+  "genre": "libre",
+  "origine": [
+   0.8991,
+   13.35,
+   2.8407
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.9,
+  "son": "végétal",
+  "note": "pend à la panne ; se décroche",
+  "montre": 0.0
+ },
+ "ail_2": {
+  "objet": "chapelets",
+  "genre": "libre",
+  "origine": [
+   2.3998,
+   13.35,
+   2.9006
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.8,
+  "son": "végétal",
+  "note": "",
+  "montre": 0.0
+ },
+ "akufi_1": {
+  "objet": "akufi_1",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 140,
+  "son": "terre",
+  "note": "creux, vide : on peut y cacher un objet",
+  "montre": 0.0
+ },
+ "akufi_1_bonde": {
+  "objet": "akufi_1",
+  "genre": "libre",
+  "origine": [
+   -1.9962,
+   17.7633,
+   0.7568
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.08,
+  "son": "bois",
+  "note": "bonde du trou de vidange : tirée, le grain coule",
+  "montre": 0.0
+ },
+ "akufi_1_couvercle": {
+  "objet": "akufi_1",
+  "genre": "libre",
+  "origine": [
+   -2.2645,
+   17.7445,
+   1.7749
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.6,
+  "son": "bois",
+  "note": "se soulève de 7 cm puis glisse de côté",
+  "montre": 0.0
+ },
+ "akufi_2": {
+  "objet": "akufi_2",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 140,
+  "son": "terre",
+  "note": "creux, vide : on peut y cacher un objet",
+  "montre": 0.0
+ },
+ "akufi_2_bonde": {
+  "objet": "akufi_2",
+  "genre": "libre",
+  "origine": [
+   -1.979,
+   16.9386,
+   0.7677
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.08,
+  "son": "bois",
+  "note": "bonde du trou de vidange : tirée, le grain coule",
+  "montre": 0.0
+ },
+ "akufi_2_couvercle": {
+  "objet": "akufi_2",
+  "genre": "libre",
+  "origine": [
+   -2.2641,
+   16.9483,
+   1.87
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.6,
+  "son": "bois",
+  "note": "se soulève de 7 cm puis glisse de côté",
+  "montre": 0.0
+ },
+ "akufi_3": {
+  "objet": "akufi_3",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 140,
+  "son": "terre",
+  "note": "creux, vide : on peut y cacher un objet ; ouvert, son couvercle a disparu",
+  "montre": 0.0
+ },
+ "akufi_3_bonde": {
+  "objet": "akufi_3",
+  "genre": "libre",
+  "origine": [
+   -2.0043,
+   14.0077,
+   0.7568
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.08,
+  "son": "bois",
+  "note": "bonde du trou de vidange : tirée, le grain coule",
+  "montre": 0.0
+ },
+ "akufi_4": {
+  "objet": "akufi_4",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 140,
+  "son": "terre",
+  "note": "creux, vide : on peut y cacher un objet",
+  "montre": 0.0
+ },
+ "akufi_4_bonde": {
+  "objet": "akufi_4",
+  "genre": "libre",
+  "origine": [
+   -2.0216,
+   13.2879,
+   0.7343
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.08,
+  "son": "bois",
+  "note": "bonde du trou de vidange : tirée, le grain coule",
+  "montre": 0.0
+ },
+ "akufi_4_couvercle": {
+  "objet": "akufi_4",
+  "genre": "libre",
+  "origine": [
+   -2.2648,
+   13.2953,
+   1.5802
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.6,
+  "son": "bois",
+  "note": "se soulève de 7 cm puis glisse de côté",
+  "montre": 0.0
+ },
+ "axxam_banquette": {
+  "objet": "axxam_banquette",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "deux niches ouvertes sous l'assise, 40 cm de profondeur : cachettes",
+  "montre": 0.0
+ },
+ "axxam_charpente": {
+  "objet": "axxam_charpente",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "axxam_mur_fond": {
+  "objet": "axxam_mur_fond",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "chaux peinte côté maison, pierres nues derrière l'étable",
+  "montre": 0.0
+ },
+ "axxam_mur_porte": {
+  "objet": "axxam_mur_porte",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "ouverture de la porte ancienne ; l'encadrement est dans les objets du couloir",
+  "montre": 0.0
+ },
+ "axxam_muret": {
+  "objet": "axxam_muret",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "trois mangeoires : on voit l'étable au travers",
+  "montre": 0.0
+ },
+ "axxam_pignon": {
+  "objet": "axxam_pignon",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "fente d'aération : le rayon de lune entre par là",
+  "montre": 0.0
+ },
+ "axxam_pignon_etable": {
+  "objet": "axxam_pignon_etable",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "pierres sèches",
+  "montre": 0.0
+ },
+ "axxam_sol": {
+  "objet": "axxam_sol",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "creux du foyer compris",
+  "montre": 0.0
+ },
+ "axxam_sol_etable": {
+  "objet": "axxam_sol_etable",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "rigole au milieu ; trou de 0.89 m pour la trappe du sous-sol, centre (-3.45, 17.30)",
+  "montre": 0.0
+ },
+ "axxam_soupente": {
+  "objet": "axxam_soupente",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "grenier au-dessus de l'étable ; porte un adulte accroupi",
+  "montre": 0.0
+ },
+ "axxam_toit_arriere": {
+  "objet": "axxam_toit_arriere",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "roseaux",
+  "note": "",
+  "montre": 0.0
+ },
+ "axxam_toit_avant": {
+  "objet": "axxam_toit_avant",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "roseaux",
+  "note": "roseaux tombés : on voit le dessous des tuiles",
+  "montre": 0.0
+ },
+ "bol_1": {
+  "objet": "bols",
+  "genre": "libre",
+  "origine": [
+   2.851,
+   16.7511,
+   0.3191
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.9,
+  "son": "terre cuite",
+  "note": "creuse ; peut se briser",
+  "montre": 0.0
+ },
+ "bol_2": {
+  "objet": "bols",
+  "genre": "libre",
+  "origine": [
+   2.852,
+   16.747,
+   0.3557
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.7,
+  "son": "terre cuite",
+  "note": "creuse ; peut se briser",
+  "montre": 0.0
+ },
+ "bol_3": {
+  "objet": "bols",
+  "genre": "libre",
+  "origine": [
+   1.8489,
+   14.3505,
+   -0.1178
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.5,
+  "son": "terre cuite",
+  "note": "creuse ; peut se briser",
+  "montre": 0.0
+ },
+ "bougie_axxam_1": {
+  "objet": "bougies_axxam",
+  "genre": "libre",
+  "origine": [
+   2.7191,
+   16.0997,
+   0.33
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.06,
+  "son": "cire",
+  "note": "",
+  "montre": 0.0
+ },
+ "bougie_axxam_2": {
+  "objet": "bougies_axxam",
+  "genre": "libre",
+  "origine": [
+   2.768,
+   16.0202,
+   0.3055
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.04,
+  "son": "cire",
+  "note": "",
+  "montre": 0.0
+ },
+ "coffre": {
+  "objet": "coffre",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 34,
+  "son": "bois",
+  "note": "vide, vrai fond, petite case à gauche : cachette",
+  "montre": 0.0
+ },
+ "coffre_couvercle": {
+  "objet": "coffre",
+  "genre": "ouvrant",
+  "origine": [
+   3.0,
+   14.75,
+   0.5094
+  ],
+  "axe": [
+   -4.371138828673793e-08,
+   -1.0,
+   0.0
+  ],
+  "course": -100,
+  "unite": "degres",
+  "masse": 9,
+  "son": "bois",
+  "note": "grince",
+  "montre": 0.0
+ },
+ "echelle_axxam": {
+  "objet": "echelle_axxam",
+  "genre": "libre",
+  "origine": [
+   -1.7726,
+   12.35,
+   1.1465
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 9,
+  "son": "bois",
+  "note": "appuyée à la soupente : se grimpe, peut se déplacer",
+  "montre": 0.0
+ },
+ "echeveaux": {
+  "objet": "metier",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "tissu",
+  "note": "peuvent balancer",
+  "montre": 0.0
+ },
+ "foyer": {
+  "objet": "foyer",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "trois supports d'argile (inyen) pour la marmite",
+  "montre": 0.0
+ },
+ "foyer_braises": {
+  "objet": "foyer",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "gravier",
+  "note": "matière lumineuse : braise_vive, à faire palpiter",
+  "montre": 0.0
+ },
+ "foyer_buches": {
+  "objet": "foyer",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "grain_repandu": {
+  "objet": "jarre_renversee",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "gravier",
+  "note": "orge répandue : crisse sous les pas",
+  "montre": 0.0
+ },
+ "gravats_axxam": {
+  "objet": "gravats_axxam",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "gravier",
+  "note": "crisse sous les pas ; rien sur le passage",
+  "montre": 0.0
+ },
+ "jarre_1": {
+  "objet": "jarres_soupente",
+  "genre": "libre",
+  "origine": [
+   -2.5001,
+   12.498,
+   2.3409
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 3.2,
+  "son": "terre cuite",
+  "note": "creuse ; peut se briser",
+  "montre": 0.0
+ },
+ "jarre_2": {
+  "objet": "jarres_soupente",
+  "genre": "libre",
+  "origine": [
+   -2.445,
+   15.8998,
+   2.3919
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 5.0,
+  "son": "terre cuite",
+  "note": "creuse ; peut se briser",
+  "montre": 0.0
+ },
+ "jarre_3": {
+  "objet": "jarres_soupente",
+  "genre": "libre",
+  "origine": [
+   -2.62,
+   16.3975,
+   2.2889
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 3.6,
+  "son": "terre cuite",
+  "note": "creuse ; peut se briser",
+  "montre": 0.0
+ },
+ "jarre_4": {
+  "objet": "jarres_banquette",
+  "genre": "libre",
+  "origine": [
+   2.8671,
+   17.8004,
+   0.4971
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 2.8,
+  "son": "terre cuite",
+  "note": "creuse ; peut se briser",
+  "montre": 0.0
+ },
+ "jarre_5": {
+  "objet": "jarres_banquette",
+  "genre": "libre",
+  "origine": [
+   2.8531,
+   17.25,
+   0.5501
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 4.6,
+  "son": "terre cuite",
+  "note": "creuse ; peut se briser",
+  "montre": 0.0
+ },
+ "jarre_6": {
+  "objet": "jarres_banquette",
+  "genre": "libre",
+  "origine": [
+   2.8996,
+   15.75,
+   0.442
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 2.9,
+  "son": "terre cuite",
+  "note": "creuse ; peut se briser",
+  "montre": 0.0
+ },
+ "jarre_7": {
+  "objet": "jarres_sol",
+  "genre": "libre",
+  "origine": [
+   2.749,
+   12.3236,
+   0.1754
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 7.5,
+  "son": "terre cuite",
+  "note": "creuse ; peut se briser",
+  "montre": 0.0
+ },
+ "jarre_8": {
+  "objet": "jarres_sol",
+  "genre": "libre",
+  "origine": [
+   2.3341,
+   12.05,
+   0.1115
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 6.8,
+  "son": "terre cuite",
+  "note": "creuse ; peut se briser",
+  "montre": 0.0
+ },
+ "jarre_9": {
+  "objet": "jarre_renversee",
+  "genre": "libre",
+  "origine": [
+   -0.9265,
+   15.569,
+   -0.0281
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 2.4,
+  "son": "terre cuite",
+  "note": "creuse ; peut se briser",
+  "montre": 0.0
+ },
+ "lampe_huile_1": {
+  "objet": "lampe_huile_1",
+  "genre": "libre",
+  "origine": [
+   2.7688,
+   16.3501,
+   0.375
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.8,
+  "son": "terre cuite",
+  "note": "trois becs ; flammes au bout des mèches",
+  "montre": 0.0
+ },
+ "lampe_huile_2": {
+  "objet": "lampe_huile_2",
+  "genre": "libre",
+  "origine": [
+   0.6112,
+   14.7563,
+   -0.1003
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "terre cuite",
+  "note": "un seul bec, éteinte : le joueur peut la prendre et l'allumer au foyer",
+  "montre": 0.0
+ },
+ "marche_etable": {
+  "objet": "marche_etable",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "deux marches de 25 cm entre la maison et l'étable",
+  "montre": 0.0
+ },
+ "marmite": {
+  "objet": "marmite",
+  "genre": "libre",
+  "origine": [
+   1.3498,
+   15.3599,
+   -0.0648
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 2.6,
+  "son": "terre cuite",
+  "note": "creuse ; peut se briser",
+  "montre": 0.0
+ },
+ "marmite_couvercle": {
+  "objet": "marmite",
+  "genre": "libre",
+  "origine": [
+   1.3507,
+   15.3601,
+   0.0565
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.6,
+  "son": "terre cuite",
+  "note": "creuse ; peut se briser",
+  "montre": 0.0
+ },
+ "metier": {
+  "objet": "metier",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "bâti seul ; l'ouvrage est dans metier_tissage",
+  "montre": 0.0
+ },
+ "metier_tissage": {
+  "objet": "metier",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "tissu",
+  "note": "fils cassés, travail interrompu ; quatre fils peuvent vibrer",
+  "montre": 0.0
+ },
+ "meule_dormante": {
+  "objet": "meule",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 28,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "meule_farine": {
+  "objet": "meule",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "farine tombée",
+  "montre": 0.0
+ },
+ "meule_tournante": {
+  "objet": "meule",
+  "genre": "ouvrant",
+  "origine": [
+   2.45,
+   13.6,
+   -0.0741
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 360,
+  "unite": "degres",
+  "masse": 22,
+  "son": "pierre",
+  "note": "se tourne à la main par la poignée ; tours illimités",
+  "montre": 0.0
+ },
+ "paille_ecartee": {
+  "objet": "paille_ecartee",
+  "genre": "rechange",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 12,
+  "son": "paille",
+  "note": "la même paille, écartée : cachée au début, prend la place de paille_etable quand le joueur dégage la trappe",
+  "montre": 0.0
+ },
+ "paille_etable": {
+  "objet": "paille_etable",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 12,
+  "son": "paille",
+  "note": "cache entièrement la trappe du sous-sol ; à remplacer par paille_ecartee une fois poussée",
+  "montre": 0.0
+ },
+ "peigne_tisser": {
+  "objet": "outils_tissage",
+  "genre": "libre",
+  "origine": [
+   0.753,
+   16.8766,
+   -0.1531
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.45,
+  "son": "métal",
+  "note": "peigne de fer : tasse la trame ; objet à prendre",
+  "montre": 0.0
+ },
+ "pelote_1": {
+  "objet": "outils_tissage",
+  "genre": "libre",
+  "origine": [
+   0.5727,
+   16.8969,
+   -0.132
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.12,
+  "son": "tissu",
+  "note": "",
+  "montre": 0.0
+ },
+ "pelote_2": {
+  "objet": "outils_tissage",
+  "genre": "libre",
+  "origine": [
+   0.4562,
+   16.7333,
+   -0.1427
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.12,
+  "son": "tissu",
+  "note": "",
+  "montre": 0.0
+ },
+ "piments_1": {
+  "objet": "chapelets",
+  "genre": "libre",
+  "origine": [
+   1.1492,
+   13.35,
+   2.8225
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.3,
+  "son": "végétal",
+  "note": "",
+  "montre": 0.0
+ },
+ "piments_2": {
+  "objet": "chapelets",
+  "genre": "libre",
+  "origine": [
+   -0.6006,
+   13.35,
+   2.8689
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.3,
+  "son": "végétal",
+  "note": "",
+  "montre": 0.0
+ },
+ "plat_bois": {
+  "objet": "plat_bois",
+  "genre": "libre",
+  "origine": [
+   0.4501,
+   14.0977,
+   -0.1187
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.9,
+  "son": "bois",
+  "note": "plat à rouler le couscous",
+  "montre": 0.0
+ },
+ "poteau_etable": {
+  "objet": "poteau_etable",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "engagé dans le muret",
+  "montre": 0.0
+ },
+ "poteau_foyer": {
+  "objet": "poteau_foyer",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "sac_laine_1": {
+  "objet": "sacs_laine",
+  "genre": "libre",
+  "origine": [
+   -2.6861,
+   13.42,
+   2.2768
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 9,
+  "son": "tissu",
+  "note": "laine brute : étouffe les pas",
+  "montre": 0.0
+ },
+ "sac_laine_2": {
+  "objet": "sacs_laine",
+  "genre": "libre",
+  "origine": [
+   -2.8089,
+   14.0992,
+   2.2531
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 7,
+  "son": "tissu",
+  "note": "",
+  "montre": 0.0
+ },
+ "toison": {
+  "objet": "toison",
+  "genre": "libre",
+  "origine": [
+   0.1329,
+   13.2965,
+   -0.1442
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 2.2,
+  "son": "tissu",
+  "note": "peau de mouton : on peut la soulever",
+  "montre": 0.0
+ },
+ "trappe": {
+  "objet": "trappe",
+  "genre": "ouvrant",
+  "origine": [
+   -3.45,
+   17.698,
+   -0.621
+  ],
+  "axe": [
+   1,
+   0,
+   0
+  ],
+  "course": -102,
+  "unite": "degres",
+  "masse": 24,
+  "son": "bois",
+  "note": "se lève par l'anneau et retombe contre le mur du fond ; cachée sous la paille",
+  "montre": 0.0
+ },
+ "trappe_cadre": {
+  "objet": "trappe",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "scellé dans le pavé, au-dessus de l'escalier du sous-sol",
+  "montre": 0.0
+ }
+}

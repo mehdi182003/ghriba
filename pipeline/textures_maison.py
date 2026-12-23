@@ -685,7 +685,7 @@ def paille_litiere():
     """Matted litter: broken straw in every direction, dark damp underneath."""
     n = N; b = [brins(n, 3401 + k, q, l, w, .5) for k, (q, l, w) in enumerate(((1500, .055, .0034), (1300, .065, .0036), (900, .075, .0040), (420, .080, .0042)))]; c = np.broadcast_to(rgb(58, 42, 25), (n, n, 3)).copy(); h = np.zeros((n, n), np.float32); a = norm01(spectral(n, 3405, 2.0, 2))
     for k, q in enumerate(b):
-        c = mix(c, mix(rgb(138, 112, 70), rgb(178, 154, 110), q) * (.52 + .16 * k), smooth(q, .25, .5)); h = np.maximum(h, smooth(q, .2, .7) * .0012 * (k + 1))
+        c = mix(c, mix(rgb(136, 106, 58), rgb(170, 140, 88), q) * (.52 + .16 * k), smooth(q, .25, .5)); h = np.maximum(h, smooth(q, .2, .7) * .0012 * (k + 1))
     c = c * (.72 + .36 * a)[..., None]; c = mix(c, rgb(50, 36, 22), smooth(norm01(spectral(n, 3406, 2.2, 2)), .55, .95) * .5); save("paille_litiere", c, h, .80, size=.5, ao_k=1.0)
 
 
@@ -740,7 +740,7 @@ def laine_rouge():
 @mat(.10, "ail")
 def ail_tresse():
     """Garlic skin: papery, ribbed, violet streaks, dust. V from root to stem."""
-    n = N; u, v = grid(n); c_ = spectral(n, 3481, 1.5, 8, 160, (.10, 1)); c_ = spectral(n, 3482, 1.5, 8, 160, (1, .08)); a = norm01(spectral(n, 3483, 2.0, 2)); vi = smooth(norm01(spectral(n, 3484, 1.6, 6, None, (1, .12))), .60, .92); c = mix(rgb(190, 176, 150), rgb(150, 132, 104), a) * (1 + c_ * .06)[..., None]; c = mix(c, rgb(104, 62, 72), vi * .45); de = smooth(norm01(spectral(n, 3485, 1.4, 8)), .70, .82); c = mix(c, rgb(118, 94, 64), de * .6); save("ail_tresse", c, c_ * .00018 + de * .0002, .58 + de * .25, size=.10, ao_k=.6)
+    n = N; u, v = grid(n); c_ = spectral(n, 3482, 2.2, 5, 60, (1, .05)); a = norm01(spectral(n, 3483, 2.0, 2)); vi = smooth(norm01(spectral(n, 3484, 2.0, 4, 60, (1, .05))), .52, .88); c = mix(rgb(166, 148, 118), rgb(124, 104, 78), a) * (1 + c_ * .05)[..., None]; c = mix(c, rgb(104, 62, 72), vi * .45); de = smooth(norm01(spectral(n, 3485, 1.4, 8)), .70, .82); c = mix(c, rgb(118, 94, 64), de * .6); save("ail_tresse", c, c_ * .00018 + de * .0002, .58 + de * .25, size=.10, ao_k=.6)
 
 
 @mat(.10, "piment")
@@ -764,7 +764,7 @@ def poterie_jarre():
 @mat(.5, "poterie (marmite, jarres simples)")
 def terre_cuite():
     """Undecorated cooking ware: burnished red clay, fire clouds, soot baked on, greasy drips."""
-    n = N; a = norm01(spectral(n, 3521, 2.2, 1)); b = spectral(n, 3522, 1.6, 12, 160, (.18, 1)); g_ = spectral(n, 3523, .8, 80); c = mix(rgb(146, 88, 54), rgb(108, 62, 40), a) * (1 + b * .05 + g_ * .03)[..., None]; su = smooth(norm01(spectral(n, 3524, 2.0, 2)), .42, .80); c = mix(c, rgb(28, 23, 20), su * .75); gr = np.clip(spectral(n, 3525, .5, 140) - 2.6, 0, 1); c = mix(c, rgb(196, 180, 150), gr * .35); ec = smooth(norm01(spectral(n, 3526, 1.5, 7)), .88, .92); c = mix(c, rgb(160, 104, 66), ec * .8)
+    n = N; a = norm01(spectral(n, 3521, 2.2, 1)); b = spectral(n, 3522, 1.6, 12, 160, (.18, 1)); g_ = spectral(n, 3523, .8, 80); c = mix(rgb(134, 86, 58), rgb(98, 62, 44), a) * (1 + b * .05 + g_ * .03)[..., None]; su = smooth(norm01(spectral(n, 3524, 2.0, 2)), .42, .80); c = mix(c, rgb(28, 23, 20), su * .75); gr = np.clip(spectral(n, 3525, .5, 140) - 2.6, 0, 1); c = mix(c, rgb(196, 180, 150), gr * .35); ec = smooth(norm01(spectral(n, 3526, 1.5, 7)), .88, .92); c = mix(c, rgb(160, 104, 66), ec * .8)
     save("terre_cuite", c, b * .00022 + g_ * .00005 - ec * .0006, .56 + su * .22 + ec * .2, size=.5, ao_k=.6)
 
 
