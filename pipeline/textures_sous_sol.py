@@ -49,7 +49,7 @@ def sol_caverne():
     n = 2048; a = norm01(spectral(n, 9201, 2.3, 1)); b = norm01(spectral(n, 9202, 1.7, 6)); g_ = spectral(n, 9203, .9, 90); c = mix(rgb(96, 78, 57), rgb(66, 54, 41), a) * (.84 + .26 * b + g_ * .05)[..., None]; h = blur(b, 8) * .010 + a * .008 + g_ * .00010
     for nb, sd, s0, s1, ht, p in ((900, 9204, .006, .012, .0075, .74), (5200, 9205, .0022, .0046, .0030, .62)):
         d, i = voronoi(n, nb, sd, 2, wobble=.0035); r = np.random.default_rng(sd).random((nb, 4)).astype(np.float32)[i]; e = 1 - smooth(d[..., 0], s0 * (.5 + r[..., 1]), s1 * (.5 + r[..., 1])); e = e * (r[..., 0] > p); c = mix(c, mix(rgb(112, 99, 79), rgb(76, 68, 57), r[..., 2]) * (.85 + .3 * b)[..., None], e * .92); h = h + blur(e, 1.6) * ht * (.5 + r[..., 3])
-    os_ = brins(n, 9206, 150, .022, .0038, 2.0); c = mix(c, rgb(188, 170, 132), os_ * .85); h = h + blur(os_, 1.5) * .0024; pa = brins(n, 9207, 900, .020, .0013, 2.0); c = mix(c, rgb(138, 112, 66), pa * .6); h = h + pa * .0004; crq = cracks(n, 90, 9208, .0012, .012, .5) * smooth(a, .5, .8); h = h - crq * .004; c = mix(c, rgb(34, 27, 20), crq * .8); eau = smooth(1 - norm01(blur(h, 14)), .62, .82); c = c * (1 - .45 * eau)[..., None]; pol = smooth(norm01(spectral(n, 9209, 2.2, 2)), .5, .85)
+    os_ = brins(n, 9206, 150, .022, .0038, 2.0); c = mix(c, rgb(188, 170, 132), os_ * .85); h = h + blur(os_, 1.5) * .0024; pa = brins(n, 9207, 900, .020, .0013, 2.0); c = mix(c, rgb(138, 112, 66), pa * .6); h = h + pa * .0004; crq = cracks(n, 90, 9208, .0012, .012, .5) * smooth(a, .5, .8); h = h - crq * .004; c = mix(c, rgb(34, 27, 20), crq * .8); eau = smooth(1 - norm01(blur(h, 14)), .58, .92); c = c * (1 - .26 * eau)[..., None]; pol = smooth(norm01(spectral(n, 9209, 2.2, 2)), .5, .85)
     releve("sol_caverne", h); save("sol_caverne", c, h * (1 - eau * .5), .92 - eau * .66 - pol * .16 * (1 - eau), size=2.0, ao_k=.8)
 
 
@@ -75,25 +75,79 @@ def os_ancien():
     save("os_ancien", c, b * .0006 - fen * .0010 - po * .0005 + ec * .00025 + g_ * .00003, .82 - ec * .14, size=.30, ao_k=.9)
 
 
+@mat(.16, "toile de chaussure", 1024)
+def toile_rouge():
+    """Red canvas of a child's shoe, washed out, muddy."""
+    n = 1024; u, v = grid(n); k = 96; a, b = np.sin(u * np.pi * 2 * k), np.sin(v * np.pi * 2 * k); m = (np.sin(u * np.pi * k * 2) * np.sin(v * np.pi * k * 2)) > 0; d = np.where(m, np.abs(a), np.abs(b)) ** .6; t = norm01(spectral(n, 9521, 2.0, 2)); g_ = spectral(n, 9522, .9, 50); c = mix(rgb(142, 34, 28), rgb(112, 40, 32), t) * (.62 + .42 * d + g_ * .03)[..., None]; us = smooth(norm01(spectral(n, 9523, 1.7, 5)), .62, .85); c = mix(c, rgb(168, 112, 96), us * .45); c = mix(c, rgb(74, 56, 38), smooth(norm01(spectral(n, 9524, 1.9, 2)), .50, .80) * .62); save("toile_rouge", c, d * .00018 + g_ * .00001, .92, size=.16, ao_k=.6)
+
+
+@mat(.20, "caoutchouc blanc sali", 1024)
+def gomme_blanche():
+    """White rubber gone yellow: scuffs, grime, fine cracks."""
+    n = 1024; a = norm01(spectral(n, 9531, 2.0, 2)); b = norm01(spectral(n, 9532, 1.6, 8)); r = scratches(n, 9533); q = cracks(n, 70, 9534, .0010, .010, .5) * smooth(a, .45, .8); c = mix(rgb(186, 176, 150), rgb(150, 134, 102), a) * (.88 + .16 * b)[..., None]; c = mix(c, rgb(64, 52, 40), smooth(b, .52, .85) * .6 + q * .5 + r * .25); save("gomme_blanche", np.clip(c, 0, 1), -q * .0002 - r * .00005 + b * .0001, .62 + .2 * b, size=.20, ao_k=.6)
+
+
+@mat(.62, "bout de tronc", 1024, True)
+def bois_coupe():
+    """End of a trunk used as a chopping block: rings off centre, drying cracks from the heart, hundreds of cuts, old dark stains."""
+    n = 1024; u, v = grid(n); x, y = (u - .5) * .62, (v - .5) * .62; w = spectral(n, 9601, 2.4, 1, 12) * .0045 + spectral(n, 9602, 2.0, 5, 40) * .0009; q = np.hypot(x - .025, (y + .018) * 1.06) + w; a = np.arctan2(y + .018, x - .025); k = q / .0052 + .35 * np.sin(q * 70); f = k - np.floor(k); an = f ** 2.2; ray = norm01(spectral(n, 9603, .9, 30)); c = mix(rgb(120, 90, 58), rgb(66, 45, 28), an) * (.78 + .30 * ray)[..., None]; h = -an * .0004
+    rg = np.random.default_rng(5); fe = np.zeros((n, n), np.float32)
+    for i in range(9):
+        a0, l, e = rg.uniform(-3.1, 3.1), rg.uniform(.10, .30), rg.uniform(.0012, .0034); d = np.abs((a - a0 + np.pi) % (2 * np.pi) - np.pi + .10 * np.sin(q * 38 + i)) * np.maximum(q, .01); fe = np.maximum(fe, (1 - smooth(d, e * .4, e)) * (q < l) * (q > .008))
+    cu = np.zeros((n, n), np.float32)
+    for i in range(190):
+        cx, cy, t, l, e = *rg.normal(0, .085, 2), rg.normal(.7, .35), rg.uniform(.03, .10), rg.uniform(.0005, .0012); X, Y = (x - cx) * np.cos(t) + (y - cy) * np.sin(t), -(x - cx) * np.sin(t) + (y - cy) * np.cos(t); cu = np.maximum(cu, (1 - smooth(np.abs(Y), e * .5, e)) * (1 - smooth(np.abs(X), l * .42, l * .5)) * rg.uniform(.4, 1))
+    c = mix(c, rgb(150, 122, 84), blur(cu, 2) * .35); c = mix(c, rgb(24, 16, 11), np.clip(cu * .75 + fe, 0, 1)); ta = smooth(norm01(spectral(n, 9604, 2.2, 2)) - q * 1.1, .30, .52); c = mix(c, rgb(38, 20, 14), ta * .72); c = mix(c, rgb(44, 34, 24), smooth(q, .20, .29) * .6); save("bois_coupe", c, h - fe * .006 - cu * .0016, .86 - ta * .22, size=.62, ao_k=1.0)
+
+
 @mat(1.0, "eau noire", 1024)
 def eau_noire():
     """Still water in the dark: almost black, dust and grease on the film, faint rings."""
     n = 1024; a = norm01(spectral(n, 9501, 2.4, 1, 20)); p = brins(n, 9502, 260, .012, .0012, 1.0); f = smooth(norm01(spectral(n, 9503, 1.4, 4)), .66, .9); c = mix(rgb(14, 13, 11), rgb(24, 21, 16), a); c = mix(c, rgb(70, 60, 46), np.clip(p * .5 + f * .22, 0, 1)); save("eau_noire", c, spectral(n, 9504, 2.6, 3, 24) * .00016 + p * .00008, .045 + f * .30 + p * .3, size=1.0, ao_k=0)
 
 
-@mat(.50, "cheveux feutrés", 1024)
+@mat(.40, "cheveux feutrés", 1024)
 def cheveux_feutres():
-    """Hair matted by the years, V along the locks: dark strands crossing, grey ones, dust, bits of straw."""
-    n = 1024; u, v = grid(n); W = spectral(n, 9511, 2.6, 1, 10) * .035 + spectral(n, 9512, 2.2, 3, 30) * .010; h = 0; g_ = np.zeros((n, n), np.float32)
-    for i, (k, q) in enumerate(((9, 1.0), (31, .6), (96, .35))):
-        t = (u + W * (1 + .4 * i)) * k; j = np.floor(t); fr = np.abs(t - j - .5) * 2; al = (np.sin(j * 12.9898 + i) * 43758.5453) % 1; h = h + q * (np.sqrt(np.clip(1 - fr ** 2, 0, 1)) * (.55 + .45 * al)); g_ = g_ + (al - .5) * q
-    fi = spectral(n, 9513, 1.0, 40, None, (1, .04)); h = h + fi * .12; hn = norm01(h); c = mix(rgb(20, 16, 13), rgb(70, 60, 50), np.clip(hn * .8 + g_ * .35, 0, 1)); c = mix(c, rgb(132, 124, 112), smooth(norm01(fi + g_), .74, .92) * .5); c = mix(c, rgb(92, 78, 58), smooth(norm01(spectral(n, 9514, 1.8, 4)), .6, .9) * .4); pa = brins(n, 9515, 60, .022, .0012, .5); c = mix(c, rgb(128, 102, 60), pa * .8); save("cheveux_feutres", c, hn * .0030 + pa * .0004, .60 + .2 * (1 - hn), size=.50, ao_k=1.0)
+    """Hair matted by the years, V along the locks: thousands of fine strands, clumps, grey ones, dust and bits of straw."""
+    n = 1024; u, v = grid(n); W = spectral(n, 9511, 3.0, 1, 5, (1, .5)) * .004 + spectral(n, 9512, 2.4, 3, 14, (1, .4)) * .0016; rg = np.random.default_rng(3); prof = lambda k, sd: np.interp(((u + W * (1 + sd * .25)) % 1) * k, np.arange(k + 1), np.r_[(q := np.random.default_rng(sd).random(k)), q[:1]]).astype(np.float32)
+    touffe, fin, fin2 = prof(26, 1), prof(330, 2), prof(720, 3); h = .55 * touffe + .30 * fin + .15 * fin2; x = norm01(h); a = norm01(spectral(n, 9513, 2.0, 2)); c = mix(rgb(15, 12, 10), rgb(62, 51, 41), smooth(x, .15, .9)); c = mix(c, rgb(128, 120, 108), smooth(fin2, .84, .95) * .60 * smooth(a, .3, .7)); c = mix(c, rgb(84, 71, 54), smooth(norm01(spectral(n, 9514, 1.8, 4)), .55, .9) * .35); pa = brins(n, 9515, 40, .022, .0012, .4); c = mix(c, rgb(120, 96, 56), pa * .8); save("cheveux_feutres", c, touffe * .0022 + fin * .0006 + fin2 * .0003 + pa * .0004, .58 + .25 * (1 - x), size=.40, ao_k=1.0)
+
+
+@mat(1.0, "mèches de cheveux (découpées)", 1024)
+def cheveux_meches():
+    """Four loose locks side by side, cut out strand by strand, V along the lock."""
+    n = 1024; A_ = np.zeros((n, n), np.float32); C = np.zeros((n, n, 3), np.float32); C[:] = rgb(34, 28, 23); H = np.zeros((n, n), np.float32); rg = np.random.default_rng(12); t = (np.arange(n) + .5) / n; y = np.arange(n)
+    for col in range(4):
+        cx = (col + .5) / 4 * n
+        for k in range(190):
+            x0 = rg.normal(0, .30); a, b = rg.uniform(-.06, .16), rg.uniform(.80, 1.08); f1, f2, p1, p2 = rg.uniform(1, 2.6), rg.uniform(3, 7), *rg.uniform(0, 6.28, 2); env = .55 + .45 * np.sin(np.pi * np.clip(t, 0, 1)) ** .7; x = cx + (np.clip(x0, -.62, .62) * env + .10 * np.sin(t * f1 * 2 * np.pi + p1) + .035 * np.sin(t * f2 * 2 * np.pi + p2)) * n / 8 * .92; ok = (t > a) & (t < b); w = rg.uniform(.8, 1.9); z = rg.random(); g = rg.random(); q = mix(rgb(24, 19, 15), rgb(78, 65, 52), np.float32(z)) if g > .16 else rgb(136, 128, 116) * np.float32(.6 + .5 * z)
+            for d in range(-2, 3):
+                xi = np.floor(x).astype(int) + d; e = np.clip(w - np.abs(xi + .5 - x), 0, 1) * ok; m = (xi >= 0) & (xi < n); yy, xx, e = y[m], xi[m], e[m]; plus = e > .25; A_[yy, xx] = np.maximum(A_[yy, xx], e); C[yy[plus], xx[plus]] = q * (.55 + .45 * e[plus])[:, None]; H[yy[plus], xx[plus]] = z * .0010 + e[plus] * .0004
+    C, H = C[::-1], H[::-1]; A_ = A_[::-1]; save("cheveux_meches", C, H, np.full((n, n), .55, np.float32), size=.36, alpha=np.clip(A_ * 1.5, 0, 1))
+
+
+@mat(.20, "orge moisie", 1024)
+def orge_moisie():
+    """Barley forgotten for years: grains lying every way, brown, some black, grey felt of mould."""
+    n = 1024; b = [brins(n, 9551 + k, q, .0082, .0031, .20) for k, q in enumerate((3300, 3000, 2600, 2000))]; g_ = [norm01(spectral(n, 9561 + k, .9, 14, 60)) for k in range(4)]; c = np.broadcast_to(rgb(44, 32, 20), (n, n, 3)).copy(); h = np.zeros((n, n), np.float32); a = norm01(spectral(n, 9571, 2.0, 1)); mo = smooth(norm01(spectral(n, 9572, 1.9, 2)), .56, .76)
+    for k, q in enumerate(b):
+        d = blur(q, 1.6); t = mix(mix(rgb(128, 92, 52), rgb(166, 132, 84), smooth(g_[k], .3, .7)), rgb(52, 38, 26), smooth(g_[(k + 1) % 4], .56, .68)); c = mix(c, t * (.50 + .15 * k) * (.55 + .5 * d)[..., None], smooth(q, .25, .42)); h = np.maximum(h, smooth(d, .1, .75) * .0010 * (k + 1))
+    c = c * (.78 + .34 * a)[..., None]; c = mix(c, rgb(122, 122, 108), mo * (.35 + .35 * smooth(h, .001, .004))); c = mix(c, rgb(40, 36, 28), smooth(a, .62, .86) * .5); save("orge_moisie", c, h, .86, size=.20, ao_k=1.0)
+
+
+@mat(.50, "laine des ballots", 1024)
+def laine_ballot():
+    """Yarn wound round and round, V along the yarn: strands crossing at a small angle, some broken, dust, old brown stains."""
+    n = 1024; u, v = grid(n); h = np.zeros((n, n), np.float32) - 1; T_ = np.zeros((n, n), np.float32); Q = np.zeros((n, n), np.float32)
+    for k, (nb, pente, sd) in enumerate(((74, 1, 5), (74, -2, 6), (62, 3, 7), (58, -1, 8))):
+        w = u * nb + pente * v + spectral(n, 9580 + k, 2.8, 1, 6) * .16; j = np.floor(w); f = w - j - .5; ha = lambda s: ((np.sin((j % nb) * 12.9898 + s) * 43758.5453) % 1).astype(np.float32); pres = (ha(sd) > (.05 + .18 * k)); tors = np.sin((v * nb * 2.2 + f * .9 + ha(sd + 2)) * 2 * np.pi); z = np.sqrt(np.clip(1 - (f / .46) ** 2, 0, 1)) + .10 * tors + .30 * k + .35 * ha(sd + 1) + .25 * spectral(n, 9590 + k, 2.4, 1, 4) * .4; z = np.where(pres & (np.abs(f) < .46), z, -1); m = z > h; h = np.where(m, z, h); T_ = np.where(m, ha(sd + 3) + .12 * tors, T_); Q = np.where(m, np.sqrt(np.clip(1 - (f / .47) ** 2, 0, 1)) * (.70 + .10 * k) + .10 * tors, Q)
+    x = norm01(np.clip(h, -.2, 9)); fi = norm01(spectral(n, 9596, .8, 90)); a = norm01(spectral(n, 9597, 2.1, 1)); b = norm01(spectral(n, 9598, 1.7, 5)); c = mix(rgb(126, 108, 80), rgb(176, 160, 128), np.clip(T_ * .7 + .2 * fi, 0, 1)) * (.16 + 1.0 * np.clip(Q, 0, 1))[..., None]; c = mix(c, rgb(84, 62, 40), smooth(a, .52, .80) * .50); c = mix(c, rgb(58, 44, 31), smooth(b, .58, .85) * .50); save("laine_ballot", c, Q * .0026 + x * .0022 + fi * .0002, .96, size=.50, ao_k=1.0)
 
 
 @mat(.80, "calcite (stalactites)", 1024)
 def calcite():
     """Dripstone, V along the drip: ripples, milky and ochre bands, a wet film."""
-    n = 1024; u, v = grid(n); a = norm01(spectral(n, 9401, 2.2, 2, None, (1, .15))); W = spectral(n, 9402, 2.6, 1, 8, (1, .5)); rid = (np.sin((v * 30 + W * .55) * 2 * np.pi) * .5 + .5) ** 1.4; b = norm01(spectral(n, 9403, 1.7, 8)); g_ = spectral(n, 9404, .9, 70); c = mix(rgb(182, 168, 140), rgb(138, 110, 76), a) * (.86 + .06 * rid + .16 * b + g_ * .03)[..., None]; c = mix(c, rgb(66, 58, 48), smooth(b, .60, .9) * .55); c = mix(c, rgb(112, 62, 34), smooth(a, .74, .92) * .5); h = rid * .0009 + b * .0024 + a * .0020 + g_ * .00004; save("calcite", c, h, .34 + b * .22 - rid * .05, size=.80, ao_k=.9)
+    n = 1024; u, v = grid(n); a = norm01(spectral(n, 9401, 2.2, 2, None, (1, .15))); W = spectral(n, 9402, 2.6, 1, 8, (1, .5)); rid = (np.sin((v * 30 + W * .55) * 2 * np.pi) * .5 + .5) ** 1.4; b = norm01(spectral(n, 9403, 1.7, 8)); g_ = spectral(n, 9404, .9, 70); c = mix(rgb(150, 136, 112), rgb(108, 86, 60), a) * (.80 + .10 * rid + .16 * b + g_ * .03)[..., None]; c = mix(c, rgb(66, 58, 48), smooth(b, .60, .9) * .55); c = mix(c, rgb(112, 62, 34), smooth(a, .74, .92) * .5); h = rid * .0009 + b * .0024 + a * .0020 + g_ * .00004; save("calcite", c, h, .34 + b * .22 - rid * .05, size=.80, ao_k=.9)
 
 
 @mat(1.6, "mains au henné (décalque)", 2048, pose=True)

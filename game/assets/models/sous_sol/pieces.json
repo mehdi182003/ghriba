@@ -1,4 +1,620 @@
 {
+ "ballot_1": {
+  "objet": "ballots",
+  "genre": "libre",
+  "origine": [
+   -0.55,
+   27.45,
+   -7.1096
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 38,
+  "son": "tissu",
+  "note": "pend au plafond ; origine au point d'accroche, pour le faire osciller",
+  "montre": 0.0
+ },
+ "ballot_2": {
+  "objet": "ballots",
+  "genre": "libre",
+  "origine": [
+   -1.15,
+   26.55,
+   -6.691
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 38,
+  "son": "tissu",
+  "note": "pend au plafond ; origine au point d'accroche, pour le faire osciller ; une main dépasse",
+  "montre": 0.0
+ },
+ "ballot_3": {
+  "objet": "ballots",
+  "genre": "libre",
+  "origine": [
+   -0.25,
+   26.35,
+   -7.1968
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 38,
+  "son": "tissu",
+  "note": "pend au plafond ; origine au point d'accroche, pour le faire osciller",
+  "montre": 0.0
+ },
+ "ballot_4": {
+  "objet": "ballots",
+  "genre": "libre",
+  "origine": [
+   -4.75,
+   27.25,
+   -7.2368
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 38,
+  "son": "tissu",
+  "note": "pend au plafond ; origine au point d'accroche, pour le faire osciller",
+  "montre": 0.0
+ },
+ "ballot_5": {
+  "objet": "ballots",
+  "genre": "libre",
+  "origine": [
+   -3.05,
+   24.35,
+   -7.1056
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 38,
+  "son": "tissu",
+  "note": "pend au plafond ; origine au point d'accroche, pour le faire osciller ; une main dépasse",
+  "montre": 0.0
+ },
+ "ballot_6": {
+  "objet": "ballots",
+  "genre": "libre",
+  "origine": [
+   -1.45,
+   25.15,
+   -7.0678
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 38,
+  "son": "tissu",
+  "note": "pend au plafond ; origine au point d'accroche, pour le faire osciller",
+  "montre": 0.0
+ },
+ "billot": {
+  "objet": "billot",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 60,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "bougie_ossuaire_1": {
+  "objet": "autel",
+  "genre": "libre",
+  "origine": [
+   3.4799,
+   35.3539,
+   -5.6481
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.06,
+  "son": "cire",
+  "note": "",
+  "montre": 0.0
+ },
+ "bougie_ossuaire_2": {
+  "objet": "autel",
+  "genre": "libre",
+  "origine": [
+   3.3922,
+   35.4511,
+   -5.6536
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.06,
+  "son": "cire",
+  "note": "",
+  "montre": 0.0
+ },
+ "bougie_ossuaire_3": {
+  "objet": "autel",
+  "genre": "libre",
+  "origine": [
+   2.9952,
+   35.3708,
+   -5.6994
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.06,
+  "son": "cire",
+  "note": "",
+  "montre": 0.0
+ },
+ "bougie_ossuaire_4": {
+  "objet": "autel",
+  "genre": "libre",
+  "origine": [
+   2.8691,
+   35.4356,
+   -5.6445
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.06,
+  "son": "cire",
+  "note": "",
+  "montre": 0.0
+ },
+ "bougie_ossuaire_5": {
+  "objet": "autel",
+  "genre": "libre",
+  "origine": [
+   3.5714,
+   35.4591,
+   -5.6523
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.06,
+  "son": "cire",
+  "note": "",
+  "montre": 0.0
+ },
+ "bracelet_suspendu_1": {
+  "objet": "bracelets_suspendus",
+  "genre": "libre",
+  "origine": [
+   -3.35,
+   28.62,
+   -7.1838
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.07,
+  "son": "argent",
+  "note": "pend à un fil : origine au plafond",
+  "montre": 0.0
+ },
+ "bracelet_suspendu_2": {
+  "objet": "bracelets_suspendus",
+  "genre": "libre",
+  "origine": [
+   -3.02,
+   28.8,
+   -7.2728
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.07,
+  "son": "argent",
+  "note": "",
+  "montre": 0.0
+ },
+ "bracelet_suspendu_3": {
+  "objet": "bracelets_suspendus",
+  "genre": "libre",
+  "origine": [
+   -2.72,
+   28.55,
+   -7.1404
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.07,
+  "son": "argent",
+  "note": "",
+  "montre": 0.0
+ },
+ "bracelet_suspendu_4": {
+  "objet": "bracelets_suspendus",
+  "genre": "libre",
+  "origine": [
+   -2.42,
+   28.86,
+   -7.2395
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.07,
+  "son": "argent",
+  "note": "",
+  "montre": 0.0
+ },
+ "bracelet_suspendu_5": {
+  "objet": "bracelets_suspendus",
+  "genre": "libre",
+  "origine": [
+   -2.1,
+   28.6,
+   -7.1952
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.07,
+  "son": "argent",
+  "note": "",
+  "montre": 0.0
+ },
+ "bracelet_suspendu_6": {
+  "objet": "bracelets_suspendus",
+  "genre": "libre",
+  "origine": [
+   -1.78,
+   28.78,
+   -7.187
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.07,
+  "son": "argent",
+  "note": "",
+  "montre": 0.0
+ },
+ "bracelet_suspendu_7": {
+  "objet": "bracelets_suspendus",
+  "genre": "libre",
+  "origine": [
+   -1.42,
+   28.52,
+   -7.2738
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.07,
+  "son": "argent",
+  "note": "",
+  "montre": 0.0
+ },
+ "bracelet_suspendu_8": {
+  "objet": "bracelets_suspendus",
+  "genre": "libre",
+  "origine": [
+   -2.88,
+   27.95,
+   -7.1391
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.07,
+  "son": "argent",
+  "note": "",
+  "montre": 0.0
+ },
+ "bracelet_suspendu_9": {
+  "objet": "bracelets_suspendus",
+  "genre": "libre",
+  "origine": [
+   -1.95,
+   27.85,
+   -6.7268
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.07,
+  "son": "argent",
+  "note": "",
+  "montre": 0.0
+ },
+ "braises_ogresse": {
+  "objet": "foyer_ogresse",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "braise",
+  "note": "à rendre lumineuse : le feu n'est pas éteint",
+  "montre": 0.0
+ },
+ "chaudron": {
+  "objet": "chaudron",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 90,
+  "son": "metal",
+  "note": "fixe : trop lourd",
+  "montre": 0.0
+ },
+ "chaudron_contenu": {
+  "objet": "chaudron",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "eau",
+  "note": "",
+  "montre": 0.0
+ },
+ "chaussure_enfant": {
+  "objet": "chaussure_enfant",
+  "genre": "libre",
+  "origine": [
+   0.4609,
+   26.32,
+   -10.1287
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.16,
+  "son": "caoutchouc",
+  "note": "une seule, pied droit, modèle de 1989 : objet à trouver",
+  "montre": 0.0
+ },
+ "chaussures_1": {
+  "objet": "chaussures",
+  "genre": "libre",
+  "origine": [
+   0.5048,
+   28.3503,
+   -10.1447
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.7,
+  "son": "cuir",
+  "note": "",
+  "montre": 0.0
+ },
+ "chaussures_2": {
+  "objet": "chaussures",
+  "genre": "libre",
+  "origine": [
+   0.5282,
+   28.0143,
+   -10.1705
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.7,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "chaussures_3": {
+  "objet": "chaussures",
+  "genre": "libre",
+  "origine": [
+   0.5996,
+   27.6803,
+   -10.1255
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.7,
+  "son": "cuir",
+  "note": "",
+  "montre": 0.0
+ },
+ "chaussures_4": {
+  "objet": "chaussures",
+  "genre": "libre",
+  "origine": [
+   0.599,
+   27.3451,
+   -10.1083
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.7,
+  "son": "cuir",
+  "note": "",
+  "montre": 0.0
+ },
+ "chaussures_5": {
+  "objet": "chaussures",
+  "genre": "libre",
+  "origine": [
+   0.6011,
+   27.0105,
+   -10.197
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.7,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "chaussures_6": {
+  "objet": "chaussures",
+  "genre": "libre",
+  "origine": [
+   0.5998,
+   26.6754,
+   -10.1916
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.7,
+  "son": "cuir",
+  "note": "",
+  "montre": 0.0
+ },
+ "corde_silo": {
+  "objet": "corde_silo",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "corde",
+  "note": "à afficher quand le joueur l'a nouée ; 5,8 m, descend jusqu'au garde-manger",
+  "montre": 0.0
+ },
+ "couperet": {
+  "objet": "billot",
+  "genre": "libre",
+  "origine": [
+   -2.9687,
+   23.6038,
+   -9.6482
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.1,
+  "son": "metal",
+  "note": "planté dans le billot",
+  "montre": 0.0
+ },
+ "couvercle_silo_1": {
+  "objet": "couvercles_silos",
+  "genre": "ouvrant",
+  "origine": [
+   -4.55,
+   25.05,
+   -4.3747
+  ],
+  "axe": [
+   0.8,
+   0.6,
+   0
+  ],
+  "course": 0.62,
+  "unite": "metres",
+  "masse": 68,
+  "son": "pierre",
+  "note": "glisse sur le côté ; il faut les deux mains",
+  "montre": 0.0
+ },
+ "couvercle_silo_2a": {
+  "objet": "couvercles_silos",
+  "genre": "libre",
+  "origine": [
+   -1.88,
+   26.1899,
+   -4.3746
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 36,
+  "son": "pierre",
+  "note": "couvercle brisé du silo effondré",
+  "montre": 0.0
+ },
+ "couvercle_silo_2b": {
+  "objet": "couvercles_silos",
+  "genre": "libre",
+  "origine": [
+   -2.5106,
+   26.7078,
+   -4.4417
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 32,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "couvercle_silo_3": {
+  "objet": "couvercles_silos",
+  "genre": "ouvrant",
+  "origine": [
+   -1.59,
+   23.1,
+   -4.3383
+  ],
+  "axe": [
+   -0.92,
+   0.4,
+   0
+  ],
+  "course": 0.5,
+  "unite": "metres",
+  "masse": 68,
+  "son": "pierre",
+  "note": "déjà tiré à moitié : le trou est entrouvert",
+  "montre": 0.0
+ },
+ "crane_autel": {
+  "objet": "autel",
+  "genre": "libre",
+  "origine": [
+   3.1872,
+   35.4443,
+   -5.6211
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.8,
+  "son": "os",
+  "note": "se prend en main",
+  "montre": 0.0
+ },
  "descente_parois": {
   "objet": "descente_coque",
   "genre": "fixe",
@@ -143,6 +759,22 @@
   "note": "",
   "montre": 0.0
  },
+ "foyer_ogresse": {
+  "objet": "foyer_ogresse",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
  "galerie_parois": {
   "objet": "galerie_coque",
   "genre": "fixe",
@@ -239,6 +871,198 @@
   "note": "roche naturelle ; creux de la mare et faille d'où vient le courant d'air",
   "montre": 0.0
  },
+ "grain_1": {
+  "objet": "grain_silos",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "grain",
+  "note": "orge noircie, au fond du silo fermé",
+  "montre": 0.0
+ },
+ "grain_2": {
+  "objet": "grain_silos",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "grain",
+  "note": "",
+  "montre": 0.0
+ },
+ "grain_effondre": {
+  "objet": "refus_os",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "grain",
+  "note": "tombé du silo crevé, juste au-dessus",
+  "montre": 0.0
+ },
+ "grain_renverse": {
+  "objet": "grain_silos",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "grain",
+  "note": "tas renversé d'un panier",
+  "montre": 0.0
+ },
+ "jarre_ogresse_1": {
+  "objet": "jarres_ogresse",
+  "genre": "libre",
+  "origine": [
+   -5.2375,
+   24.7499,
+   -9.7246
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 13.950000000000001,
+  "son": "terre cuite",
+  "note": "",
+  "montre": 0.0
+ },
+ "jarre_ogresse_2": {
+  "objet": "jarres_ogresse",
+  "genre": "libre",
+  "origine": [
+   -5.0319,
+   24.1438,
+   -9.7446
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 15.75,
+  "son": "terre cuite",
+  "note": "",
+  "montre": 0.0
+ },
+ "jarre_ogresse_3": {
+  "objet": "jarres_ogresse",
+  "genre": "libre",
+  "origine": [
+   -4.5344,
+   23.7966,
+   -9.7601
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 11.25,
+  "son": "terre cuite",
+  "note": "",
+  "montre": 0.0
+ },
+ "jarre_silo_1": {
+  "objet": "outils_silos",
+  "genre": "libre",
+  "origine": [
+   -5.0486,
+   24.3038,
+   -4.1634
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 4.1,
+  "son": "terre cuite",
+  "note": "",
+  "montre": 0.0
+ },
+ "jarre_silo_2": {
+  "objet": "outils_silos",
+  "genre": "libre",
+  "origine": [
+   -4.7232,
+   24.018,
+   -4.27
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 3.0,
+  "son": "terre cuite",
+  "note": "",
+  "montre": 0.0
+ },
+ "lampe_escalier": {
+  "objet": "main_courante",
+  "genre": "libre",
+  "origine": [
+   -2.8668,
+   19.5996,
+   -2.0088
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.4,
+  "son": "terre cuite",
+  "note": "lampe à huile : une flamme peut y être placée",
+  "montre": 0.0
+ },
+ "lampe_ossuaire": {
+  "objet": "autel",
+  "genre": "libre",
+  "origine": [
+   3.2004,
+   35.7076,
+   -5.5336
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.4,
+  "son": "terre cuite",
+  "note": "lampe à huile : une flamme peut y être placée",
+  "montre": 0.0
+ },
+ "lampe_silos": {
+  "objet": "outils_silos",
+  "genre": "libre",
+  "origine": [
+   -4.9807,
+   22.2706,
+   -3.2867
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.4,
+  "son": "terre cuite",
+  "note": "lampe à huile : une flamme peut y être placée",
+  "montre": 0.0
+ },
  "lit_vide": {
   "objet": "lit_vide",
   "genre": "fixe",
@@ -253,6 +1077,70 @@
   "masse": null,
   "son": "tissu",
   "note": "le corps n'est plus là ; les cordes sont coupées",
+  "montre": 0.0
+ },
+ "louche": {
+  "objet": "chaudron",
+  "genre": "libre",
+  "origine": [
+   -3.8009,
+   25.9387,
+   -9.3561
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.2,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "main_courante": {
+  "objet": "main_courante",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "metal",
+  "note": "",
+  "montre": 0.0
+ },
+ "mains_henne": {
+  "objet": "mains_henne",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "décalque : à poser en Decal ou en matière Masked",
+  "montre": 0.0
+ },
+ "mare": {
+  "objet": "mare",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "eau",
+  "note": "surface d'eau noire, à z = -10.25 ; à remplacer par une matière d'eau dans Unreal",
   "montre": 0.0
  },
  "mort_1": {
@@ -317,6 +1205,38 @@
   "masse": null,
   "son": "tissu",
   "note": "affaissé : presque plus rien sous le tissu",
+  "montre": 0.0
+ },
+ "nid": {
+  "objet": "nid",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "tissu",
+  "note": "le centre garde la forme d'un corps endormi",
+  "montre": 0.0
+ },
+ "ossements_eboules": {
+  "objet": "ossements_eboules",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "os",
+  "note": "tombés du second mur",
   "montre": 0.0
  },
  "ossuaire_cranes_1": {
@@ -431,13 +1351,77 @@
   "note": "salle ronde",
   "montre": 0.0
  },
+ "panier_1": {
+  "objet": "paniers",
+  "genre": "libre",
+  "origine": [
+   -0.6202,
+   22.8818,
+   -4.2173
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 6,
+  "son": "végétal",
+  "note": "plein d'orge",
+  "montre": 0.0
+ },
+ "panier_2": {
+  "objet": "paniers",
+  "genre": "libre",
+  "origine": [
+   -1.0986,
+   22.55,
+   -4.2203
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.7,
+  "son": "végétal",
+  "note": "",
+  "montre": 0.0
+ },
+ "panier_3": {
+  "objet": "paniers",
+  "genre": "libre",
+  "origine": [
+   -0.769,
+   23.5566,
+   -4.2461
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.7,
+  "son": "végétal",
+  "note": "renversé, à moitié écrasé",
+  "montre": 0.0
+ },
+ "pic": {
+  "objet": "outils_silos",
+  "genre": "libre",
+  "origine": [
+   -5.4953,
+   23.5504,
+   -3.889
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 2.8,
+  "son": "metal",
+  "note": "appuyé à la paroi",
+  "montre": 0.0
+ },
  "poterie_tombe_1": {
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   0.7182,
-   24.0386,
-   -4.0656
+   0.7183,
+   24.039,
+   -4.065
   ],
   "axe": null,
   "course": null,
@@ -451,8 +1435,8 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   0.8829,
-   24.1225,
+   0.883,
+   24.1226,
    -4.3106
   ],
   "axe": null,
@@ -467,9 +1451,9 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   1.8859,
-   25.6223,
-   -4.395
+   1.8857,
+   25.6233,
+   -4.3961
   ],
   "axe": null,
   "course": null,
@@ -483,9 +1467,9 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   4.3569,
-   28.2442,
-   -5.2523
+   4.3559,
+   28.2451,
+   -5.2534
   ],
   "axe": null,
   "course": null,
@@ -499,9 +1483,9 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   4.457,
-   28.4162,
-   -5.2138
+   4.4567,
+   28.4175,
+   -5.2132
   ],
   "axe": null,
   "course": null,
@@ -515,7 +1499,7 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   5.7917,
+   5.7918,
    30.1056,
    -5.517
   ],
@@ -531,9 +1515,9 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   5.4382,
-   31.1731,
-   -5.6014
+   5.4393,
+   31.1716,
+   -5.6007
   ],
   "axe": null,
   "course": null,
@@ -541,6 +1525,38 @@
   "masse": 0.4,
   "son": "terre cuite",
   "note": "",
+  "montre": 0.0
+ },
+ "racines": {
+  "objet": "racines",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "racines du figuier de la cour",
+  "montre": 0.0
+ },
+ "refus_os": {
+  "objet": "refus_os",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "os",
+  "note": "restes de repas",
   "montre": 0.0
  },
  "silos_parois": {
@@ -589,6 +1605,38 @@
   "masse": null,
   "son": "terre",
   "note": "trois bouches de silo dans le sol ; celui du milieu est crevé et donne sur le garde-manger",
+  "montre": 0.0
+ },
+ "stalactites": {
+  "objet": "stalactites",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "89 ; l'eau goutte de leur pointe",
+  "montre": 0.0
+ },
+ "stalagmites": {
+  "objet": "stalactites",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
   "montre": 0.0
  }
 }
