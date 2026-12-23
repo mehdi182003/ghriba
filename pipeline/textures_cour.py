@@ -289,6 +289,13 @@ def sac_papier():
     save("sac_papier", c, pli * .0016 + f * .00004 + a * .0010, .86, size=.66, ao_k=.5)
 
 
+@mat(1.6, "nouvelle matière : eau de pluie dans la boue (flaque)", 1024)
+def eau_flaque():
+    """Rain water settled in a hollow: brown, clear enough to guess the mud, a skin of dust gathered in a few places, no wind."""
+    n = 1024; a, b, f = champ(n, 12701, 2.4, 1), champ(n, 12702, 2.0, 5), spectral(n, 12703, .6, 60); c = mix(rgb(30, 23, 16), rgb(46, 35, 24), a * .6 + b * .4); po = smooth(champ(n, 12704, 2.5, 2), .66, .92) * (.55 + .45 * smooth(f, -.5, 1)); br = brins(n, 12705, 46, .014, .0011, .5); c = mix(c, rgb(104, 86, 62), po * .30); c = mix(c, rgb(126, 98, 58), np.clip(br, 0, 1) * .85)
+    save("eau_flaque", c, spectral(n, 12706, 2.8, 2, 12) * .00010 + br * .0004, .045 + po * .16 + br * .4, size=1.6, ao_k=0)
+
+
 def blur3(c, s):
     return np.stack([blur(c[..., i].astype(np.float32), s) for i in range(3)], -1)
 

@@ -72,9 +72,9 @@ def chambre_bas():
 @mat(2.4, "nouvelle matière : ciment teinté rouge, ciré (sol de la chambre)", 2048)
 def ciment_rouge():
     """Cement tinted with red ochre, trowelled, waxed every Friday for thirty years: grey where the feet went, a map of cracks, dust."""
-    n = 2048; a, b, g = champ(n, 13041, 2.4, 1), champ(n, 13042, 1.8, 6), champ(n, 13043, 2.6, 2); por = spectral(n, 13044, .9, 120); tr = spectral(n, 13045, 1.5, 12, 160, (1, .5)); c = mix(rgb(116, 48, 34), rgb(88, 36, 28), a) * (1 + tr * .05 + por * .02)[..., None]; us = smooth(g + (b - .5) * .25, .60, .86); c = mix(c, mix(rgb(136, 96, 78), rgb(122, 104, 92), b), us * .72); ci = smooth(b, .58, .72) * (1 - us); c = mix(c, rgb(66, 24, 18), ci * .38)
-    f1 = cracks(n, 14, 13046, .0009, .016, .5); f2 = cracks(n, 420, 13047, .00035, .003, .5) * smooth(champ(n, 13048, 2.0, 3), .55, .8); c = mix(c, rgb(34, 18, 14), np.clip(f1 + f2 * .7, 0, 1)); d, i = voronoi(n, 900, 13049, 1); r = np.random.default_rng(13050).random((900, 2)).astype(np.float32)[i]; ec = (r[..., 0] > .86) * (1 - smooth(d[..., 0], .0015, .0030 + .0050 * r[..., 1])); c = mix(c, rgb(150, 138, 122), ec * .8); po = smooth(champ(n, 13051, 1.6, 4), .50, .90); c = mix(c, rgb(134, 114, 98), po * .20)
-    ray = np.clip(spectral(n, 13052, .6, 30, None, (.05, 1)) - 2.7, 0, 1); c = mix(c, rgb(140, 100, 84), ray * .5); save("ciment_rouge", c, tr * .00028 + por * .00004 - f1 * .0020 - f2 * .0007 - ec * .0009, .20 + us * .34 + po * .22 + ec * .4 + (1 - ci) * .06 + ray * .2, size=2.4, ao_k=.8)
+    n = 2048; a, b, g = champ(n, 13041, 2.4, 1), champ(n, 13042, 1.8, 6), champ(n, 13043, 2.6, 2); por = spectral(n, 13044, .9, 120); tr = spectral(n, 13045, 1.5, 12, 160, (1, .5)); c = mix(rgb(88, 43, 33), rgb(64, 33, 27), a) * (1 + tr * .05 + por * .02)[..., None]; us = smooth(g + (b - .5) * .25, .60, .86); c = mix(c, mix(rgb(108, 82, 68), rgb(100, 88, 78), b), us * .66); ci = smooth(b, .58, .72) * (1 - us); c = mix(c, rgb(66, 24, 18), ci * .38)
+    f1 = cracks(n, 14, 13046, .0009, .016, .5); f2 = cracks(n, 420, 13047, .00035, .003, .5) * smooth(champ(n, 13048, 2.0, 3), .55, .8); c = mix(c, rgb(34, 18, 14), np.clip(f1 + f2 * .7, 0, 1)); d, i = voronoi(n, 900, 13049, 1); r = np.random.default_rng(13050).random((900, 2)).astype(np.float32)[i]; ec = (r[..., 0] > .86) * (1 - smooth(d[..., 0], .0015, .0030 + .0050 * r[..., 1])); c = mix(c, rgb(122, 110, 96), ec * .6); po = smooth(champ(n, 13051, 1.6, 4), .50, .90); c = mix(c, rgb(134, 114, 98), po * .20)
+    ray = np.clip(spectral(n, 13052, .6, 30, None, (.05, 1)) - 2.7, 0, 1); c = mix(c, rgb(112, 84, 70), ray * .5); save("ciment_rouge", c, tr * .00028 + por * .00004 - f1 * .0020 - f2 * .0007 - ec * .0009, .20 + us * .34 + po * .22 + ec * .4 + (1 - ci) * .06 + ray * .2, size=2.4, ao_k=.8)
 
 
 # ------------------------------------------------------------------ cloth
@@ -86,6 +86,26 @@ def toile_matelas():
         for d in (0, .5):
             e = np.abs((x - x0 - d + .5) % 1 - .5); c = mix(c, col * (1 + ser * .10)[..., None], smooth(l - e, -.0008, .0008) * (.80 - .25 * b))
     t = blur(b, 2); an = np.exp(-((t - .66) / .008) ** 2) * .9 + smooth(t, .60, .80) * .35; c = mix(c, rgb(122, 92, 48), an * .50); save("toile_matelas", c, ser * .00006 + f * .00003, .92, size=.60, ao_k=.4)
+
+
+@mat(1.2, "nouvelle matière : couverture de laine tissée, bandes rouges et noires", 2048)
+def couverture_laine():
+    """Heavy blanket woven on the loom of the axxam: undyed wool, madder bands, thin black rows of teeth and lozenges, stitch by stitch. An invented pattern, repeated every 1.2 m."""
+    n = 2048; G = 400; j, i = np.mgrid[0:G, 0:G]; g = np.zeros((G, G), int); y = 0; ecru, rouge, noir, ocre = 0, 1, 2, 3; tri = lambda p: np.abs((i % p) - p / 2)
+    for h, genre, p in ((46, "uni", ecru), (3, "uni", noir), (4, "uni", ecru), (30, "uni", rouge), (2, "uni", ecru), (10, "dents", 20), (2, "uni", ecru), (30, "uni", rouge), (4, "uni", ecru), (3, "uni", noir), (52, "semis", 40), (3, "uni", noir), (8, "damier", 8), (3, "uni", noir), (6, "uni", ecru), (16, "uni", rouge), (3, "uni", ocre), (40, "losanges", 50), (3, "uni", ocre), (16, "uni", rouge), (6, "uni", ecru), (3, "uni", noir), (8, "damier", 8), (3, "uni", noir), (96, "uni", ecru)):
+        m = (j >= y) & (j < y + h); t = j - y
+        if genre == "uni": g[m] = p
+        elif genre == "dents": g[m] = np.where(tri(p) * 2 * h / p > t, noir, ecru)[m]
+        elif genre == "damier": g[m] = np.where(((i // 4) + (t // 4)) % 2 == 0, noir, ecru)[m]
+        elif genre == "semis":
+            q = np.abs((i + (t // 26) * (p // 2)) % p - p / 2) + np.abs(t % 26 - 13); g[m] = np.where(q < 3, rouge, np.where((q > 5) & (q < 8), noir, ecru))[m]
+        elif genre == "losanges":
+            q = tri(p) / (p / 2) + np.abs(t - h / 2) / (h / 2); g[m] = np.where(q < .28, ocre, np.where(q < .52, noir, np.where(q < .70, ecru, np.where(q < 1, rouge, noir))))[m]
+        y += h
+    u, v = grid(n); wx, wy = spectral(n, 13201, 2.4, 3, 30) * .0010, spectral(n, 13202, 2.4, 3, 30) * .0010; X, Y = (u + wx) * G, (v + wy) * G; I, J = np.floor(X).astype(int) % G, np.floor(Y).astype(int) % G; fx, fy = X % 1, Y % 1; k = g[J, I]
+    h = np.sqrt(np.clip(1 - (2 * fy - 1) ** 2, 0, 1)) * (.55 + .45 * np.abs(np.sin((X + (J % 2) * .5) * np.pi))); fil = spectral(n, 13203, 1.0, 120, None, (.12, 1)); poil = brins(n, 13204, 5200, .012, .0006, .8); rl = np.random.default_rng(13205).random((G, 4)).astype(np.float32); ton = .86 + .24 * rl[J, k]; a, b = champ(n, 13206, 2.2, 2), champ(n, 13207, 1.8, 6)
+    P_ = np.stack([rgb(184, 166, 130), rgb(116, 38, 28), rgb(38, 31, 27), rgb(158, 108, 42)]).reshape(4, 3); c = P_[k] * (ton * (.62 + .48 * h + fil * .05))[..., None]; c = mix(c, c * .5 + rgb(150, 126, 90) * .5, smooth(a, .4, .9) * .40); c = mix(c, rgb(92, 68, 42), smooth(b, .70, .92) * .40); c = mix(c, rgb(196, 182, 152), np.clip(poil, 0, 1) * .30)
+    save("couverture_laine", c, h * .0011 + fil * .00012 + np.clip(poil, 0, 1) * .0004, .95, size=1.2, ao_k=.8)
 
 
 @mat(.60, "nouvelle matière : rideau au crochet (découpé par l'alpha, deux faces)", 1024, True)
@@ -133,7 +153,7 @@ def marbre_gris():
 
 @mat(.80, "nouvelle matière : fer laqué noir (lit)", 1024)
 def fer_laque():
-    tole("fer_laque", rgb(26, 24, 23), rgb(52, 46, 40), 13131, .20, .80)
+    tole("fer_laque", rgb(17, 16, 16), rgb(36, 32, 29), 13131, .20, .80)
 
 
 # ------------------------------------------------------------------ cobweb, notebook, photograph

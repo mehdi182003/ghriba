@@ -73,7 +73,7 @@ def cour_sol():
 @objet((FL[0] - .75, FL[1] - .55, -.30), (FL[0] + .75, FL[1] + .55, -.10), (3.6, 4.9, .75), (FL[0], FL[1], -.18), (6.6, 6.6, 1.3), angle=40, fond=("cour_sol",))
 def flaque():
     """Rain water left in the hollow: a still sheet, the bank cuts its outline."""
-    n = 40; z = CZ - .036; P = [(FL[0] + .72 * math.cos(2 * PI * i / n), FL[1] + .50 * math.sin(2 * PI * i / n), z) for i in range(n)]; q = make("eau", P, [tuple(range(n))], "eau_noire", False); boxuv(q)
+    n = 40; z = CZ - .036; P = [(FL[0] + .72 * math.cos(2 * PI * i / n), FL[1] + .50 * math.sin(2 * PI * i / n), z) for i in range(n)]; q = make("eau", P, [tuple(range(n))], "eau_flaque", False); boxuv(q)
     return [Piece("flaque", [q], son="eau", note="plan d'eau immobile ; reflète le ciel ; à remplacer si possible par une matière d'eau")]
 
 

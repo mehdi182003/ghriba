@@ -167,6 +167,38 @@
   "note": "remplace la plinthe gauche du couloir, coupée de chaque côté de la porte",
   "montre": 0.0
  },
+ "couverture_lit": {
+  "objet": "couverture_lit",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 4,
+  "son": "tissu",
+  "note": "laine tissée, rejetée vers le pied ; tissu simulable",
+  "montre": 0.0
+ },
+ "drap_lit": {
+  "objet": "drap_lit",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.9,
+  "son": "tissu",
+  "note": "empreinte du corps",
+  "montre": 0.0
+ },
  "encadrement_chambre": {
   "objet": "encadrement_chambre",
   "genre": "fixe",
@@ -198,6 +230,54 @@
   "son": "bois",
   "note": "dormant et appui",
   "montre": 0.0
+ },
+ "lit_fer": {
+  "objet": "lit_fer",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 42,
+  "son": "métal",
+  "note": "on peut se cacher dessous : 36 cm sous les ressorts",
+  "montre": 0.0
+ },
+ "matelas": {
+  "objet": "matelas",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 14,
+  "son": "tissu",
+  "note": "le creux de son corps y est resté",
+  "montre": 0.0
+ },
+ "oreiller": {
+  "objet": "oreillers",
+  "genre": "libre",
+  "origine": [
+   -4.8459,
+   8.6171,
+   0.7834
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.8,
+  "son": "tissu",
+  "note": "creux de la tête, quelques cheveux blancs très longs",
+  "montre": 0
  },
  "persienne_d": {
   "objet": "fenetre_chambre",
@@ -271,6 +351,22 @@
   "note": "clouée sur l'encadrement, côté couloir : à arracher avec un outil (la hachette de la cour)",
   "montre": 0.0
  },
+ "pommeau_lit": {
+  "objet": "lit_fer",
+  "genre": "libre",
+  "origine": [
+   -3.315,
+   9.145,
+   0.886
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.18,
+  "son": "laiton",
+  "note": "se dévisse : le montant du lit est creux",
+  "montre": 0.0
+ },
  "porte_chambre": {
   "objet": "porte_chambre",
   "genre": "ouvrant",
@@ -321,6 +417,38 @@
   "masse": null,
   "son": "tissu",
   "note": "dentelle découpée par l'alpha, deux faces ; tissu simulable, tenu en haut",
+  "montre": 0.0
+ },
+ "sommier": {
+  "objet": "sommier",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "métal",
+  "note": "grince : un son pour qui s'assoit ou se cache dessous",
+  "montre": 0.0
+ },
+ "traversin": {
+  "objet": "oreillers",
+  "genre": "libre",
+  "origine": [
+   -5.0948,
+   8.5342,
+   0.711
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.2,
+  "son": "tissu",
+  "note": "",
   "montre": 0.0
  },
  "tringle_chambre": {

@@ -793,7 +793,7 @@ def arbre():
     o = charger("cour", ("figuier",))[0]; b = BVHTree.FromPolygons([tuple(v.co) for v in o.data.vertices], [tuple(q.vertices) for q in o.data.polygons]); bpy.data.objects.remove(o); return b
 
 
-@objet((2.75, 8.75, -.30), (5.15, 10.55, .16), (2.55, 8.35, .80), (3.55, 9.38, -.12), (2.5, 9.9, 1.8), angle=44, expo=.5, fond=("cour_sol", "figuier", "cour_mur_axxam", "puits"))
+@objet((2.75, 8.75, -.30), (5.15, 10.55, .16), (2.38, 9.62, .50), (3.45, 9.30, -.06), (2.9, 10.6, 1.8), angle=46, expo=.5, fond=("cour_sol", "figuier", "cour_mur_nord", "cour_mur_est", "cour_mur_axxam"))
 def chaine_chien():
     """Dog chain fastened to the fig tree, pulled out to its full length towards the house. At the end the collar, still buckled."""
     r = random.Random(3); z = lambda x, y: float(sol(x, y)); c = Vector((AR[0], AR[1], z(*AR) + .16)); B_ = arbre(); tour_ = []
@@ -808,7 +808,7 @@ def chaine_chien():
     P.append(Piece("collier_chien", poser(q, M=Tr(x, y, h + .001) @ Rz(.55) @ Rx(.10)), "libre", masse=.08, son="cuir", note="bouclé, et vide : la bête n'a pas été détachée")); return P
 
 
-@objet((CX0 - .02, 3.95, -.36), (CX1 + .02, CY1 + .06, .34), (4.3, 7.0, 1.25), (6.6, 10.6, -.05), (4.4, 7.2, 2.6), angle=58, expo=.45, fond=("cour_sol", "cour_mur_nord", "cour_mur_est", "cour_mur_ouest", "cour_mur_axxam", "puits", "figuier"))
+@objet((CX0 - .02, 3.95, -.36), (CX1 + .02, CY1 + .06, .34), (4.75, 9.35, .62), (6.7, 10.95, -.02), (4.6, 8.6, 1.8), angle=36, expo=.5, fond=("cour_sol", "cour_mur_nord", "cour_mur_est", "cour_mur_ouest", "cour_mur_axxam", "puits", "figuier"))
 def herbes_cour():
     """Dead grass where nobody treads: foot of the walls, round the well, along the edge of the walk."""
     r = random.Random(9); V, F_, U = [], [], []; L = []
