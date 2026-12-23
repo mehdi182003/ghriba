@@ -34,6 +34,20 @@ Le parcours fait une boucle : le garde-manger est **juste sous** la salle des si
 | **D. Ossuaire** | (3,2 ; 33,6), -6,6 | 3,8 m de diamètre, 2,6 m de haut | Crânes et os longs rangés avec soin jusqu'à hauteur d'épaule ; bougies ; mains au henné sur la roche, l'une avec des doigts beaucoup trop longs |
 | **E. Garde-manger de Teryel** | (-2,4 ; 26,2), -10,2 | 7,2 × 8,4 m, 3,5 m de haut | Caverne naturelle : stalactites, eau noire, marmite géante, paquets de laine pendus au plafond, nid de cheveux et de vêtements, chaussures alignées, bracelets d'argent suspendus à des fils |
 
+### Passage du joueur
+
+Mesuré sur les fichiers livrés, objets compris, avec une capsule de personnage Unreal. Pas encore essayé dans Unreal.
+
+| Endroit | Debout (1,75 m) | Accroupi (1,05 m) |
+|---|---|---|
+| Escalier (A) | non : voûte trop étroite à hauteur de tête | rayon 36 cm |
+| Salle des silos (B) | rayon 39 cm | rayon 50 cm |
+| Galerie (C) | non : 1,25 m de haut par endroits | rayon 37 cm |
+| Descente vers le garde-manger | rayon 25 cm : trop juste | rayon 40 cm |
+| Garde-manger (E) | rayon 28 cm au bas des marches, large ensuite | rayon 34 cm |
+
+La capsule par défaut d'Unreal (rayon 34 cm) passe donc partout, à condition d'être accroupie à 1,05 m au plus dans les trois passages. Marches de 24 cm au plus : la hauteur de marche par défaut (45 cm) suffit.
+
 ### Ce qu'on y joue (proposition)
 
 - **Les bracelets suspendus.** Dans tout le jeu, le tintement veut dire « c'est l'un des nôtres ». Ici, des bracelets volés pendent en travers du chemin. Les frôler les fait tinter, et Teryel vient. La règle apprise en haut se retourne contre le joueur. Il faut se baisser, ou retenir un fil pour passer.
