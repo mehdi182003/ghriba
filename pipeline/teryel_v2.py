@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from teryel import *
 import teryel
 from robe_v2 import CACHE as ROBE, normales
-import robe_peinte, robe_v2
+import robe_peinte, robe_v2, peau_v2, extremites
 from atelier import SIZE as _  # the names of the house materials
 
 BLEND = os.path.join(ROOT, "build/teryel_v2.blend")
@@ -30,7 +30,7 @@ def poids_etoffe(x, p, T, manche):
     for j, b in enumerate(bs):
         c = 1 if b[-1] == "L" else -1
         if b in ("hips", "spine", "chest"):
-            W[:, j] = (1 - m) * (D[:, :3].min(1) / D[:, j]) ** 3
+            W[:, j] = (1 - m) * (D[:, :3].min(1) / D[:, j]) ** 3 * (1 if j == 0 else ss(x[:, 2], .97, 1.13)) + 1e-6      # under the belt nothing follows the back
         elif b[:-1] == "clav":
             W[:, j] = .35 * (1 - m) * (s == c) * ss(np.abs(p[:, 0]), .06, .20) * ss(x[:, 2], 1.45, 1.58)
         elif b[:-1] in ("arm", "fore"):
@@ -54,7 +54,10 @@ def vetements():
     import parure
     X = np.vstack([d["robe_x"], d["fouta_x"]]); T = np.vstack([d["robe_t"], d["fouta_t"] + len(d["robe_x"])]); C = robe_v2.corps_solide(BONES, YEUX); G = parure.grille_vetue(C, X, T); k = np.abs(np.vstack([d["robe_p"], d["fouta_p"] * [0, 1]])[T][..., 0]).max(1) < .30; T2 = T[k]; u, i = np.unique(T2, return_inverse=True); Gc = parure.grille_vetue(C, X[u], i.reshape(-1, 3))      # the belt passes under the sleeves
     for nom, objs, (x, W) in (("ceinture", parure.ceinture(Gc), (X, np.vstack([P[0][1], P[1][1]]))), ("collier", parure.collier(G), P[0])):
-        o = join(objs, nom); out.append((o, bs, reporter(o, x, W)))
+        o = join(objs, nom)
+        if nom == "ceinture":                                                  # never pulled by a sleeve
+            k = np.zeros(W.shape, np.float32); z = ss(x[:, 2], 1.0, 1.16); k[:, 0], k[:, 1] = 1 - z * .5, z * .5; W = k
+        out.append((o, bs, reporter(o, x, W)))
     return out
 
 
@@ -80,16 +83,6 @@ def decoupe(nom):
     m = material(nom); nt = m.node_tree; t = next(q for q in nt.nodes if q.type == "TEX_IMAGE" and "albedo" in q.image.name); nt.links.new(t.outputs[1], nt.nodes["Principled BSDF"].inputs["Alpha"]); return m
 
 
-def buste():
-    """The validated head, face untouched, with the breastbone kept a little lower so that no gap shows at the neck."""
-    import visage
-    F_ = visage.F; d = np.load(visage.BASE); v, f, uv, fs = visage.subdivide(d["tete_v"], d["tete_f"], d["tete_uv"].reshape(-1, 4, 2), d["tete_fs"]); p = visage.sculpt(v, f, fs); inner = visage.vmask(len(v), f, fs, visage.BAG + visage.SOCKETS); big, _ = visage.relief(v, False); p += visage.normals(p, f) * (big * 1e-3 * ~inner)[:, None]; k = (v[f][:, :, 2] > -.335).all(1); f, uv, fs = f[k], uv[k], fs[k]; u, i = np.unique(f, return_inverse=True); v, p, f = v[u], p[u], i.reshape(-1, 4)
-    e = np.concatenate([np.stack([f[:, k], f[:, (k + 1) % 4], np.arange(len(f)), np.full(len(f), k)], 1) for k in range(4)]); q = np.sort(e[:, :2], 1); _, inv, nb = np.unique(q, axis=0, return_inverse=True, return_counts=True); e = e[(nb[inv.ravel()] == 1) & (v[e[:, 0], 2] < -.20)]; ids = np.unique(e[:, :2]); L = [p]; Lv = [v]; Fc, Fu, n0 = [f], [uv], len(v); prec = {int(a): int(a) for a in ids}
-    for r in range(4):                                                         # the edge of the bust turned down under the dress
-        c = np.array([0, .035, 0]); t = (r + 1) / 4; bas = p[ids] + [0, 0, -.075 * t] + (c - p[ids]) * [1, 1, 0] * .05 * t; L.append(bas); Lv.append(v[ids] + [0, 0, -.075 * t]); neuf = {int(a): n0 + r * len(ids) + j for j, a in enumerate(ids)}; Fc.append(np.array([[prec[b], prec[a], neuf[a], neuf[b]] for a, b in e[:, :2].tolist()])); Fu.append(np.stack([uv[e[:, 2], (e[:, 3] + 1) % 4], uv[e[:, 2], e[:, 3]], uv[e[:, 2], e[:, 3]], uv[e[:, 2], (e[:, 3] + 1) % 4]], 1)); prec = neuf
-    v, p, f, uv = np.vstack(Lv).astype(F_), np.vstack(L).astype(F_), np.vstack(Fc), np.vstack(Fu); fs = np.r_[fs, np.full(len(f) - len(fs), fs[e[0, 2]])]; visage._T = v, p, f, uv, fs; return visage._T
-
-
 def cheveux_v2():
     """Strands as a curves object, for the pictures and for the Alembic file."""
     d = np.load(os.path.join(ROOT, "build/cheveux_v2.npz")); h = bpy.data.hair_curves.new("cheveux"); h.add_curves(d["l"].tolist()); h.points.foreach_set("position", d["p"].ravel()); h.attributes.new("radius", "FLOAT", "POINT").data.foreach_set("value", d["w"] * .5); c = d["c"] * (.55 + .45 * d["o"][:, None])
@@ -98,7 +91,7 @@ def cheveux_v2():
 
 # ---------------------------------------------------------------- pictures
 VUES = dict(corps=((.9, -3.9, 1.35), (0, 0, 1.02), 62), face=((.10, -1.05, 1.80), (0, -.16, 1.76), 58), buste=((-.55, -1.75, 1.55), (0, -.05, 1.42), 58), main=((.85, -.95, .85), (.32, -.12, .66), 60), taille=((.55, -1.5, 1.2), (.02, 0, 1.02), 62), bas=((-.6, -1.6, .55), (0, 0, .30), 58),
-            dos=((-1.5, 3.7, 1.5), (0, 0, 1.02), 62), dosh=((-.8, 1.9, 1.75), (0, 0, 1.40), 60), profil=((3.9, -1.2, 1.3), (0, 0, 1.0), 62), pieds=((.35, -.95, .32), (0, -.02, .07), 60), tatou=((.62, -.62, .80), (.33, -.14, .70), 75), couloir=((.25, -5.2, 1.60), (0, 0, 1.15), 40))
+            dos=((-1.5, 3.7, 1.5), (0, 0, 1.02), 62), dosh=((-.8, 1.9, 1.75), (0, 0, 1.40), 60), profil=((3.9, -1.2, 1.3), (0, 0, 1.0), 62), pieds=((.42, -.85, .40), (.10, -.06, .05), 75), bouche=((.10, -.52, 1.70), (0, -.23, 1.775), 75), cou=((-.30, -1.05, 1.62), (-.02, -.12, 1.60), 80), doigts=((.62, -.86, .66), (.31, -.24, .56), 80), tatou=((.62, -.62, .80), (.33, -.14, .70), 75), couloir=((.25, -5.2, 1.60), (0, 0, 1.15), 40))
 
 
 def scene_vue(v, res, spp, torche=1.0):
@@ -123,7 +116,7 @@ def scene_vue(v, res, spp, torche=1.0):
 
 def vues(out, noms, clip=None, image_=0):
     from PIL import Image
-    bpy.ops.wm.open_mainfile(filepath=BLEND); a = bpy.data.objects["squelette"]
+    bpy.ops.wm.open_mainfile(filepath=BLEND); a = bpy.data.objects["squelette"]; bpy.data.objects["cheveux"].hide_render = "CHAUVE" in os.environ
     for t in a.animation_data.nla_tracks:
         t.mute = t.name != clip
     bpy.context.scene.frame_set(image_); res = tuple(int(k) for k in os.environ.get("RES", "640x800").split("x")); ims = []
@@ -132,26 +125,87 @@ def vues(out, noms, clip=None, image_=0):
     o = Image.new("RGB", (res[0] * len(ims), res[1])); [o.paste(m, (i * res[0], 0)) for i, m in enumerate(ims)]; o.save(out)
 
 
+def chair(o, nom):
+    """Gives a part its new skin."""
+    m = material(nom); b = m.node_tree.nodes["Principled BSDF"]; b.inputs["Subsurface Weight"].default_value = .2; b.inputs["Subsurface Radius"].default_value = (1, .35, .2); b.inputs["Subsurface Scale"].default_value = .004
+    o.data.materials[0] = m; o["mat"] = nom; return o
+
+
+def alleger(o, W, cible, garder):
+    """Thins a mesh to `cible` triangles, sparing the points where `garder` is 1; the weights follow."""
+    x = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get("co", x); x = x.reshape(-1, 3); g = o.vertex_groups.new(name="garder"); q = np.round(np.clip(garder(x), 0, 1), 2)
+    for k in np.unique(q[q > 0]):
+        g.add(np.nonzero(q == k)[0].tolist(), float(k), "REPLACE")
+    o.data.calc_loop_triangles(); m = o.modifiers.new("d", "DECIMATE"); m.ratio = cible / len(o.data.loop_triangles); m.vertex_group = "garder"; m.invert_vertex_group = True; m.vertex_group_factor = 1.0; bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier="d"); o.vertex_groups.clear(); return reporter(o, x, W)
+
+
+def piece(nom, v, f, uv, mat):
+    """Mesh from arrays, UV per corner, faces of any size."""
+    o = make(nom, np.asarray(v, float), [list(map(int, q)) for q in f], mat, True); l = o.data.uv_layers.active or o.data.uv_layers.new(name="UVMap"); l.data.foreach_set("uv", np.concatenate([np.asarray(q, np.float32).ravel() for q in uv])); o["uv"] = 1; return o
+
+
+def bouche_v2():
+    """Teeth, gums and tongue in two meshes, skull and jaw."""
+    d = np.load(extremites.CACHE("bouche")); bas = d["bas"][d["f"]].mean(1) > .5; out = []
+    for k, os_ in ((~bas, "head"), (bas, "jaw")):
+        u, i = np.unique(d["f"][k], return_inverse=True); out.append((piece("bouche_" + os_, d["v"][u] + YEUX, i.reshape(-1, 3), d["uv"][k], "teryel_bouche"), os_))
+    return out
+
+
 def assembler():
-    reset(); room("teryel"); buste(); reset(); matieres(); arma = rig(); parts = []
-    h, bs, W = tete(); skin(h, bs, arma, W=W); parts.append(h)
-    for o, b in yeux() + bouche():
+    peau_v2.buste(BONES, YEUX); reset(); room("teryel"); matieres(); arma = rig(); parts = []
+    h, bs, W = tete(); chair(h, "teryel_tete"); W = alleger(h, W, 80000, lambda x: ss(.055 - (x[:, 1] - YEUX[1]), 0, .03) * ss(x[:, 2] - YEUX[2], -.17, -.13) * (1 - ss(x[:, 2] - YEUX[2], .085, .105))); skin(h, bs, arma, W=W); parts.append(h)
+    for o, b in yeux() + bouche_v2():
         skin(o, None, arma, rigid=b); parts.append(o)
     for n in "LR":
-        a, bs, W, nails, br = arm(n); skin(a, bs, arma, W=W); parts.append(a)
-        for o, b in nails:
-            skin(o, None, arma, rigid=b); parts.append(o)
-        for b in br:
+        a, bs, W, nails, br = arm(n); chair(a, "teryel_main")
+        for b in [q for q, _ in nails] + br:
             bpy.data.objects.remove(b)
-        v = np.empty(len(a.data.vertices) * 3, np.float32); a.data.vertices.foreach_get("co", v)
-        for b in poignets(v.reshape(-1, 3).astype(np.float64), n):
+        v = np.empty(len(a.data.vertices) * 3, np.float32); a.data.vertices.foreach_get("co", v); v = v.reshape(-1, 3); f = np.array([p.vertices for p in a.data.polygons])
+        for b, (vo, fo, uo) in extremites.griffes(v, f, BONES, n):
+            o = piece("ongle_" + b, vo, fo, uo, "teryel_ongles"); skin(o, None, arma, rigid=b); parts.append(o)
+        for b in poignets(v.astype(np.float64), n):
             skin(b, None, arma, rigid="fore" + n); parts.append(b)
-    for o, bs, W in vetements() + peau_nue():
+        W = alleger(a, W, 21500, lambda x: 1 - ss(x[:, 2], .74, .84)); skin(a, bs, arma, W=W); parts.append(a)
+    d = np.load(extremites.CACHE("pieds")); j = piece("jambes", d["v"], d["f"], d["uv"], "teryel_pied"); chair(j, "teryel_pied"); skin(j, [str(q) for q in d["noms"]], arma, W=d["W"]); parts.append(j)
+    for b, (vo, fo, uo) in extremites.ongles_pieds(d["v"], d["f"]):
+        o = piece("ongle_pied", vo, fo, uo, "teryel_ongles"); skin(o, None, arma, rigid=b); parts.append(o)
+    for o, bs, W in vetements():
         skin(o, bs, arma, W=W); parts.append(o)
-    anims(arma); print({p.name: len(p.data.loop_triangles) or len(p.data.polygons) for p in parts}); cheveux_v2(); bpy.ops.wm.save_as_mainfile(filepath=BLEND)
+    tri = {}
+    for p in parts:
+        p.data.calc_loop_triangles(); k = p.name.split(".")[0].split("_f")[0]; tri[k] = tri.get(k, 0) + len(p.data.loop_triangles)
+    anims(arma); print(tri, sum(tri.values())); h = cheveux_v2(); h.parent = arma; h.parent_type = "BONE"; h.parent_bone = "head"; bpy.context.view_layer.update(); b = arma.data.bones["head"]; h.matrix_parent_inverse = (b.matrix_local @ Matrix.Translation((0, b.length, 0))).inverted(); bpy.ops.wm.save_as_mainfile(filepath=BLEND)
+
+
+def exporter():
+    """teryel_v2.glb (one skinned mesh, the four clips), the stolen bracelets apart on the same skeleton, and three grooms: dark hair, grey hair, red wool."""
+    M = os.path.join(ROOT, "game/assets/models/"); bpy.ops.wm.open_mainfile(filepath=BLEND)
+    for m in bpy.data.materials:
+        if m.node_tree:
+            nt = m.node_tree; nt.nodes.clear(); nt.links.new(nt.nodes.new("ShaderNodeBsdfPrincipled").outputs[0], nt.nodes.new("ShaderNodeOutputMaterial").inputs[0])
+    arma = bpy.data.objects["squelette"]; objs = [o for o in bpy.data.objects if o.type == "MESH"]; vol = [o for o in objs if o.name.startswith("bracelet_vole")]; corps = [o for o in objs if o not in vol]
+    for lot, nom in ((corps, "teryel"), (vol, "bracelets_voles")):
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in lot:
+            for k in list(o.data.color_attributes):
+                o.data.color_attributes.remove(k)
+            o.data.uv_layers[0].name = "UVMap"; o.select_set(True)
+        bpy.context.view_layer.objects.active = lot[0]; bpy.ops.object.join(); lot[0].name = lot[0].data.name = nom
+        m = [q for q in lot[0].modifiers if q.type == "ARMATURE"]; [lot[0].modifiers.remove(q) for q in m[1:]]
+    for nom, o, anim in (("teryel_v2", corps[0], True), ("teryel_v2_bracelets", vol[0], False)):
+        bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); arma.select_set(True)
+        bpy.ops.export_scene.gltf(filepath=M + nom + ".glb", use_selection=True, export_image_format="NONE", export_apply=False, export_yup=True, export_vertex_color="NONE", export_animations=anim, export_animation_mode="NLA_TRACKS", export_force_sampling=True, export_skins=True, export_def_bones=False)
+        print("glb", nom, os.path.getsize(M + nom + ".glb") // 1024, "Ko")
+    d = np.load(os.path.join(ROOT, "build/cheveux_v2.npz")); l, p, w, c = d["l"], d["p"], d["w"], d["c"]; b = np.r_[0, np.cumsum(l)]; moy = np.add.reduceat(c, b[:-1], 0) / l[:, None]; rouge = moy[:, 0] > moy[:, 1] * 3; gris = ~rouge & (moy.mean(1) > .062)
+    for nom, k in (("teryel_v2_cheveux", ~rouge & ~gris), ("teryel_v2_cheveux_gris", gris), ("teryel_v2_cheveux_laine", rouge)):
+        bpy.ops.wm.read_factory_settings(use_empty=True); i = np.concatenate([np.arange(b[j], b[j + 1]) for j in np.nonzero(k)[0]]); h = bpy.data.hair_curves.new("cheveux"); h.add_curves(l[k].tolist()); h.points.foreach_set("position", p[i].ravel()); h.attributes.new("radius", "FLOAT", "POINT").data.foreach_set("value", w[i] * .5); o = bpy.data.objects.new("cheveux", h); bpy.context.scene.collection.objects.link(o); f = M + nom + ".abc"
+        bpy.ops.wm.alembic_export(filepath=f, start=1, end=1, global_scale=100.0); bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.wm.alembic_import(filepath=f); o = [q for q in bpy.context.scene.objects if q.type == "CURVES"][0]; print("abc", nom, os.path.getsize(f) // 1024, "Ko, relu :", len(o.data.curves), "brins,", len(o.data.points), "points, couleur moyenne", (moy[k].mean(0) ** (1 / 2.2) * 255).astype(int).tolist())
 
 
 if __name__ == "__main__":
+    if "export" in sys.argv:
+        exporter(); sys.exit()
     if "vue" in sys.argv:
         i = sys.argv.index("vue"); vues(sys.argv[i + 1], sys.argv[i + 2].split(","), *( [sys.argv[i + 3], int(sys.argv[i + 4])] if len(sys.argv) > i + 4 else []))
     else:

@@ -168,7 +168,7 @@ def anneau(P, a, b, t, e):
 
 def tresse_poignet(P, a, b, t, graine):
     """Bracelet plaited from hair, a red thread through it, knotted, one small bone caught in the knot."""
-    c, ax, u, w, T, R = anneau(P, a, b, t, .0024); rg = np.random.default_rng(graine); n = 132; th = np.linspace(-np.pi, np.pi, n); r = np.interp(th, np.r_[T, np.pi], np.r_[R, R[0]]); inc = .10 * np.sin(th + graine); out = []
+    c, ax, u, w, T, R = anneau(P, a, b, t, .0024); rg = np.random.default_rng(graine); n = 100; th = np.linspace(-np.pi, np.pi, n); r = np.interp(th, np.r_[T, np.pi], np.r_[R, R[0]]); inc = .10 * np.sin(th + graine); out = []
     for k in range(3):
         g = th * 9 + k * 2 * np.pi / 3; lat = np.sin(g) * .0031; rad = np.sin(2 * g) * .0013; out.append(brin([c + (u * math.cos(s) + w * math.sin(s)) * (q + d_) + ax * (l_ + .010 * i_) for s, q, d_, l_, i_ in zip(th, r, rad, lat, inc)], .0021, "cheveu" if k else "rouge", 6, rg.random(), False))
     s = graine * 1.3; q = np.interp((s + np.pi) % (2 * np.pi) - np.pi, np.r_[T, np.pi], np.r_[R, R[0]]); p = c + (u * math.cos(s) + w * math.sin(s)) * (q + .002); nn = u * math.cos(s) + w * math.sin(s); out.append(brin([p + nn * .0015 + ax * z for z in np.linspace(-.005, .005, 5)], [.002, .0042, .0046, .0042, .002], "cheveu", 7, .3))
