@@ -1,4 +1,120 @@
 {
+ "armoire": {
+  "objet": "armoire",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 96,
+  "son": "bois creux",
+  "note": "penderie à droite et au milieu, étagères à gauche, tiroir en bas ; un plancher se soulève sous les robes",
+  "montre": 0.0
+ },
+ "armoire_double_fond": {
+  "objet": "armoire",
+  "genre": "ouvrant",
+  "origine": [
+   -3.9045,
+   10.813,
+   0.323
+  ],
+  "axe": [
+   1,
+   0,
+   0
+  ],
+  "course": 62,
+  "unite": "degres",
+  "masse": 2.4,
+  "son": "bois",
+  "note": "plancher de la penderie : se soulève par le trou du fond, 19 cm de cache dessous à droite du tiroir",
+  "montre": 0.0
+ },
+ "armoire_porte_c": {
+  "objet": "armoire",
+  "genre": "ouvrant",
+  "origine": [
+   -4.3972,
+   10.288,
+   1.115
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": -100,
+  "unite": "degres",
+  "masse": 16,
+  "son": "bois",
+  "note": "porte à glace, clé sur la serrure",
+  "montre": 0
+ },
+ "armoire_porte_d": {
+  "objet": "armoire",
+  "genre": "ouvrant",
+  "origine": [
+   -3.4108,
+   10.316,
+   1.115
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 105,
+  "unite": "degres",
+  "masse": 7,
+  "son": "bois",
+  "note": "devant la penderie",
+  "montre": 0
+ },
+ "armoire_porte_g": {
+  "objet": "armoire",
+  "genre": "ouvrant",
+  "origine": [
+   -4.7892,
+   10.316,
+   1.115
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": -105,
+  "unite": "degres",
+  "masse": 7,
+  "son": "bois",
+  "note": "devant les étagères",
+  "montre": 0
+ },
+ "armoire_tiroir": {
+  "objet": "armoire",
+  "genre": "ouvrant",
+  "origine": [
+   -4.1,
+   10.286,
+   0.231
+  ],
+  "axe": [
+   0,
+   -1,
+   0
+  ],
+  "course": 0.36,
+  "unite": "metres",
+  "masse": 4,
+  "son": "bois",
+  "note": "grand tiroir du bas",
+  "montre": 0
+ },
  "battant_chambre_d": {
   "objet": "fenetre_chambre",
   "genre": "ouvrant",
@@ -37,6 +153,38 @@
   "masse": 4.5,
   "son": "bois",
   "note": "s'ouvre vers la chambre ; vitres : matériau verre_vitre",
+  "montre": 0.0
+ },
+ "boite_coraline": {
+  "objet": "objets_nuit",
+  "genre": "libre",
+  "origine": [
+   -5.167,
+   9.375,
+   0.676
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.05,
+  "son": "carton",
+  "note": "gouttes pour le coeur ; posée sur l'autre boîte",
+  "montre": 0.0
+ },
+ "boite_serenol": {
+  "objet": "objets_nuit",
+  "genre": "libre",
+  "origine": [
+   -5.17,
+   9.37,
+   0.6504
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.03,
+  "son": "carton",
+  "note": "",
   "montre": 0.0
  },
  "chambre_mur_axxam": {
@@ -183,6 +331,22 @@
   "note": "laine tissée, rejetée vers le pied ; tissu simulable",
   "montre": 0.0
  },
+ "descente_lit": {
+  "objet": "descente_lit",
+  "genre": "libre",
+  "origine": [
+   -4.0609,
+   9.7267,
+   0.0198
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.6,
+  "son": "tissu",
+  "note": "un coin retourné",
+  "montre": 0.0
+ },
  "drap_lit": {
   "objet": "drap_lit",
   "genre": "fixe",
@@ -231,6 +395,26 @@
   "note": "dormant et appui",
   "montre": 0.0
  },
+ "glace_armoire": {
+  "objet": "armoire",
+  "genre": "ouvrant",
+  "origine": [
+   -4.3972,
+   10.288,
+   1.115
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": -100,
+  "unite": "degres",
+  "masse": 4,
+  "son": "verre",
+  "note": "solidaire de armoire_porte_c ; pièce à part pour y brancher le vrai reflet (Planar Reflection ou seconde pièce)",
+  "montre": 0.0
+ },
  "lit_fer": {
   "objet": "lit_fer",
   "genre": "fixe",
@@ -245,6 +429,22 @@
   "masse": 42,
   "son": "métal",
   "note": "on peut se cacher dessous : 36 cm sous les ressorts",
+  "montre": 0.0
+ },
+ "lunettes": {
+  "objet": "objets_nuit",
+  "genre": "libre",
+  "origine": [
+   -5.0241,
+   9.3582,
+   0.6589
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.03,
+  "son": "métal",
+  "note": "branches repliées, une charnière réparée au fil",
   "montre": 0.0
  },
  "matelas": {
@@ -263,6 +463,22 @@
   "note": "le creux de son corps y est resté",
   "montre": 0.0
  },
+ "ordonnance": {
+  "objet": "objets_nuit",
+  "genre": "libre",
+  "origine": [
+   -5.1,
+   9.425,
+   0.6459
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.003,
+  "son": "papier",
+  "note": "datée du 12 novembre 1989 ; écriture illisible",
+  "montre": 0.0
+ },
  "oreiller": {
   "objet": "oreillers",
   "genre": "libre",
@@ -278,6 +494,38 @@
   "son": "tissu",
   "note": "creux de la tête, quelques cheveux blancs très longs",
   "montre": 0
+ },
+ "pantoufle_d": {
+  "objet": "pantoufles",
+  "genre": "libre",
+  "origine": [
+   -4.2042,
+   9.4852,
+   0.0287
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.12,
+  "son": "tissu",
+  "note": "bout vers la chambre",
+  "montre": 0.0
+ },
+ "pantoufle_g": {
+  "objet": "pantoufles",
+  "genre": "libre",
+  "origine": [
+   -4.3099,
+   9.4704,
+   0.0289
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.12,
+  "son": "tissu",
+  "note": "bout vers la chambre ; dans le miroir, elles sont tournées vers le lit",
+  "montre": 0.0
  },
  "persienne_d": {
   "objet": "fenetre_chambre",
@@ -387,6 +635,78 @@
   "note": "condamnée par deux planches clouées côté couloir ; s'ouvre vers la chambre",
   "montre": 0
  },
+ "reveil": {
+  "objet": "reveil",
+  "genre": "libre",
+  "origine": [
+   -5.0657,
+   9.5224,
+   0.7083
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.32,
+  "son": "métal",
+  "note": "arrêté à 3 h 15 ; remontoir et sonnerie",
+  "montre": 0.0
+ },
+ "reveil_aiguille_heures": {
+  "objet": "reveil",
+  "genre": "ouvrant",
+  "origine": [
+   -5.0502,
+   9.5216,
+   0.694
+  ],
+  "axe": [
+   0.9822952747344971,
+   0.158522367477417,
+   0.09983332455158234
+  ],
+  "course": 360,
+  "unite": "degres",
+  "masse": 0.001,
+  "son": "métal",
+  "note": "tourne autour du centre du cadran ; aiguille livrée à 3 h 15",
+  "montre": 0.0
+ },
+ "reveil_aiguille_minutes": {
+  "objet": "reveil",
+  "genre": "ouvrant",
+  "origine": [
+   -5.049,
+   9.5218,
+   0.6941
+  ],
+  "axe": [
+   0.9822952747344971,
+   0.158522367477417,
+   0.09983332455158234
+  ],
+  "course": 360,
+  "unite": "degres",
+  "masse": 0.001,
+  "son": "métal",
+  "note": "tourne autour du centre du cadran ; aiguille livrée à 3 h 15",
+  "montre": 0.0
+ },
+ "reveil_vitre": {
+  "objet": "reveil",
+  "genre": "libre",
+  "origine": [
+   -5.0459,
+   9.5225,
+   0.6944
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.01,
+  "son": "verre",
+  "note": "solidaire du réveil ; à enlever si on règle l'heure",
+  "montre": 0.0
+ },
  "rideau_dentelle_d": {
   "objet": "rideaux_dentelle",
   "genre": "fixe",
@@ -435,6 +755,62 @@
   "note": "grince : un son pour qui s'assoit ou se cache dessous",
   "montre": 0.0
  },
+ "table_nuit": {
+  "objet": "table_nuit",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 13,
+  "son": "bois creux",
+  "note": "un tiroir, une niche fermée avec étagère",
+  "montre": 0.0
+ },
+ "table_nuit_porte": {
+  "objet": "table_nuit",
+  "genre": "ouvrant",
+  "origine": [
+   -4.95,
+   9.302,
+   0.2945
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": -105,
+  "unite": "degres",
+  "masse": 1.1,
+  "son": "bois",
+  "note": "",
+  "montre": 0
+ },
+ "table_nuit_tiroir": {
+  "objet": "table_nuit",
+  "genre": "ouvrant",
+  "origine": [
+   -4.941,
+   9.445,
+   0.548
+  ],
+  "axe": [
+   1,
+   0,
+   0
+  ],
+  "course": 0.21,
+  "unite": "metres",
+  "masse": 1.0,
+  "son": "bois",
+  "note": "tiroir",
+  "montre": 0.35
+ },
  "traversin": {
   "objet": "oreillers",
   "genre": "libre",
@@ -465,6 +841,90 @@
   "masse": null,
   "son": "métal",
   "note": "",
+  "montre": 0.0
+ },
+ "valise": {
+  "objet": "valise",
+  "genre": "libre",
+  "origine": [
+   -3.6587,
+   8.52,
+   0.0616
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 3.2,
+  "son": "carton",
+  "note": "vide ou à remplir : 58 × 36 × 17 cm ; glissée sous le pied du lit",
+  "montre": 0.0
+ },
+ "valise_couvercle": {
+  "objet": "valise",
+  "genre": "ouvrant",
+  "origine": [
+   -3.8695,
+   8.4995,
+   0.1192
+  ],
+  "axe": [
+   -0.09983325004577637,
+   0.9950041770935059,
+   0.0
+  ],
+  "course": -98,
+  "unite": "degres",
+  "masse": 0.9,
+  "son": "carton",
+  "note": "solidaire de la valise ; à ouvrir une fois la valise tirée de sous le lit",
+  "montre": 0.0
+ },
+ "valise_sangles": {
+  "objet": "valise",
+  "genre": "libre",
+  "origine": [
+   -3.6631,
+   8.5231,
+   0.0974
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.2,
+  "son": "cuir",
+  "note": "à retirer pour ouvrir la valise",
+  "montre": 0.0
+ },
+ "verre_eau": {
+  "objet": "objets_nuit",
+  "genre": "libre",
+  "origine": [
+   -5.19,
+   9.573,
+   0.6896
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.17,
+  "son": "verre",
+  "note": "",
+  "montre": 0.0
+ },
+ "verre_eau_niveau": {
+  "objet": "objets_nuit",
+  "genre": "libre",
+  "origine": [
+   -5.19,
+   9.573,
+   0.7
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.02,
+  "son": "eau",
+  "note": "surface de l'eau, voilée de poussière ; solidaire du verre",
   "montre": 0.0
  }
 }

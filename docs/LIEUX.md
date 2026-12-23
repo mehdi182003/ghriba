@@ -95,7 +95,7 @@ Le refuge : aucun monstre n'y entre, on y revient entre deux lieux. On passe du 
 
 | Lieu | Limites (x ; y) | Ce qu'on y voit |
 |---|---|---|
-| **Cuisine** | 1,26 à 4,56 ; 0 à 3,60 | Refaite en 1978 : carreaux de ciment, bas de mur bleu, faïence tombée. Un seul couvert mis, une chaise reculée, du pain de trois jours. Réfrigérateur arrêté. Calendrier de novembre 1989 du moulin à huile, jours barrés jusqu'au 17, le 21 entouré |
+| **Cuisine** | 1,26 à 4,56 ; 0 à 3,60 | Refaite dans les années 70 : carreaux de ciment, bas de mur bleu, faïence tombée. Un seul couvert mis, une chaise reculée, du pain de trois jours. Réfrigérateur arrêté. Calendrier de novembre 1989 du moulin à huile, jours barrés jusqu'au 17, le 21 entouré |
 | **Cour** | 1,27 à 7,25 ; 3,90 à 11,08 | Puits et son treuil, figuier de novembre, four à pain, lavoir, poulailler vide, linge resté sur le fil, portail enchaîné. Au-dessus du mur, des figuiers de Barbarie et le ciel |
 
 ### Raccords avec le couloir

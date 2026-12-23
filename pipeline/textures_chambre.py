@@ -91,8 +91,19 @@ def toile_matelas():
 @mat(1.2, "nouvelle matière : couverture de laine tissée, bandes rouges et noires", 2048)
 def couverture_laine():
     """Heavy blanket woven on the loom of the axxam: undyed wool, madder bands, thin black rows of teeth and lozenges, stitch by stitch. An invented pattern, repeated every 1.2 m."""
-    n = 2048; G = 400; j, i = np.mgrid[0:G, 0:G]; g = np.zeros((G, G), int); y = 0; ecru, rouge, noir, ocre = 0, 1, 2, 3; tri = lambda p: np.abs((i % p) - p / 2)
-    for h, genre, p in ((46, "uni", ecru), (3, "uni", noir), (4, "uni", ecru), (30, "uni", rouge), (2, "uni", ecru), (10, "dents", 20), (2, "uni", ecru), (30, "uni", rouge), (4, "uni", ecru), (3, "uni", noir), (52, "semis", 40), (3, "uni", noir), (8, "damier", 8), (3, "uni", noir), (6, "uni", ecru), (16, "uni", rouge), (3, "uni", ocre), (40, "losanges", 50), (3, "uni", ocre), (16, "uni", rouge), (6, "uni", ecru), (3, "uni", noir), (8, "damier", 8), (3, "uni", noir), (96, "uni", ecru)):
+    E, R_, N_, O = 0, 1, 2, 3; tisse("couverture_laine", 13201, 400, 1.2, ((46, "uni", E), (3, "uni", N_), (4, "uni", E), (30, "uni", R_), (2, "uni", E), (10, "dents", 20), (2, "uni", E), (30, "uni", R_), (4, "uni", E), (3, "uni", N_), (52, "semis", 40), (3, "uni", N_), (8, "damier", 8), (3, "uni", N_), (6, "uni", E), (16, "uni", R_), (3, "uni", O), (40, "losanges", 50), (3, "uni", O), (16, "uni", R_), (6, "uni", E), (3, "uni", N_), (8, "damier", 8), (3, "uni", N_), (96, "uni", E)), (rgb(184, 166, 130), rgb(116, 38, 28), rgb(38, 31, 27), rgb(158, 108, 42)))
+
+
+@mat(.80, "nouvelle matière : tapis tissé, fond brun (descente de lit)", 1024)
+def tapis_brun():
+    """Bedside rug: brown-black wool, rows of big lozenges in red and grey, trodden thin."""
+    E, R_, N_, O = 0, 1, 2, 3; tisse("tapis_brun", 13221, 200, .80, ((6, "uni", N_), (4, "uni", R_), (46, "losanges", 50), (4, "uni", R_), (3, "uni", N_), (12, "dents", 10), (3, "uni", N_), (26, "semis", 20), (3, "uni", N_), (4, "uni", R_), (46, "losanges", 40), (4, "uni", R_), (3, "uni", N_), (12, "dents", 10), (3, "uni", N_), (21, "uni", R_)), (rgb(128, 116, 96), rgb(92, 38, 30), rgb(44, 34, 28), rgb(112, 78, 40)), 1024, .55)
+
+
+def tisse(nom, seed, G, taille, bandes, couleurs, n=2048, use=.40):
+    """Weft-faced cloth, G stitches across the tile: bands (height, kind, colour or period)."""
+    j, i = np.mgrid[0:G, 0:G]; g = np.zeros((G, G), int); y = 0; ecru, rouge, noir, ocre = 0, 1, 2, 3; tri = lambda p: np.abs((i % p) - p / 2)
+    for h, genre, p in bandes:
         m = (j >= y) & (j < y + h); t = j - y
         if genre == "uni": g[m] = p
         elif genre == "dents": g[m] = np.where(tri(p) * 2 * h / p > t, noir, ecru)[m]
@@ -102,10 +113,10 @@ def couverture_laine():
         elif genre == "losanges":
             q = tri(p) / (p / 2) + np.abs(t - h / 2) / (h / 2); g[m] = np.where(q < .28, ocre, np.where(q < .52, noir, np.where(q < .70, ecru, np.where(q < 1, rouge, noir))))[m]
         y += h
-    u, v = grid(n); wx, wy = spectral(n, 13201, 2.4, 3, 30) * .0010, spectral(n, 13202, 2.4, 3, 30) * .0010; X, Y = (u + wx) * G, (v + wy) * G; I, J = np.floor(X).astype(int) % G, np.floor(Y).astype(int) % G; fx, fy = X % 1, Y % 1; k = g[J, I]
-    h = np.sqrt(np.clip(1 - (2 * fy - 1) ** 2, 0, 1)) * (.55 + .45 * np.abs(np.sin((X + (J % 2) * .5) * np.pi))); fil = spectral(n, 13203, 1.0, 120, None, (.12, 1)); poil = brins(n, 13204, 5200, .012, .0006, .8); rl = np.random.default_rng(13205).random((G, 4)).astype(np.float32); ton = .86 + .24 * rl[J, k]; a, b = champ(n, 13206, 2.2, 2), champ(n, 13207, 1.8, 6)
-    P_ = np.stack([rgb(184, 166, 130), rgb(116, 38, 28), rgb(38, 31, 27), rgb(158, 108, 42)]).reshape(4, 3); c = P_[k] * (ton * (.62 + .48 * h + fil * .05))[..., None]; c = mix(c, c * .5 + rgb(150, 126, 90) * .5, smooth(a, .4, .9) * .40); c = mix(c, rgb(92, 68, 42), smooth(b, .70, .92) * .40); c = mix(c, rgb(196, 182, 152), np.clip(poil, 0, 1) * .30)
-    save("couverture_laine", c, h * .0011 + fil * .00012 + np.clip(poil, 0, 1) * .0004, .95, size=1.2, ao_k=.8)
+    u, v = grid(n); wx, wy = spectral(n, seed + 0, 2.4, 3, 30) * .0010, spectral(n, seed + 1, 2.4, 3, 30) * .0010; X, Y = (u + wx) * G, (v + wy) * G; I, J = np.floor(X).astype(int) % G, np.floor(Y).astype(int) % G; fx, fy = X % 1, Y % 1; k = g[J, I]
+    h = np.sqrt(np.clip(1 - (2 * fy - 1) ** 2, 0, 1)) * (.55 + .45 * np.abs(np.sin((X + (J % 2) * .5) * np.pi))); fil = spectral(n, seed + 2, 1.0, 120, None, (.12, 1)); poil = brins(n, seed + 3, 5200, .012, .0006, .8); rl = np.random.default_rng(seed + 4).random((G, 4)).astype(np.float32); ton = .86 + .24 * rl[J, k]; a, b = champ(n, seed + 5, 2.2, 2), champ(n, seed + 6, 1.8, 6)
+    P_ = np.stack(couleurs).reshape(4, 3); c = P_[k] * (ton * (.62 + .48 * h + fil * .05))[..., None]; c = mix(c, c * .5 + rgb(150, 126, 90) * .5, smooth(a, .4, .9) * use); c = mix(c, rgb(92, 68, 42), smooth(b, .70, .92) * .40); c = mix(c, rgb(196, 182, 152), np.clip(poil, 0, 1) * .30)
+    save(nom, c, h * .0011 + fil * .00012 + np.clip(poil, 0, 1) * .0004, .95, size=taille, ao_k=.8)
 
 
 @mat(.60, "nouvelle matière : rideau au crochet (découpé par l'alpha, deux faces)", 1024, True)
@@ -135,7 +146,7 @@ def amendil():
 @mat(.50, "nouvelle matière : carton gaufré (valise)", 1024)
 def carton_valise():
     """Vulcanised cardboard embossed like leather, ox-blood brown, corners scuffed to the grey pulp."""
-    n = 1024; d, i = voronoi(n, 5200, 13091, 2, wobble=.003); gr = np.clip((d[..., 1] - d[..., 0]) / .0052, 0, 1); a, b = champ(n, 13092, 2.3, 1), champ(n, 13093, 1.7, 5); f = spectral(n, 13094, 1.0, 60); c = mix(rgb(96, 58, 34), rgb(70, 40, 24), a) * (.70 + .34 * gr + f * .04)[..., None]; us = smooth(b + gr * .10, .68, .92); c = mix(c, rgb(146, 116, 84), us * .55); ta = smooth(champ(n, 13095, 2.2, 2), .60, .66) * .3; c = mix(c, rgb(44, 26, 18), ta); ray = np.clip(spectral(n, 13096, .6, 20, None, (.06, 1)) - 2.6, 0, 1); c = mix(c, rgb(166, 140, 108), ray * .7)
+    n = 1024; d, i = voronoi(n, 5200, 13091, 2, wobble=.003); gr = np.clip((d[..., 1] - d[..., 0]) / .0052, 0, 1); a, b = champ(n, 13092, 2.3, 1), champ(n, 13093, 1.7, 5); f = spectral(n, 13094, 1.0, 60); c = mix(rgb(72, 44, 28), rgb(50, 30, 20), a) * (.70 + .34 * gr + f * .04)[..., None]; us = smooth(b + gr * .10, .68, .92); c = mix(c, rgb(116, 92, 68), us * .45); ta = smooth(champ(n, 13095, 2.2, 2), .60, .66) * .3; c = mix(c, rgb(44, 26, 18), ta); ray = np.clip(spectral(n, 13096, .6, 20, None, (.06, 1)) - 2.6, 0, 1); c = mix(c, rgb(166, 140, 108), ray * .7)
     save("carton_valise", c, gr * .00035 - us * .0001 - ray * .0002, .52 + us * .25 + ray * .2, size=.50, ao_k=.8)
 
 
@@ -264,6 +275,100 @@ def tirage_date():
                 d.line([((x + q[0] * .078) * m * 2, (.40 + k * .13 - x * .05) * n * 2 + q[1] * .075 * n * 2) for q in main_levee(tr, r, .035)], fill=255, width=7, joint="curve")
             x += .105 if ch not in ". " else .055
     e = np.asarray(im.resize((m, n), Image.LANCZOS), np.float32) / 255; C[:, m:] = mix(C[:, m:], rgb(74, 70, 72), e * (.60 + .4 * b[:, m:])); C = C * (1 + f * .015)[..., None]; C = mix(C, rgb(128, 92, 50), smooth(b, .72, .80) * .28); pli = np.exp(-((grid(n)[1] - .62 - .006 * np.sin(grid(n)[0] * 9)) / .0016) ** 2); C = mix(C, rgb(214, 206, 184), pli * .6); save("tirage_date", C, -pli * .0002 + f * .00001, .34 + a * .1 + (grid(n)[0] > .5) * .4, size=.18, ao_k=.1)
+
+
+GLACE = (.480, 1.436)                                          # visible part of the wardrobe mirror, laid in the middle of the sheet
+
+
+@mat(1.5, "nouvelle matière : glace de l'armoire (posée une fois, au milieu)", 2048, True)
+def glace_armoire():
+    """Mirror covered for years: the silvering went at the edges and under the arch, brown lace round the spots, one long clear run in the middle. Dust did not get to it."""
+    n = 2048; u, v = grid(n); x, y = (u - .5) * 1.5, (.5 - v) * 1.5; a, q = champ(n, 13401, 1.8, 4), champ(n, 13402, 1.0, 60); w, h = GLACE; top = h / 2 - .070 + .070 * np.clip(np.cos(np.clip(x / w, -.5, .5) * np.pi), 0, 1) ** .8; bord = np.minimum(np.minimum(w / 2 - np.abs(x), y + h / 2), top - y)
+    e = .010 + .058 * smooth(a, .42, .86) + .030 * smooth(-y - .45, 0, .25); tain = smooth(e - bord + (q - .5) * .020, -.004, .006); d, i = voronoi(n, 900, 13403, 1, wobble=.004); r = np.random.default_rng(13404).random((900, 2)).astype(np.float32)[i]; pt = (r[..., 0] > .86 - .22 * smooth(a, .45, .8)) * (1 - smooth(d[..., 0], .0004 + .0030 * r[..., 1] ** 3, .0012 + .0046 * r[..., 1] ** 3)); t = np.clip(np.maximum(tain, pt), 0, 1); halo = np.clip(blur(t, 9) * 2.0 - t, 0, 1); cou = smooth(champ(n, 13405, 1.6, 9, None, (1, .03)), .74, .95) * smooth(champ(n, 13406, 2.0, 2), .45, .75); ray = np.clip(spectral(n, 13407, .5, 20, None, (.05, 1)) - 3.0, 0, 1)
+    c = mix(np.broadcast_to(rgb(188, 187, 178), (n, n, 3)), rgb(128, 98, 62), halo * .75); c = mix(c, rgb(36, 28, 21), t * .92); c = mix(c, rgb(150, 140, 120), cou * .25); save("glace_armoire", c, -t * .00001, .035 + t * .42 + halo * .10 + cou * .16 + ray * .10, 1 - t * .92, size=1.5, ao_k=.05)
+
+
+@mat(.52, "nouvelle matière : mains sur la glace (découpées par l'alpha, posées une fois)", 1024, True)
+def mains_glace():
+    """Two hands pressed on the mirror from the other side, wet, fingers too long; one slid down."""
+    import mains
+    from teryel import BONES
+    from champ import _raster, F as F32
+    n = 1024; R, f, uv, fs, J, wr, el = mains.source(); P, _, _, _ = mains.etirer(R, (J, wr, el), BONES); JT = {i: np.array(BONES["f%d0L" % i][0]) for i in range(4)}; T_ = np.zeros((n, n), np.float32); X, w = np.asarray(P), np.array(BONES["handL"][0]) if "handL" in BONES else np.asarray(wr)
+    ax = (JT[0] + JT[3]) / 2 - w; ax = ax / np.linalg.norm(ax); co = JT[0] - JT[3]; co = co - ax * (co @ ax); co = co / np.linalg.norm(co); nz = np.cross(ax, co)
+    def main(cx, cy, ang, miroir, force, glisse=0.0):
+        q = X - w; x, y, z = q @ co * (-1 if miroir else 1), q @ ax, q @ nz; g = y > -.012; c, s = np.cos(ang), np.sin(ang); k = 1.0; U, V = cx + (x * c - y * s) * k / .52, 1 - cy - (x * s + y * c) * k / .52; ff = f[g[f].all(1)]; best = None
+        for sg in (1, -1):
+            zz = z * sg; o = np.argsort(zz[ff].mean(1)); fo = ff[o]; t = np.concatenate([np.stack([U, V], 1)[fo[:, [0, 1, 2]]], np.stack([U, V], 1)[fo[:, [0, 2, 3]]]]); a = np.concatenate([zz[fo[:, [0, 1, 2]]], zz[fo[:, [0, 2, 3]]]])[..., None]; k_ = np.argsort(a.mean((1, 2))); im, hit = _raster(t[k_].astype(np.float64), a[k_].astype(F32), n); best = (im[..., 0], hit) if sg == 1 else best
+        im, hit = best; haut = blur(np.where(hit, im, 0), 14) / np.maximum(blur(hit.astype(np.float32), 14), 1e-3); m = np.where(hit, smooth(im - haut, -.0060, .0005), 0) * force
+        if glisse:                                                             # smear downwards
+            tr = m.copy(); p = int(glisse / .52 * n)
+            for j in range(4, p, 4):
+                tr = np.maximum(tr, np.roll(m, j, 0) * (.55 * (1 - j / p)) * (.4 + .6 * champ(n, 13411, 1.2, 40, None, (1, .05))))
+            m = tr
+        return m
+    T_ = np.maximum(main(.27, .40, .16, False, 1.0), main(.73, .46, -.20, True, .9, .11)); g = champ(n, 13412, 1.0, 50); li = spectral(n, 13413, .6, 90); al = np.clip(blur(T_, 1.2) * (.45 + .55 * smooth(g, .25, .65)) * (1 + .10 * li), 0, 1) * .80; c = mix(rgb(148, 142, 128), rgb(112, 104, 90), g); save("mains_glace", c, al * .00010, .62, size=.52, ao_k=0, alpha=al)
+
+
+PAPIERS = {"cadran": (0, 0, 640, 640), "serenol": (660, 0, 640, 300), "coraline": (660, 320, 640, 300), "jasmin": (1320, 0, 360, 480), "fleur": (1320, 500, 500, 400), "avion": (0, 660, 900, 600), "avion_dos": (920, 920, 900, 600), "henne": (0, 1280, 520, 700), "ordonnance": (540, 1540, 380, 500), "kraft": (1000, 1560, 1000, 460), "or": (1700, 0, 340, 480)}      # x, y, w, h in the 2048 px sheet, y down
+
+
+@mat(1.0, "nouvelle matière : papiers, étiquettes et cadran (planche)", 2048, True)
+def papiers_chambre():
+    """Sheet of small printed things: dial of the alarm clock, medicine boxes, labels, airmail envelopes, henna packet, prescription. Every brand is invented."""
+    n = 2048; from PIL import ImageFont; F = lambda k: ImageFont.load_default(k); im = Image.new("RGB", (n, n), (176, 156, 118)); d = ImageDraw.Draw(im); r = random.Random(13301); BASE = {"é": ("e", 1), "É": ("E", 1), "î": ("i", 0), "à": ("a", -1)}
+    def T(x, y, t, k, col, a="mm", g=0):
+        """The built-in font has no accents: they are drawn by hand over the plain letters."""
+        nu = "".join(BASE.get(c, (c,))[0] for c in t); f = F(k); d.text((x, y), nu, font=f, anchor=a, fill=col, stroke_width=g, stroke_fill=col); l = d.textlength(nu, font=f); x0 = x - (l / 2 if a[0] == "m" else l if a[0] == "r" else 0)
+        for i, c in enumerate(t):
+            if c in BASE:
+                b, sens = BASE[c]; cx_ = x0 + d.textlength(nu[:i], font=f) + d.textlength(b, font=f) / 2; h = k * (.44 if b.isupper() else .34); e = max(2, int(k * .075) + g); q = k * .11
+                d.line([(cx_ - q, y - h - q * .8), (cx_, y - h - q * 2.0), (cx_ + q, y - h - q * .8)] if sens == 0 else [(cx_ - q * .6 * sens, y - h - q * .3), (cx_ + q * .9 * sens, y - h - q * 1.7)], fill=col, width=e, joint="curve")
+    x, y, w, h = PAPIERS["cadran"]; cx, cy = x + w / 2, y + h / 2; d.rectangle((x, y, x + w, y + h), fill=(196, 184, 152)); d.ellipse((cx - 300, cy - 300, cx + 300, cy + 300), fill=(208, 197, 166)); nr, lum = (30, 27, 24), (150, 164, 112)
+    for i in range(60):
+        a = i * math.pi / 30; r0 = 262 if i % 5 else 246; d.line((cx + r0 * math.sin(a), cy - r0 * math.cos(a), cx + 280 * math.sin(a), cy - 280 * math.cos(a)), fill=nr, width=4 if i % 5 else 11)
+    for i in range(1, 13):
+        a = i * math.pi / 6; T(cx + 200 * math.sin(a), cy - 200 * math.cos(a), str(i), 66, nr, g=1); q = 292; d.ellipse((cx + q * math.sin(a) - 7, cy - q * math.cos(a) - 7, cx + q * math.sin(a) + 7, cy - q * math.cos(a) + 7), fill=lum)
+    d.ellipse((cx - 283, cy - 283, cx + 283, cy + 283), outline=nr, width=3); T(cx, cy - 92, "AZUR", 34, nr); T(cx, cy + 92, "2 RUBIS", 20, nr)
+    x, y, w, h = PAPIERS["serenol"]; d.rectangle((x, y, x + w, y + h), fill=(212, 204, 184)); d.rectangle((x, y, x + 150, y + h), fill=(46, 88, 108)); d.rectangle((x + 150, y + h - 46, x + w, y + h), fill=(46, 88, 108)); T(x + 390, y + 96, "SÉRÉNOL", 82, (30, 56, 72), g=2); T(x + 390, y + 168, "comprimés sécables", 32, (60, 60, 58)); T(x + 390, y + 214, "boîte de 30", 26, (60, 60, 58)); d.ellipse((x + 40, y + 114, x + 112, y + 186), outline=(212, 204, 184), width=7); d.line((x + 40, y + 150, x + 112, y + 150), fill=(212, 204, 184), width=7)
+    x, y, w, h = PAPIERS["coraline"]; d.rectangle((x, y, x + w, y + h), fill=(208, 194, 162)); d.rectangle((x, y + 40, x + w, y + 66), fill=(142, 48, 38)); d.rectangle((x, y + h - 66, x + w, y + h - 40), fill=(142, 48, 38)); T(x + w / 2, y + 126, "CORALINE", 84, (112, 34, 28), g=2); T(x + w / 2, y + 194, "gouttes pour le coeur", 32, (70, 52, 42))
+    x, y, w, h = PAPIERS["jasmin"]; d.rectangle((x, y, x + w, y + h), fill=(34, 48, 40)); d.rectangle((x + 16, y + 16, x + w - 16, y + h - 16), outline=(186, 152, 78), width=5); T(x + w / 2, y + 296, "Jasmin", 78, (196, 164, 92)); T(x + w / 2, y + 366, "de nuit", 48, (196, 164, 92)); T(x + w / 2, y + 426, "EXTRAIT", 24, (196, 164, 92))
+    for k in range(5):
+        a = k * 2 * math.pi / 5 - math.pi / 2; px, py = x + w / 2 + 56 * math.cos(a), y + 142 + 56 * math.sin(a); d.ellipse((px - 34, py - 34, px + 34, py + 34), fill=(206, 198, 170), outline=(34, 48, 40), width=4)
+    d.ellipse((x + w / 2 - 18, y + 124, x + w / 2 + 18, y + 160), fill=(186, 152, 78))
+    x, y, w, h = PAPIERS["fleur"]; d.rectangle((x, y, x + w, y + h), fill=(204, 188, 150)); d.rounded_rectangle((x + 14, y + 14, x + w - 14, y + h - 14), 24, outline=(48, 82, 62), width=6); T(x + w / 2, y + 92, "EAU DE", 40, (48, 82, 62)); T(x + w / 2, y + 160, "FLEUR", 84, (168, 92, 34), g=2); T(x + w / 2, y + 240, "D'ORANGER", 62, (168, 92, 34), g=1); T(x + w / 2, y + 324, "distillée à la main", 30, (60, 56, 48))
+    x, y, w, h = PAPIERS["avion"]; d.rectangle((x, y, x + w, y + h), fill=(196, 194, 180))
+    for q in ("avion", "avion_dos"):                                           # striped edge of an airmail envelope
+        x, y, w, h = PAPIERS[q]; d.rectangle((x, y, x + w, y + h), fill=(196, 194, 180)); L = [(x + k, y, 1, 0) for k in range(0, w, 44)] + [(x + k, y + h - 20, 1, 0) for k in range(0, w, 44)]
+        for i, (a, b, _, _) in enumerate(L):
+            d.polygon([(a, b), (min(a + 22, x + w), b), (min(a + 12, x + w), b + 20), (max(a - 10, x), b + 20)], fill=((52, 74, 122), (148, 48, 42))[i % 2])
+        for i, k in enumerate(range(20, h - 20, 44)):
+            for a in (x, x + w - 20):
+                d.polygon([(a, y + k + 10), (a + 20, y + k), (a + 20, y + k + 22), (a, y + k + 32)], fill=((52, 74, 122), (148, 48, 42))[i % 2])
+    x, y, w, h = PAPIERS["avion"]; encre = (42, 46, 84); T(x + 150, y + 80, "PAR AVION", 36, (52, 74, 122), g=1); d.rectangle((x + w - 190, y + 46, x + w - 60, y + 210), fill=(168, 120, 92)); d.rectangle((x + w - 180, y + 56, x + w - 70, y + 200), fill=(96, 118, 104)); d.polygon([(x + w - 176, y + 196), (x + w - 130, y + 104), (x + w - 74, y + 196)], fill=(192, 176, 136)); T(x + w - 125, y + 82, "1,40", 24, (214, 204, 176))
+    for q in (62, 74):
+        d.ellipse((x + w - 262 - q, y + 150 - q, x + w - 262 + q, y + 150 + q), outline=(48, 44, 44), width=4)
+    for k in range(4):
+        d.line([(x + w - 190 + t * 6, y + 118 + k * 20 + 6 * math.sin(t * .5)) for t in range(24)], fill=(48, 44, 44), width=4)
+    def cursive(x0, y0, l, k):                                                 # an address nobody can read any more: loops, no words
+        p = []; t = 0; mots = []
+        while t < l:
+            m = r.uniform(60, 150); hs = [r.choice((.5, .5, .5, 1.2, -.7)) for _ in range(int(m / 13))]; mots.append([(x0 + t + i * 13 + dx, y0 - k * q) for i, z in enumerate(hs) for dx, q in ((0, 0), (5, z * 1.0), (9, z * .5), (12, 0))]); t += m + 26
+        for q in mots:
+            d.line(q, fill=encre, width=5, joint="curve")
+    for i, l in enumerate((420, 360, 440, 300)):
+        cursive(x + 250, y + 300 + i * 72, l, 30)
+    x, y, w, h = PAPIERS["avion_dos"]; d.line([(x + 20, y + 20), (x + w / 2, y + h * .56), (x + w - 20, y + 20)], fill=(150, 146, 130), width=5); d.line([(x + 24, y + 26), (x + w / 2, y + h * .57), (x + w - 24, y + 26)], fill=(216, 212, 198), width=3); cursive(x + 210, y + 470, 440, 24)
+    x, y, w, h = PAPIERS["henne"]; d.rectangle((x, y, x + w, y + h), fill=(166, 144, 96)); d.rectangle((x + 22, y + 22, x + w - 22, y + h - 22), outline=(70, 84, 46), width=8); T(x + w / 2, y + 150, "HENNÉ", 120, (76, 92, 44), g=3); T(x + w / 2, y + 560, "feuilles pilées", 44, (104, 60, 30)); T(x + w / 2, y + 624, "100 g", 40, (104, 60, 30)); px, py = x + w / 2, y + 380
+    d.ellipse((px - 66, py - 40, px + 66, py + 96), fill=(118, 58, 28))        # an open hand
+    for a, l in ((-.42, 116), (-.14, 138), (.12, 136), (.38, 116), (1.12, 104)):
+        qx, qy = px + 34 * math.sin(a) * 1.4, py + 10; d.line((qx, qy, qx + l * math.sin(a), qy - l * math.cos(a)), fill=(118, 58, 28), width=30); d.ellipse((qx + l * math.sin(a) - 15, qy - l * math.cos(a) - 15, qx + l * math.sin(a) + 15, qy - l * math.cos(a) + 15), fill=(118, 58, 28))
+    x, y, w, h = PAPIERS["ordonnance"]; d.rectangle((x, y, x + w, y + h), fill=(208, 202, 184)); T(x + 26, y + 40, "DISPENSAIRE", 26, (40, 50, 80), "lm", 1); T(x + 26, y + 70, "médecine générale", 17, (40, 50, 80), "lm"); d.line((x + 20, y + 94, x + w - 20, y + 94), fill=(40, 50, 80), width=2); T(x + w - 24, y + 122, "le 12/11/89", 20, encre, "rm")
+    for i, l in enumerate((150, 230, 190, 60, 210, 150)):
+        cursive(x + 40, y + 190 + i * 42, l, 16)
+    d.ellipse((x + 210, y + 400, x + 330, y + 470), outline=(86, 62, 118), width=4); x, y, w, h = PAPIERS["kraft"]; d.rectangle((x, y, x + w, y + h), fill=(150, 118, 76)); x, y, w, h = PAPIERS["or"]; d.rectangle((x, y, x + w, y + h), fill=(150, 116, 52))
+    c = np.asarray(im, np.float32) / 255
+    a, b, f = champ(n, 13302, 2.0, 5), champ(n, 13303, 1.7, 14), spectral(n, 13304, .9, 80); c = c * (1 + f * .02)[..., None]; c = mix(c, rgb(150, 118, 70), .16 + smooth(a, .5, .95) * .25); c = mix(c, rgb(84, 62, 38), smooth(b, .74, .92) * .30); save("papiers_chambre", c, f * .00002, .62 + a * .15, size=1.0, ao_k=.1)
 
 
 if __name__ == "__main__":
