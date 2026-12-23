@@ -1,0 +1,342 @@
+{
+ "battant_chambre_d": {
+  "objet": "fenetre_chambre",
+  "genre": "ouvrant",
+  "origine": [
+   -5.4245,
+   10.2535,
+   1.558
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 95,
+  "unite": "degres",
+  "masse": 4.5,
+  "son": "bois",
+  "note": "s'ouvre vers la chambre ; vitres : matériau verre_vitre",
+  "montre": 0.0
+ },
+ "battant_chambre_g": {
+  "objet": "fenetre_chambre",
+  "genre": "ouvrant",
+  "origine": [
+   -5.4245,
+   9.4065,
+   1.558
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": -95,
+  "unite": "degres",
+  "masse": 4.5,
+  "son": "bois",
+  "note": "s'ouvre vers la chambre ; vitres : matériau verre_vitre",
+  "montre": 0.0
+ },
+ "chambre_mur_axxam": {
+  "objet": "chambre_mur_axxam",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "adossé au vieux mur de l'axxam : la pierre apparaît sous le plâtre",
+  "montre": 0.0
+ },
+ "chambre_mur_couloir": {
+  "objet": "chambre_mur_couloir",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "face côté chambre du mur gauche du couloir ; percer ce mur de y = 9,02 à 9,88, sur 2,08 m de haut",
+  "montre": 0.0
+ },
+ "chambre_mur_fenetre": {
+  "objet": "chambre_mur_fenetre",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "ouverture de la fenêtre comprise",
+  "montre": 0.0
+ },
+ "chambre_mur_salon": {
+  "objet": "chambre_mur_salon",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "deux clous nus : des cadres ont été décrochés",
+  "montre": 0.0
+ },
+ "chambre_plafond": {
+  "objet": "chambre_plafond",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "ferraille visible au-dessus du poêle",
+  "montre": 0.0
+ },
+ "chambre_sol": {
+  "objet": "chambre_sol",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "ciment",
+  "note": "d'une seule pièce",
+  "montre": 0.0
+ },
+ "couloir_mur_g_ouvert": {
+  "objet": "raccord_couloir_gauche",
+  "genre": "rechange",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "remplace le mur gauche du couloir : même mur, percé en plus pour la porte de la chambre (y 9,02 à 9,88, hauteur 2,08)",
+  "montre": 0.0
+ },
+ "couloir_plinthe_g_ouverte": {
+  "objet": "raccord_couloir_gauche",
+  "genre": "rechange",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "remplace la plinthe gauche du couloir, coupée de chaque côté de la porte",
+  "montre": 0.0
+ },
+ "encadrement_chambre": {
+  "objet": "encadrement_chambre",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "cache les bords du trou à percer dans le mur du couloir : y de 9,02 à 9,88, 2,08 m de haut",
+  "montre": 0.0
+ },
+ "fenetre_chambre": {
+  "objet": "fenetre_chambre",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "dormant et appui",
+  "montre": 0.0
+ },
+ "persienne_d": {
+  "objet": "fenetre_chambre",
+  "genre": "ouvrant",
+  "origine": [
+   -5.599,
+   10.294,
+   1.558
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": -95,
+  "unite": "degres",
+  "masse": 7,
+  "son": "bois",
+  "note": "s'ouvre vers dehors ; lames manquantes d'origine : la lune passe par là",
+  "montre": 0.0
+ },
+ "persienne_g": {
+  "objet": "fenetre_chambre",
+  "genre": "ouvrant",
+  "origine": [
+   -5.599,
+   9.366,
+   1.558
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 95,
+  "unite": "degres",
+  "masse": 7,
+  "son": "bois",
+  "note": "s'ouvre vers dehors ; lames manquantes d'origine : la lune passe par là",
+  "montre": 0.0
+ },
+ "planche_clouee_b": {
+  "objet": "planches_clouees",
+  "genre": "libre",
+  "origine": [
+   -0.9175,
+   9.46,
+   1.145
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.4,
+  "son": "bois",
+  "note": "clouée sur l'encadrement, côté couloir : à arracher avec un outil (la hachette de la cour)",
+  "montre": 0.0
+ },
+ "planche_clouee_h": {
+  "objet": "planches_clouees",
+  "genre": "libre",
+  "origine": [
+   -0.9185,
+   9.45,
+   1.4775
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.4,
+  "son": "bois",
+  "note": "clouée sur l'encadrement, côté couloir : à arracher avec un outil (la hachette de la cour)",
+  "montre": 0.0
+ },
+ "porte_chambre": {
+  "objet": "porte_chambre",
+  "genre": "ouvrant",
+  "origine": [
+   -1.164,
+   9.855,
+   1.04
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": -100,
+  "unite": "degres",
+  "masse": 26,
+  "son": "bois",
+  "note": "condamnée par deux planches clouées côté couloir ; s'ouvre vers la chambre",
+  "montre": 0
+ },
+ "rideau_dentelle_d": {
+  "objet": "rideaux_dentelle",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "tissu",
+  "note": "dentelle découpée par l'alpha, deux faces ; tissu simulable, tenu en haut",
+  "montre": 0.0
+ },
+ "rideau_dentelle_g": {
+  "objet": "rideaux_dentelle",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "tissu",
+  "note": "dentelle découpée par l'alpha, deux faces ; tissu simulable, tenu en haut",
+  "montre": 0.0
+ },
+ "tringle_chambre": {
+  "objet": "rideaux_dentelle",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "métal",
+  "note": "",
+  "montre": 0.0
+ }
+}
