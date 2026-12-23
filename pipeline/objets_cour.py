@@ -40,8 +40,8 @@ def cour(nom, q):
     for k in SURFACES:
         if k in J and J[k]["objet"] != nom and k not in q["fond"]:
             charger("cour", (k,))
-    if any(k in str(q.get("fond")) for k in ("cuisine",)):
-        pass
+    if nom == "manivelle_puits":                                               # it lies in a drawer of the kitchen
+        charger("cuisine", ("buffet_cuisine_tiroir_d",))
 
 
 def bz(a, k, g):
@@ -128,7 +128,7 @@ def cour_mur_axxam():
     """The front of the old house: rubble bedded in earth, bulging, leaning back; two flat stones left as steps for the roof."""
     L = XA + .02 - CX0 + .02; o = mur_nu("mur", M_A, [(0, -.04), (L, -.04), (L, 2.47), (0, 2.47)], .30, 15000, "moellons_cour", .050, 8, .030); r = random.Random(4)
     for x, z in ((2.55, .62), (2.95, 1.10), (2.62, 1.58)):
-        a, b = .11, .055; o.append(solide(lambda X, Y, Z, x=x, z=z: rbox(X, Y, Z, (x, CY1 - .01, z), (a + .02 * np.sin(Y * 30), .13, b * .55), .016) + .012 * bruit(X + x, Y, Z, 9) + .003 * bruit(X, Y, Z, 40), (x - .2, CY1 - .20, z - .1), (x + .2, CY1 + .16, z + .1), .010, "moellons_cour", 420, "marche"))
+        a, b = .11, .055; o.append(solide(lambda X, Y, Z, x=x, z=z: rbox(X, Y, Z, (x, CY1 - .01, z), (a + .02 * np.sin(Y * 30), .13, b * .55), .016) + .012 * bruit(X + x, Y, Z, 9) + .003 * bruit(X, Y, Z, 40), (x - .2, CY1 - .20, z - .1), (x + .2, CY1 + .16, z + .1), .010, "pierre_meule", 420, "marche"))
     return [Piece("cour_mur_axxam", o, son="pierre", note="face extérieure du mur d'entrée de l'axxam ; trois pierres saillantes servent d'échelons")]
 
 
@@ -276,7 +276,7 @@ def battant(w, h, sens):
     for i in range(nb):                                                        # a scroll in each gap of the upper band
         x = c + (w - 2 * c) * (i + .5) / nb; s = 1 if i % 2 else -1; R_ = (w - 2 * c) / nb * .5 - .009; P = []
         for k in range(23):
-            t = k / 22; a = -3.4 * PI * (1 - t); P.append((x + s * math.cos(a) * R_ * (.25 + .75 * t), 1.862 + math.sin(a) * R_ * (.25 + .75 * t), 0))
+            t = k / 22; a = 3.4 * PI * (1 - t); P.append((x + s * math.cos(a) * R_ * (.25 + .75 * t), 1.862 + math.sin(a) * R_ * (.25 + .75 * t), 0))
         Q = [(a_, 3.566 - b_, 0) for a_, b_, _ in P[::-1]]; o.append(tube(P + Q, .0042, m, 6, flat=1.6))
     for y in (.32, h - .30):                                                   # hinges: knuckles welded to the frame
         o.append(tour(arrondi([(0, 0), (.0135, 0), (.0135, .080), (0, .080)], .002, 1), "fer_rouille", 12, (-.0145, y, .006), (-PI / 2, 0, 0))); B(-.010, y + .012, .012, y + .068, .006, .008, "fer_rouille", .001)

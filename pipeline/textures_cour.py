@@ -64,7 +64,7 @@ def moellons_cour():
 def beton_coffre():
     """Concrete as it came out of the planks: board grain, a ridge at each joint, blowholes, laitance, rust weeping from the bars, black algae."""
     n = 2048; u, v = grid(n); w = spectral(n, 12115, 2.6, 4, 30) * .0010; y = v * 1.5 + w; b = np.floor(y / .125).astype(int); f = y % .125; t = np.random.default_rng(12116).random((13, 3)).astype(np.float32)[b % 12]; fi = spectral(n, 12117, 1.2, 10, None, (.012, 1)); g_ = spectral(n, 12118, .8, 90); a = champ(n, 12119, 2.2, 2); j = np.exp(-(np.minimum(f, .125 - f) / .0016) ** 2); d, i = voronoi(n, 5200, 12120, 1); r = np.random.default_rng(12125).random((5200, 2)).astype(np.float32)[i]; bu = (r[..., 0] > .84) * (1 - smooth(d[..., 0] * 1.0, .0010 + .0022 * r[..., 1], .0016 + .0028 * r[..., 1]))
-    c = mix(rgb(142, 138, 128), rgb(112, 108, 100), t[..., 0] * .6 + a * .4) * (1 + fi * .05 + g_ * .04)[..., None]; c = mix(c, rgb(166, 162, 150), j * .35); c = mix(c, rgb(52, 48, 43), bu * .8); la = smooth(champ(n, 12126, 1.9, 5), .62, .85); c = mix(c, rgb(170, 164, 148), la * .35); al = smooth(champ(n, 12127, 1.7, 8, None, (1, .05)), .52, .85) * smooth(champ(n, 12128, 2.2, 1), .3, .7); c = mix(c, rgb(56, 52, 43), al * .65); ro = smooth(champ(n, 12129, 1.6, 9, None, (1, .06)), .80, .95); c = mix(c, rgb(122, 74, 40), ro * .5); cr = cracks(n, 14, 12114, .0010, .02, .5); c = mix(c, rgb(40, 35, 30), cr * .85)
+    c = mix(rgb(142, 138, 128), rgb(112, 108, 100), t[..., 0] * .6 + a * .4) * (1 + fi * .05 + g_ * .04)[..., None]; c = mix(c, rgb(166, 162, 150), j * .35); c = mix(c, rgb(66, 61, 55), bu * .6); la = smooth(champ(n, 12126, 1.9, 5), .62, .85); c = mix(c, rgb(170, 164, 148), la * .35); al = smooth(champ(n, 12127, 1.7, 8, None, (1, .05)), .52, .85) * smooth(champ(n, 12128, 2.2, 1), .3, .7); c = mix(c, rgb(56, 52, 43), al * .65); ro = smooth(champ(n, 12129, 1.6, 9, None, (1, .06)), .80, .95); c = mix(c, rgb(122, 74, 40), ro * .5); cr = cracks(n, 14, 12114, .0010, .02, .5); c = mix(c, rgb(40, 35, 30), cr * .85)
     save("beton_coffre", c, fi * .00035 + j * .0012 + (t[..., 1] - .5) * .0016 + g_ * .00008 - bu * .0022 - cr * .0024, .86 - la * .06, size=1.5, ao_k=.7)
 
 
@@ -178,6 +178,31 @@ def grillage_poule():
 def terre_four():
     """Clay and chopped straw baked a thousand times: heat cracks, pale ash rubbed in, soot licking upwards."""
     n = 1024; a, b, g_ = champ(n, 12441, 2.3, 1), champ(n, 12442, 1.7, 6), spectral(n, 12443, .9, 60); c = mix(rgb(158, 112, 74), rgb(124, 86, 58), a) * (.86 + .22 * b + g_ * .05)[..., None]; pa = brins(n, 12444, 900, .026, .0014, 1.0); c = mix(c, rgb(176, 142, 92), pa * .6); f1, f2 = cracks(n, 60, 12445, .0022, .010, .6), cracks(n, 600, 12446, .0011, .005, .4); c = mix(c, rgb(48, 34, 25), np.clip(f1 + f2 * .6, 0, 1)); ce = smooth(champ(n, 12447, 1.9, 3), .60, .9); c = mix(c, rgb(166, 156, 140), ce * .4); save("terre_four", c, blur(b, 5) * .0050 + g_ * .0002 + pa * .0005 - f1 * .0036 - f2 * .0012, .93, size=1.0, ao_k=.9)
+
+
+@mat(2.0, "nouvelle matière : dôme du four à pain (vu de dessus, posé une fois)", 2048, True)
+def four_dome():
+    """The whole dome unrolled from its top: distance to the centre = length along the clay. The mouth is on the left; its smoke has licked the clay for years."""
+    n = 2048; a, b, g_ = champ(n, 12501, 2.3, 1), champ(n, 12502, 1.7, 10), spectral(n, 12503, .9, 110); c = mix(rgb(150, 112, 78), rgb(118, 86, 61), a) * (.86 + .22 * b + g_ * .05)[..., None]; pa = brins(n, 12504, 3200, .026, .0014, 2.0); c = mix(c, rgb(168, 138, 92), pa * .6); f1, f2 = cracks(n, 110, 12505, .0024, .012, .6), cracks(n, 1900, 12506, .0011, .005, .4); c = mix(c, rgb(48, 34, 25), np.clip(f1 + f2 * .6, 0, 1)); ce = smooth(champ(n, 12507, 1.9, 5), .60, .9); c = mix(c, rgb(164, 154, 138), ce * .35)
+    u, v = grid(n); x, y = (u - .5) * 2.0, (.5 - v) * 2.0; s = -x; w = blur(spectral(n, 12508, 2.2, 3, 60), 2) * .022; st = champ(n, 12509, 1.5, 8, None, (.05, 1)); h = np.hypot(np.maximum(np.abs(y) - .150, 0), np.maximum(.52 - s, 0)); feu = 1 - smooth(h + w, .02, .15); lang = np.exp(-(y / (.10 + .14 * np.clip(s, 0, 1))) ** 2) * smooth(s + w * 2, .02, .55) * (.45 + .75 * st); k = np.clip(np.maximum(feu, lang * 1.05), 0, 1); k = smooth(k + g_ * .05 + (b - .5) * .18, .16, .86); c = mix(c, rgb(30, 25, 22) * (1 + g_ * .1)[..., None], k * .95)
+    pl = smooth(champ(n, 12510, 2.0, 5), .68, .74) * smooth(np.hypot(x, y), .3, .8) * (1 - k); c = mix(c, rgb(128, 98, 68) * (.9 + .2 * b)[..., None], pl * .5); save("four_dome", c, blur(b, 5) * .0050 + g_ * .0002 + pa * .0005 - f1 * .0036 - f2 * .0012 - pl * .0022, .93, size=2.0, ao_k=.9)
+
+
+@mat(.50, "nouvelle matière : herbes sèches (découpées par l'alpha, deux faces ; 50 x 25 cm)", 1024, True)
+def herbes_seches():
+    """A row of dead grass, roots at the bottom: long bent blades, a few seed heads, some green left low down. Lower half of the sheet: the same, thinner."""
+    n = 1024; k = 3; r = np.random.default_rng(12531); C = np.zeros((n, n, 3), np.float32); A_ = np.zeros((n, n), np.float32)
+    for bande, nb in ((0, 210), (1, 95)):
+        im = Image.new("RGB", (n * k, n * k // 2), (120, 98, 58)); al = Image.new("L", im.size, 0); d, m = ImageDraw.Draw(im), ImageDraw.Draw(al); H = n * k // 2
+        for _ in range(nb):
+            x0 = r.random() * n * k; h = H * min(.97, r.gamma(7, .085)); pe = r.normal(0, .22); co = r.normal(0, .30); w = r.uniform(5.0, 13.0); t0 = r.random(); base = np.array([(150, 124, 74), (174, 150, 96), (124, 100, 58), (104, 104, 56)][r.integers(4)]) * r.uniform(.75, 1.1); P = [(x0 + (pe * t + co * t * t) * h, H - h * (t - .18 * abs(co) * t ** 3)) for t in np.linspace(0, 1, 12)]
+            for ox in (-n * k, 0, n * k):
+                g = [(x + ox - w * .5 * (1 - i / 11.5) ** .7, y) for i, (x, y) in enumerate(P)] + [(x + ox + w * .5 * (1 - i / 11.5) ** .7, y) for i, (x, y) in list(enumerate(P))[::-1]]; d.polygon(g, fill=tuple(int(q) for q in base)); m.polygon(g, fill=255); d.line([(x + ox + w * .12, y) for x, y in P[:10]], fill=tuple(int(q * .72) for q in base), width=2)
+                if t0 < .16:
+                    for j in range(14):
+                        q = P[11 - j // 3]; a = r.uniform(-.8, .8); e = (q[0] + ox + math.sin(a) * 16, q[1] - 6 + (j % 3) * 8 - math.cos(a) * 14); d.line([(q[0] + ox, q[1] + (j % 3) * 8), e], fill=tuple(int(q_ * .9) for q_ in base), width=6); m.line([(q[0] + ox, q[1] + (j % 3) * 8), e], fill=255, width=6)
+        C[bande * n // 2:(bande + 1) * n // 2] = np.asarray(im.resize((n, n // 2), Image.BOX), np.float32) / 255; A_[bande * n // 2:(bande + 1) * n // 2] = np.asarray(al.resize((n, n // 2), Image.BOX), np.float32) / 255
+    u, v = grid(n); z = 1 - (v * 2 % 1); C = C ** 2.2 * (.85 + .5 * smooth(z, 0, .4))[..., None]; C = mix(C, rgb(76, 82, 40), (1 - smooth(z, 0, .22)) * .35); save("herbes_seches", C, A_ * .0008, .85, size=.50, ao_k=.3, alpha=smooth(A_, .25, .6))
 
 
 @mat(.60, "nouvelle matière : suie", 1024)

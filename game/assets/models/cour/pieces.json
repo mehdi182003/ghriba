@@ -1,4 +1,52 @@
 {
+ "boite_fusible": {
+  "objet": "seau_puits",
+  "genre": "libre",
+  "origine": [
+   3.1945,
+   8.3884,
+   0.7645
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.06,
+  "son": "fer-blanc",
+  "note": "flotte dans le seau ; contient fusible_cuisine",
+  "montre": 0.0
+ },
+ "boite_fusible_couvercle": {
+  "objet": "seau_puits",
+  "genre": "libre",
+  "origine": [
+   3.1913,
+   8.3841,
+   0.7879
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.02,
+  "son": "fer-blanc",
+  "note": "s'enlève",
+  "montre": 0.0
+ },
+ "brosse_lavoir": {
+  "objet": "lavoir",
+  "genre": "libre",
+  "origine": [
+   4.0723,
+   4.262,
+   0.6418
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.15,
+  "son": "bois",
+  "note": "brosse de chiendent, oubliée sur la planche",
+  "montre": 0.0
+ },
  "cadenas_portail": {
   "objet": "portail",
   "genre": "libre",
@@ -29,6 +77,22 @@
   "masse": 1.4,
   "son": "métal",
   "note": "passe entre les deux derniers barreaux",
+  "montre": 0.0
+ },
+ "corde_puits": {
+  "objet": "puits",
+  "genre": "libre",
+  "origine": [
+   3.2254,
+   8.371,
+   1.36
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.6,
+  "son": "corde",
+  "note": "partie pendante : l'allonger (échelle Z) quand le seau descend, jusqu'à 4,3 m",
   "montre": 0.0
  },
  "cour_mur_axxam": {
@@ -175,6 +239,38 @@
   "note": "plan d'eau immobile ; reflète le ciel ; à remplacer si possible par une matière d'eau",
   "montre": 0.0
  },
+ "four_pain": {
+  "objet": "four_pain",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "creux : on peut y cacher un objet, au fond de la cendre",
+  "montre": 0.0
+ },
+ "fusible_cuisine": {
+  "objet": "seau_puits",
+  "genre": "libre",
+  "origine": [
+   3.1924,
+   8.3872,
+   0.7652
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.05,
+  "son": "porcelaine",
+  "note": "dans la boîte ; va dans l'emplacement vide du tableau de la cuisine",
+  "montre": 0.0
+ },
  "gonds_portail": {
   "objet": "portail",
   "genre": "fixe",
@@ -189,6 +285,38 @@
   "masse": null,
   "son": "métal",
   "note": "scellés dans les poteaux",
+  "montre": 0.0
+ },
+ "lavoir": {
+  "objet": "lavoir",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "ciment",
+  "note": "bac à rincer et planche à laver ; l'eau s'écoule sur le trottoir",
+  "montre": 0.0
+ },
+ "manivelle_puits": {
+  "objet": "manivelle_puits",
+  "genre": "libre",
+  "origine": [
+   2.1049,
+   0.1782,
+   0.722
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.3,
+  "son": "métal",
+  "note": "rangée dans le tiroir droit du buffet de la cuisine ; s'emmanche sur le carré du treuil, en (3.748, 8.30, 1.36), le long de X",
   "montre": 0.0
  },
  "portail_d": {
@@ -229,6 +357,158 @@
   "masse": 46,
   "son": "métal",
   "note": "s'ouvre vers la cour, une fois la chaîne ôtée",
+  "montre": 0.0
+ },
+ "porte_four": {
+  "objet": "four_pain",
+  "genre": "libre",
+  "origine": [
+   5.7032,
+   6.9734,
+   0.0118
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 2.4,
+  "son": "métal",
+  "note": "plaque de tôle qui ferme la bouche ; ici posée contre le four",
+  "montre": 0.0
+ },
+ "puits": {
+  "objet": "puits",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "margelle, conduit de 4,5 m, poteaux ; passer sous la terre : cour_sol est percé",
+  "montre": 0.0
+ },
+ "puits_eau": {
+  "objet": "puits",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "eau",
+  "note": "3,4 m plus bas ; à remplacer si possible par une matière d'eau",
+  "montre": 0.0
+ },
+ "robinet_lavoir": {
+  "objet": "lavoir",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "métal",
+  "note": "laiton ; coule quand la pompe tourne",
+  "montre": 0.0
+ },
+ "robinet_lavoir_clef": {
+  "objet": "lavoir",
+  "genre": "ouvrant",
+  "origine": [
+   3.36,
+   3.982,
+   0.98
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": -90,
+  "unite": "degres",
+  "masse": 0.05,
+  "son": "métal",
+  "note": "solidaire du robinet",
+  "montre": 0.0
+ },
+ "savon_lavoir": {
+  "objet": "lavoir",
+  "genre": "libre",
+  "origine": [
+   4.2398,
+   3.9384,
+   0.7378
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.2,
+  "son": "savon",
+  "note": "savon de Marseille fendu",
+  "montre": 0.0
+ },
+ "seau_puits": {
+  "objet": "seau_puits",
+  "genre": "libre",
+  "origine": [
+   3.2249,
+   8.371,
+   0.64
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 2.2,
+  "son": "caoutchouc",
+  "note": "au départ : 3,85 m plus bas, au ras de l'eau ; ici remonté à hauteur de main ; cinq litres d'eau, de quoi amorcer la pompe",
+  "montre": 0.0
+ },
+ "seau_puits_anse": {
+  "objet": "seau_puits",
+  "genre": "ouvrant",
+  "origine": [
+   3.2249,
+   8.371,
+   0.815
+  ],
+  "axe": [
+   0.8525245189666748,
+   0.5226871967315674,
+   0.0
+  ],
+  "course": 95,
+  "unite": "degres",
+  "masse": 0.15,
+  "son": "métal",
+  "note": "solidaire du seau",
+  "montre": 0.0
+ },
+ "seau_puits_eau": {
+  "objet": "seau_puits",
+  "genre": "libre",
+  "origine": [
+   3.2249,
+   8.371,
+   0.76
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 5,
+  "son": "eau",
+  "note": "disparaît quand on verse le seau dans la pompe",
   "montre": 0.0
  },
  "tessons_est": {
@@ -293,6 +573,26 @@
   "masse": null,
   "son": "terre cuite",
   "note": "pan avant du toit de l'axxam, au-dessus de axxam_toit_avant : cacher la peau unie « couverture » de ce fichier si elle dépasse",
+  "montre": 0.0
+ },
+ "treuil_puits": {
+  "objet": "puits",
+  "genre": "ouvrant",
+  "origine": [
+   3.1,
+   8.3,
+   1.36
+  ],
+  "axe": [
+   1,
+   0,
+   0
+  ],
+  "course": 360,
+  "unite": "degres",
+  "masse": 11,
+  "son": "bois",
+  "note": "tourne sans fin ; un tour remonte le seau de 45 cm ; la manivelle s'emmanche sur le carré à droite",
   "montre": 0.0
  }
 }
