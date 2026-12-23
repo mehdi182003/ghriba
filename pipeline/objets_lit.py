@@ -86,7 +86,7 @@ def sommier():
         o.append(box((.030, LY1 - LY0 - .040, .0040), (x, (LY0 + LY1) / 2, z0), "fer_rouille", bev=.0010))
     for i, y in enumerate(ys):
         for x, s in ((x0, -1), (x1, 1)):                                       # coil springs
-            L = .074; o.append(tube([(x + s * L * t, y + .0068 * math.cos(t * 9 * 2 * PI), f(x, y) + (z0 - f(x, y)) * t + .0068 * math.sin(t * 9 * 2 * PI)) for t in np.linspace(0, 1, 56)], .0011, "fer_rouille", 3, cap=False))
+            L = .074; o.append(tube([(x + s * L * t, y + .0068 * math.cos(t * 9 * 2 * PI), f(x, y) + (z0 - f(x, y)) * t + .0068 * math.sin(t * 9 * 2 * PI)) for t in np.linspace(0, 1, 40)], .0011, "fer_rouille", 3, cap=False))
         for k in range(n):                                                     # long links, each hooked on the next
             a, b = x0 + k * dx, x0 + (k + 1) * dx; y_ = y + (.018 if k % 2 else 0) - .009; o.append(tube([(a - .004, y, f(a, y) + .0012), (a + .012, y_ - .007 + .007 * (k % 2), f(a, y)), (b - .012, y_ + .007 * (k % 2), f(b, y)), (b + .004, y, f(b, y) - .0012)], .0011, "fer_rouille", 4, cap=False))
     for k in range(0, n + 1, 2):                                               # cross wires
@@ -128,9 +128,10 @@ def matelas():
         q.data.flip_normals()
     o.append(q)
     for H in (Ht, Hb):                                                         # piping round both faces
-        o.append(passepoil([Vector((Xb[i, j], Yb[i, j], H[i, j])) for i, j in tour_], .0050, "toile_matelas", 1, 6))
+        o.append(passepoil([Vector((Xb[i, j], Yb[i, j], H[i, j])) for i, j in tour_], .0050, "toile_matelas", 2, 5))
+    o[0], o[1] = alleger(o[0], 4200), alleger(o[1], 1200)
     for a, b in C:                                                             # wool tufts pulled through
-        z = MZ1 - float(creux(a, b)) - .021; o.append(tour(arrondi([(0, 0), (.0085, .001), (.0105, .004), (.0060, .0070), (0, .0076)], .002, 2), "fil", 10, (a, b, z)))
+        z = MZ1 - float(creux(a, b)) - .021; o.append(tour([(0, 0), (.0088, .001), (.0105, .004), (.0066, .0068), (0, .0076)], "fil", 8, (a, b, z)))
     return [Piece("matelas", o, masse=14, son="tissu", note="le creux de son corps y est resté")]
 
 
@@ -155,7 +156,7 @@ def drap_lit():
             else:                                                              # over the roll of the edge, then down with soft folds
                 a = min((y - bord + rc) / rc, PI / 2); reste = max(0, y - bord + rc - rc * PI / 2); z0 = float(drap_z(X, min(y, bord - rc))); pl = .5 + .5 * math.sin(X * 21 + 1.2 * math.sin(X * 6)); Y = bord - rc + rc * math.sin(a) + reste * .10 * pl + .014 * min(1, reste / .08) * pl; Z = z0 - rc * (1 - math.cos(a)) - reste * .985
             V.append((X, Y, Z)); UV.append((X / T, s / T))
-    o = make("drap", V, [(i * nv + j, (i + 1) * nv + j, (i + 1) * nv + j + 1, i * nv + j + 1) for i in range(nu - 1) for j in range(nv - 1)], "drap_lave", True, UV); m = o.modifiers.new("e", "SOLIDIFY"); m.thickness, m.offset = .0016, 0; apply(o); return [Piece("drap_lit", [alleger(o, 17000)], masse=.9, son="tissu", note="empreinte du corps", contact=("matelas",))]
+    o = make("drap", V, [(i * nv + j, (i + 1) * nv + j, (i + 1) * nv + j + 1, i * nv + j + 1) for i in range(nu - 1) for j in range(nv - 1)], "drap_lave", True, UV); m = o.modifiers.new("e", "SOLIDIFY"); m.thickness, m.offset = .0016, 0; apply(o); return [Piece("drap_lit", [alleger(o, 12500)], masse=.9, son="tissu", note="empreinte du corps", contact=("matelas",))]
 
 
 @objet((MX0 - .04, MY0 - .04, .55), (MX0 + .74, MY1 + .05, .96), (-3.75, 9.95, 1.30), (-5.0, 8.62, .70), (-3.9, 10.2, 2.0), angle=34, expo=.3, fond=("lit_fer", "pommeau_lit", "sommier", "matelas", "drap_lit"))
@@ -220,11 +221,11 @@ def couverture_lit():
                 if t < PI: p = p - n * q + n * rc * math.sin(t); h = rc * (1 - math.cos(t))
                 else: p = p - n * q - n * (q - PI * rc); h = 2 * rc + .010 * math.sin(p[0] * 9 + p[1] * 6)
             x, y = MX1 - .010 - p[0], MY0 + .012 + p[1]; V.append((x, y, .700 + h + .008 * noise.noise(Vector((x * 5, y * 5, 2))))); UV.append((B / T + .1, A / T + .06))
-    c = corps_lit(); o = tapis_de_laine(V, nu, nv, UV, [c], 11500, tenu=lambda i, j: (j == 0 and i < nu * .62) or i == 0 and j < nv * .72); bpy.data.objects.remove(c)
+    c = corps_lit(); o = tapis_de_laine(V, nu, nv, UV, [c], 8500, tenu=lambda i, j: (j == 0 and i < nu * .62) or i == 0 and j < nv * .72); bpy.data.objects.remove(c)
     return [Piece("couverture_lit", [o], masse=4, son="tissu", note="laine tissée, rejetée vers le pied ; tissu simulable", contact=("drap_lit", "matelas", "lit_fer"))]
 
 
-@objet((MX0 - .04, MY0 - .04, .08), (MX1 + .05, MY1 + .30, 1.22), (-2.35, 10.35, 1.45), (-4.1, 8.75, .62), (-3.2, 10.4, 2.2), angle=48, expo=.3, fond=("lit_fer", "pommeau_lit", "sommier", "matelas", "drap_lit", "traversin", "oreiller"))
+@objet((MX0 - .04, MY0 - .04, .08), (MX1 + .05, MY1 + .30, 1.22), (-2.35, 10.35, 1.45), (-4.1, 8.75, .62), (-3.2, 10.4, 2.2), angle=48, expo=.3, fond=("lit_fer", "pommeau_lit", "sommier", "matelas", "drap_lit", "traversin"))
 def forme_couverte():
     """What the mirror shows: the blanket drawn up over somebody who lies there, face covered, knees up, too long for the bed."""
     def forme(x, y):
@@ -236,7 +237,7 @@ def forme_couverte():
         for B in np.linspace(0, W, nv):
             x, y = MX1 - .012 - A * (MX1 - MX0 - .03) / L, MY0 + .012 + B * .985; z = .74 + .46 * math.exp(-((x + 3.95) / .34) ** 2 - ((y - 8.60) / .34) ** 2) + .36 * math.exp(-((x + 4.72) / .36) ** 2 - ((y - 8.60) / .36) ** 2); V.append((x, y, z)); UV.append((B / T + .1, A / T + .06))
     c = corps_lit(forme, .026); o = tapis_de_laine(V, nu, nv, UV, [c], 11500, 40, tenu=lambda i, j: (i == 0 or i == nu - 1) and j < nv * .72 or j == 0); bpy.data.objects.remove(c)
-    return [Piece("forme_couverte", [o], "rechange", (0, 0, 0), son="tissu", note="visible seulement dans le miroir de l'armoire : y remplace couverture_lit. Quelqu'un est couché, visage couvert")]
+    return [Piece("forme_couverte", [o], "rechange", (0, 0, 0), son="tissu", note="sans oreiller (retirer la pièce « oreiller » du reflet) ; visible seulement dans le miroir de l'armoire : y remplace couverture_lit. Quelqu'un est couché, visage couvert")]
 
 
 # ------------------------------------------------------------------ bedside table and what lies on it
@@ -345,7 +346,7 @@ def pantoufle(cote, use=1.0):
         e = np.sqrt(np.abs(u) ** 2.3 + np.abs(2 * y / L) ** 3.4 + (np.clip(z - .008, 0, None) / h) ** 2.4) - 1; coque = np.maximum(np.abs(e * .030) - .0021, .0085 - z)
         ouv = np.sqrt(((x - dx) / (.0285)) ** 2 + ((y + .030) / .070) ** 2) - 1                                         # opening for the foot
         return scut(coque, np.maximum(ouv * .024, .0135 - z), .003) + .0006 * bruit(x, y, z, 60)
-    o = [solide(semelle, (-.055, -L / 2 - .004, -.002), (.055, L / 2 + .004, .016), .0022, "laine_ballot", 900, "semelle"), solide(dessus_, (-.058, -L / 2 - .006, .004), (.058, L / 2 + .006, .072), .0020, "velours_uni", 3400, "dessus")]
+    o = [solide(semelle, (-.055, -L / 2 - .004, -.002), (.055, L / 2 + .004, .016), .0022, "laine_ballot", 500, "semelle"), solide(dessus_, (-.058, -L / 2 - .006, .004), (.058, L / 2 + .006, .072), .0020, "velours_uni", 2100, "dessus")]
     n = 30; ga = []
     for i in range(n + 1):                                                     # cord round the opening
         a = 2 * PI * i / n; y = -.030 + .070 * math.sin(a); w, dx = plan(np.float64(y)); x = float(dx) + .0285 * math.cos(a); b = arbre_(o[1]); g = b.ray_cast(Vector((x * 1.05, y - (.004 if y < -.05 else 0), .12)), Vector((0, 0, -1))); ga.append((x * 1.03, y, (g[0].z if g[0] else .020) + .0004))
@@ -369,7 +370,8 @@ def pantoufles():
 
 
 def sol_ch(x, y):
-    return -.0008 - .0035 * np.exp(-((np.asarray(x) + 4.2) / .55) ** 2 - ((np.asarray(y) - 9.5) / .28) ** 2) + .0008
+    """Height of the cement floor (same formula as chambre_sol, whose mesh is coarser: a hair under it)."""
+    x, y = np.asarray(x, float), np.asarray(y, float); return -.0010 + .00084 * np.vectorize(lambda a, b: noise.noise(Vector((a * 1.7, b * 1.7, 5))))(x, y) - .0035 * np.exp(-((x + 4.2) / .55) ** 2 - ((y - 9.5) / .28) ** 2) - .0025 * np.exp(-((x + 1.5) / .30) ** 2 - ((y - 9.45) / .30) ** 2)
 
 
 def lanieres(w, h, e, xs):
@@ -422,7 +424,7 @@ def valise():
 @objet((-4.86, 9.24, -.01), (-3.30, 10.18, .03), (-2.65, 8.95, 1.25), (-4.05, 9.72, 0), (-3.0, 9.0, 1.9), angle=44, expo=.4, fond=("lit_fer", "sommier"))
 def descente_lit():
     """Flat-woven rug, worn through where her feet landed, one corner turned up, knotted fringe."""
-    W, D = 1.36, .74; G = Tr(-4.06, 9.735, 0) @ Rz(.055); nu, nv = 76, 42; V, UV = [], []; r = random.Random(391)
+    W, D = 1.36, .74; G = Tr(-4.06, 9.735, 0) @ Rz(.055); nu, nv = 58, 32; V, UV = [], []; r = random.Random(391)
     def h(x, y):
         c = max(0, ((x - W * .5 + .17) + (y - D * .5 + .15)) / .16); on = .0042 * max(0, noise.noise(Vector((x * 3.2, y * 2.2, 3)))) + .010 * math.exp(-((x + .20 + y * .25) / .030) ** 2) * max(0, 1 - abs(y + .05) / .30); return .0052 + on + .030 * min(c, 1.4) ** 2 * .55, .055 * min(c, 1.4) ** 2 * .6
     for j in range(nv):
@@ -433,6 +435,9 @@ def descente_lit():
         for k in range(58):
             y = (k / 57 - .5) * (D - .012); z, rec = h(s * W / 2, y); a = Vector((s * W / 2 - rec * .7, y - rec * .7, z - .0022)); l = r.uniform(.034, .058); d = Vector((s, r.uniform(-.45, .45), 0)).normalized(); e = a + d * l; fr.append(tube([a, a + d * l * .35 + Vector((0, 0, -.0004)), Vector((e.x, e.y + r.uniform(-.006, .006), max(.0014, z * .3)))], [.0021, .0016, .0011], "coton_file", 4))
     poser(fr, M=G)
+    for q in fr:                                                               # follows the hollow of the floor
+        for v in q.data.vertices:
+            v.co.z += float(sol_ch(v.co.x, v.co.y))
     return [Piece("descente_lit", fr, "libre", masse=1.6, son="tissu", note="un coin retourné")]
 
 

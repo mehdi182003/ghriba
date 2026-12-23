@@ -175,7 +175,9 @@ def toile_araignee():
     def f(d, s):
         pt = lambda a, q: (q * math.cos(a) * s, q * math.sin(a) * s)
         for a, l in zip(A_, L):
-            d.line([(q * math.cos(a) * s + math.sin(q * 9 + a * 5) * s * .003, q * math.sin(a) * s) for q in np.linspace(0, l, 14)], fill=200, width=max(2, s // 900))
+            d.line([(q * math.cos(a) * s + math.sin(q * 9 + a * 5) * s * .003, q * math.sin(a) * s) for q in np.linspace(0, l, 14)], fill=255, width=max(3, s // 420))
+        for _ in range(26):                                                    # later threads, thrown across the old web
+            a, b = r.uniform(0, 1.57), r.uniform(0, 1.57); q1, q2 = r.uniform(.1, .85), r.uniform(.1, .85); x1, y1 = pt(a, q1); x2, y2 = pt(b, q2); m = r.uniform(0, .05) * s; d.line([(x1 + (x2 - x1) * h, y1 + (y2 - y1) * h + m * 4 * h * (1 - h)) for h in np.linspace(0, 1, 12)], fill=r.randint(120, 230), width=max(2, s // 620))
         for t in range(30):
             q0 = .05 + t * .030 * (1 + t * .004)
             for k in range(len(A_) - 1):
@@ -184,8 +186,8 @@ def toile_araignee():
                 q1, q2 = q0 * r.uniform(.97, 1.03), q0 * r.uniform(.97, 1.03)
                 if q1 > L[k] or q2 > L[k + 1]:
                     continue
-                x1, y1 = pt(A_[k], q1); x2, y2 = pt(A_[k + 1], q2); c = .82; mx, my = (x1 + x2) / 2 * (.94 if r.random() < .8 else 1.06), (y1 + y2) / 2 * .94; d.line([((1 - h) ** 2 * x1 + 2 * h * (1 - h) * mx + h * h * x2, (1 - h) ** 2 * y1 + 2 * h * (1 - h) * my + h * h * y2) for h in np.linspace(0, 1, 9)], fill=r.randint(120, 220), width=max(2, s // 1000))
-    w = dessin(n, f, 3); po = champ(n, 13142, 1.4, 14); cot = blur(w, 2.5) * smooth(po, .50, .85) * 2.4 + blur(w, 9) * smooth(champ(n, 13143, 1.7, 5), .62, .92) * 2.2; al = np.clip(np.maximum(w * 1.7, cot), 0, 1); c = mix(rgb(158, 150, 136), rgb(108, 98, 84), po); save("toile_araignee", c, al * .0004, .95, size=1.0, ao_k=.1, alpha=al)
+                x1, y1 = pt(A_[k], q1); x2, y2 = pt(A_[k + 1], q2); c = .82; mx, my = (x1 + x2) / 2 * (.94 if r.random() < .8 else 1.06), (y1 + y2) / 2 * .94; d.line([((1 - h) ** 2 * x1 + 2 * h * (1 - h) * mx + h * h * x2, (1 - h) ** 2 * y1 + 2 * h * (1 - h) * my + h * h * y2) for h in np.linspace(0, 1, 9)], fill=r.randint(150, 255), width=max(2, s // r.choice((420, 560, 700))))
+    w = dessin(n, f, 3); po = champ(n, 13142, 1.4, 14); fibre = .55 + .9 * champ(n, 13144, 1.0, 60); cot = (blur(w, 2.5) * smooth(po, .35, .75) * 3.0 + blur(w, 8) * smooth(champ(n, 13143, 1.7, 5), .48, .82) * 3.0) * fibre; al = np.clip(np.maximum(w * 1.9, cot), 0, 1); c = mix(rgb(158, 150, 136), rgb(108, 98, 84), po); save("toile_araignee", c, al * .0004, .95, size=1.0, ao_k=.1, alpha=al)
 
 
 def main_levee(P, r, k=.0022):
@@ -272,7 +274,7 @@ def tirage_date():
         x = .18
         for ch in txt:
             for tr in CHIFFRES[ch]:
-                d.line([((x + q[0] * .078) * m * 2, (.40 + k * .13 - x * .05) * n * 2 + q[1] * .075 * n * 2) for q in main_levee(tr, r, .035)], fill=255, width=7, joint="curve")
+                d.line([((x + q[0] * .078) * m * 2, (.40 + k * .13 - x * .05) * n * 2 + q[1] * .075 * n * 2) for q in main_levee(tr, r, .007)], fill=255, width=7, joint="curve")
             x += .105 if ch not in ". " else .055
     e = np.asarray(im.resize((m, n), Image.LANCZOS), np.float32) / 255; C[:, m:] = mix(C[:, m:], rgb(74, 70, 72), e * (.60 + .4 * b[:, m:])); C = C * (1 + f * .015)[..., None]; C = mix(C, rgb(128, 92, 50), smooth(b, .72, .80) * .28); pli = np.exp(-((grid(n)[1] - .62 - .006 * np.sin(grid(n)[0] * 9)) / .0016) ** 2); C = mix(C, rgb(214, 206, 184), pli * .6); save("tirage_date", C, -pli * .0002 + f * .00001, .34 + a * .1 + (grid(n)[0] > .5) * .4, size=.18, ao_k=.1)
 
@@ -342,6 +344,19 @@ def fouta_rayee():
     for k in range(8):
         L += [(z + .010, "uni", N_, .010), (z + .0265, "uni", J, .0050), (z + .0390, "uni", N_, .0045), (z + .0560, "uni", B, .0022), (z + .0620, "uni", N_, .0016), (z + .0790, "uni", J, .0020)]; z += .10
     galons("fouta_rayee", 13521, .80, R, L, (360, 640), fane=.25)
+
+
+@mat(.60, "nouvelle matière : émail brun (poêle à mazout)", 1024)
+def email_brun():
+    from textures_cuisine import email
+    email("email_brun", rgb(74, 44, 28), rgb(58, 34, 22), 13601, .60, .86, rgb(92, 60, 40))
+
+
+@mat(.50, "nouvelle matière : tôle noire (tuyau de poêle)", 1024)
+def tole_noire():
+    """Blued stovepipe: heat tints in rings, soot, rust breaking through in freckles and runs."""
+    n = N; a, b, q = champ(n, 13701, 2.2, 2), champ(n, 13702, 1.5, 12), spectral(n, 13703, .8, 60); an = champ(n, 13704, 2.0, 3, None, (.08, 1)); r = smooth(champ(n, 13705, 1.6, 10), .66, .84) * smooth(a, .35, .8); co = smooth(champ(n, 13706, 1.5, 14, None, (1, .06)), .78, .95) * .6; ro = np.clip(r + co * .6, 0, 1)
+    c = mix(rgb(40, 41, 45), rgb(58, 54, 52), a) * (1 + q * .05)[..., None]; c = mix(c, rgb(66, 58, 74), smooth(an, .55, .8) * .35); c = mix(c, rgb(24, 22, 21), smooth(b, .6, .9) * .5); c = mix(c, mix(rgb(104, 54, 28), rgb(64, 36, 24), b), ro * .9); save("tole_noire", c, ro * .00012 + q * .00002, .42 + a * .14 + ro * .36, 1 - ro * .85, size=.50, ao_k=.4)
 
 
 PAPIERS = {"cadran": (0, 0, 640, 640), "serenol": (660, 0, 640, 300), "coraline": (660, 320, 640, 300), "jasmin": (1320, 0, 360, 480), "fleur": (1320, 500, 500, 400), "avion": (0, 660, 900, 600), "avion_dos": (920, 920, 900, 600), "henne": (0, 1280, 520, 700), "ordonnance": (540, 1540, 380, 500), "kraft": (1000, 1560, 1000, 460), "or": (1700, 0, 340, 480)}      # x, y, w, h in the 2048 px sheet, y down

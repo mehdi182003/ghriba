@@ -1,4 +1,36 @@
 {
+ "abat_jour_chambre": {
+  "objet": "plafonnier_chambre",
+  "genre": "libre",
+  "origine": [
+   -3.25,
+   9.325,
+   2.85
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.8,
+  "son": "verre",
+  "note": "opaline ; se balance avec le fil",
+  "montre": 0.0
+ },
+ "ampoule_chambre": {
+  "objet": "plafonnier_chambre",
+  "genre": "libre",
+  "origine": [
+   -3.25,
+   9.325,
+   2.2596
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.03,
+  "son": "verre",
+  "note": "grillée",
+  "montre": 0.0
+ },
  "armoire": {
   "objet": "armoire",
   "genre": "fixe",
@@ -21,7 +53,7 @@
   "origine": [
    -3.9045,
    10.813,
-   0.323
+   0.3218
   ],
   "axe": [
    1,
@@ -41,7 +73,7 @@
   "origine": [
    -4.3972,
    10.288,
-   1.115
+   1.1138
   ],
   "axe": [
    0,
@@ -61,7 +93,7 @@
   "origine": [
    -3.4108,
    10.316,
-   1.115
+   1.1138
   ],
   "axe": [
    0,
@@ -81,7 +113,7 @@
   "origine": [
    -4.7892,
    10.316,
-   1.115
+   1.1138
   ],
   "axe": [
    0,
@@ -101,7 +133,7 @@
   "origine": [
    -4.1,
    10.286,
-   0.231
+   0.2298
   ],
   "axe": [
    0,
@@ -223,6 +255,38 @@
   "note": "",
   "montre": 0.0
  },
+ "broc": {
+  "objet": "broc_cuvette",
+  "genre": "libre",
+  "origine": [
+   -2.4996,
+   8.0305,
+   1.0262
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.9,
+  "son": "tôle",
+  "note": "dans la cuvette ; il manque de l'émail au bec",
+  "montre": 0.0
+ },
+ "burnous": {
+  "objet": "patere",
+  "genre": "libre",
+  "origine": [
+   -1.99,
+   10.7792,
+   1.766
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 2.2,
+  "son": "tissu",
+  "note": "burnous de laine blanche, capuche dressée ; de loin, on croit voir quelqu'un debout ; l'intérieur de la capuche est noir",
+  "montre": 0.0
+ },
  "cahier_nna": {
   "objet": "cachette",
   "genre": "libre",
@@ -238,6 +302,38 @@
   "son": "papier",
   "note": "objet à trouver : cahier fermé ; à lire avec cahier_nna_ouvert",
   "montre": 0
+ },
+ "canne_nna": {
+  "objet": "patere",
+  "genre": "libre",
+  "origine": [
+   -1.6183,
+   10.805,
+   0.8311
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.4,
+  "son": "bois",
+  "note": "canne d'olivier ; on l'entendait la nuit dans le couloir",
+  "montre": 0.0
+ },
+ "chaise_chambre": {
+  "objet": "chaise_chambre",
+  "genre": "libre",
+  "origine": [
+   -2.6201,
+   10.4411,
+   0.4599
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 3.4,
+  "son": "bois",
+  "note": "chaise de paille",
+  "montre": 0.0
  },
  "chambre_mur_axxam": {
   "objet": "chambre_mur_axxam",
@@ -335,6 +431,22 @@
   "note": "d'une seule pièce",
   "montre": 0.0
  },
+ "cheveux_peigne": {
+  "objet": "peigne",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "cheveux noirs, trop longs : tombent devant le tiroir",
+  "montre": 0.0
+ },
  "cintre_vide": {
   "objet": "robes_armoire",
   "genre": "libre",
@@ -350,6 +462,170 @@
   "son": "bois",
   "note": "cintre vide : manque une robe ; peut encore se balancer quand on ouvre",
   "montre": 0.0
+ },
+ "cle_moulin": {
+  "objet": "cle_moulin",
+  "genre": "libre",
+  "origine": [
+   -3.57,
+   7.8102,
+   1.7215
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "fer",
+  "note": "clé du moulin ; n'existe d'abord que dans le miroir : le clou est nu quand on le regarde en face",
+  "montre": 0.0
+ },
+ "coffret_bijoux": {
+  "objet": "coffret_bijoux",
+  "genre": "libre",
+  "origine": [
+   -2.855,
+   8.0781,
+   0.8915
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.6,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "coffret_bijoux_couvercle": {
+  "objet": "coffret_bijoux",
+  "genre": "ouvrant",
+  "origine": [
+   -2.8702,
+   8.0102,
+   0.9147
+  ],
+  "axe": [
+   -0.9758974313735962,
+   0.218229740858078,
+   0.0
+  ],
+  "course": -102,
+  "unite": "degres",
+  "masse": 0.2,
+  "son": "bois",
+  "note": "",
+  "montre": 1
+ },
+ "collier_corail": {
+  "objet": "coffret_bijoux",
+  "genre": "libre",
+  "origine": [
+   -2.8496,
+   8.1072,
+   0.882
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.05,
+  "son": "métal",
+  "note": "",
+  "montre": 0.0
+ },
+ "commode": {
+  "objet": "commode",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 62,
+  "son": "bois creux",
+  "note": "dessus de marbre gris ; quatre tiroirs qui s'ouvrent",
+  "montre": 0.0
+ },
+ "commode_tiroir_b": {
+  "objet": "commode",
+  "genre": "ouvrant",
+  "origine": [
+   -2.525,
+   8.273,
+   0.2728
+  ],
+  "axe": [
+   0,
+   1,
+   0
+  ],
+  "course": 0.32,
+  "unite": "metres",
+  "masse": 3.0,
+  "son": "bois",
+  "note": "coince : à ouvrir en deux temps",
+  "montre": 0
+ },
+ "commode_tiroir_hd": {
+  "objet": "commode",
+  "genre": "ouvrant",
+  "origine": [
+   -2.751,
+   8.273,
+   0.7373
+  ],
+  "axe": [
+   0,
+   1,
+   0
+  ],
+  "course": 0.3,
+  "unite": "metres",
+  "masse": 1.2,
+  "son": "bois",
+  "note": "petits papiers",
+  "montre": 0
+ },
+ "commode_tiroir_hg": {
+  "objet": "commode",
+  "genre": "ouvrant",
+  "origine": [
+   -2.299,
+   8.273,
+   0.7373
+  ],
+  "axe": [
+   0,
+   1,
+   0
+  ],
+  "course": 0.3,
+  "unite": "metres",
+  "masse": 1.2,
+  "son": "bois",
+  "note": "mercerie",
+  "montre": 0.55
+ },
+ "commode_tiroir_m": {
+  "objet": "commode",
+  "genre": "ouvrant",
+  "origine": [
+   -2.525,
+   8.273,
+   0.5248
+  ],
+  "axe": [
+   0,
+   1,
+   0
+  ],
+  "course": 0.32,
+  "unite": "metres",
+  "masse": 3.0,
+  "son": "bois",
+  "note": "bas, châles",
+  "montre": 0
  },
  "couloir_mur_g_ouvert": {
   "objet": "raccord_couloir_gauche",
@@ -399,13 +675,45 @@
   "note": "laine tissée, rejetée vers le pied ; tissu simulable",
   "montre": 0.0
  },
+ "cuvette": {
+  "objet": "broc_cuvette",
+  "genre": "libre",
+  "origine": [
+   -2.4898,
+   8.0479,
+   0.918
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.7,
+  "son": "tôle",
+  "note": "",
+  "montre": 0.0
+ },
+ "cuvette_eau": {
+  "objet": "broc_cuvette",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "eau : transparence, reflet, rides légères ; quelques cheveux dessus",
+  "montre": 0.0
+ },
  "descente_lit": {
   "objet": "descente_lit",
   "genre": "libre",
   "origine": [
    -4.0609,
    9.7267,
-   0.0198
+   0.0168
   ],
   "axe": null,
   "course": null,
@@ -420,8 +728,8 @@
   "genre": "libre",
   "origine": [
    -4.085,
-   10.319,
-   1.2159
+   10.3191,
+   1.2148
   ],
   "axe": null,
   "course": null,
@@ -463,6 +771,22 @@
   "note": "drap_glace une fois tiré, en tas devant l'armoire",
   "montre": 0.0
  },
+ "eau_fleur_oranger": {
+  "objet": "flacons",
+  "genre": "libre",
+  "origine": [
+   -2.135,
+   8.0131,
+   0.9576
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.4,
+  "son": "verre",
+  "note": "",
+  "montre": 0.0
+ },
  "encadrement_chambre": {
   "objet": "encadrement_chambre",
   "genre": "fixe",
@@ -495,6 +819,54 @@
   "note": "dormant et appui",
   "montre": 0.0
  },
+ "fibules": {
+  "objet": "coffret_bijoux",
+  "genre": "libre",
+  "origine": [
+   -2.8586,
+   8.0802,
+   0.883
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.12,
+  "son": "métal",
+  "note": "paire de fibules et leur chaîne",
+  "montre": 0.0
+ },
+ "fil_plafond_chambre": {
+  "objet": "plafonnier_chambre",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "métal",
+  "note": "",
+  "montre": 0.0
+ },
+ "forme_couverte": {
+  "objet": "forme_couverte",
+  "genre": "rechange",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "tissu",
+  "note": "visible seulement dans le miroir de l'armoire : y remplace couverture_lit. Quelqu'un est couché, visage couvert",
+  "montre": 0.0
+ },
  "foulard_cachette": {
   "objet": "cachette",
   "genre": "libre",
@@ -511,13 +883,45 @@
   "note": "",
   "montre": 0.0
  },
+ "foulard_lit": {
+  "objet": "foulard_lit",
+  "genre": "libre",
+  "origine": [
+   -3.289,
+   9.1631,
+   0.6122
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.12,
+  "son": "tissu",
+  "note": "foulard noir à franges, noué au montant",
+  "montre": 0.0
+ },
+ "fouta_chaise": {
+  "objet": "chaise_chambre",
+  "genre": "libre",
+  "origine": [
+   -2.7062,
+   10.6217,
+   0.7169
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.4,
+  "son": "tissu",
+  "note": "fouta posée sur le dossier",
+  "montre": 0.0
+ },
  "glace_armoire": {
   "objet": "armoire",
   "genre": "ouvrant",
   "origine": [
    -4.3972,
    10.288,
-   1.115
+   1.1138
   ],
   "axe": [
    0,
@@ -529,6 +933,106 @@
   "masse": 4,
   "son": "verre",
   "note": "solidaire de armoire_porte_c ; pièce à part pour y brancher le vrai reflet (Planar Reflection ou seconde pièce)",
+  "montre": 0.0
+ },
+ "gravats_chambre": {
+  "objet": "gravats_chambre",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.8,
+  "son": "gravier",
+  "note": "crisse sous les pas",
+  "montre": 0.0
+ },
+ "henne": {
+  "objet": "flacons",
+  "genre": "libre",
+  "origine": [
+   -2.105,
+   8.118,
+   0.9101
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.1,
+  "son": "carton",
+  "note": "",
+  "montre": 0.0
+ },
+ "henne_coupelle": {
+  "objet": "flacons",
+  "genre": "libre",
+  "origine": [
+   -2.19,
+   8.178,
+   0.8766
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.08,
+  "son": "verre",
+  "note": "reste de henné en poudre",
+  "montre": 0.0
+ },
+ "interrupteur_chambre": {
+  "objet": "interrupteur_chambre",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "porcelaine",
+  "note": "",
+  "montre": 0.0
+ },
+ "interrupteur_chambre_levier": {
+  "objet": "interrupteur_chambre",
+  "genre": "ouvrant",
+  "origine": [
+   -1.174,
+   8.86,
+   1.2
+  ],
+  "axe": [
+   0,
+   1,
+   0
+  ],
+  "course": -50,
+  "unite": "degres",
+  "masse": 0.01,
+  "son": "porcelaine",
+  "note": "bascule ; l'ampoule est grillée",
+  "montre": 0.0
+ },
+ "lettres_valise": {
+  "objet": "lettres_valise",
+  "genre": "libre",
+  "origine": [
+   -3.7001,
+   8.6211,
+   0.0252
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.1,
+  "son": "papier",
+  "note": "dans la valise ; paquet de lettres de France",
   "montre": 0.0
  },
  "lit_fer": {
@@ -595,6 +1099,42 @@
   "note": "le creux de son corps y est resté",
   "montre": 0.0
  },
+ "mercerie": {
+  "objet": "mercerie",
+  "genre": "ouvrant",
+  "origine": [
+   -2.299,
+   8.273,
+   0.7373
+  ],
+  "axe": [
+   0,
+   1,
+   0
+  ],
+  "course": 0.3,
+  "unite": "metres",
+  "masse": 0.4,
+  "son": "bois",
+  "note": "solidaire de commode_tiroir_hg : même axe, même course",
+  "montre": 0.55
+ },
+ "napperon": {
+  "objet": "napperon",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "tissu",
+  "note": "dentelle au crochet : alpha, deux faces",
+  "montre": 0.0
+ },
  "ordonnance": {
   "objet": "objets_nuit",
   "genre": "libre",
@@ -632,8 +1172,8 @@
   "genre": "libre",
   "origine": [
    -4.2042,
-   9.4852,
-   0.0287
+   9.4851,
+   0.0275
   ],
   "axe": null,
   "course": null,
@@ -648,8 +1188,8 @@
   "genre": "libre",
   "origine": [
    -4.3099,
-   9.4704,
-   0.0289
+   9.4703,
+   0.0275
   ],
   "axe": null,
   "course": null,
@@ -657,6 +1197,54 @@
   "masse": 0.12,
   "son": "tissu",
   "note": "bout vers la chambre ; dans le miroir, elles sont tournées vers le lit",
+  "montre": 0.0
+ },
+ "parfum_jasmin": {
+  "objet": "flacons",
+  "genre": "libre",
+  "origine": [
+   -2.225,
+   8.078,
+   0.9196
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.15,
+  "son": "verre",
+  "note": "bouchon à facettes",
+  "montre": 0.0
+ },
+ "patere": {
+  "objet": "patere",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 2,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "peigne": {
+  "objet": "peigne",
+  "genre": "libre",
+  "origine": [
+   -2.599,
+   8.241,
+   0.8731
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.05,
+  "son": "os",
+  "note": "",
   "montre": 0.0
  },
  "persienne_d": {
@@ -697,6 +1285,22 @@
   "masse": 7,
   "son": "bois",
   "note": "s'ouvre vers dehors ; lames manquantes d'origine : la lune passe par là",
+  "montre": 0.0
+ },
+ "photo_datee": {
+  "objet": "photo_datee",
+  "genre": "libre",
+  "origine": [
+   -2.737,
+   7.877,
+   0.9526
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.01,
+  "son": "papier",
+  "note": "objet à trouver : à retourner, la date est au dos (21 nov. 1959)",
   "montre": 0.0
  },
  "pile_linge_1": {
@@ -779,6 +1383,22 @@
   "note": "vieux sac de jute",
   "montre": 0.0
  },
+ "plafonnier_chambre": {
+  "objet": "plafonnier_chambre",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.4,
+  "son": "porcelaine",
+  "note": "le fil peut se balancer",
+  "montre": 0.0
+ },
  "planche_clouee_b": {
   "objet": "planches_clouees",
   "genre": "libre",
@@ -809,6 +1429,38 @@
   "masse": 1.4,
   "son": "bois",
   "note": "clouée sur l'encadrement, côté couloir : à arracher avec un outil (la hachette de la cour)",
+  "montre": 0.0
+ },
+ "poele": {
+  "objet": "poele",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 38,
+  "son": "tôle",
+  "note": "poêle à mazout, froid",
+  "montre": 0.0
+ },
+ "poele_tuyau": {
+  "objet": "poele",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 6,
+  "son": "tôle",
+  "note": "traverse le plafond ; un bruit peut y descendre",
   "montre": 0.0
  },
  "pommeau_lit": {
@@ -1015,7 +1667,7 @@
   "note": "robe de tous les jours ; glisse et se balance sur la tringle",
   "montre": 0.0
  },
- "robe_veuve": {
+ "robe_velours": {
   "objet": "robes_armoire",
   "genre": "libre",
   "origine": [
@@ -1028,7 +1680,7 @@
   "unite": null,
   "masse": 0.8,
   "son": "tissu",
-  "note": "velours, portée une seule fois ; glisse et se balance sur la tringle",
+  "note": "velours, à peine portée ; glisse et se balance sur la tringle",
   "montre": 0.0
  },
  "savons_armoire": {
@@ -1036,8 +1688,8 @@
   "genre": "libre",
   "origine": [
    -4.625,
-   10.4919,
-   1.352
+   10.4912,
+   1.3523
   ],
   "axe": null,
   "course": null,
@@ -1045,6 +1697,22 @@
   "masse": 0.7,
   "son": "mou",
   "note": "savon à l'huile d'olive, mis entre les draps",
+  "montre": 0.0
+ },
+ "sel_seuil": {
+  "objet": "sel_seuil",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "gravier",
+  "note": "ligne de sel posée côté chambre : elle enferme au lieu de protéger ; déjà rompue par une trace de pied",
   "montre": 0.0
  },
  "sommier": {
@@ -1118,6 +1786,22 @@
   "son": "bois",
   "note": "tiroir",
   "montre": 0.35
+ },
+ "toiles_araignee": {
+  "objet": "toiles_araignee",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "alpha, deux faces, sans collision",
+  "montre": 0.0
  },
  "traversin": {
   "objet": "oreillers",

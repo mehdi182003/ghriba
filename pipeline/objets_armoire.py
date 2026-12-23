@@ -8,7 +8,7 @@ from objets_salon import soleil, losange
 lieu("chambre")
 AX, AY = -4.10, 10.300                                         # wardrobe: middle, front of the side doors
 AW, AD, AH = 1.46, .535, 2.02                                  # width, depth, height under the pediment
-M_AR = Tr(AX, AY, 0)                                           # X right, Y towards the wall, Z up
+M_AR = Tr(AX, AY, -.0012)                                           # X right, Y towards the wall, Z up
 CB = .300                                                      # half width of the middle bay
 AV = .028                                                      # how far it stands out
 Z0, ZD, ZT = .105, .335, 1.895                                 # carcass: underside, bottom of the doors, top of the doors
@@ -142,7 +142,7 @@ def drap_glace():
         ourlet = .235 + .022 * math.sin(x * 3.1 + .6) + .012 * math.sin(x * 9); s0 = S[int(np.argmin(np.abs(pr[:, 1] - (zf - .05))))] + (zf - .05 - ourlet) - (nv - 1) * pas; crete[-1] -= s0       # level hem: the spare length lies behind the pediment
         for j in range(nv):
             s = max(0, s0 + j * pas); y, z = np.interp(s, S, pr[:, 0]), np.interp(s, S, pr[:, 1]); t = min(1, max(0, (s - .62) / 1.0)); ond = t * (.016 * (1 + math.sin(x * 24 + 1.3 * math.sin(s * 1.6))) + .012 * (1 + math.sin(x * 41 + 2 + s * .8))) + .016 * t * abs(noise.noise(Vector((x * 3, s * 1.5, 4)))); P[j][i] = M_AR @ Vector((x * (1 - .05 * t), y - ond, z + .030 * t * noise.noise(Vector((x * 2, 1, 7)))))
-    o, k = toile("drap", P, "drap_lave", lambda j, i: (i * pas / T + .1, -j * pas / T)); o = tissu(o, c, lambda q: q // k * pas < crete[q % k] + .012, 40, masse=.40, pli=.45, amorti=2.4, tris=7500, ep=.0016, auto=False, raide=22)
+    o, k = toile("drap", P, "drap_lave", lambda j, i: (i * pas / T + .1, -j * pas / T)); o = tissu(o, c, lambda q: q // k * pas < crete[q % k] + .012, 40, masse=.40, pli=.45, amorti=2.4, tris=6000, ep=.0016, auto=False, raide=22)
     for q in c:
         bpy.data.objects.remove(q)
     return [Piece("drap_glace", [o], "libre", masse=1.0, son="tissu", note="voile la glace ; à tirer (fait place à drap_tombe) ; tant qu'il est là, les trois portes restent fermées", contact=ARM)]
