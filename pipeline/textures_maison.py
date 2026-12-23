@@ -696,7 +696,42 @@ def toison_brute():
     c = mix(rgb(196, 178, 142), rgb(146, 122, 84), a) * (.66 + .42 * lo + f * .07)[..., None]; pa = brins(n, 3428, 60, .030, .0012, .4); c = mix(c, rgb(150, 120, 66), pa * .8); c = mix(c, rgb(84, 66, 44), smooth(a, .7, 1) * .4); save("toison_brute", c, lo * .0060 + f * .00045 + pa * .001, .95, size=.4, ao_k=.9)
 
 
+PEAU = (.15, 13.30, .74, .50, 9)                              # centre, half size and number of layers of the sheepskin
+
+
+def contour_peau(x, y):
+    """0 at the middle of the sheepskin, 1 on its edge."""
+    u, v = (np.asarray(x) - PEAU[0]) / .58, (np.asarray(y) - PEAU[1]) / .385; a = np.arctan2(v, u); return np.hypot(u, v) / (1 + .15 * np.sin(a * 2 + .5) + .10 * np.sin(a * 4) + .035 * np.sin(a * 9 + 1) + .02 * np.sin(a * 17))
+
+
+@mat(1.48, "peau_mouton (laine, découpée par l'alpha, deux faces)", 2048, True)
+def toison_poil():
+    """Nine slices through the fleece, from the skin to the tips of the locks: 3 across, 3 up. Stacked sheets give the depth of real wool."""
+    from scipy.spatial import cKDTree
+    from champ import noise as br, cells
+    mix = lambda a, b, k: np.asarray(a, np.float32) * (1 - np.asarray(k)[:, None]) + np.asarray(b, np.float32) * np.asarray(k)[:, None]
+    n = 2048; m = n // 3; cx, cy, lx, ly, K = PEAU; A_ = np.zeros((n, n, 4), np.float32); Hh = np.zeros((n, n), np.float32); rg = np.random.default_rng(8); C = rg.uniform((cx - .8, cy - .56), (cx + .8, cy + .56), (4200, 2)); C = C[np.argsort(rg.random(len(C)))]; G = rg.uniform(.62, 1, len(C)); TO = rg.random(len(C))
+    y, x = np.meshgrid((np.arange(m) + .5) / m * 2 * ly + cy - ly, (np.arange(m) + .5) / m * 2 * lx + cx - lx, indexing="ij"); q = contour_peau(x, y); fx, fy = (x - cx) * .7 + .10 * np.sign(x - cx) * np.abs(y - cy), (y - cy) * 1.5; l = np.hypot(fx, fy) + .05; fx, fy = fx / l, fy / l
+    assis = np.exp(-((x - cx - .06) / .22) ** 2 - ((y - cy) / .16) ** 2)
+    for k in range(K):
+        t = k / (K - 1); P = np.stack([x - fx * t * .020, y - fy * t * .020, x * 0], -1).reshape(-1, 3).astype(np.float32); w = np.stack([br(P, 60, 3, 3), br(P, 60, 4, 3)], 1) * .0075; P2 = P[:, :2] + w; d, i = cKDTree(C).query(P2, k=2, workers=4); h = np.clip((d[:, 1] - d[:, 0]) / .0125, 0, 1) ** .7 * G[i[:, 0]]                           # height of the lock over each point
+        tw = np.sin((P2 - C[i[:, 0]]) @ np.array([.8, .6]) * 520 + TO[i[:, 0]] * 40 + t * 3.2); f = br(P + np.c_[w * .5, w[:, 0] * 0].astype(np.float32), (420, 420, 1), 5, 2); g = br(P, 1500, 6, 1)
+        r = q.ravel() + br(P, 34, 7, 3) * .035; dense = h * 1.10 + .16 * tw + .20 * f + .10 * g; a = dense + .50 * (1 - t) ** 2 - t * (.92 + .30 * assis.ravel()) - np.clip((r - .90) / .10, 0, 2) * (.25 + t * .9) + (.55 if k == 0 else .06); a = np.clip(a / .10 + .5, 0, 1) * (r < 1.03 - .02 * t)
+        ton = TO[i[:, 0]]; c = mix(rgb(158, 134, 98), rgb(214, 196, 158), np.clip(.20 + .8 * t + .22 * tw + .20 * f, 0, 1)); c = mix(c, rgb(120, 96, 64), (ton > .80) * .45 + .30 * np.clip(br(P, 5, 8, 3) + .1, 0, 1)); c = c * (.40 + .60 * np.clip(t * 1.3 + .15 + .2 * h, 0, 1))[:, None]; c = mix(c, rgb(66, 52, 38), .55 * assis.ravel() * np.clip(.4 + br(P, 22, 9, 3), 0, 1))
+        u, v = k % 3 * m, k // 3 * m; A_[v:v + m, u:u + m, :3] = c.reshape(m, m, 3); A_[v:v + m, u:u + m, 3] = a.reshape(m, m); Hh[v:v + m, u:u + m] = (h * .010 + tw * .0010 + f * .0012).reshape(m, m)
+    A_ = A_[::-1]; Hh = Hh[::-1]; save("toison_poil", A_[..., :3], Hh, np.full((n, n), .88, np.float32), size=1.48 * 3, alpha=A_[..., 3])
+
+
 TISSAGE = (2.02, .56)
+
+
+@mat(.5, "paille (brins, découpés par l'alpha, deux faces)", 1024)
+def paille_brins():
+    """Loose straw only, holes between the stalks: sheets of it laid over the heap give it depth."""
+    n = N; b = [brins(n, 3451 + k, q, l, w, .5) for k, (q, l, w) in enumerate(((260, .070, .0036), (240, .085, .0040), (170, .095, .0044)))]; c = np.broadcast_to(rgb(92, 68, 38), (n, n, 3)).copy(); h = np.zeros((n, n), np.float32); al = np.zeros((n, n), np.float32); a = norm01(spectral(n, 3455, 2.0, 2)); f = norm01(spectral(n, 3456, 1.0, 60))
+    for k, q in enumerate(b):
+        c = mix(c, mix(rgb(142, 110, 60), rgb(182, 152, 98), q) * (.74 + .13 * k), smooth(q, .25, .5)); h = np.maximum(h, smooth(q, .2, .7) * .0010 * (k + 1)); al = np.maximum(al, smooth(q, .22, .34))
+    c = c * (.76 + .22 * a + .14 * f)[..., None]; save("paille_brins", c, h, .72, size=.5, ao_k=.6, alpha=al)
 
 
 @mat(1.0, "tapis (tissage sur le métier)", 2048, True)

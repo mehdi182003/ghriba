@@ -28,6 +28,9 @@ CLAIR = dict(verre_the=((.86, .93, .88), .06), verre_vitre=((.80, .86, .84), .12
 FLAT.update({k: (c, r, 0) for k, (c, r) in CLAIR.items()}); FLAT.update(the=((.030, .011, .004), .10, 0), dorure=((.62, .42, .16), .30, 1), meche=((.020, .017, .015), .95, 0))
 
 
+DECOUPES = ("toison_poil", "paille_brins")                              # cut out by the alpha of their colour, seen from both sides
+
+
 def souder(o, d=1e-6):
     """Welds the seam and the poles of a turned part: smooth normals there, and no degenerate triangles. UVs live on the corners, so they stay."""
     bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=d); bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=d); bm.to_mesh(o.data); bm.free(); return o
@@ -46,6 +49,9 @@ def preparer():
     reset()
     for k, (c, r) in CLAIR.items():
         b = material(k).node_tree.nodes["Principled BSDF"]; b.inputs["Transmission Weight"].default_value = 1; b.inputs["IOR"].default_value = 1.46
+    for k in DECOUPES:
+        if os.path.exists(os.path.join(TEX, k + "_albedo.webp")):
+            T = material(k).node_tree; T.links.new(next(q for q in T.nodes if q.type == "TEX_IMAGE" and "albedo" in q.image.name).outputs[1], T.nodes["Principled BSDF"].inputs["Alpha"])
 
 
 class Piece:
@@ -191,7 +197,7 @@ def image(nom, objs, res, spp, vue=None):
 
 
 def rendre(nom, res, spp, expo=.3):
-    sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = spp; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 5; sc.render.resolution_x, sc.render.resolution_y = res
+    sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = spp; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 5; sc.cycles.transparent_max_bounces = 32; sc.render.resolution_x, sc.render.resolution_y = res
     sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.view_settings.exposure = expo
     if os.environ.get("FILS"):
         sc.render.threads_mode, sc.render.threads = "FIXED", int(os.environ["FILS"])

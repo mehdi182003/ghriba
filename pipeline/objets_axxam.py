@@ -626,7 +626,7 @@ def echeveau(x, l, mat, graine, brins_=9):
     return o
 
 
-@objet((-1.46, LY - .16, FZ - .06), (1.46, LY + .16, 2.46), (.55, 14.6, 1.25), (0, LY, 1.08), (-1.4, 15.2, 2.3), angle=52, expo=.5)
+@objet((-1.46, LY - .16, FZ - .06), (1.46, LY + .16, 2.46), (.75, 13.35, 1.30), (0, LY, 1.16), (-1.5, 14.6, 2.3), angle=54, expo=.5)
 def metier():
     """Two posts, two beams lashed with esparto, the cloth rolled at the bottom, sticks that part the threads."""
     o = [rondin((s * LX, LY, FZ - .03), (s * LX, LY + .02, 2.40), .058, .048, 120 + s, n=18, seg=12, coude=.22, noeuds=3) for s in (-1, 1)]
@@ -691,16 +691,19 @@ def outils_tissage():
 # ------------------------------------------------------------------ soft things
 @objet((-.60, 12.76, FZ - .03), (.92, 13.84, FZ + .14), (-.55, 12.10, .75), (.15, 13.3, -.10), (-.5, 13.9, 1.1), expo=.1)
 def toison():
-    """Sheepskin by the fire, legs still on it, flattened where someone sits."""
-    cx, cy = .15, 13.30; bord = lambda a: 1 + .16 * math.sin(a * 2 + .5) + .10 * math.sin(a * 4) + .035 * math.sin(a * 9 + 1) + .02 * math.sin(a * 17); q = lambda x, y: math.hypot((x - cx) / .60, (y - cy) / .40) / bord(math.atan2((y - cy) / .40, (x - cx) / .60))
-    e = lambda x, y: max(0, 1 - q(x, y) ** 5) ** .5 * (.030 + .010 * noise.noise(Vector((x * 7, y * 7, 1))) + .005 * noise.noise(Vector((x * 22, y * 22, 1)))) * (1 - .45 * math.exp(-((x - cx - .06) / .22) ** 2 - ((y - cy) / .18) ** 2)); h = lambda x, y: sol(x, y) + e(x, y) - .001
-    rnd = np.random.default_rng(4); C = np.column_stack([rnd.uniform(cx - .8, cx + .8, 2600), rnd.uniform(cy - .56, cy + .56, 2600)]); from scipy.spatial import cKDTree; K_ = np.array([1, .62]); T = cKDTree(C * K_); G = rnd.uniform(.55, 1, 2600); dans = np.array([q(a, b) < .955 for a, b in C])
-    def meche(x, y):                                                           # nearest lock and distance to its edge, locks combed away from the spine
-        x, y = np.asarray(x, F), np.asarray(y, F); X2, Y2 = x + .013 * bruit(x, y, 0 * x, 11) + .10 * (y - cy) * np.sign(x - cx), y + .013 * bruit(x, y, 0 * x + 5, 11); d, i = T.query(np.column_stack([X2.ravel() * K_[0], Y2.ravel() * K_[1]]), k=2); return i[:, 0].reshape(x.shape), (d[:, 1] - d[:, 0]).reshape(x.shape), i[:, 1].reshape(x.shape)
-    def relief_(x, y):
-        i, d, i2 = meche(x, y); g = np.clip(d / .013, 0, 1) ** .55 * G[i]; q_ = np.vectorize(q)(x, y); s_ = np.vectorize(sol)(x, y); bd = np.where(dans[i], np.where(dans[i2], 1, np.clip(d / .012, 0, 1) ** .6), 0); return s_ - .0030 + bd * (np.vectorize(h)(x, y) - s_ + g * .0170 * np.clip((1.03 - q_) * 6, .50, 1) * (1 + .22 * np.sin(y * 420 + i * 2.1)) + .0008)
-    X, Y = np.linspace(cx - .79, cx + .79, 226), np.linspace(cy - .55, cy + .55, 158); mx, my = np.meshgrid((X[:-1] + X[1:]) / 2, (Y[:-1] + Y[1:]) / 2); D = dans[meche(mx, my)[0]]; ix = {(round(a, 6), round(b, 6)): bool(D[v, u]) for v, b in enumerate((Y[:-1] + Y[1:]) / 2) for u, a in enumerate((X[:-1] + X[1:]) / 2)}
-    o = [nappe("peau", relief_, X, Y, "toison_brute", lambda x, y: ix[(round(x, 6), round(y, 6))], 12500)]; return [Piece("toison", o, "libre", masse=2.2, son="tissu", note="peau de mouton : on peut la soulever")]
+    """Sheepskin by the fire, legs still on it, flattened where someone sits: nine cut-out sheets, one above the other."""
+    from textures_maison import PEAU, contour_peau
+    cx, cy, lx, ly, K = PEAU; V, F_, uv = [], [], []; nx, ny = 38, 26; X, Y = np.linspace(cx - lx, cx + lx, nx + 1), np.linspace(cy - ly, cy + ly, ny + 1); q = contour_peau(*np.meshgrid(X, Y)); m = 2048 // 3 / 2048
+    for k in range(K):
+        t = k / (K - 1); b = len(V)
+        for j, y in enumerate(Y):
+            for i, x in enumerate(X):
+                e = math.exp(-((x - cx - .06) / .22) ** 2 - ((y - cy) / .16) ** 2); bo = max(0, min(1, (1.06 - q[j, i]) / .22)) ** .6; V.append((x, y, sol(x, y) + .0012 + (.004 + .004 * noise.noise(Vector((x * 9, y * 9, 1)))) * bo + t * (.026 - .013 * e) * (.30 + .70 * bo)))
+        for j in range(ny):
+            for i in range(nx):
+                if min(q[j, i], q[j, i + 1], q[j + 1, i], q[j + 1, i + 1]) < 1.03:
+                    f = (b + j * (nx + 1) + i, b + j * (nx + 1) + i + 1, b + (j + 1) * (nx + 1) + i + 1, b + (j + 1) * (nx + 1) + i); F_.append(f); uv.append([((k % 3 + (c - b) % (nx + 1) / nx) * m, (k // 3 + (c - b) // (nx + 1) / ny) * m) for c in f])
+    return [Piece("toison", [lisser(maille("toison", V, F_, ["toison_poil"], [0] * len(F_), uv), 180)], "libre", masse=2.2, son="tissu", note="peau de mouton : on peut la soulever")]
 
 
 def chapelet(x, y, mat, n, graine, lon):
@@ -768,7 +771,13 @@ def tas_paille(nom, haut, n, graine, box_, note, genre="fixe"):
             x, y = r.uniform(x0, x1), r.uniform(y0, y1)
             if haut(x, y) > .012 or r.random() < .10:
                 return x, y
-    g = nappe("tas", np.vectorize(f), X, Y, "paille_litiere", lambda x, y: haut(x, y) > .0004, 3400); return Piece(nom, [g, brindilles(n, tirer, lambda x, y: SZ + max(.014, haut(x, y)), graine)], genre, masse=12, son="paille", note=note)
+    g = nappe("tas", np.vectorize(f), X, Y, "paille_litiere", lambda x, y: haut(x, y) > .0004, 3400); X2, Y2 = X[::3], Y[::3]; voiles = []
+    for k in range(3):                                                         # sheets of cut-out straw, each turned its own way
+        z = lambda x, y, k=k: f(x, y) + (.007 + .009 * k) * min(1, .25 + haut(x, y) / .06) + .006 * noise.noise(Vector((x * 7, y * 7, k * 5.0))); v = nappe("voile", np.vectorize(z), X2, Y2, "paille_brins", lambda x, y, k=k: haut(x, y) > (.0004, .012, .03)[k]); a = .9 + k * 2.1; c, s_ = math.cos(a), math.sin(a)
+        for l in v.data.uv_layers.active.data:
+            u, w = l.uv; l.uv = (u * c - w * s_ + k * .37, u * s_ + w * c)
+        voiles.append(v)
+    return Piece(nom, [g, *voiles, brindilles(n, tirer, lambda x, y: SZ + max(.014, haut(x, y)), graine)], genre, masse=12, son="paille", note=note)
 
 
 def bosse_paille(x, y):
@@ -778,16 +787,16 @@ def bosse_paille(x, y):
 
 @objet((-4.36, 16.26, SZ - .06), (-2.50, 18.46, SZ + .46), (-3.05, 15.0, .45), (-3.45, 17.35, -.50), (-3.9, 15.2, 1.2), angle=46, expo=.5, fond=("trappe", "trappe_cadre"))
 def paille_etable():
-    return [tas_paille("paille_etable", bosse_paille, 1500, 3, (-4.28, -2.64, 16.36, 18.34), "cache entièrement la trappe du sous-sol ; à remplacer par paille_ecartee une fois poussée")]
+    return [tas_paille("paille_etable", bosse_paille, 1050, 3, (-4.28, -2.64, 16.36, 18.34), "cache entièrement la trappe du sous-sol ; à remplacer par paille_ecartee une fois poussée")]
 
 
 def bosse_ecartee(x, y):
-    d = math.hypot(max(0, abs(x - TX) - .47), max(0, abs(y - TY) - .47)) * (1 + .35 * noise.noise(Vector((x * 2.6, y * 2.6, 9)))); k = math.sin(min(1, d / .44) * PI) ** 1.4 if d < .44 else 0; k *= 1.25 if y < TY - .3 or x < TX - .3 else .55; lim = min(1, (x - AX0) / .05, (XB - .02 - x) / .10, (AY1 - y) / .05); return max(0, .23 * k * max(0, lim) * (1 + .5 * noise.noise(Vector((x * 4, y * 4, 5)))) + .016 * noise.noise(Vector((x * 16, y * 16, 6))) * min(1, k * 3))
+    d = math.hypot(max(0, abs(x - TX) - .47), max(0, abs(y - TY) - .47)) * (1 + .35 * noise.noise(Vector((x * 2.6, y * 2.6, 9)))); k = math.sin(min(1, d / .47) * PI) ** 1.15 if d < .47 else 0; k *= 1.25 if y < TY - .3 or x < TX - .3 else .55; lim = min(1, (x - AX0) / .05, (XB - .02 - x) / .10, (AY1 - y) / .05); return max(0, .165 * k * max(0, lim) * (1 + .5 * noise.noise(Vector((x * 4, y * 4, 5)))) + .016 * noise.noise(Vector((x * 16, y * 16, 6))) * min(1, k * 3))
 
 
 @objet((-4.40, 16.10, SZ - .06), (-2.36, 18.52, SZ + .46), (-3.05, 15.0, .55), (-3.45, 17.25, -.55), (-3.9, 15.2, 1.2), angle=46, expo=.5, fond=("trappe", "trappe_cadre"))
 def paille_ecartee():
-    return [tas_paille("paille_ecartee", bosse_ecartee, 1300, 4, (-4.28, -2.50, 16.30, 18.44), "la même paille, écartée : cachée au début, prend la place de paille_etable quand le joueur dégage la trappe", "rechange")]
+    return [tas_paille("paille_ecartee", bosse_ecartee, 1000, 4, (-4.28, -2.50, 16.30, 18.44), "la même paille, écartée : cachée au début, prend la place de paille_etable quand le joueur dégage la trappe", "rechange")]
 
 
 # ------------------------------------------------------------------ trapdoor
