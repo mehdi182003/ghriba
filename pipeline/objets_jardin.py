@@ -354,5 +354,349 @@ def linge():
     P.append(Piece("robe_linge", D, "libre", masse=.5, son="tissu", note="robe de Nna Tassadit, tenue aux épaules par deux pinces ; à simuler avec un vent faible ; de loin, on croit voir quelqu'un")); return P
 
 
+# ------------------------------------------------------------------ water: pump, pipes, tank
+PO = (1.30, 8.55)                                              # the pump stands against the west wall, level with the well
+ZP = CZ + .085                                                 # top of its cement base
+
+
+def onde(x0, x1, y0, y1, f, mat, pas=.076, h=.018, ep=.0011, n=6):
+    """Corrugated sheet, ribs along Y. f(x, y): height of its middle."""
+    X = [x0 + (x1 - x0) * i / round((x1 - x0) / pas * n) for i in range(round((x1 - x0) / pas * n) + 1)]; Y = lignes(y0, y1, .16); V = [(x, y, f(x, y) + h / 2 * math.sin(2 * PI * (x - x0) / pas)) for y in Y for x in X]; m = len(X); o = make("tole", V, [(j * m + i, j * m + i + 1, (j + 1) * m + i + 1, (j + 1) * m + i) for j in range(len(Y) - 1) for i in range(m - 1)], mat, True); boxuv(o); k = o.modifiers.new("s", "SOLIDIFY"); k.thickness, k.offset = ep, 0; apply(o); return lisser(o, 70)
+
+
+@objet((CX0 - .01, 8.10, -.30), (2.30, 9.02, .66), (2.95, 7.75, .92), (1.62, 8.53, .10), (3.0, 8.9, 1.5), angle=42, expo=.5, fond=("cour_sol", "cour_mur_ouest"))
+def pompe_cour():
+    """Electric surface pump in its shelter of blocks and corrugated iron: finned motor, cast volute, the seized shaft in between, brass priming plug on top."""
+    x0, yc = PO; o = [solide(lambda x, y, z: rbox(x, y, z, (x0 + .34, yc, CZ - .02), (.36, .35, .105), .012) + .004 * bruit(x, y, z, 9) + .001 * bruit(x, y, z, 50), (CX0, yc - .37, CZ - .14), (x0 + .72, yc + .37, ZP + .01), .013, "ciment_use", 900, "socle")]
+    for s in (-1, 1):
+        for i, (a, l) in enumerate(((.225, .195), (.52, .095))):
+            o.append(solide(lambda x, y, z: rbox(x, y, z, (x0 + a, yc + s * .295, ZP + .095), (l - .003, .046, .095), .006) + .0020 * bruit(x + i, y, z, 30) + .0008 * bruit(x, y, z, 80), (x0 + a - l - .01, yc + s * .295 - .06, ZP - .01), (x0 + a + l + .01, yc + s * .295 + .06, ZP + .20), .012, "beton_coffre", 420, "bloc"))
+        o.append(solide(lambda x, y, z: rbox(x, y, z, (x0 + .24, yc + s * .295, ZP + .290), (.215, .046, .094), .006) + .0020 * bruit(x + s, y, z, 28) + .0008 * bruit(x, y, z, 80), (x0, yc + s * .295 - .06, ZP + .18), (x0 + .48, yc + s * .295 + .06, ZP + .40), .012, "beton_coffre", 520, "bloc"))
+    P = [Piece("abri_pompe", o, son="ciment", note="socle et murets")]; g = lambda x, y: ZP + .432 - (x - x0) * .085 + .006 * math.sin(y * 9) + .010 * max(0, x - x0 - .55) * math.sin(y * 21)
+    t = onde(yc - .42, yc + .42, 0, .80, lambda a, b: 0, "zinc_galva"); t.data.transform(Matrix(((0, 1, 0, 0), (1, 0, 0, 0), (0, 0, -1, 0), (0, 0, 0, 1))))      # ribs down the slope
+    for v in t.data.vertices:
+        v.co.x += x0 - .0; v.co.z += g(v.co.x, v.co.y)
+    P.append(Piece("tole_abri", [t], "ouvrant", (x0 + .004, yc, g(x0, yc)), (0, 1, 0), -72, masse=6, son="tôle", note="tôle ondulée posée sur les murets ; se relève contre le mur pour atteindre la pompe", montre=1, contact=("abri_pompe", "eau_cour", "tuyaux_cour")))
+    c = [gravat(.080, 31, "pierre_meule", .5, 200), gravat(.066, 32, "pierre_meule", .5, 200)]; poser(c[:1], M=Tr(2.10, yc - .22, float(sol(2.10, yc - .22)) + .025) @ Rz(.4)); poser(c[1:], M=Tr(2.16, yc - .06, float(sol(2.16, yc - .06)) + .020)); P.append(Piece("pierres_tole", c, "libre", masse=4, son="pierre", note="elles tenaient la tôle ; quelqu'un les a ôtées"))
+    za = ZP + .112; f = "fonte_grasse"; m = "tole_gaz"; O = Tr(x0, yc, za) @ Ry(PI / 2); q = []; RR = []      # the axis of the machine runs along X
+    for i in range(44):
+        a = 2 * PI * i / 44; RR += [(a - .035, .0665), (a - .022, .0760), (a + .022, .0760), (a + .035, .0665)]
+    q.append(loft([[(r_ * math.cos(a), r_ * math.sin(a), z) for a, r_ in RR] for z in (.090, .265)], m, (True, True), 30)); q.append(tour(arrondi([(0, .034), (.060, .034), (.0790, .046), (.0790, .098), (.0755, .098)], [0, .010, .006, .001, 0], 3), m, 40)); q.append(tour(arrondi([(.0660, .262), (.0800, .262), (.0800, .278), (.0500, .296), (.0300, .298), (.0300, .286), (0, .286)], .003, 2), f, 40))
+    for i in range(10):                                                        # slots of the fan cover
+        a = i * 2 * PI / 10; q.append(box((.026, .0050, .0010), (.040 * math.cos(a), .040 * math.sin(a), .0338), "noir", (0, 0, a), 0))
+    for a in (.8, 2.35, 3.95, 5.5):                                            # tie rods across the lantern
+        q.append(tube([(.062 * math.cos(a), .062 * math.sin(a), .276), (.062 * math.cos(a), .062 * math.sin(a), .345)], .0062, f, 8))
+    poser(q, M=O); xv = x0 + .392
+    def volute(x, y, z):
+        X, Y, Z = x - xv, y - yc, z - za; a = np.arctan2(Z, Y); r = np.sqrt(Y * Y + Z * Z); R_ = .060 + .013 * ((a + PI) / (2 * PI)); d = np.sqrt((r - R_) ** 2 + (X * 1.05) ** 2) - .031; d = sunion(d, cyl(x, y, z, (xv, yc, za), .078, .024, .006, 0), .008); d = sunion(d, cyl(x, y, z, (xv - .034, yc, za), .068, .012, .003, 0), .006); d = sunion(d, cyl(x, y, z, (xv + .045, yc, za), .030, .034, .004, 0), .008); d = sunion(d, cyl(x, y, z, (xv, yc + .052, za + .075), .023, .062, .003, 2), .010); d = sunion(d, cyl(x, y, z, (xv, yc - .030, za + .085), .0165, .022, .003, 2), .008)
+        for s in (-1, 1):
+            d = sunion(d, rbox(x, y, z, (xv - .006, yc + s * .062, za - .102), (.022, .030, .0095), .004), .006); d = sunion(d, capsule(x, y, z, (xv - .006, yc + s * .050, za - .050), (xv - .006, yc + s * .062, za - .100), .012, .011), .010)
+        return d + .0007 * bruit(x, y, z, 70)
+    q.append(solide(volute, (xv - .060, yc - .125, za - .113), (xv + .085, yc + .125, za + .145), .0040, f, 5200, "volute"))
+    for s in (-1, 1):
+        q += [box((.150, .030, .010), (x0 + .175, yc + s * .062, ZP + .006), m, bev=.0015), box((.140, .006, .050), (x0 + .175, yc + s * .052, ZP + .034), m, (s * .35, 0, 0), .001)]; q += poser([tour([(0, 0), (.0085, 0), (.0085, .006), (0, .006)], "fer_rouille", 6), tour([(0, 0), (.0042, 0), (.0042, .014), (0, .014)], "fer_rouille", 8)], M=Tr(xv - .006, yc + s * .070, za - .0925))
+    q += [box((.086, .062, .036), (x0 + .175, yc, za + .092), m, bev=.004, seg=2), box((.090, .066, .004), (x0 + .175, yc, za + .112), m, bev=.0012), box((.046, .0008, .028), (x0 + .175, yc - .0772, za + .004), "alu", bev=.0002)] + [v for sx in (-1, 1) for sy in (-1, 1) for v in vis((x0 + .175 + sx * .037, yc + sy * .026, za + .1138), (0, 0, 1), .0028, "zinc_galva", .5)]
+    cb = [(x0 + .132, yc, za + .088), (x0 + .085, yc + .005, za + .078), (x0 + .045, yc + .06, za + .02), (x0 + .012, yc + .16, za + .06), (x0 - .020, yc + .18, za + .10)]; q += [tour([(0, 0), (.0100, 0), (.0100, .012), (0, .016)], "noir", 10, (x0 + .134, yc, za + .088), (0, -PI / 2, 0)), tube(spline(cb, 6), .0052, "noir", 8)]
+    P.append(Piece("pompe_cour", q, son="fonte", note="tourne si : fusible en place, disjoncteur POMPE levé, axe dégrippé à l'huile, corps rempli d'eau par le bouchon"))
+    w = [tour([(0, .286), (.0095, .286), (.0095, .352), (0, .352)], "fer_rouille", 14), tour(arrondi([(.0095, .306), (.0215, .306), (.0215, .330), (.0095, .330)], .002, 1), "fer_rouille", 6)] + [box((.0060, .0060, .012), (.024, 0, .318), "fer_rouille", bev=.001)]; P.append(Piece("axe_pompe", poser(w, M=O), "ouvrant", (x0, yc, za), (1, 0, 0), 360, masse=.6, son="métal", note="tourne sans fin quand la pompe marche ; grippé au départ : le bidon d'huile de la cuisine le libère", contact=("pompe_cour",)))
+    b = [tour(arrondi([(0, -.004), (.0125, -.004), (.0125, .003), (.0190, .003), (.0190, .009), (.0110, .011), (0, .011)], .0012, 1), "laiton", 24), box((.026, .0070, .013), (0, 0, .0165), "laiton", bev=.002, seg=2)]; P.append(Piece("bouchon_amorcage", poser(b, M=Tr(xv, yc - .030, za + .106) @ Rz(.6)), "ouvrant", (xv, yc - .030, za + .106), (0, 0, 1), 720, masse=.09, son="laiton", note="se dévisse ; verser l'eau du seau pour amorcer", contact=("pompe_cour",))); return P
+
+
+@objet((.18, 8.40, -3.62), (2.75, 9.50, 4.32), (6.1, 7.0, 1.4), (1.35, 8.95, 2.2), (4.4, 7.4, 3.2), haut=True, angle=30, expo=.4, fond=("cour_sol", "cour_mur_ouest", "toit_terrasse", "abri_pompe", "pompe_cour", "puits"))
+def eau_cour():
+    """Galvanised pipes: from the well to the pump, from the pump up the wall to the tank on the roof."""
+    x0, yc = PO; za = ZP + .112; xv = x0 + .392; z = "zinc_galva"; r = .0135; o = []
+    def ligne(P, rayon=.022):
+        """Pipe with screwed elbows at each corner."""
+        P = [Vector(p) for p in P]
+        for i, (a, b) in enumerate(zip(P, P[1:])):
+            d = (b - a).normalized(); e0, e1 = (0 if i == 0 else rayon), (0 if i == len(P) - 2 else rayon); o.append(tube([a + d * e0, b - d * e1], r, z, 10))
+        for a, b, c in zip(P, P[1:], P[2:]):
+            u, w = (a - b).normalized(), (c - b).normalized(); q = [b + u * rayon * 1.25, b + u * rayon * .8] + [b + u * rayon * .8 * (1 - t) ** 2 + w * rayon * .8 * t * t for t in (.25, .5, .75)] + [b + w * rayon * .8, b + w * rayon * 1.25]; o.append(tube(q, [r * 1.42, r * 1.30, r * 1.30, r * 1.30, r * 1.30, r * 1.30, r * 1.42], z, 10))
+            for v in (u, w):
+                k = b + v * rayon * 1.35; o.append(tour([(0, -.005), (r * 1.55, -.005), (r * 1.55, .005), (0, .005)], z, 10)); poser([o[-1]], M=Matrix.Translation(k) @ v.to_track_quat("Z", "Y").to_matrix().to_4x4())
+    ligne([(xv + .078, yc, za), (2.36, yc, za), (2.36, yc, ZM + .055), (2.76 - .02, yc - .02, ZM + .055), (2.76 - .02, yc - .02, -3.60)])      # suction
+    ligne([(xv, yc + .052, za + .13), (xv, yc + .052, za + .205), (xv, 8.97, za + .205), (CX0 + .034, 8.97, za + .205), (CX0 + .034, 8.97, 2.795), (1.625, 8.97, 2.795), (1.625, 8.97, 3.13), (1.16, 8.97, 3.13), (1.16, 8.97, 4.10), (1.045, 8.97, 4.10)])      # delivery
+    for h in (.62, 1.45, 2.30):                                                # collars on the wall
+        o += [box((.030, .046, .0025), (CX0 + .016, 8.97, h), "fer_rouille", bev=.0006), tour([(r, -.007), (r * 1.18, -.007), (r * 1.18, .007), (r, .007)], "fer_rouille", 12, (CX0 + .034, 8.97, h))]
+    P = [Piece("tuyaux_cour", o, son="métal", note="aspiration dans le puits, refoulement jusqu'à la citerne du toit ; ruisselle quand la pompe tourne")]; cx, cy = .70, 8.97; zt = 3.215; R_, H_ = .345, .98; pr = [(0, zt), (R_ - .01, zt), (R_, zt + .012)]
+    for k in range(1, 5):
+        h = zt + H_ * k / 5; pr += [(R_, h - .016), (R_ + .010, h - .006), (R_ + .010, h + .006), (R_, h + .016)]
+    pr += [(R_, zt + H_ - .012), (R_ + .008, zt + H_), (R_ - .02, zt + H_ + .004), (R_ * .5, zt + H_ + .045), (.13, zt + H_ + .062), (.13, zt + H_ + .078), (.12, zt + H_ + .084), (0, zt + H_ + .088)]; c = [tour(pr, z, 36, (cx, cy, 0)), tube([(cx + R_ - .01, cy, 4.10), (cx + R_ + .02, cy, 4.10)], r * 1.5, z, 10)]
+    for a in (.6, 2.2, 3.8, 5.3):
+        c.append(solide(lambda x, y, z_: rbox(x, y, z_, (cx + .24 * math.cos(a), cy + .24 * math.sin(a), 3.116), (.10, .098, .098), .006) + .002 * bruit(x + a, y, z_, 30), (cx + .24 * math.cos(a) - .12, cy + .24 * math.sin(a) - .12, 3.0), (cx + .24 * math.cos(a) + .12, cy + .24 * math.sin(a) + .12, 3.23), .016, "beton_coffre", 300, "cale"))
+    P.append(Piece("citerne_toit", c, son="métal creux", note="citerne galvanisée de 350 litres : elle alimente la cuisine et la salle d'eau")); return P
+
+
+@objet((-1.4, 3.8, 3.0), (1.9, 7.2, 5.6), (5.0, 6.4, 1.5), (.35, 5.4, 4.45), (3.4, 4.0, 3.4), haut=True, angle=27, expo=.5, fond=("toit_terrasse", "cour_mur_ouest", "fers_attente"))
+def antenne_tele():
+    """Television aerial on the roof, turned towards the relay on the mountain; two rods bent by the storks."""
+    x, y, z = .35, 5.40, 3.02; a = "alu"; o = [box((.24, .24, .06), (x, y, z + .03), "beton_coffre", bev=.006), tube([(x, y, z), (x + .012, y - .006, z + 1.1), (x + .035, y - .02, z + 2.18)], .0165, "zinc_galva", 12), tour([(0, 0), (.0185, 0), (.0185, .006), (0, .010)], "plastique_noir", 12, (x + .035, y - .02, z + 2.178))]; h = z + 2.02; d = Vector((math.cos(2.2), math.sin(2.2), .035)).normalized(); n = d.cross(Vector((0, 0, 1))).normalized(); c = Vector((x + .031, y - .018, h)); r = random.Random(8)
+    o.append(tube([c - d * .62, c + d * .80], .0085, a, 8)); o.append(box((.05, .05, .034), tuple(c), "plastique_noir", (0, 0, 2.2), .004, 2)); L = (.60, .50, .43, .41, .395, .385, .375, .365, .355)
+    for i, l in enumerate(L):
+        p = c + d * (-.60 + i * .170); k = {2: .16, 6: -.22}.get(i, r.uniform(-.015, .015)); o.append(tube([p - n * l * .5 + Vector((0, 0, r.uniform(-.006, .006))), p, p + n * l * .5 + Vector((0, 0, k * .5)) - n * abs(k) * .08], .0042, a, 6)); o.append(box((.018, .018, .022), tuple(p), "plastique_noir", (0, 0, 2.2), .002, 1))
+    for s in (-1, 1):                                                          # folded dipole
+        p = c + d * -.43; o.append(tube([p + n * .02 * s + Vector((0, 0, .012)), p + n * .23 * s + Vector((0, 0, .012)), p + n * .25 * s + Vector((0, 0, .026)), p + n * .23 * s + Vector((0, 0, .040)), p + Vector((0, 0, .040))], .0040, a, 6))
+    for t in (.5, 2.6, 4.7):                                                   # guy wires
+        q = Vector((x + 1.05 * math.cos(t), y + 1.05 * math.sin(t), z)); o += [tube([Vector((x + .022, y - .012, z + 1.62)), q + Vector((0, 0, .03))], .0012, "fer_rouille", 4), tour([(0, 0), (.010, 0), (.008, .035), (0, .040)], "fer_rouille", 8, tuple(q))]
+    cb = [c + d * -.41, c + d * -.10 - Vector((0, 0, .06)), Vector((x + .050, y - .022, h - .35)), Vector((x + .034, y - .02, z + 1.0)), Vector((x + .030, y - .02, z + .12)), Vector((x - .18, y + .10, z + .012)), Vector((x - .80, y + .35, z + .010)), Vector((-1.24, y + .42, z + .012))]; o.append(tube(spline(cb, 7), .0036, "noir", 6))
+    return [Piece("antenne_tele", o, son="métal", note="le câble part vers le salon ; il est coupé avant d'y arriver : la télévision s'allume quand même")]
+
+
+# ------------------------------------------------------------------ wood for the oven, block, hatchet, peel
+def buche(a, b, r, graine, fendue=0.0):
+    """Log for the fire: bark round the outside, pale wood where it was sawn or split. fendue: 0 round, 1 half, 2 quarter."""
+    rnd = random.Random(graine); a, b = Vector(a), Vector(b); L = (b - a).length; t = (b - a) / L; x = t.cross(Vector((0, 0, 1))).normalized(); y = t.cross(x); g0 = rnd.uniform(0, 6.28); ou = {0: 2 * PI, 1: PI, 2: PI / 2 + .25}[int(fendue)]; n = {0: 10, 1: 6, 2: 5}[int(fendue)]; S = [g0 + ou * i / n for i in range(n + (1 if fendue else 0))]; m = len(S) + (1 if fendue else 0); V, F_, idx, uv = [], [], [], []; T0, T1 = SIZE["ecorce_olivier"], SIZE["bois_gris"]; du, dv = rnd.random(), rnd.random(); cb = rnd.uniform(-.05, .05) * L; c0 = Vector((0, 0)) if fendue < 2 else Vector((math.cos(g0 + ou / 2), math.sin(g0 + ou / 2))) * r * .45
+    if fendue == 1:
+        c0 = Vector((math.cos(g0 + ou / 2), math.sin(g0 + ou / 2))) * r * .35
+    for k in (0, .5, 1):
+        c = a + t * L * k + x * cb * math.sin(PI * k)
+        for g in S:
+            q = r * (1 + .16 * noise.noise(Vector((math.cos(g) * 1.3, math.sin(g) * 1.3 + graine, k * 1.4)))); V.append(tuple(c + x * (math.cos(g) * q - c0.x) + y * (math.sin(g) * q - c0.y) + t * (rnd.uniform(-.006, .006) if k != .5 else 0)))
+        if fendue:
+            V.append(tuple(c - x * c0.x - y * c0.y))
+    for j in range(2):
+        for i in range(m):
+            f = (j * m + i, j * m + (i + 1) % m, (j + 1) * m + (i + 1) % m, (j + 1) * m + i); bois = fendue and i >= m - 2; F_.append(f); idx.append(1 if bois else 0); T = T1 if bois else T0; uv.append([(i * r * .7 / T + du, j * L * .5 / T + dv), ((i + 1) * r * .7 / T + du, j * L * .5 / T + dv), ((i + 1) * r * .7 / T + du, (j + 1) * L * .5 / T + dv), (i * r * .7 / T + du, (j + 1) * L * .5 / T + dv)])
+    for e in (0, 2 * m):
+        f = tuple(range(e, e + m)); f = f[::-1] if e == 0 else f; F_.append(f); idx.append(2); o_ = a + t * L * (e > 0) - x * c0.x - y * c0.y; uv.append([(.5 + (Vector(V[q]) - o_).dot(x) / r * .43, .5 + (Vector(V[q]) - o_).dot(y) / r * .43) for q in f])      # the rings turn round the heart
+    o = maille("buche", V, F_, ["ecorce_olivier", "bois_gris", "bois_coupe"], idx, uv); c = sum((Vector(v) for v in V), Vector()) / len(V)
+    if sum((p.center - c).dot(p.normal) * p.area for p in o.data.polygons) < 0:
+        o.data.flip_normals()
+    return lisser(o, 50)
+
+
+@objet((6.05, 4.90, -.32), (CX1 + .02, 6.62, .84), (4.75, 4.75, 1.25), (6.75, 5.70, .12), (4.9, 6.9, 2.1), angle=38, expo=.5, fond=("cour_sol", "cour_mur_est"))
+def bois_four():
+    """Olive wood stacked against the wall for the oven, chopping block, hatchet left standing in it."""
+    r = random.Random(41); o = []; y0, y1 = 5.30, 6.44; zb = float(sol(6.98, 5.9)); z = zb + .035
+    for k, y in enumerate((5.42, 5.85, 6.30)):                                 # skids, to keep it off the mud
+        o.append(rondin((6.80, y, zb + .012), (7.23, y + .02, zb + .020), .030, .028, 60 + k, "ecorce_olivier", 3, 7, .4, 1))
+    z += .035; rang = 0
+    while z < .56:
+        y = y0 + (.055 if rang % 2 else 0) + .03 * rang; h = 0
+        while y < y1 - .03 * rang:
+            q = r.uniform(.044, .066); d = r.uniform(-.022, .022); l = r.uniform(.36, .43); o.append(buche((7.225 - l, y + q + d, z + q * .92), (7.225, y + q - d, z + q * .92), q, 100 + len(o), r.choice((0, 0, 1, 1, 2)))); y += 2 * q * .97; h = max(h, q)
+        z += .098; rang += 1
+    for i in range(5):                                                         # rolled off the pile
+        x, y, a = r.uniform(6.25, 6.62), r.uniform(5.55, 6.40), r.uniform(-.7, .7); q = r.uniform(.036, .052); d = Vector((math.cos(a + 1.2), math.sin(a + 1.2), 0)) * .19; h = float(sol(x, y)) + q * .80; o.append(buche(Vector((x, y, h)) - d, Vector((x, y, h)) + d, q, 300 + i, r.choice((0, 1, 2))))
+    P = [Piece("bois_four", o, son="bois", note="bûches d'olivier ; les cinq du devant peuvent devenir libres")]
+    bx, by = 6.33, 5.14; bz_ = float(sol(bx, by)); H_ = .37; V = solide(lambda x, y, z: np.maximum(np.sqrt((x - bx) ** 2 + (y - by) ** 2) - .185 - .020 * np.sin(np.arctan2(y - by, x - bx) * 3 + 1) + .010 * bruit(x, y, z * .3, 9) + .0035 * bruit(x, y, z * .25, 34) - .03 * np.maximum(0, bz_ + .08 - z), np.abs(z - bz_ - H_ / 2 + .02) - H_ / 2 - .02 + .003 * bruit(x, y, z, 40)), (bx - .27, by - .27, bz_ - .06), (bx + .27, by + .27, bz_ + H_ + .01), .011, "ecorce_olivier", 2200, "billot"); boxuv(V); repeindre(V, "bois_coupe", lambda c, n: n.z > .7); uv = V.data.uv_layers.active.data
+    for p in V.data.polygons:
+        if p.material_index == 1:
+            for l in p.loop_indices:
+                c = V.data.vertices[V.data.loops[l].vertex_index].co; uv[l].uv = (.5 + (c.x - bx) / .215 * .46, .5 + (c.y - by) / .215 * .46)
+    P.append(Piece("billot", [V], "libre", masse=22, son="bois", note="billot entaillé"))
+    f = lambda x, y, z: rbox(x, y, z, (0, 0, 0), (np.clip(.0115 - .10 * np.maximum(0, .045 - (y + .055)) * 0 - .0115 * np.clip((-y + .010) / .085, 0, 1) + .0006, .0004, .012), .078, .020 + .022 * np.clip((-y + .01) / .085, 0, 1) ** 1.6), .0004)
+    A = [[(sx, y, sz) for sx, sz in ((-w, -h), (w, -h), (w, h), (-w, h))] for y, w, h in ((.036, .011, .021), (.028, .013, .024), (-.004, .012, .023), (-.036, .0085, .028), (-.070, .0045, .038), (-.092, .0008, .043))]; T = [loft(A, "fer_rouille", (True, True), 25)]; mc = loft([[(.0095 * math.cos(t) * k, .012 + .015 * math.sin(t) * k + d, z) for t in np.linspace(0, 2 * PI, 11)[:-1]] for z, k, d in ((-.030, .9, 0), (.03, .95, 0), (.10, .95, .003), (.20, 1.0, .006), (.29, 1.12, .000), (.335, 1.25, -.006), (.345, 1.1, -.007))], "bois_gris", (True, True), 50)
+    M = Tr(bx - .02, by + .03, bz_ + H_ + .066) @ Rz(.9) @ Rx(PI / 2 * 0) @ Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1))) @ Rx(.32)
+    P.append(Piece("hachette", poser(T + [mc], M=M), "libre", masse=.9, son="métal", note="plantée dans le billot ; on peut la prendre", contact=("billot",))); return P
+
+
+@objet((6.75, 7.95, -.25), (CX1 + .02, 8.42, 1.92), (5.35, 8.75, 1.35), (7.05, 8.16, .82), (5.0, 8.0, 2.1), haut=True, angle=42, expo=.5, fond=("cour_sol", "cour_mur_est", "four_pain"))
+def pelle_four():
+    """Baker's peel cut from one plank, its lip charred."""
+    a, b = Vector((6.90, 8.20, float(sol(6.90, 8.20)) + .004)), Vector((7.215, 8.13, 1.84)); L = (b - a).length; pro = [(-.022, L), (-.019, L * .6), (-.020, .60), (-.034, .52), (-.115, .44), (-.150, .36), (-.152, .10), (-.135, .010), (-.06, 0)]; c = pro + [(-x, y) for x, y in pro[::-1]]; q = plaque([c], .016, .0035, "bois_gris"); me = q.data
+    for v in me.vertices:                                                      # thinner towards the lip, a little warped
+        k = min(1, v.co.y / .4); v.co.z = v.co.z * (.45 + .55 * k) + .010 * math.sin(v.co.y * 2.1) + .15 * v.co.x ** 2
+    boxuv(q); m = q.modifiers.new("t", "TRIANGULATE"); apply(q); repeindre(q, "suie", lambda c, n: c.y < .035)
+    t = (b - a).normalized(); x = Vector((0, 1, 0)); x = (x - t * x.dot(t)).normalized(); z = x.cross(t); M = Matrix((x, t, z)).transposed().to_4x4(); M.translation = a; return [Piece("pelle_four", poser([q], M=M), "libre", masse=1.6, son="bois", note="pelle à enfourner")]
+
+
+# ------------------------------------------------------------------ hen house
+def panneau_grillage(P, nu, nv, creux=0.0, trou=None, graine=1):
+    """Netting between four corners (bottom left, bottom right, top right, top left), bulging; trou: (u, v, ru, rv), torn open, its edges curled."""
+    a, b, c, d = (Vector(p) for p in P); n = (b - a).cross(d - a).normalized(); Lu, Lv = (b - a).length, (d - a).length; T = .10; r = random.Random(graine); V, F_, uv = [], [], []
+    for j in range(nv + 1):
+        for i in range(nu + 1):
+            u, v = i / nu, j / nv; p = a.lerp(b, u).lerp(d.lerp(c, u), v); q = creux * math.sin(PI * u) * math.sin(PI * v) + .010 * noise.noise(Vector((u * 5, v * 5, graine)))
+            if trou:
+                e = math.hypot((u - trou[0]) / trou[2], (v - trou[1]) / trou[3]); q += .10 * math.exp(-((e - 1.0) / .35) ** 2) * (1 + .6 * noise.noise(Vector((u * 9, v * 9, 3 + graine))))
+            V.append(tuple(p + n * q))
+    for j in range(nv):
+        for i in range(nu):
+            u, v = (i + .5) / nu, (j + .5) / nv
+            if trou and math.hypot((u - trou[0]) / trou[2], (v - trou[1]) / trou[3]) + .25 * noise.noise(Vector((i * .9, j * .9, graine))) < .95:
+                continue
+            f = (j * (nu + 1) + i, j * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i); F_.append(f); uv.append([(k % (nu + 1) / nu * Lu / T, k // (nu + 1) / nv * Lv / T) for k in f])
+    return lisser(maille("grillage", V, F_, ["grillage_poule"], [0] * len(F_), uv), 80)
+
+
+def planche(a, b, w, ep, graine, face, mat="bois_gris", n=4, gauchi=.4):
+    """Sawn board from a to b standing on edge: face is the direction its broad side looks at."""
+    a, b, k = Vector(a), Vector(b), Vector(face).normalized(); t = (b - a).normalized(); k = (k - t * k.dot(t)).normalized(); o = ais((0, 0, 0), ((b - a).length, 0, 0), w, ep, graine, mat, n, gauchi); M = Matrix((t, k.cross(t), k)).transposed().to_4x4(); M.translation = a; o.data.transform(M); return o
+
+
+GX0, GX1, GY0, GY1 = 5.45, 6.78, 10.40, 11.02
+
+
+@objet((GX0 - .40, GY0 - .75, -.30), (GX1 + .25, CY1 + .02, 1.02), (4.75, 8.35, 1.05), (6.10, 10.65, .28), (7.0, 8.6, 2.2), angle=38, expo=.5, fond=("cour_sol", "cour_mur_nord", "cour_mur_est"))
+def poulailler():
+    """Hen house knocked together from poles, crate boards and netting. The netting is torn outwards; the hens are gone, the feathers are not."""
+    r = random.Random(52); o = []; b = "bois_gris"; z = lambda x, y: float(sol(x, y)); zf = CZ + .015; H0, H1 = .70, .84      # heights at the front and at the back
+    for x, y, h in ((GX0, GY0, H0), (GX0 + .47, GY0, H0), (GX1, GY0, H0), (GX0, GY1, H1), (GX0 + .47, GY1, H1), (GX1, GY1, H1)):
+        o.append(rondin((x, y, z(x, y) - .06), (x + r.uniform(-.012, .012), y, zf + h), .024, .020, int(x * 90 + y * 7), b, 6, 8, .5, 2))
+    for a, c, q in (((GX0 - .05, GY0, zf + H0 - .015), (GX1 + .06, GY0, zf + H0 - .01), .019), ((GX0 - .04, GY1, zf + H1 - .015), (GX1 + .05, GY1, zf + H1 - .02), .019), ((GX0, GY0 - .04, zf + H0 + .012), (GX0, GY1 + .02, zf + H1 + .015), .017), ((GX1, GY0 - .04, zf + H0 + .012), (GX1, GY1 + .02, zf + H1 + .012), .017), ((GX0 + .47, GY0 - .05, zf + H0 + .012), (GX0 + .47, GY1 + .02, zf + H1 + .014), .017), ((GX0 + .47, GY0, zf + .05), (GX1, GY0, zf + .045), .016)):
+        o.append(rondin(a, c, q, q * .88, int(a[0] * 50 + a[1] * 31 + c[2] * 90), b, 6, 7, .5, 1))
+    for i in range(6):                                                         # nest box: boards with gaps, two of them loose
+        h = zf + .045 + i * .108; o.append(planche((GX0 - .03 + r.uniform(-.01, .01), GY0 - .030, h), (GX0 + .492, GY0 - .030 - .004 * (i == 4), h + r.uniform(-.008, .008) - .045 * (i == 4)), .100, .013, 400 + i, (0, -1, 0)) if i not in (2, 3) else None)
+    for i in range(6):
+        h = zf + .045 + i * .108; o.append(planche((GX0 - .032, GY0 - .024, h), (GX0 - .032, GY1 + .02, h + .02 * i / 6), .100, .013, 420 + i, (-1, 0, 0)))
+    for q in o[::-1]:
+        if q is None:
+            o.remove(q)
+    t = onde(GX0 - .10, GX1 + .12, 0, .80, lambda x, y: 0, "zinc_galva", .076, .018, .0011, 5); p = (H1 - H0) / (GY1 - GY0); d = zf + H0 + .046       # roof of old corrugated iron, one corner lifted
+    for v in t.data.vertices:
+        y = GY0 - .10 + v.co.y; k = max(0, (v.co.x - GX1 + .35) / .47) * max(0, 1 - v.co.y / .5); v.co = Vector((v.co.x, y, d + (y - GY0) * p + v.co.z + .10 * k * k))
+    o.append(t); x0 = GX0 + .47; xp = x0 + .42                                  # door from x0 to xp
+    o.append(rondin((xp, GY0, z(xp, GY0) - .05), (xp, GY0, zf + H0), .018, .016, 77, b, 5, 7, .4, 1))
+    o.append(panneau_grillage(((xp, GY0 - .012, zf - .01), (GX1, GY0 - .012, zf - .01), (GX1, GY0 - .012, zf + H0 - .01), (xp, GY0 - .012, zf + H0 - .01)), 10, 14, .012, (.52, .24, .34, .27), 5))
+    o.append(panneau_grillage(((GX1 + .012, GY0, zf), (GX1 + .012, GY1, zf), (GX1 + .012, GY1, zf + H1 - .01), (GX1 + .012, GY0, zf + H0 - .01)), 8, 9, .020, None, 6))
+    X, Y = lignes(GX0 - .01, GX1 - .02, .07), lignes(GY0 - .25, GY1 + .03, .07); f = lambda x, y: sol(x, y) + .010 + .055 * np.exp(-(((x - GX0 - .23) / .26) ** 2 + ((y - 10.72) / .26) ** 2)) - .040 * np.exp(-(((x - GX0 - .23) / .10) ** 2 + ((y - 10.70) / .10) ** 2)) + .010 * bz((x, y), 12, 4) - .030 * np.clip((GY0 - .04 - y) / .2, 0, 1); o.append(nappe("litiere", f, X, Y, "paille_litiere", None, 700))
+    for q in range(2):                                                         # perches
+        o.append(rondin((x0 + .02, 10.66 + q * .22, zf + .30 + q * .10), (GX1 - .01, 10.64 + q * .22, zf + .31 + q * .10), .015, .013, 88 + q, b, 5, 7, .7, 2))
+    P = [Piece("poulailler", o, son="bois", note="grillage déchiré vers l'extérieur ; nid dans le compartiment de gauche : cachette")]
+    dw, dh = xp - x0 - .046, H0 - .10; q = []; O = Vector((x0 + .026, GY0 - .030, zf + .055))
+    for a, c in (((0, 0), (0, dh)), ((dw, 0), (dw, dh)), ((0, .012), (dw, .012)), ((0, dh - .012), (dw, dh - .012)), ((0, .02), (dw, dh - .02))):
+        q.append(planche(O + Vector((a[0], -.012 * (a[0] != c[0] and a[1] != c[1]), a[1])), O + Vector((c[0], -.012 * (a[0] != c[0] and a[1] != c[1]), c[1])), .034, .0115, int(a[0] * 100 + c[1] * 70 + a[1] * 13) + 500, (0, -1, 0), b, 3, .2))
+    q.append(panneau_grillage((O + Vector((0, .008, 0)), O + Vector((dw, .008, 0)), O + Vector((dw, .008, dh)), O + Vector((0, .008, dh))), 5, 7, .008, None, 9)); q += [box((.034, .003, .046), (O.x + .002, O.y - .0085, O.z + h), "cuir_use", bev=.0008) for h in (.09, dh - .09)]
+    P.append(Piece("porte_poulailler", q, "ouvrant", (O.x - .012, O.y, O.z), (0, 0, 1), -115, masse=1.2, son="bois", note="charnières de cuir ; bat au vent", montre=.55, contact=("poulailler",)))
+    m = [solide(lambda x, y, z_: scut(scut(np.maximum(np.abs(y) - .062 - .25 * z_, np.maximum(np.abs(x) - .15 - .2 * z_, np.abs(z_ - .024) - .024)), np.maximum(np.abs(y) - .058 - .25 * z_, np.maximum(np.abs(x) - .146 - .2 * z_, .003 - z_)), .001), np.sqrt((x - .10) ** 2 + (y + .07) ** 2 + (z_ - .05) ** 2) - .012, .001), (-.17, -.08, 0), (.17, .08, .05), .0030, "zinc_galva", 700, "auge")]; P.append(Piece("auge_poules", poser(m, M=Tr(6.62, 9.98, z(6.62, 9.98) + .012) @ Rz(.35) @ Rx(.05)), "libre", masse=.5, son="tôle", note="renversée quand on la pousse"))
+    pl = Feuillage("plumes_poule")
+    for i in range(46):
+        k = i % 5; x, y = (r.gauss(6.42, .28), r.gauss(10.02, .20)) if k < 3 else (r.uniform(5.55, 6.7), r.uniform(10.46, 10.95)) if k == 3 else (r.gauss(6.1, .35), r.gauss(9.95, .16))
+        if not (GX0 - .3 < x < GX1 + .15 and GY0 - .66 < y < GY1 - .04):
+            continue
+        h = max(z(x, y), float(f(np.array(x), np.array(y))) if y > GY0 - .25 and GX0 - .01 < x < GX1 - .03 else -9); t = r.uniform(.055, .125); a = r.uniform(0, 6.28); g = r.choice((0, 0, 0, 1, 2, 2, 3)); pl.feuille(Tr(x, y, h + .005 + (.06 if i in (7, 21) else 0)) @ Rz(a) @ Rx(r.uniform(-.02, .12)) @ Ry(r.uniform(-.25, .25) + PI * (r.random() < .35)), g, t, r.uniform(-.10, .10), r.uniform(-.05, .22), 4)
+    P.append(Piece("plumes", [pl.objet("plumes")], son="", note="plumes de poule ; quelques-unes peuvent s'envoler")); e = [tour(prof([(0, 0), (.012, .002), (.0205, .013), (.0215, .024), (.0165, .042), (.008, .0530), (0, .0555)], 4), "oeuf", 16)]
+    P.append(Piece("oeuf_nid", poser(e, M=Tr(GX0 + .235, 10.70, float(f(np.array(GX0 + .235), np.array(10.70))) + .020) @ Rz(.6) @ Rx(1.45) @ Tr(0, 0, -.026)), "libre", masse=.055, son="oeuf", note="un seul œuf, intact, encore tiède")); return P
+
+
+# ------------------------------------------------------------------ ladder, tools, barrow
+@objet((1.40, 9.90, -.30), (2.45, 10.66, 3.62), (4.7, 8.1, 1.45), (1.85, 10.28, 1.62), (4.4, 9.9, 2.6), haut=True, angle=50, expo=.4, fond=("cour_sol", "cour_mur_ouest", "cour_mur_axxam", "toit_terrasse"))
+def echelle():
+    """Ladder of ash poles leaning against the roof, one rung broken, another mended with wire."""
+    A, B = Vector((2.30, 10.28, float(sol(2.30, 10.28)) - .02)), Vector((1.535, 10.28, 3.50)); d = (B - A).normalized(); L = (B - A).length; o = []; w = lambda t: .235 - .045 * t; R_ = lambda s, t: A + d * L * t + Vector((0, s * w(t), 0)); n = 11; r = random.Random(2)
+    for s in (-1, 1):
+        o.append(rondin(R_(s, 0), R_(s, 1), .029, .023, 11 + s, "bois_gris", 16, 9, .28, 3))
+    for i in range(n):
+        t = .075 + i * .083
+        if i == 6:                                                             # broken: two splintered stubs
+            for s in (-1, 1):
+                a, c = R_(s, t), R_(-s, t) + Vector((0, 0, -.05)); q = a.lerp(c, .33 if s < 0 else .42); o.append(tube([a - Vector((0, s * -.030, 0)), a.lerp(q, .6), q - Vector((0, 0, .012))], [.0145, .0140, .0045], "bois_gris", 7, wob=.2))
+            continue
+        o.append(rondin(R_(-1, t) - Vector((0, .034, 0)), R_(1, t) + Vector((0, .034, 0)), .0155, .0145, 30 + i, "bois_gris", 4, 8, .35, 1))
+        if i in (3, 8):
+            for s in (-1, 1):
+                o.append(ligature(R_(s, t), (0, 1, 0), .017, 2.5, .0018, "fer_rouille", i + s, 0, 7))
+    return [Piece("echelle", o, "libre", tuple(A), masse=9, son="bois", note="mène au toit-terrasse ; le septième barreau est cassé")]
+
+
+def manche(L, r0, graine):
+    return rondin((0, 0, 0), (0, 0, L), r0, r0 * .92, graine, "bois_gris", 9, 9, .22, 2)
+
+
+def appuye(p, haut_, tourne):
+    """Frame of a tool leaning from the ground p to the point haut_ on a wall; the handle runs along Z, tourne: turn round it."""
+    a, b = Vector(p), Vector(haut_); z = (b - a).normalized(); x = z.cross(Vector((0, 0, 1))).normalized(); y = z.cross(x); M = Matrix((x, y, z)).transposed().to_4x4(); M.translation = a; return M @ Rz(tourne)
+
+
+@objet((CX0 - .01, 4.86, -.30), (2.02, 5.54, 1.42), (3.75, 4.55, 1.2), (1.50, 5.14, .48), (3.4, 5.9, 2.0), haut=True, angle=36, expo=.5, fond=("cour_sol", "cour_mur_ouest", "cour_trottoir"))
+def outils_cour():
+    """Shovel, broad hoe and olive rake against the wall, clay still on the iron."""
+    f = "fer_rouille"; P = []; n, m = 13, 15; V = []
+    for j in range(m + 1):                                                     # blade of the shovel, dished, pointed
+        v = j / m; w = .112 * (1 - .10 * (1 - v)) * (1 if v < .55 else math.sqrt(max(0, 1 - ((v - .55) / .45) ** 2.2))) + .001
+        for i in range(n + 1):
+            u = 2 * i / n - 1; V.append((u * w, .030 * (u * u) * (1 - .4 * v) + .022 * v * v - .010 + .028 * max(0, 1 - v * 4) * (1 - min(1, abs(u) * 3)), -v * .285))
+    q = make("pale", V, [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(m) for i in range(n)], f, True); boxuv(q); k = q.modifiers.new("s", "SOLIDIFY"); k.thickness, k.offset = .0026, 0; apply(q); o = [lisser(q, 60), tour(arrondi([(.0235, .185), (.0245, .180), (.0235, .02), (.017, -.035), (0, -.075)], .004, 2), f, 12), manche(1.24, .0190, 5)]
+    o[2].data.transform(Tr(0, 0, .02)); a = (1.66, 5.02, float(sol(1.66, 5.02)) + .262); P.append(Piece("pelle", poser(o, M=appuye(a, (CX0 + .030, 5.05, 1.22), .2)), "libre", masse=1.9, son="métal", note="contre le mur"))
+    h = [loft([[(x, y + c, z) for x, z in rrect(w, e, .0015, 1)] for y, w, e, c in ()], f) if False else None]; W = []
+    for y, w, e, z in ((.020, .040, .030, 0), (.045, .070, .012, -.002), (.10, .120, .0065, -.012), (.17, .150, .0050, -.032), (.235, .160, .0030, -.060), (.250, .158, .0010, -.067)):
+        W.append([(x, y, z + t) for x, t in rrect(w, e, e * .3, 1)])
+    o = [loft(W, f, (True, True), 30), solide(lambda x, y, z: scut(np.sqrt(x * x + y * y * .8) - .0310 + 0 * z + np.maximum(0, np.abs(z) - .026) * 4, np.sqrt(x * x + y * y) - .0185, .001), (-.04, -.04, -.034), (.04, .04, .034), .0030, f, 420, "oeil")]; mc = manche(1.02, .0178, 9); mc.data.transform(Tr(0, 0, -.045)); a = (1.62, 5.24, float(sol(1.62, 5.24)) + .050); K = appuye(a, (CX0 + .028, 5.26, .96), 0); o.append(mc)
+    P.append(Piece("houe", poser(o, M=K @ Rz(PI)), "libre", masse=1.7, son="métal", note="aggelzim, la houe kabyle"))
+    o = [manche(1.30, .0135, 14)]; t_ = [rondin((-.16, 0, 0), (.16, 0, 0), .014, .013, 15, "bois_gris", 4, 8, .2, 1)]
+    for i in range(9):
+        x = -.144 + i * .036; t_.append(tube([(x, 0, .004), (x * 1.04, .030, -.030), (x * 1.06, .085, -.052)], [.0058, .0050, .0032], "bois_gris", 6))
+    a = (1.56, 5.35, float(sol(1.56, 5.35)) + .060); P.append(Piece("peigne_olives", poser(o + t_, M=appuye(a, (CX0 + .018, 5.38, 1.25), 2.8)), "libre", masse=.7, son="bois", note="peigne pour la cueillette des olives")); return P
+
+
+@objet((3.02, 9.22, -.30), (4.02, 11.02, .62), (5.0, 8.15, 1.15), (3.55, 10.15, .12), (4.6, 10.2, 2.0), angle=38, expo=.5, fond=("cour_sol", "cour_mur_axxam", "cour_mur_nord"))
+def brouette():
+    """Mason's barrow: pressed tray lined with old cement, tube frame, solid tyre gone flat on one side."""
+    m, f = "tole_verte", "fer_rouille"; o = []; zt = .30
+    A = lambda e: [[(x * (1 - 0), y, z) for x, y in q] for z, q in ((.0 + e, rrect(.40 - 2 * e, .52 - 2 * e, .07, 4)), (.06, [(x, y + .01) for x, y in rrect(.47 - 2 * e, .62 - 2 * e, .08, 4)]), (.17, [(x, y + .035) for x, y in rrect(.60 - 2 * e, .80 - 2 * e, .09, 4)]), (.185, [(x, y + .037) for x, y in rrect(.625 - 2 * e * .2, .825 - 2 * e * .2, .10, 4)]))]
+    b1, b2 = A(0), A(.0022); o.append(loft(b1, m, (True, False), 40)); q = loft(b2, "ciment_use", (True, False), 40); q.data.flip_normals(); o.append(q); rim = b1[-1]; o.append(tube([(x, y, .186) for _, (x, y, z) in enumerate(rim)] + [(*rim[0][:2], .186)], .0062, m, 7))
+    cr = nappe("croute", lambda x, y: .006 + .018 * np.maximum(0, bz((x, y), 5, 3) + .35 + ((y / .26) ** 2 + (x / .20) ** 2) * .4) + .004 * bz((x, y), 22, 5), lignes(-.185, .185, .03), lignes(-.245, .245, .03), "ciment_use", None, 420); o.append(cr)
+    for v in [v for q in o for v in q.data.vertices]:
+        v.co.z += zt
+    for s in (-1, 1):                                                          # one bent tube each side: handle, runner, fork
+        P_ = [(s * .275, -.86, .335), (s * .270, -.62, .318), (s * .235, -.32, .285), (s * .195, -.10, .283), (s * .150, .22, .283), (s * .080, .50, .235), (s * .060, .64, .195)]; o += [tube(spline(P_, 5), .0145, m, 10), tube(spline([(s * .275, -.875, .336), (s * .274, -.80, .332), (s * .272, -.73, .326)], 3), .0185, "caoutchouc", 12)]; boxuv(o[-1])
+        o += [tube(spline([(s * .215, -.22, .276), (s * .240, -.26, .12), (s * .245, -.27, .012), (s * .238, -.21, .004), (s * .215, -.06, .03), (s * .190, -.02, .272)], 4), .0115, m, 9)]; o.append(box((.030, .050, .005), (s * .058, .655, .190), m, bev=.001))
+    o.append(tube([(-.242, -.262, .10), (.242, -.262, .10)], .0085, m, 8)); o.append(tube([(-.078, .655, .190), (.078, .655, .190)], .0085, f, 8))
+    roue = [tour(arrondi([(.120, -.026), (.165, -.034), (.186, -.022), (.190, 0), (.186, .022), (.165, .034), (.120, .026)], .012, 3), "caoutchouc", 30, (0, .655, .190), (0, PI / 2, 0)), tour(arrondi([(.018, -.026), (.030, -.022), (.060, -.008), (.105, -.012), (.124, -.027), (.128, -.027), (.128, .027), (.124, .027), (.105, .012), (.060, .008), (.030, .022), (.018, .026)], .004, 2), m, 24, (0, .655, .190), (0, PI / 2, 0))]
+    K = Tr(3.52, 10.18, CZ + .010) @ Rz(.16); g = K @ Vector((0, .655, .190)); return [Piece("brouette", poser(o, M=K), "libre", masse=16, son="métal", note="croûte de ciment au fond", contact=("brouette_roue",)), Piece("brouette_roue", poser(roue, M=K), "ouvrant", tuple(g), tuple(K.to_3x3() @ Vector((1, 0, 0))), 360, masse=2, son="caoutchouc", note="tourne sans fin ; solidaire de la brouette", contact=("brouette",))]
+
+
+# ------------------------------------------------------------------ baskets, cans
+def olives(P, graine, k=1.0):
+    """Olives at the given places, each one a small low solid."""
+    r = random.Random(graine); o = []
+    for p in P:
+        q = tour([(0, -.0112), (.0062, -.0082), (.0082, 0), (.0058, .0085), (0, .0112)], "olive_noire", 6); boxuv(q); lisser(q, 80); q.data.transform(Tr(p) @ Rz(r.uniform(0, 6)) @ Rx(r.uniform(.8, 2.2)) @ Matrix.Scale(k * r.uniform(.85, 1.12), 4)); o.append(q)
+    return o
+
+
+def panier(r0, r1, h, graine):
+    """Basket of plaited esparto, soft: its rim wanders, two rope handles."""
+    n = 40; A = []; T = SIZE["alfa_tresse"]
+    for z, q, e in ((0, .0, 0), (0, r0 * .6, 0), (.004, r0 * .96, 0), (.03, r0 * 1.03, 0), (h * .35, r0 + (r1 - r0) * .55, 0), (h * .7, r0 + (r1 - r0) * .85, 0), (h, r1, 0), (h + .004, r1 - .005, 1), (h * .7, r0 + (r1 - r0) * .85 - .008, 1), (h * .35, r0 + (r1 - r0) * .55 - .008, 1), (.03, r0 * 1.03 - .009, 1), (.012, r0 * .9, 1), (.012, 0.0, 1)):
+        q = max(q, .0005); A.append([(q * math.cos(a) * (1 + .05 * z / h * math.sin(2 * a + graine)), q * math.sin(a) * (1 + .05 * z / h * math.sin(2 * a + graine)), z + .014 * (z / h) ** 2 * math.sin(3 * a + graine * 2)) for a in np.linspace(0, 2 * PI, n + 1)[:-1]])
+    o = loft(A, "alfa_tresse", (False, False), 60, False); o = souder(o, 2e-4); out = [o]; out.append(tube([tuple(p) for p in A[6]] + [tuple(A[6][0])], .0065, "corde_alfa", 6))
+    for s in (0, PI):
+        a0, a1 = s - .42, s + .42; p0, p1 = Vector(A[6][round(a0 / (2 * PI) * n) % n]), Vector(A[6][round(a1 / (2 * PI) * n) % n]); m = (p0 + p1) / 2; e = Vector((m.x, m.y, 0)).normalized(); out.append(tube(spline([p0 - Vector((0, 0, .05)), p0 + Vector((0, 0, .012)), m + e * .045 + Vector((0, 0, .062 if s else -.035)), p1 + Vector((0, 0, .012)), p1 - Vector((0, 0, .05))], 5), .0075, "corde_alfa", 7))
+    return out
+
+
+@objet((CX0 - .01, 7.05, -.30), (2.36, 7.98, .42), (3.05, 6.55, .95), (1.74, 7.50, .02), (2.9, 8.1, 1.5), angle=40, expo=.5, fond=("cour_sol", "cour_mur_ouest"))
+def paniers_olives():
+    """The harvest stopped short: a full basket, another one knocked over, its olives rolled out and trodden on."""
+    r = random.Random(36); x, y = 1.60, 7.72; z = float(sol(x, y)) - .002; h = .30; pl = []; dome = lambda u, v: .225 + .055 * max(0, 1 - (u * u + v * v) / .185 ** 2)
+    for i in range(400):
+        a, q = r.uniform(0, 6.28), .178 * math.sqrt(r.random()); u, v = q * math.cos(a), q * math.sin(a)
+        if all((u - s) ** 2 + (v - t) ** 2 > .0162 ** 2 for s, t, _ in pl):
+            pl.append((u, v, dome(u, v) + .004))
+    lit = make("lit", [(.186 * k * math.cos(a), .186 * k * math.sin(a), dome(.186 * k * math.cos(a), .186 * k * math.sin(a)) - .006) for k in (0.001, .35, .7, 1) for a in np.linspace(0, 2 * PI, 17)[:-1]], [(j * 16 + i, j * 16 + (i + 1) % 16, (j + 1) * 16 + (i + 1) % 16, (j + 1) * 16 + i)[::-1] for j in range(3) for i in range(16)], "olive_noire", True); boxuv(lit); M = Tr(x, y, z) @ Rz(.4)
+    P = [Piece("panier_olives", poser(panier(.165, .215, h, 1) + [lit] + olives(pl, 2), M=M), "libre", masse=9, son="vannerie", note="plein")]
+    x2, y2 = 1.78, 7.34; M2 = Tr(x2, y2, float(sol(x2, y2)) + .196) @ Rz(-.55) @ Ry(PI / 2 - .13) @ Tr(0, 0, -.05); P.append(Piece("panier_renverse", poser(panier(.155, .200, .28, 2), M=M2), "libre", masse=1.2, son="vannerie", note="renversé")); q = []
+    d = (M2.to_3x3() @ Vector((0, 0, 1))); d = Vector((d.x, d.y, 0)).normalized(); c = Vector((x2, y2, 0)) + d * .20; t = Vector((-d.y, d.x, 0))
+    while len(q) < 95:
+        k = abs(r.gauss(0, .13)); p = c + d * k + t * r.gauss(0, .045 + k * .45); g = float(sol(p.x, p.y))
+        if CX0 + .05 < p.x < 2.33 and 7.08 < p.y < 7.95 and all((p.x - s.x) ** 2 + (p.y - s.y) ** 2 > .0165 ** 2 for s in q):
+            p.z = g + .0075; q.append(p)
+    P.append(Piece("olives_renversees", olives(q, 5), son="", note="roulent sous le pied")); return P
+
+
+def bidon(graine):
+    """Twenty-litre can: pressed cross on the flanks, three handles, cam cap."""
+    f = lambda x, y, z: rbox(x, y, z, (0, 0, .225), (.172, .0815, .205), .036)
+    def g(x, y, z):
+        d = f(x, y, z); s = np.minimum(np.abs((z - .235) - x * 1.02), np.abs((z - .235) + x * 1.02)) * .70; k = np.clip(1 - (s - .010) / .012, 0, 1) * (np.maximum(np.abs(x) / .138, np.abs(z - .235) / .148) < 1); return d + .0055 * k * k * (3 - 2 * k) + .0012 * bruit(x + graine, y, z, 13) + .010 * np.exp(-((x - .08) ** 2 + (z - .12) ** 2) / .0022) * (y < 0) * (graine % 2)
+    m = "tole_verte"; o = [solide(g, (-.175, -.085, .018), (.175, .085, .432), .0062, m, 2400, "bidon"), tube([(-.137, 0, .0225), (-.05, 0, .0195), (.05, 0, .0195), (.137, 0, .0225)], .004, m, 6)]
+    for y in (-.050, 0, .050):
+        o.append(tube(spline([(-.092, y, .428), (-.088, y, .462), (-.062, y, .472), (.034, y, .472), (.058, y, .462), (.062, y, .428)], 4), .0078, m, 8))
+    o += [tour(arrondi([(.026, 0), (.027, .030), (.031, .032), (.031, .046), (0, .050)], .003, 2), m, 18, (.118, 0, .424), (0, .42, 0)), box((.012, .046, .008), (.150, 0, .470), "fer_rouille", (0, .42, 0), .001)]; return o
+
+
+@objet((1.36, 9.14, -.30), (2.12, 9.92, .42), (3.35, 8.95, .95), (1.72, 9.52, .06), (3.0, 10.3, 1.5), angle=30, expo=.5, fond=("cour_sol", "cour_mur_ouest", "cour_mur_axxam", "tuyaux_cour"))
+def jerrycans():
+    """Two cans, from the years when the water came one day out of three."""
+    P = []
+    for i, (x, y, a, b) in enumerate(((1.60, 9.42, .35, 0), (1.80, 9.70, -1.05, .055))):
+        P.append(Piece("jerrycan_%d" % (i + 1), poser(bidon(i), M=Tr(x, y, float(sol(x, y)) - .012) @ Rz(a) @ Rx(b * .4)), "libre", masse=(18.5, 4.2)[i], son="métal creux", note=("presque plein d'eau", "vide")[i]))
+    return P
+
+
 if __name__ == "__main__":
     principal([k for k in ATELIER if k not in AVANT])

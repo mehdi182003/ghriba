@@ -241,6 +241,20 @@ def drap_lave():
     save("drap_lave", c, tx * .00005 + f * .00003, .90, size=1.0, ao_k=.3)
 
 
+@mat(.24, "nouvelle matière : plumes de poule (découpées par l'alpha, deux faces ; planche 2 x 2)", 1024, True)
+def plumes_poule():
+    """Four feathers, one per quarter: russet barred with black, cream, speckled, brown-black. Quill at the bottom, down near it, vane split in places."""
+    n = 1024; m = n // 2; C = np.zeros((n, n, 3), np.float32); A_ = np.zeros((n, n), np.float32); H = np.zeros((n, n), np.float32)
+    for k, (cx, cy) in enumerate(((0, 0), (1, 0), (0, 1), (1, 1))):
+        y, x = np.mgrid[0:m, 0:m].astype(np.float32); x = (x + .5) / m - .5; y = 1 - (y + .5) / m; ax = .035 * np.sin(y * 2.4 + k) - .035 * math.sin(k + .1); x = x - ax; s = np.sign(x) + (x == 0); a = np.abs(x); t = np.clip((y - .10) / .87, 0, 1); w = (.130, .165, .120, .145)[k] * np.clip(np.sin(np.pi * np.clip(t * .80 + .13, 0, 1)), 0, 1) ** .55 * np.sqrt(np.clip((1 - t) / .16, 0, 1)) * np.clip(t / .05, 0, 1) * np.where(s > 0, 1.0, .80)
+        b = y - a * (.95 + .35 * t); f = spectral(m, 12601 + k, 1.6, 2, 30); L_ = 1024; bi = np.random.default_rng(12610 + k); v1 = np.interp(b.ravel() * 220 % 512, np.arange(512), blur(bi.random((1, 512)).astype(np.float32), .8)[0]).reshape(m, m)      # one value per barb
+        fe = np.interp((b.ravel() * 16 + (s.ravel() > 0) * 7.3 + k * 3) % 24, np.arange(24), bi.random(24)).reshape(m, m); fente = smooth(fe, .78, .90) * smooth(a / np.maximum(w, 1e-4), .25, 1.0); lame = smooth(w * (.90 + .16 * v1) - a, 0, .006) * (1 - fente * .95) * (y > .10); duvet = smooth(.30 - y, 0, .14) * (y > .10); lame = lame * (1 - duvet * (v1 < .52)); ra = (a < .0085 * (1.15 - t) + .0015) * (y > .012) * (y < .955)
+        base, bar = ((rgb(134, 80, 44), rgb(46, 31, 24)), (rgb(214, 202, 178), rgb(176, 156, 122)), (rgb(168, 140, 104), rgb(58, 42, 32)), (rgb(62, 44, 34), rgb(28, 24, 26)))[k]; q = (np.sin(b * 62 + f * .5) if k == 0 else np.sin(b * 95 + f * 1.4) * (blur(f, 2) > -.5) if k == 2 else f * .8); c = mix(np.broadcast_to(base, (m, m, 3)), bar, smooth(q, .10, .55) * (.90, .45, .80, .75)[k]); c = c * (.84 + .30 * v1)[..., None]; c = mix(c, rgb(186, 176, 160), duvet * .75); c = mix(c, rgb(206, 190, 156) if k != 3 else rgb(96, 78, 62), ra * .92)
+        ox, oy = cx * m, cy * m; C[oy:oy + m, ox:ox + m] = c; A_[oy:oy + m, ox:ox + m] = np.maximum(lame, ra); H[oy:oy + m, ox:ox + m] = ra * .0010 + v1 * .00022 * lame
+    g = A_[..., None]; C = np.where(g > .02, C, blur3(C * g, 10) / np.maximum(blur(A_, 10), .02)[..., None])
+    save("plumes_poule", C, H, .62, size=.24, ao_k=.4, alpha=A_)
+
+
 def blur3(c, s):
     return np.stack([blur(c[..., i].astype(np.float32), s) for i in range(3)], -1)
 

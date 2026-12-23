@@ -1,4 +1,104 @@
 {
+ "abri_pompe": {
+  "objet": "pompe_cour",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "ciment",
+  "note": "socle et murets",
+  "montre": 0.0
+ },
+ "antenne_tele": {
+  "objet": "antenne_tele",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "métal",
+  "note": "le câble part vers le salon ; il est coupé avant d'y arriver : la télévision s'allume quand même",
+  "montre": 0.0
+ },
+ "auge_poules": {
+  "objet": "poulailler",
+  "genre": "libre",
+  "origine": [
+   6.6205,
+   9.9774,
+   -0.1171
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.5,
+  "son": "tôle",
+  "note": "renversée quand on la pousse",
+  "montre": 0.0
+ },
+ "axe_pompe": {
+  "objet": "pompe_cour",
+  "genre": "ouvrant",
+  "origine": [
+   1.3,
+   8.55,
+   0.047
+  ],
+  "axe": [
+   1,
+   0,
+   0
+  ],
+  "course": 360,
+  "unite": "degres",
+  "masse": 0.6,
+  "son": "métal",
+  "note": "tourne sans fin quand la pompe marche ; grippé au départ : le bidon d'huile de la cuisine le libère",
+  "montre": 0.0
+ },
+ "billot": {
+  "objet": "bois_four",
+  "genre": "libre",
+  "origine": [
+   6.3438,
+   5.1292,
+   0.0174
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 22,
+  "son": "bois",
+  "note": "billot entaillé",
+  "montre": 0.0
+ },
+ "bois_four": {
+  "objet": "bois_four",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "bûches d'olivier ; les cinq du devant peuvent devenir libres",
+  "montre": 0.0
+ },
  "boite_fusible": {
   "objet": "seau_puits",
   "genre": "libre",
@@ -31,6 +131,26 @@
   "note": "s'enlève",
   "montre": 0.0
  },
+ "bouchon_amorcage": {
+  "objet": "pompe_cour",
+  "genre": "ouvrant",
+  "origine": [
+   1.692,
+   8.52,
+   0.153
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 720,
+  "unite": "degres",
+  "masse": 0.09,
+  "son": "laiton",
+  "note": "se dévisse ; verser l'eau du seau pour amorcer",
+  "montre": 0.0
+ },
  "brosse_lavoir": {
   "objet": "lavoir",
   "genre": "libre",
@@ -45,6 +165,42 @@
   "masse": 0.15,
   "son": "bois",
   "note": "brosse de chiendent, oubliée sur la planche",
+  "montre": 0.0
+ },
+ "brouette": {
+  "objet": "brouette",
+  "genre": "libre",
+  "origine": [
+   3.5494,
+   10.0662,
+   0.1001
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 16,
+  "son": "métal",
+  "note": "croûte de ciment au fond",
+  "montre": 0.0
+ },
+ "brouette_roue": {
+  "objet": "brouette",
+  "genre": "ouvrant",
+  "origine": [
+   3.4156,
+   10.8266,
+   0.05
+  ],
+  "axe": [
+   0.9872272610664368,
+   0.15931829810142517,
+   0.0
+  ],
+  "course": 360,
+  "unite": "degres",
+  "masse": 2,
+  "son": "caoutchouc",
+  "note": "tourne sans fin ; solidaire de la brouette",
   "montre": 0.0
  },
  "cadenas_portail": {
@@ -77,6 +233,22 @@
   "masse": 1.4,
   "son": "métal",
   "note": "passe entre les deux derniers barreaux",
+  "montre": 0.0
+ },
+ "citerne_toit": {
+  "objet": "eau_cour",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "métal creux",
+  "note": "citerne galvanisée de 350 litres : elle alimente la cuisine et la salle d'eau",
   "montre": 0.0
  },
  "corde_puits": {
@@ -239,6 +411,22 @@
   "note": "à simuler (tissu, vent faible)",
   "montre": 0.0
  },
+ "echelle": {
+  "objet": "echelle",
+  "genre": "libre",
+  "origine": [
+   2.3,
+   10.28,
+   -0.1717
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 9,
+  "son": "bois",
+  "note": "mène au toit-terrasse ; le septième barreau est cassé",
+  "montre": 0.0
+ },
  "fers_attente": {
   "objet": "fers_attente",
   "genre": "fixe",
@@ -399,6 +587,70 @@
   "note": "scellés dans les poteaux",
   "montre": 0.0
  },
+ "hachette": {
+  "objet": "bois_four",
+  "genre": "libre",
+  "origine": [
+   6.3945,
+   5.2751,
+   0.2495
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.9,
+  "son": "métal",
+  "note": "plantée dans le billot ; on peut la prendre",
+  "montre": 0.0
+ },
+ "houe": {
+  "objet": "outils_cour",
+  "genre": "libre",
+  "origine": [
+   1.6009,
+   5.225,
+   0.3579
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.7,
+  "son": "métal",
+  "note": "aggelzim, la houe kabyle",
+  "montre": 0.0
+ },
+ "jerrycan_1": {
+  "objet": "jerrycans",
+  "genre": "libre",
+  "origine": [
+   1.6002,
+   9.42,
+   0.0941
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 18.5,
+  "son": "métal creux",
+  "note": "presque plein d'eau",
+  "montre": 0.0
+ },
+ "jerrycan_2": {
+  "objet": "jerrycans",
+  "genre": "libre",
+  "origine": [
+   1.796,
+   9.698,
+   0.0851
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 4.2,
+  "son": "métal creux",
+  "note": "vide",
+  "montre": 0.0
+ },
  "lavoir": {
   "objet": "lavoir",
   "genre": "fixe",
@@ -431,6 +683,118 @@
   "note": "rangée dans le tiroir droit du buffet de la cuisine ; s'emmanche sur le carré du treuil, en (3.748, 8.30, 1.36), le long de X",
   "montre": 0.0
  },
+ "oeuf_nid": {
+  "objet": "poulailler",
+  "genre": "libre",
+  "origine": [
+   5.6842,
+   10.6999,
+   -0.1021
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.055,
+  "son": "oeuf",
+  "note": "un seul œuf, intact, encore tiède",
+  "montre": 0.0
+ },
+ "olives_renversees": {
+  "objet": "paniers_olives",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "roulent sous le pied",
+  "montre": 0.0
+ },
+ "panier_olives": {
+  "objet": "paniers_olives",
+  "genre": "libre",
+  "origine": [
+   1.6,
+   7.72,
+   0.0309
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 9,
+  "son": "vannerie",
+  "note": "plein",
+  "montre": 0.0
+ },
+ "panier_renverse": {
+  "objet": "paniers_olives",
+  "genre": "libre",
+  "origine": [
+   1.8777,
+   7.2708,
+   0.0758
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.2,
+  "son": "vannerie",
+  "note": "renversé",
+  "montre": 0.0
+ },
+ "peigne_olives": {
+  "objet": "outils_cour",
+  "genre": "libre",
+  "origine": [
+   1.4983,
+   5.336,
+   0.5448
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.7,
+  "son": "bois",
+  "note": "peigne pour la cueillette des olives",
+  "montre": 0.0
+ },
+ "pelle": {
+  "objet": "outils_cour",
+  "genre": "libre",
+  "origine": [
+   1.4943,
+   5.0134,
+   0.5828
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.9,
+  "son": "métal",
+  "note": "contre le mur",
+  "montre": 0.0
+ },
+ "pelle_four": {
+  "objet": "pelle_four",
+  "genre": "libre",
+  "origine": [
+   7.0555,
+   8.193,
+   0.8477
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.6,
+  "son": "bois",
+  "note": "pelle à enfourner",
+  "montre": 0.0
+ },
  "perche_linge": {
   "objet": "linge",
   "genre": "libre",
@@ -447,6 +811,22 @@
   "note": "perche fourchue qui soutient le fil",
   "montre": 0.0
  },
+ "pierres_tole": {
+  "objet": "pompe_cour",
+  "genre": "libre",
+  "origine": [
+   2.0763,
+   8.3469,
+   -0.1236
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 4,
+  "son": "pierre",
+  "note": "elles tenaient la tôle ; quelqu'un les a ôtées",
+  "montre": 0.0
+ },
  "pinces_linge": {
   "objet": "linge",
   "genre": "fixe",
@@ -461,6 +841,38 @@
   "masse": null,
   "son": "bois",
   "note": "pinces en bois",
+  "montre": 0.0
+ },
+ "plumes": {
+  "objet": "poulailler",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "plumes de poule ; quelques-unes peuvent s'envoler",
+  "montre": 0.0
+ },
+ "pompe_cour": {
+  "objet": "pompe_cour",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "fonte",
+  "note": "tourne si : fusible en place, disjoncteur POMPE levé, axe dégrippé à l'huile, corps rempli d'eau par le bouchon",
   "montre": 0.0
  },
  "portail_d": {
@@ -517,6 +929,42 @@
   "masse": 2.4,
   "son": "métal",
   "note": "plaque de tôle qui ferme la bouche ; ici posée contre le four",
+  "montre": 0.0
+ },
+ "porte_poulailler": {
+  "objet": "poulailler",
+  "genre": "ouvrant",
+  "origine": [
+   5.934,
+   10.37,
+   -0.08
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": -115,
+  "unite": "degres",
+  "masse": 1.2,
+  "son": "bois",
+  "note": "charnières de cuir ; bat au vent",
+  "montre": 0.55
+ },
+ "poulailler": {
+  "objet": "poulailler",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "grillage déchiré vers l'extérieur ; nid dans le compartiment de gauche : cachette",
   "montre": 0.0
  },
  "puits": {
@@ -735,6 +1183,26 @@
   "note": "pan avant du toit de l'axxam, au-dessus de axxam_toit_avant : cacher la peau unie « couverture » de ce fichier si elle dépasse",
   "montre": 0.0
  },
+ "tole_abri": {
+  "objet": "pompe_cour",
+  "genre": "ouvrant",
+  "origine": [
+   1.304,
+   8.55,
+   0.373
+  ],
+  "axe": [
+   0,
+   1,
+   0
+  ],
+  "course": -72,
+  "unite": "degres",
+  "masse": 6,
+  "son": "tôle",
+  "note": "tôle ondulée posée sur les murets ; se relève contre le mur pour atteindre la pompe",
+  "montre": 1
+ },
  "treuil_puits": {
   "objet": "puits",
   "genre": "ouvrant",
@@ -753,6 +1221,22 @@
   "masse": 11,
   "son": "bois",
   "note": "tourne sans fin ; un tour remonte le seau de 45 cm ; la manivelle s'emmanche sur le carré à droite",
+  "montre": 0.0
+ },
+ "tuyaux_cour": {
+  "objet": "eau_cour",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "métal",
+  "note": "aspiration dans le puits, refoulement jusqu'à la citerne du toit ; ruisselle quand la pompe tourne",
   "montre": 0.0
  }
 }
