@@ -226,7 +226,7 @@ def cahier_nna():
         for X in (.472, .528):
             for q in (.004, .009, .013):
                 T(cer(X, .315, q, 14), .006, .001)
-        T([(.462, .365), (.50, .374), (.538, .365)], .005)
+        T([(.468, .372), (.50, .371), (.532, .373)], .005, .0010)
         for sg in (-1, 1):                                                     # arms that go round the frame, fingers too long
             X = lambda q: .5 + sg * q; T([(X(.10), .46), (X(.24), .40), (X(.375), .47)], .0085)
             for k in range(5):
@@ -308,6 +308,40 @@ def mains_glace():
             m = tr
         return m
     T_ = np.maximum(main(.27, .40, .16, False, 1.0), main(.73, .46, -.20, True, .9, .11)); g = champ(n, 13412, 1.0, 50); li = spectral(n, 13413, .6, 90); al = np.clip(blur(T_, 1.2) * (.45 + .55 * smooth(g, .25, .65)) * (1 + .10 * li), 0, 1) * .80; c = mix(rgb(148, 142, 128), rgb(112, 104, 90), g); save("mains_glace", c, al * .00010, .62, size=.52, ao_k=0, alpha=al)
+
+
+def galons(nom, seed, taille, fond, lignes, brins=(520, 520), n=1024, fane=.35, clair=rgb(168, 150, 120)):
+    """Plain cotton with braid sewn on it. lignes: (height in metres from the bottom, kind, colour, half width); kinds: zigzag, uni, points."""
+    u, v = grid(n); x, y = u * taille, (1 - v) * taille; r = np.random.default_rng(seed); a, b = champ(n, seed + 1, 1.8, 3), champ(n, seed + 2, 1.1, 40); c = np.broadcast_to(np.asarray(fond, np.float32), (n, n, 3)).copy(); h = np.zeros((n, n), np.float32); tr = np.sin(x / taille * brins[0] * np.pi) ** 2; ch = np.sin(y / taille * brins[1] * np.pi) ** 2; h += (.5 * tr + .5 * ch) * .00012; c = c * (.86 + .20 * (tr * .5 + ch * .5))[..., None]
+    c = mix(c, c * .62, smooth(b, .55, .95) * .35)
+    for z, genre, coul, w in lignes:
+        dy = y - z + .0010 * np.sin(x * 2 * np.pi / taille * 3 + z * 40) + .0006 * (champ(n, seed + 3, 1.3, 20, None, (1, .1)) - .5)
+        if genre == "zigzag":
+            p = taille / round(taille / (w * 5.2)); t = np.abs(((x / p) % 1) * 2 - 1) * 2 - 1; q = np.sin(np.clip(t * 1.25, -1, 1) * np.pi / 2) * w * 1.15; m = smooth(w * .78 - np.abs(dy - q), 0, taille / n * 1.4); bombe = np.clip(1 - (np.abs(dy - q) / (w * .80)) ** 2, 0, 1); stries = .5 + .5 * np.sin((x + (dy - q) * .7) / .0011 * np.pi)
+        elif genre == "points":
+            p = taille / round(taille / (w * 4)); q = np.hypot(((x / p) % 1 - .5) * p, dy); m = smooth(w - q, 0, taille / n * 1.4); bombe = np.clip(1 - (q / w) ** 2, 0, 1); stries = np.ones_like(x)
+        else:
+            m = smooth(w - np.abs(dy), 0, taille / n * 1.4); bombe = np.clip(1 - (np.abs(dy) / w) ** 4, 0, 1); stries = .5 + .5 * np.sin(x / .0014 * np.pi)
+        om = blur(m, 3) * (1 - m); c = mix(c, c * .55, om * .7); c = mix(c, np.asarray(coul, np.float32) * (.72 + .40 * stries * bombe)[..., None], m); h = h + m * (.0005 * bombe + .00018 * stries)
+    c = mix(c, clair, fane * (.25 + .75 * smooth(a, .3, .9)) * .55); c = mix(c, c * .58, smooth(champ(n, seed + 5, 2.0, 2), .62, .95) * .45); save(nom, c, h, .86 + .06 * b, size=taille, ao_k=.8, nk=1.0)
+
+
+@mat(1.2, "nouvelle matière : robe de fête kabyle (galons en bas, uni en haut)", 1024)
+def robe_fete():
+    """The dress of her feast days: ochre cotton, rows of ric-rac in red, black and green on the skirt. The braid is in the lower half of the picture."""
+    R, N_, V_, J = rgb(134, 24, 22), rgb(24, 20, 20), rgb(34, 82, 54), rgb(214, 150, 36); L = [(.022, "uni", N_, .007)]
+    for k, z in enumerate((.060, .160, .285, .435)):
+        L += [(z, "zigzag", R, .0062), (z + .022, "zigzag", N_, .0050), (z + .042, "zigzag", V_ if k % 2 else R, .0050)] + ([(z + .063, "points", J, .0042)] if k < 3 else [])
+    galons("robe_fete", 13501, 1.2, rgb(178, 112, 34), L)
+
+
+@mat(.80, "nouvelle matière : fouta rayée (tissu de hanches kabyle)", 1024)
+def fouta_rayee():
+    """Striped hip cloth, worn over the dress and folded away: red, black and yellow bands woven in."""
+    R, N_, J, B = rgb(126, 26, 22), rgb(26, 21, 20), rgb(196, 134, 34), rgb(186, 170, 138); L, z, r = [], .012, np.random.default_rng(5)
+    for k in range(8):
+        L += [(z + .010, "uni", N_, .010), (z + .0265, "uni", J, .0050), (z + .0390, "uni", N_, .0045), (z + .0560, "uni", B, .0022), (z + .0620, "uni", N_, .0016), (z + .0790, "uni", J, .0020)]; z += .10
+    galons("fouta_rayee", 13521, .80, R, L, (360, 640), fane=.25)
 
 
 PAPIERS = {"cadran": (0, 0, 640, 640), "serenol": (660, 0, 640, 300), "coraline": (660, 320, 640, 300), "jasmin": (1320, 0, 360, 480), "fleur": (1320, 500, 500, 400), "avion": (0, 660, 900, 600), "avion_dos": (920, 920, 900, 600), "henne": (0, 1280, 520, 700), "ordonnance": (540, 1540, 380, 500), "kraft": (1000, 1560, 1000, 460), "or": (1700, 0, 340, 480)}      # x, y, w, h in the 2048 px sheet, y down

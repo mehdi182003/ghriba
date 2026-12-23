@@ -155,6 +155,42 @@
   "note": "s'ouvre vers la chambre ; vitres : matériau verre_vitre",
   "montre": 0.0
  },
+ "boite_billets": {
+  "objet": "cachette",
+  "genre": "libre",
+  "origine": [
+   -3.5,
+   10.73,
+   0.1592
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.2,
+  "son": "tôle",
+  "note": "",
+  "montre": 0.0
+ },
+ "boite_billets_couvercle": {
+  "objet": "cachette",
+  "genre": "ouvrant",
+  "origine": [
+   -3.5,
+   10.73,
+   0.1822
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 0.16,
+  "unite": "metres",
+  "masse": 0.05,
+  "son": "tôle",
+  "note": "se soulève",
+  "montre": 0.0
+ },
  "boite_coraline": {
   "objet": "objets_nuit",
   "genre": "libre",
@@ -186,6 +222,22 @@
   "son": "carton",
   "note": "",
   "montre": 0.0
+ },
+ "cahier_nna": {
+  "objet": "cachette",
+  "genre": "libre",
+  "origine": [
+   -3.6564,
+   10.5047,
+   0.1518
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.12,
+  "son": "papier",
+  "note": "objet à trouver : cahier fermé ; à lire avec cahier_nna_ouvert",
+  "montre": 0
  },
  "chambre_mur_axxam": {
   "objet": "chambre_mur_axxam",
@@ -283,6 +335,22 @@
   "note": "d'une seule pièce",
   "montre": 0.0
  },
+ "cintre_vide": {
+  "objet": "robes_armoire",
+  "genre": "libre",
+  "origine": [
+   -3.58,
+   10.5889,
+   1.7766
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.15,
+  "son": "bois",
+  "note": "cintre vide : manque une robe ; peut encore se balancer quand on ouvre",
+  "montre": 0.0
+ },
  "couloir_mur_g_ouvert": {
   "objet": "raccord_couloir_gauche",
   "genre": "rechange",
@@ -347,6 +415,22 @@
   "note": "un coin retourné",
   "montre": 0.0
  },
+ "drap_glace": {
+  "objet": "drap_glace",
+  "genre": "libre",
+  "origine": [
+   -4.085,
+   10.319,
+   1.2159
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.0,
+  "son": "tissu",
+  "note": "voile la glace ; à tirer (fait place à drap_tombe) ; tant qu'il est là, les trois portes restent fermées",
+  "montre": 0.0
+ },
  "drap_lit": {
   "objet": "drap_lit",
   "genre": "fixe",
@@ -361,6 +445,22 @@
   "masse": 0.9,
   "son": "tissu",
   "note": "empreinte du corps",
+  "montre": 0.0
+ },
+ "drap_tombe": {
+  "objet": "drap_tombe",
+  "genre": "rechange",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.0,
+  "son": "tissu",
+  "note": "drap_glace une fois tiré, en tas devant l'armoire",
   "montre": 0.0
  },
  "encadrement_chambre": {
@@ -393,6 +493,22 @@
   "masse": null,
   "son": "bois",
   "note": "dormant et appui",
+  "montre": 0.0
+ },
+ "foulard_cachette": {
+  "objet": "cachette",
+  "genre": "libre",
+  "origine": [
+   -3.655,
+   10.505,
+   0.1436
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.08,
+  "son": "tissu",
+  "note": "",
   "montre": 0.0
  },
  "glace_armoire": {
@@ -445,6 +561,22 @@
   "masse": 0.03,
   "son": "métal",
   "note": "branches repliées, une charnière réparée au fil",
+  "montre": 0.0
+ },
+ "mains_glace": {
+  "objet": "mains_glace",
+  "genre": "rechange",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "buée de deux mains sur la glace, côté reflet ; à montrer après la chute du drap ; solidaire de armoire_porte_c",
   "montre": 0.0
  },
  "matelas": {
@@ -565,6 +697,86 @@
   "masse": 7,
   "son": "bois",
   "note": "s'ouvre vers dehors ; lames manquantes d'origine : la lune passe par là",
+  "montre": 0.0
+ },
+ "pile_linge_1": {
+  "objet": "linge_armoire",
+  "genre": "libre",
+  "origine": [
+   -4.6117,
+   10.5352,
+   0.4532
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.5,
+  "son": "tissu",
+  "note": "couvertures de laine",
+  "montre": 0.0
+ },
+ "pile_linge_2": {
+  "objet": "linge_armoire",
+  "genre": "libre",
+  "origine": [
+   -4.606,
+   10.5341,
+   0.72
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.5,
+  "son": "tissu",
+  "note": "draps du trousseau",
+  "montre": 0.0
+ },
+ "pile_linge_3": {
+  "objet": "linge_armoire",
+  "genre": "libre",
+  "origine": [
+   -4.6054,
+   10.5419,
+   0.9835
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.5,
+  "son": "tissu",
+  "note": "foutas, foulard, torchons",
+  "montre": 0.0
+ },
+ "pile_linge_4": {
+  "objet": "linge_armoire",
+  "genre": "libre",
+  "origine": [
+   -4.6056,
+   10.5509,
+   1.2742
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.5,
+  "son": "tissu",
+  "note": "tenture tissée et drap",
+  "montre": 0.0
+ },
+ "pile_linge_5": {
+  "objet": "linge_armoire",
+  "genre": "libre",
+  "origine": [
+   -4.6135,
+   10.54,
+   1.553
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.5,
+  "son": "tissu",
+  "note": "vieux sac de jute",
   "montre": 0.0
  },
  "planche_clouee_b": {
@@ -737,6 +949,102 @@
   "masse": null,
   "son": "tissu",
   "note": "dentelle découpée par l'alpha, deux faces ; tissu simulable, tenu en haut",
+  "montre": 0.0
+ },
+ "robe_fete_1": {
+  "objet": "robes_armoire",
+  "genre": "libre",
+  "origine": [
+   -4.315,
+   10.5889,
+   1.7766
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.8,
+  "son": "tissu",
+  "note": "robe de fête à galons ; glisse et se balance sur la tringle",
+  "montre": 0.0
+ },
+ "robe_fete_2": {
+  "objet": "robes_armoire",
+  "genre": "libre",
+  "origine": [
+   -4.025,
+   10.5889,
+   1.7766
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.8,
+  "son": "tissu",
+  "note": "robe de fête, plus usée ; glisse et se balance sur la tringle",
+  "montre": 0.0
+ },
+ "robe_maison": {
+  "objet": "robes_armoire",
+  "genre": "libre",
+  "origine": [
+   -4.205,
+   10.5889,
+   1.7766
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.8,
+  "son": "tissu",
+  "note": "robe de tous les jours ; glisse et se balance sur la tringle",
+  "montre": 0.0
+ },
+ "robe_maison_2": {
+  "objet": "robes_armoire",
+  "genre": "libre",
+  "origine": [
+   -3.77,
+   10.5889,
+   1.7766
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.8,
+  "son": "tissu",
+  "note": "robe de tous les jours ; glisse et se balance sur la tringle",
+  "montre": 0.0
+ },
+ "robe_veuve": {
+  "objet": "robes_armoire",
+  "genre": "libre",
+  "origine": [
+   -3.9,
+   10.5889,
+   1.7766
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.8,
+  "son": "tissu",
+  "note": "velours, portée une seule fois ; glisse et se balance sur la tringle",
+  "montre": 0.0
+ },
+ "savons_armoire": {
+  "objet": "linge_armoire",
+  "genre": "libre",
+  "origine": [
+   -4.625,
+   10.4919,
+   1.352
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.7,
+  "son": "mou",
+  "note": "savon à l'huile d'olive, mis entre les draps",
   "montre": 0.0
  },
  "sommier": {
