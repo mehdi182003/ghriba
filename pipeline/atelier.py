@@ -1,0 +1,209 @@
+"""Shared workshop of the salon, axxam, small-object and basement scripts: separate parts with a pivot, checks, opening tests, pictures, spec sheet.
+
+A prop function returns a list of Piece. Everything is modelled in house space (metres, Z up); a part that opens or can be taken is
+then exported around its own origin. game/assets/models/<lieu>/pieces.json keeps where each part goes, how it moves and what it weighs.
+"""
+import json, math, os, random, struct, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bpy
+from mathutils.bvhtree import BVHTree
+import objets_couloir as oc
+from objets_couloir import *
+from textures_objets import TAILLE
+from textures_maison import TAILLE_M, REMPLACE_M
+
+SIZE.update(TAILLE); SIZE.update(TAILLE_M)
+MODELES = os.path.join(ROOT, "game/assets/models")
+LIEU, ATELIER, DECOR = "", {}, {}
+Rz = lambda a: Matrix.Rotation(a, 4, "Z")
+Rx = lambda a: Matrix.Rotation(a, 4, "X")
+Ry = lambda a: Matrix.Rotation(a, 4, "Y")
+Tr = lambda *a: Matrix.Translation(Vector(a[0] if len(a) == 1 else a))
+
+
+# see-through materials: colour, roughness, and how Unreal should treat them
+CLAIR = dict(verre_the=((.86, .93, .88), .06), verre_vitre=((.80, .86, .84), .12), verre_lampe=((.95, .93, .88), .05))
+FLAT.update({k: (c, r, 0) for k, (c, r) in CLAIR.items()}); FLAT.update(the=((.030, .011, .004), .10, 0), dorure=((.62, .42, .16), .30, 1), meche=((.020, .017, .015), .95, 0))
+
+
+def souder(o, d=1e-6):
+    """Welds the seam and the poles of a turned part: smooth normals there, and no degenerate triangles. UVs live on the corners, so they stay."""
+    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=d); bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=d); bm.to_mesh(o.data); bm.free(); return o
+
+
+def tour(*a, **k):
+    return souder(oc.tour(*a, **k))
+
+
+def lathe(*a, **k):
+    return souder(oc.lathe(*a, **k))
+
+
+def preparer():
+    """Fresh scene, with the glass materials ready."""
+    reset()
+    for k, (c, r) in CLAIR.items():
+        b = material(k).node_tree.nodes["Principled BSDF"]; b.inputs["Transmission Weight"].default_value = 1; b.inputs["IOR"].default_value = 1.46
+
+
+class Piece:
+    """genre: fixe, ouvrant (axe + course: degrees if tourne, else metres) or libre. origine: pivot in house space; None: centre of the part."""
+    def __init__(s, nom, objs, genre="fixe", origine=None, axe=None, course=None, tourne=True, masse=None, son="bois", note="", montre=0.0, contact=()):
+        s.nom, s.objs, s.genre, s.origine, s.axe, s.course, s.tourne, s.masse, s.son, s.note, s.montre, s.contact = nom, [o for o in objs if o], genre, origine, axe, course, tourne, masse, son, note, montre, contact
+
+    def pose(s, t):
+        """Transform in house space at the fraction t of the travel."""
+        if s.genre != "ouvrant" or not t:
+            return Matrix.Identity(4)
+        a, c = Vector(s.axe).normalized(), s.course * t
+        return Tr(s.origine) @ Matrix.Rotation(math.radians(c), 4, a) @ Tr(-Vector(s.origine)) if s.tourne else Tr(a * c)
+
+
+def lieu(nom):
+    global LIEU
+    LIEU = nom
+
+
+def objet(lo, hi, cam, cible=None, lampe=None, haut=False, res=None, angle=None, expo=.3, fond=()):
+    def deco(f):
+        ATELIER[f.__name__] = dict(f=f, lo=lo, hi=hi, cam=cam, cible=cible or tuple((a + b) / 2 for a, b in zip(lo, hi)), lampe=lampe, haut=haut, angle=angle, expo=expo, lieu=LIEU, fond=fond); return f
+    return deco
+
+
+def decor(f):
+    DECOR[LIEU] = f; return f
+
+
+def dossier(l):
+    return os.path.join(MODELES, l)
+
+
+def carnet(l):
+    p = os.path.join(dossier(l), "pieces.json"); return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+
+
+def arbre(o, M=Matrix.Identity(4)):
+    me = o.data; me.calc_loop_triangles(); return BVHTree.FromPolygons([M @ v.co for v in me.vertices], [tuple(t.vertices) for t in me.loop_triangles])
+
+
+def croisements(faits):
+    """Opens every moving part and counts the triangles that cross the rest, closed and along the travel."""
+    out = []
+    for p, o in faits:
+        if p.genre != "ouvrant":
+            continue
+        autres = [(q.nom, arbre(r)) for q, r in faits if q is not p and q.nom not in p.contact]
+        for t in (0, .02, .1, .3, .6, 1):
+            a = arbre(o, p.pose(t))
+            for n, b in autres:
+                k = a.overlap(b)
+                if k:
+                    v = o.data.loop_triangles[k[0][0]].center; w = p.pose(t) @ Vector(v)
+                    out.append("%s croise %s a %d %% (%d, vers %s)" % (p.nom, n, t * 100, len(k), [round(x, 3) for x in w]))
+    return out
+
+
+def fabriquer(nom, img, res, spp, dessus=None):
+    q = ATELIER[nom]; preparer(); room(q["lieu"]); random.seed(nom); R.seed(nom); np.random.seed(abs(hash_(nom)) % 2 ** 31); t0 = time.time()
+    P = q["f"](); P = P if isinstance(P[0], Piece) else [Piece(nom, P)]; faits, bon, tot = [], True, 0
+    d = dossier(q["lieu"]); os.makedirs(d, exist_ok=True); fiche_ = {}
+    for p in P:
+        for o in p.objs:
+            if not o.get("uv") and not o.data.uv_layers:
+                boxuv(o)
+        o = join(p.objs, p.nom); oc.OBJETS[p.nom] = dict(lo=q["lo"], hi=q["hi"]); i = controle(p.nom, o); bon &= i["ok"]; tot += i["tris"]; faits.append((p, o))
+        if p.genre == "libre" and p.origine is None:
+            c = np.array([v.co for v in o.data.vertices]); p.origine = tuple(float(x) for x in np.round((c.min(0) + c.max(0)) / 2, 4))
+    x = croisements(faits)
+    if x:
+        bon = False; print("   PROBLEME : " + " ; ".join(x[:6]), flush=True)
+    for p, o in faits:
+        O = Vector(p.origine or (0, 0, 0)); o.data.transform(Tr(-O)); bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o
+        bpy.ops.export_scene.gltf(filepath=os.path.join(d, p.nom + ".glb"), use_selection=True, export_image_format="NONE", export_yup=True, export_animations=False, export_apply=False, export_vertex_color="NONE", export_extras=False)
+        o.data.transform(Tr(O)); fiche_[p.nom] = dict(objet=nom, genre=p.genre, origine=[round(float(v), 4) for v in O], axe=list(p.axe) if p.axe else None, course=p.course, unite=("degres" if p.tourne else "metres") if p.genre == "ouvrant" else None, masse=p.masse, son=p.son, note=p.note, montre=p.montre)
+    import fcntl
+    with open(os.path.join(ROOT, "build", "pieces.lock") if os.path.isdir(os.path.join(ROOT, "build")) else os.path.join(d, ".lock"), "w") as v:      # several props may be built at once
+        fcntl.flock(v, fcntl.LOCK_EX); J = carnet(q["lieu"]); J = {k: v_ for k, v_ in J.items() if v_["objet"] != nom}; J.update(fiche_)
+        with open(os.path.join(d, "pieces.json"), "w", encoding="utf-8") as f:
+            json.dump(dict(sorted(J.items())), f, ensure_ascii=False, indent=1)
+    print("%s : %d pieces, %d triangles, %.0f s" % (nom, len(P), tot, time.time() - t0), flush=True)
+    if img:
+        os.makedirs(IMG, exist_ok=True)
+        for p, o in faits:
+            o.data.transform(p.pose(p.montre))
+        image(nom, [o for _, o in faits], res, spp)
+    return dict(tris=tot, ok=bon)
+
+
+def hash_(s):
+    h = 7
+    for c in s:
+        h = (h * 31 + ord(c)) & 0x7FFFFFFF
+    return h
+
+
+def charger(l, pieces, montre=False):
+    """Delivered files, put back in the house."""
+    J, out = carnet(l), []
+    for n in pieces:
+        a = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=os.path.join(dossier(l), n + ".glb")); f = J[n]
+        p = Piece(n, [], f["genre"], tuple(f["origine"]), f["axe"], f["course"], f["unite"] == "degres")
+        for o in [x for x in bpy.data.objects if x not in a and x.type == "MESH"]:
+            bpy.ops.object.select_all(action="DESELECT"); bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+            o.data.transform((p.pose(f["montre"]) if montre else Matrix.Identity(4)) @ Tr(f["origine"]))
+            for i, m in enumerate(o.data.materials):
+                if m and not m.name.startswith("_"):
+                    k = m.name.split(".")[0]; m.name = "_" + k
+                else:
+                    k = m.name[1:].split(".")[0]
+                o.data.materials[i] = material(k)
+            out.append(o)
+    return out
+
+
+def image(nom, objs, res, spp, vue=None):
+    """Picture of a prop where it stands, in its room, one warm lamp like a torch held to the side."""
+    q = dict(ATELIER[nom], **(vue or {})); sc = bpy.context.scene; room("decor"); random.seed(1)
+    if q["haut"]:
+        res = res[::-1]
+    if q["lieu"] in DECOR:
+        DECOR[q["lieu"]](nom, q)
+    if q["fond"]:
+        charger(q["lieu"], q["fond"], True)
+    c, cam = Vector(q["cible"]), Vector(q["cam"]); d = c - cam; L = d.length; d.normalize(); s = d.cross(Vector((0, 0, 1))).normalized()
+
+    def aire(loc, e, col, size):
+        l = bpy.data.lights.new("l", "AREA"); l.energy, l.color, l.size = e, col, size; b = bpy.data.objects.new("l", l); b.location = loc
+        b.rotation_euler = (c - Vector(loc)).to_track_quat("-Z", "Y").to_euler(); sc.collection.objects.link(b); b.visible_camera = False
+    key = Vector(q["lampe"]) if q["lampe"] else cam - s * L * .55 + Vector((0, 0, L * .55)); k = (key - c).length
+    aire(key, 17 * k * k, (1, .80, .58), .16 * k); aire(cam + s * L * .5 + Vector((0, 0, .1)), 2.6 * L * L, (.62, .76, 1), .5 * L)
+    w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; b = w.node_tree.nodes["Background"]; b.inputs[0].default_value = (.10, .12, .16, 1); b.inputs[1].default_value = .35
+    cd = bpy.data.cameras.new("c"); cd.clip_start = .005; co = bpy.data.objects.new("c", cd); sc.collection.objects.link(co); co.location = cam; co.rotation_euler = d.to_track_quat("-Z", "Y").to_euler(); sc.camera = co
+    p = np.concatenate([np.array([v.co for v in o.data.vertices])[::7] for o in objs]); r = np.array(co.rotation_euler.to_matrix().inverted()) @ (p - np.array(cam)).T
+    cd.sensor_fit = "HORIZONTAL"; cd.angle = math.radians(q["angle"]) if q.get("angle") else 2 * math.atan(max(np.abs(r[0] / r[2]).max(), np.abs(r[1] / r[2]).max() * res[0] / res[1]) * 1.12)
+    rendre(nom, res, spp, q["expo"])
+
+
+def rendre(nom, res, spp, expo=.3):
+    sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = spp; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 5; sc.render.resolution_x, sc.render.resolution_y = res
+    sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.view_settings.exposure = expo
+    if os.environ.get("FILS"):
+        sc.render.threads_mode, sc.render.threads = "FIXED", int(os.environ["FILS"])
+    sc.render.filepath = os.path.join(os.environ.get("SORTIE", IMG), nom + ".png"); sc.render.image_settings.file_format = "PNG"; bpy.ops.render.render(write_still=True)
+
+
+def revoir(nom, res, spp, vue, ouvert=True):
+    """Reads the delivered files of a prop back and looks at them closely."""
+    l = ATELIER[nom]["lieu"]; preparer(); J = carnet(l); image(nom, charger(l, [k for k, v in J.items() if v["objet"] == nom], ouvert), res, spp, vue)
+
+
+def principal(objets_=None):
+    arg = [a for a in sys.argv[1:] if a.startswith("--")]; noms = [a for a in sys.argv[1:] if not a.startswith("--")] or list(objets_ or ATELIER)
+    opt = dict(a[2:].split("=") for a in arg if "=" in a); res = tuple(int(x) for x in opt.get("res", "1000x750").split("x")); v3 = lambda k: tuple(float(x) for x in opt[k].split(","))
+    if "cam" in opt:                                   # --cam=x,y,z --cible=x,y,z --angle=20 : close look at the delivered files
+        vue = dict(cam=v3("cam"), cible=v3("cible"), angle=float(opt.get("angle", 25)), haut=False)
+        if "lampe" in opt:
+            vue["lampe"] = v3("lampe")
+        revoir(noms[0], res, int(opt.get("spp", 24)), vue, "--ferme" not in arg); return
+    b = {n: fabriquer(n, "--image" in arg, res, int(opt.get("spp", 24))) for n in noms}
+    print("total", sum(x["tris"] for x in b.values()), "tri ;", "tout est conforme" if all(x["ok"] for x in b.values()) else "A CORRIGER : " + " ".join(n for n, x in b.items() if not x["ok"]))
