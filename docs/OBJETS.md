@@ -508,8 +508,8 @@ Notes :
 | `escalier_parois` | fixe | 0 0 0 | -3.94 16.49 -4.25 | -2.23 22.01 -0.60 | 6131 | — | — | pierre | roche_taillee |
 | `escalier_plafond` | fixe | 0 0 0 | -3.81 17.73 -2.71 | -2.36 22.49 -0.78 | 1181 | — | — | pierre | roche_taillee |
 | `escalier_sol` | fixe | 0 0 0 | -3.94 16.49 -4.38 | -2.31 21.82 -0.82 | 2186 | — | — | terre | roche_taillee |
-| `etai_1` | fixe | 0 0 0 | 1.39 24.46 -4.54 | 1.97 25.60 -3.28 | 540 | — | — | bois | bois_fume |
-| `etai_2` | fixe | 0 0 0 | 3.34 26.05 -4.96 | 4.29 27.09 -3.82 | 616 | — | — | bois | bois_fume |
+| `etai_1` | fixe | 0 0 0 | 1.39 24.46 -4.54 | 1.97 25.60 -3.30 | 540 | — | — | bois | bois_fume |
+| `etai_2` | fixe | 0 0 0 | 3.34 26.05 -4.96 | 4.28 27.10 -3.82 | 616 | — | — | bois | bois_fume |
 | `etai_3` | fixe | 0 0 0 | 4.68 28.56 -5.56 | 5.80 29.19 -4.55 | 540 | — | — | bois | bois_fume |
 | `lampe_galerie` | libre | 0.184 25.980 -3.314 | 0.13 25.93 -3.38 | 0.24 26.03 -3.25 | 1628 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
 | `galerie_parois` | fixe | 0 0 0 | 0.46 23.45 -6.43 | 6.40 32.41 -3.06 | 11283 | — | — | pierre | roche_taillee |
@@ -549,16 +549,16 @@ Notes :
 | `ossuaire_parois` | fixe | 0 0 0 | 1.12 31.49 -6.63 | 5.27 35.88 -4.60 | 7105 | — | — | pierre | roche_taillee |
 | `ossuaire_plafond` | fixe | 0 0 0 | 1.31 31.71 -5.55 | 5.11 35.87 -3.97 | 4205 | — | — | pierre | roche_taillee |
 | `ossuaire_sol` | fixe | 0 0 0 | 1.14 31.55 -6.67 | 5.21 35.64 -6.48 | 4270 | — | — | terre | sol_caverne |
-| `panier_1` | libre | -0.621 22.879 -4.215 | -0.86 22.65 -4.37 | -0.38 23.11 -4.06 | 3556 | — | 6 kg | végétal | corde_alfa, orge_moisie |
-| `panier_2` | libre | -1.104 22.550 -4.220 | -1.30 22.35 -4.35 | -0.90 22.75 -4.09 | 2872 | — | 0,7 kg | végétal | corde_alfa |
-| `panier_3` | libre | -0.763 23.560 -4.254 | -0.90 23.34 -4.47 | -0.62 23.78 -4.04 | 3180 | — | 0,7 kg | végétal | corde_alfa |
-| `poterie_tombe_1` | libre | 0.782 23.993 -4.054 | 0.70 23.91 -4.08 | 0.86 24.07 -4.02 | 900 | — | 0,4 kg | terre cuite | terre_cuite |
+| `panier_1` | libre | -0.620 22.879 -4.219 | -0.86 22.64 -4.38 | -0.38 23.11 -4.06 | 3556 | — | 6 kg | végétal | corde_alfa, orge_moisie |
+| `panier_2` | libre | -1.096 22.545 -4.221 | -1.29 22.34 -4.35 | -0.90 22.75 -4.09 | 2872 | — | 0,7 kg | végétal | corde_alfa |
+| `panier_3` | libre | -0.768 23.553 -4.249 | -0.91 23.34 -4.48 | -0.62 23.77 -4.02 | 3180 | — | 0,7 kg | végétal | corde_alfa |
+| `poterie_tombe_1` | libre | 0.783 23.993 -4.054 | 0.70 23.91 -4.09 | 0.86 24.07 -4.02 | 900 | — | 0,4 kg | terre cuite | terre_cuite |
 | `poterie_tombe_2` | libre | 0.943 24.287 -4.354 | 0.89 24.21 -4.43 | 1.00 24.36 -4.28 | 1028 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
 | `poterie_tombe_3` | libre | 1.990 25.502 -4.421 | 1.91 25.43 -4.52 | 2.07 25.57 -4.32 | 1274 | — | 0,4 kg | terre cuite | poterie_kabyle |
-| `poterie_tombe_4` | libre | 4.554 28.280 -5.291 | 4.47 28.19 -5.32 | 4.64 28.37 -5.26 | 900 | — | 0,4 kg | terre cuite | terre_cuite |
-| `poterie_tombe_5` | libre | 4.475 28.676 -4.942 | 4.40 28.61 -5.04 | 4.55 28.75 -4.84 | 1274 | — | 0,4 kg | terre cuite | poterie_kabyle |
+| `poterie_tombe_4` | libre | 4.553 28.281 -5.292 | 4.46 28.19 -5.32 | 4.64 28.37 -5.26 | 900 | — | 0,4 kg | terre cuite | terre_cuite |
+| `poterie_tombe_5` | libre | 4.475 28.675 -4.943 | 4.40 28.61 -5.04 | 4.55 28.74 -4.84 | 1274 | — | 0,4 kg | terre cuite | poterie_kabyle |
 | `poterie_tombe_6` | libre | 5.812 30.155 -5.512 | 5.73 30.10 -5.59 | 5.89 30.21 -5.44 | 1028 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
-| `poterie_tombe_7` | libre | 5.547 31.165 -5.565 | 5.48 31.10 -5.59 | 5.62 31.23 -5.54 | 900 | — | 0,4 kg | terre cuite | terre_cuite |
+| `poterie_tombe_7` | libre | 5.546 31.164 -5.565 | 5.48 31.09 -5.59 | 5.62 31.23 -5.54 | 900 | — | 0,4 kg | terre cuite | terre_cuite |
 | `racines` | fixe | 0 0 0 | -3.86 18.29 -2.34 | -2.84 21.03 -0.97 | 4052 | — | — | bois | bois_vieux |
 | `silos_parois` | fixe | 0 0 0 | -5.89 21.51 -7.00 | 0.77 27.35 -2.07 | 24729 | — | — | pierre | roche_taillee |
 | `silos_plafond` | fixe | 0 0 0 | -5.80 21.60 -5.37 | 0.67 27.21 -1.90 | 10047 | — | — | pierre | roche_taillee |

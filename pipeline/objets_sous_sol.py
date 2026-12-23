@@ -107,6 +107,42 @@ def sans_etirer(v, i, q, zone, genre, seuil=1.9):
     return np.stack(choix)[best, np.arange(len(i))]
 
 
+def detendre(v, i, q, tours=60):
+    """Lets every patch of the unrolling slide until its triangles keep their real shape (as-rigid-as-possible). q in metres, one uv per corner."""
+    from scipy.sparse import coo_matrix, identity; from scipy.sparse.csgraph import connected_components; from scipy.sparse.linalg import splu
+    n = len(i); cle = np.concatenate([i.reshape(-1, 1).astype(np.float64), np.round(q.reshape(-1, 2), 6)], 1); _, un, t = np.unique(cle, axis=0, return_index=True, return_inverse=True); t = t.reshape(-1, 3); w = q.reshape(-1, 2)[un].astype(np.float64); N = len(w)
+    e = np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]); _, lab = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (N, N)), directed=False)
+    a = w[t]; sg = np.cross(np.c_[a[:, 1] - a[:, 0], np.zeros(n)], np.c_[a[:, 2] - a[:, 0], np.zeros(n)])[:, 2]; tot = np.zeros(lab.max() + 1); np.add.at(tot, lab[t[:, 0]], sg); w[:, 0] *= np.where(tot[lab] < 0, -1, 1)          # no mirrored patch
+    p = v[i].astype(np.float64); e1, e2 = p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]; L = np.linalg.norm(e1, axis=1) + 1e-9; u = e1 / L[:, None]; x2 = (e2 * u).sum(1); y2 = np.maximum(np.linalg.norm(e2 - u * x2[:, None], axis=1), .04 * L); X = np.zeros((n, 3, 2)); X[:, 1, 0] = L; X[:, 2, 0] = x2; X[:, 2, 1] = y2
+    K = np.empty((n, 3)); D = np.empty((n, 3, 2))
+    for k in range(3):                                                          # edge k -> k+1, weight = cotangent of the angle opposite
+        b, c, o = X[:, k], X[:, (k + 1) % 3], X[:, (k + 2) % 3]; f, g = b - o, c - o; K[:, k] = .5 * (f * g).sum(1) / np.maximum(np.abs(f[:, 0] * g[:, 1] - f[:, 1] * g[:, 0]), 1e-9); D[:, k] = b - c
+    A_, B_ = t, np.roll(t, -1, 1); I, J, V = A_.ravel(), B_.ravel(), K.ravel(); H = coo_matrix((np.r_[V, V, -V, -V], (np.r_[I, J, I, J], np.r_[I, J, J, I])), (N, N)).tocsc(); eps = 1e-6; S = splu((H + eps * identity(N)).tocsc())
+    for _ in range(tours):
+        d = w[A_] - w[B_]; k = K[..., None]; c = (k * d * D).sum((1, 2)); s_ = (K * (d[..., 1] * D[..., 0] - d[..., 0] * D[..., 1])).sum(1); h = np.hypot(c, s_) + 1e-12; c, s_ = (c / h)[:, None], (s_ / h)[:, None]
+        g = K[..., None] * np.stack([c * D[..., 0] - s_ * D[..., 1], s_ * D[..., 0] + c * D[..., 1]], 2); R = eps * w; np.add.at(R, I, g.reshape(-1, 2)); np.add.at(R, J, -g.reshape(-1, 2)); w = S.solve(R)
+    return w[t]
+
+
+def etirement(v, i, q):
+    """Metres of rock per metre of texture in the worst direction, for each triangle; 9 when it is turned over."""
+    p = v[i].astype(np.float64); e1, e2 = p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]; L = np.linalg.norm(e1, axis=1) + 1e-12; u = e1 / L[:, None]; x2 = (e2 * u).sum(1); y2 = np.linalg.norm(e2 - u * x2[:, None], axis=1) + 1e-9; d1, d2 = q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]; J1 = d1 / L[:, None]; J2 = (d2 - J1 * x2[:, None]) / y2[:, None]; E_, F2, G_ = (J1 ** 2).sum(1), (J1 * J2).sum(1), (J2 ** 2).sum(1); r = np.sqrt((E_ - G_) ** 2 / 4 + F2 ** 2)
+    e = np.maximum(1 / np.sqrt(np.maximum((E_ + G_) / 2 - r, 1e-4)), np.sqrt((E_ + G_) / 2 + r)); return np.where(J1[:, 0] * J2[:, 1] - J1[:, 1] * J2[:, 0] <= 0, 9, e), L * y2 / 2
+
+
+def deplier(v, i, q, zone, genre):
+    """Unrolls in one piece; only what still smears after that is cut out and gets a projection of its own."""
+    q = detendre(v, i, q, 250); e, a = etirement(v, i, q); f = np.tile(np.arange(len(i)), 3); b = np.sort(np.concatenate([i[:, [0, 1]], i[:, [1, 2]], i[:, [2, 0]]]), 1); k = np.lexsort((b[:, 1], b[:, 0])); b, f = b[k], f[k]; m = np.nonzero((b[1:] == b[:-1]).all(1))[0]; A_, B_ = f[m], f[m + 1]; mal = e > 1.7
+    for _ in range(4):
+        h = mal.copy(); np.logical_or.at(h, A_, mal[B_]); np.logical_or.at(h, B_, mal[A_]); mal = h
+    for _ in range(3):
+        h = mal.copy(); np.logical_and.at(h, A_, mal[B_]); np.logical_and.at(h, B_, mal[A_]); mal = h
+    print("deplier", zone, genre, "x1.7 %.1f%%" % (100 * a[e > 1.7].sum() / a.sum()), "decoupe %.1f%%" % (100 * a[mal].sum() / a.sum()))
+    if mal.any():
+        q[mal] = detendre(v, i[mal], sans_etirer(v, i[mal], np.zeros((mal.sum(), 3, 2)), zone, genre))
+    return q
+
+
 def coque(zone, genre, mat):
     g = grotte(); k = (g["zone"] == zone) & (g["genre"] == genre); t = g["t"][k]; u, i = np.unique(t, return_inverse=True); i = i.reshape(-1, 3); v = g["v"][u]; n = g["n"][u]; uv = derouler(v.astype(np.float64), zone, genre) / SIZE[mat]; q = uv[i].copy()
     if genre == 1:                                                              # closes the turn where the angle jumps, and keeps the two sides of a passage apart
@@ -115,7 +151,7 @@ def coque(zone, genre, mat):
             r = q[:, :, 0].max(1, keepdims=True); q[:, :, 0] += np.where(r - q[:, :, 0] > per / 2, per, 0)
         else:
             c = v[i].mean(1); cc = fil(c[:, 0].astype(float), c[:, 1].astype(float), DOUX[zone])[1]; w = v[i].reshape(-1, 3).astype(float); s = fil(w[:, 0], w[:, 1], DOUX[zone])[2].reshape(-1, 3); q = np.stack([s * cc[:, None], w[:, 2].reshape(-1, 3) + np.where(cc > 0, 0, 1.3)[:, None]], 2) / SIZE[mat]
-    q = sans_etirer(v, i, q * SIZE[mat], zone, genre) / SIZE[mat]
+    q = deplier(v, i, q * SIZE[mat], zone, genre) / SIZE[mat]
     o = make("coque", v.astype(float), i.tolist(), mat, True); lay = o.data.uv_layers.active or o.data.uv_layers.new(name="UVMap"); lay.data.foreach_set("uv", q.astype(np.float32).ravel()); o["uv"] = 1; o.data.polygons.foreach_set("use_smooth", [True] * len(i)); fn = np.cross(v[i[:, 1]] - v[i[:, 0]], v[i[:, 2]] - v[i[:, 0]]); fn /= np.linalg.norm(fn, axis=1, keepdims=True) + 1e-12; c = n[i].reshape(-1, 3).copy(); fn = np.repeat(fn, 3, 0); dur = (c * fn).sum(1) < .20; c[dur] = fn[dur]; o.data.normals_split_custom_set(c.tolist()); return o      # real edges stay sharp
 
 
