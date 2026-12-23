@@ -1,0 +1,76 @@
+# Lieux du jeu
+
+Deux parties. Le **sous-sol** est accordé par Mehdi (23 décembre 2026) : le plan ci-dessous est celui qui est modélisé. Les **autres lieux** sont des propositions : rien n'est modélisé avant l'accord de Mehdi, qui écrit le scénario.
+
+Repère : celui de la maison, en mètres. x vers la droite, y vers le fond, z vers le haut, sol de l'axxam à z = 0.
+
+## Le sous-sol
+
+Une cave creusée à la main sous l'axxam, agrandie par des générations, puis par quelqu'un d'autre. On y descend par la trappe cachée sous la paille de l'étable. Plus on descend, moins c'est l'œuvre d'êtres humains : marches taillées, silos à grain, tombes, puis une caverne.
+
+```
+ vue de dessus                              coupe (de haut en bas)
+
+  y                                         étable          z -0,7
+  34        . ossuaire (D)                    \  escalier (A)
+  32      /      \                             \___
+  30   passage    \                                silos (B)      z -4,4
+  28     |      galerie basse (C)                  |||   \
+  26   garde-  /                                   |||    galerie (C)
+  24   manger (E), sous les silos (B) ___/         |||        \
+  22     |                                      garde-manger   ossuaire (D)  z -6,6
+  19   escalier (A)                             (E) z -10,2 ___/
+  17   trappe, étable
+        -4    0    4     x
+```
+
+Le parcours fait une boucle : le garde-manger est **juste sous** la salle des silos, et le fond d'un silo s'est effondré entre les deux. On entend donc ce qui se passe en bas bien avant d'y arriver.
+
+| Zone | Centre (x, y), sol | Taille | Ce qu'on y voit |
+|---|---|---|---|
+| **A. Escalier** | (-3,45 ; 18), de -0,7 à -4,4 | 0,9 m de large | Marches raides taillées au pic, usées au milieu ; niche à lampe ; racines qui percent la voûte ; courant d'air qui remonte |
+| **B. Salle des silos** | (-2,6 ; 24,4), -4,4 | 6,4 × 5,4 m, 2,4 m sous voûte | Trois silos à grain en forme de cloche, avec leur couvercle de pierre ; paniers d'alfa ; piliers laissés dans la roche ; grain noirci |
+| **C. Galerie basse** | de (0,4 ; 24,6) à (4,6 ; 31,6), de -4,4 à -6,3 | 9 m, 1,40 m de haut puis 1,20 m | On avance courbé. Niches creusées de chaque côté, morts dans leur linceul, poteries posées près d'eux, étais de bois |
+| **D. Ossuaire** | (3,2 ; 33,6), -6,6 | 3,8 m de diamètre, 2,6 m de haut | Crânes et os longs rangés avec soin jusqu'à hauteur d'épaule ; bougies ; mains au henné sur la roche, l'une avec des doigts beaucoup trop longs |
+| **E. Garde-manger de Teryel** | (-2,4 ; 26,2), -10,2 | 7,2 × 8,4 m, 3,5 m de haut | Caverne naturelle : stalactites, eau noire, marmite géante, paquets de laine pendus au plafond, nid de cheveux et de vêtements, chaussures alignées, bracelets d'argent suspendus à des fils |
+
+### Ce qu'on y joue (proposition)
+
+- **Les bracelets suspendus.** Dans tout le jeu, le tintement veut dire « c'est l'un des nôtres ». Ici, des bracelets volés pendent en travers du chemin. Les frôler les fait tinter, et Teryel vient. La règle apprise en haut se retourne contre le joueur. Il faut se baisser, ou retenir un fil pour passer.
+- **Les trois silos.** Des trois couvercles, un seul cache quelque chose d'utile. On écoute en y jetant une pierre : bruit sourd (grain), éclaboussure (eau), ou rien pendant longtemps, puis un écho : celui qui donne sur le garde-manger.
+- **Le feu.** « Ne laisse jamais mourir le feu » : les niches à lampe servent de points de repos. Une lampe allumée éloigne Teryel de la pièce, et l'huile est comptée.
+- **La sortie.** Une corde descendue dans le silo effondré avant d'aller en bas donne un raccourci pour remonter pendant la poursuite.
+- **À trouver** : une lampe à huile, une corde d'alfa, la seconde paire de bracelets de Nna Tassadit, et une chaussure d'enfant dont le modèle est de 1989.
+
+### Tradition et invention
+
+| Élément | Statut |
+|---|---|
+| Silos à grain creusés dans le sol (*matmoura*, pluriel *mtamer*) | Usage réel au Maghreb. En Kabylie, le grain se gardait plutôt dans les jarres *ikufan* : silos sous une maison kabyle = **liberté prise** |
+| Mains au henné sur les murs | Usage réel, sens à sourcer |
+| Ogresse qui vit dans une grotte et garde ses victimes | Tradition |
+| Ossuaire, morts dans des niches | **Invention**. Les musulmans enterrent leurs morts en pleine terre : ces tombes sont donc soit bien plus anciennes, soit l'œuvre de Teryel. Ne montrer ni croix, ni verset, ni symbole religieux |
+| Bracelets suspendus comme pièges | **Invention** |
+
+## Autres lieux proposés
+
+Classés dans l'ordre où je les ferais. Chacun ajoute **une règle** au jeu, sonore ou lumineuse, comme la porte et les bracelets. La colonne « Travail » compare au salon (71 fichiers).
+
+| # | Lieu | Règle et figure | Énigme principale | À trouver | Travail |
+|---|---|---|---|---|---|
+| 1 | **Cour et cuisine** de la maison : figuier, puits, four à pain, cuisine de 1980 | Aucun monstre : c'est le refuge, où l'on revient entre deux lieux | Remettre l'eau et le courant : fusible en porcelaine, pompe du puits, bouteille de gaz | Fusible, manivelle, huile, allumettes | 1 salon |
+| 2 | **Chambre de Nna Tassadit**, fermée à clé depuis l'enterrement | **Le miroir** : le découvrir montre la pièce telle qu'elle est vraiment, mais elle te voit aussi | La chambre n'est pas rangée pareil dans le miroir. Remettre les objets à leur place réelle ouvre l'armoire | Cahier de la grand-mère, photo datée, clé du moulin | 1 salon |
+| 3 | **Moulin à huile** du village : meule, pressoir à vis, jarres | **Settut**, la vieille qui ment toujours. Ses conseils s'inversent | Faire tourner la meule en suivant l'inverse de ce qu'elle dit | Huile pour les lampes, vis du pressoir | 1,5 salon |
+| 4 | **La source** (*tala*) : bassins, voûte, lavoir, nuit | **La mariée de la source**. Elle n'approche que si l'eau ne reflète aucune lumière | Placer des lampes pour que chaque bassin garde un reflet jusqu'au passage | Voile, bague, seconde moitié du bracelet | 1,5 salon |
+| 5 | **École abandonnée**, fermée en cours d'année | **Bou Berrak**, qui pèse sur les dormeurs. Quand il est là, ne plus bouger ni respirer | Reconstituer la dernière leçon au tableau pour savoir quel enfant manquait | Registre d'appel, cloche, chaussure d'enfant | 2 salons |
+| 6 | **Forêt de l'Akfadou** et fin du jeu : cèdres, brouillard, entrée de la grotte | **Teryel** chez elle. Toutes les règles à la fois | Reconnaître la vraie voix parmi trois, bracelets compris | (fin) | 3 salons |
+
+À écarter pour l'instant : le **hammam** et la **casbah**. Ils sont en ville, loin du village, et casseraient l'unité de lieu d'une nuit de novembre 1989. Ils feraient une bonne suite.
+
+Ce que disent les traditions sur Settut, Bou Berrak et la mariée de la source varie beaucoup d'une région à l'autre : les règles ci-dessus sont **inventées** à partir de ces figures, et à faire relire comme le reste.
+
+## À décider par Mehdi
+
+1. Quels lieux garder, et dans quel ordre.
+2. Le garde-manger est-il la fin du premier chapitre, ou un endroit où l'on revient plusieurs fois ?
+3. Qui est l'enfant à la chaussure ? Le sous-sol et l'école y font tous les deux allusion.
