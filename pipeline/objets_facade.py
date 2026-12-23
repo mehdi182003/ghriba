@@ -140,7 +140,7 @@ def facade_toit():
 def facade_pignon():
     """West gable of the old house, over the flat roof: bare rubble, a slit for the smoke."""
     M = Matrix(((0, 0, -1, -4.60), (-1, 0, 0, 18.95), (0, 1, 0, -.72), (0, 0, 0, 1))); z = .72; c = [(0, 0), (18.95 - CY1 + .01, 0), (18.95 - CY1 + .01, 2.36 + z), (18.95 - 15.05, 4.52 + z), (0, 2.36 + z)]; t = (3.80, 2.62 + z, 3.98, 3.10 + z)
-    return [Piece("facade_pignon", mur_nu("mur", M, c, .24, 14000, "moellons_cour", .060, 18, .070, trous=[t]) + [box((.02, .24, .54), (-4.42, 18.95 - 3.89, 2.86), "noir", bev=0)], son="pierre", note="pignon ouest de l'axxam")]
+    return [Piece("facade_pignon", mur_nu("mur", M, c, .24, 9000, "moellons_cour", .060, 18, .070, trous=[t]) + [box((.02, .24, .54), (-4.42, 18.95 - 3.89, 2.86), "noir", bev=0)], son="pierre", note="pignon ouest de l'axxam")]
 
 
 # ------------------------------------------------------------------ the door step
@@ -248,7 +248,7 @@ def chaise_pliante(ouverte=True):
     """Folding chair hired for weddings and wakes: painted tube, five slats for the seat, two for the back. Returns the parts, feet on z = 0, the back towards -y."""
     m, b = "metal_peint", "bois_verni"; o = []; L = .205; l = .184; A = [(.200, 0), (-.100, .455), (-.195, .815)] if ouverte else [(0, .004), (.004, .47), (-.030, .845)]; B = [(-.230, 0), (.180, .425)] if ouverte else [(.028, .012), (.030, .600)]      # (y, z) of the two frames
     T = lambda P, x: [(x, y, z) for y, z in P]
-    top = [(-L, *A[-1])]; o.append(tube(coude(T(A, -L) + [(L, *A[-1])] + T(A, L)[::-1][1:], .045, 6), .0105, m, 12)); o.append(tube(coude(T(B, -l) + [(l, *B[-1])] + T(B, l)[::-1][1:], .030, 5), .0095, m, 12))
+    top = [(-L, *A[-1])]; o.append(tube(coude(T(A, -L) + [(L, *A[-1])] + T(A, L)[::-1][1:], .045, 4), .0105, m, 9)); o.append(tube(coude(T(B, -l) + [(l, *B[-1])] + T(B, l)[::-1][1:], .030, 4), .0095, m, 9))
     at = lambda P, t: tuple(P[0][k] + (P[1][k] - P[0][k]) * t for k in (0, 1)); y, z = at(A, .16); o.append(tube([(-L, y, z), (L, y, z)], .0070, m, 9)); y, z = at(B, .14); o.append(tube([(-l, y, z), (l, y, z)], .0070, m, 9))
     if ouverte:
         t = .52; ya, za = at(A, t); o += [tube([(s * (l - .004), ya, za), (s * (L + .012), ya, za)], .0045, "fer_rouille", 8) for s in (-1, 1)]

@@ -21,7 +21,7 @@
   "origine": [
    -8.1933,
    -4.395,
-   0.2224
+   0.2223
   ],
   "axe": null,
   "course": null,
@@ -121,7 +121,7 @@
   "origine": [
    -3.05,
    2.5725,
-   0.0113
+   0.0111
   ],
   "axe": null,
   "course": null,
@@ -137,7 +137,7 @@
   "origine": [
    -3.0001,
    2.4975,
-   0.0068
+   0.0066
   ],
   "axe": null,
   "course": null,
@@ -152,8 +152,8 @@
   "genre": "libre",
   "origine": [
    -3.0795,
-   2.4233,
-   0.0014
+   2.4236,
+   0.0012
   ],
   "axe": null,
   "course": null,
@@ -167,9 +167,9 @@
   "objet": "chaises_veillee",
   "genre": "libre",
   "origine": [
-   -2.8922,
+   -2.8923,
    2.3504,
-   -0.0016
+   -0.0018
   ],
   "axe": null,
   "course": null,
@@ -185,7 +185,7 @@
   "origine": [
    -4.9776,
    2.0154,
-   -0.048
+   -0.0481
   ],
   "axe": null,
   "course": null,
@@ -199,9 +199,9 @@
   "objet": "chaises_veillee",
   "genre": "libre",
   "origine": [
-   -2.8866,
-   0.7277,
-   -0.1573
+   -2.8861,
+   0.7282,
+   -0.1567
   ],
   "axe": null,
   "course": null,

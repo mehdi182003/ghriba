@@ -31,6 +31,12 @@ python pipeline/objets_lit.py --image         # bed and bedside; the cloths are 
 python pipeline/objets_armoire.py --image     # wardrobe, sheet over the mirror, dresses, notebook
 python pipeline/objets_commode.py --image     # chest of drawers and what stands on it
 python pipeline/objets_poele.py --image       # stove, chair, clothes, lamp, salt
+python pipeline/textures_eau.py               # materials of the washroom
+python pipeline/objets_eau.py --image         # its walls, floor, ceiling, louvred window
+python pipeline/objets_bain.py --image        # bath, water heater, washbasin, curtain, hair
+python pipeline/textures_facade.py            # materials of the front and of the lane
+python pipeline/objets_facade.py --image      # front, steps, letter box, bench, chairs of the wake
+python pipeline/objets_rue.py --image         # lane, dry-stone walls, olive tree, car, hills and mountain
 python pipeline/robe.py                   # cloth simulation, cached in build/
 python pipeline/cheveux.py
 python pipeline/teryel.py peindre

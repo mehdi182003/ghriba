@@ -54,7 +54,7 @@ def rue_sol():
     g = lambda x, y: y < FY + .05 or (x < FXO + .05 and y < (FYS + .06 if x > FXW else YJ + .08)) or (FXE - .05 < x < XR + .06)
     def garde(x, y):
         return g(x, y) and not (x > XR + .06 and y > YT + .06)
-    return [Piece("rue_sol", [nappe("rue", sol, X, Y, "rue_terre", garde, 34000)], son="boue", note="rue, renfoncement devant le salon et ruelle jusqu'au portail de la cour")]
+    return [Piece("rue_sol", [nappe("rue", sol, X, Y, "rue_terre", garde, 26000)], son="boue", note="rue, renfoncement devant le salon et ruelle jusqu'au portail de la cour")]
 
 
 @objet((-5.6, -4.6, -.60), (9.6, .8, -.25), (.6, -4.9, 1.2), (2.35, -2.78, -.42), (3.8, -.9, 1.6), angle=34, expo=.5)
@@ -80,7 +80,7 @@ def terrain_loin():
 def montagne_fond():
     """The ridge of the Djurdjura, 1 to 2 km off, reduced to what is seen from the lane."""
     h, _ = tf.relief_montagne(); n = h.shape[0]; X, Y = np.linspace(-1450, 1450, 190), np.linspace(-2050, -400, 90); u = lambda x: (x + 1450) / 2900; v = lambda y: (-400 - y) / 1650; from scipy.ndimage import map_coordinates
-    f = lambda x, y: -60 + 900 * map_coordinates(h, [np.clip((1 - v(y)) * n, 0, n - 1), np.clip(u(x) * n, 0, n - 1)], order=1); o = nappe("montagne", f, X, Y, "montagne", None, 20000); lay = o.data.uv_layers.active
+    f = lambda x, y: -60 + 900 * map_coordinates(h, [np.clip((1 - v(y)) * n, 0, n - 1), np.clip(u(x) * n, 0, n - 1)], order=1); o = nappe("montagne", f, X, Y, "montagne", None, 12000); lay = o.data.uv_layers.active
     for l in o.data.loops:
         p = o.data.vertices[l.vertex_index].co; lay.data[l.index].uv = (u(p.x), v(p.y))
     o["uv"] = 1; return [Piece("montagne_fond", [o], son="", note="décor lointain ; à noyer dans la brume, sans collision ni ombre")]
@@ -128,9 +128,9 @@ def murette(M, L, haut_, graine, tris, breches_=(), pas=.062, ep=.42, bosse=.040
     while s < L - .06:                                                         # coping
         t = r.uniform(.085, .165); h = float(np.interp(s, S, T))
         if r.random() < .93:
-            q = bloc(t, graine * 100 + int(s * 50), .60, 90); o += poser([q], M=M @ Tr(s, h + t * .20, -r.uniform(.05, .30)) @ Rx(-PI / 2) @ Rz(r.uniform(0, 6.28)) @ Rx(r.uniform(-.25, .25)))
+            q = bloc(t, graine * 100 + int(s * 50), .60, 62); o += poser([q], M=M @ Tr(s, h + t * .20, -r.uniform(.05, .30)) @ Rx(-PI / 2) @ Rz(r.uniform(0, 6.28)) @ Rx(r.uniform(-.25, .25)))
             if r.random() < .8:
-                q = bloc(t * r.uniform(.8, 1.05), graine * 100 + 50000 + int(s * 50), .60, 70); o += poser([q], M=M @ Tr(s + r.uniform(-.06, .06), h + t * .15, -r.uniform(.28, .40)) @ Rx(-PI / 2) @ Rz(r.uniform(0, 6.28)))
+                q = bloc(t * r.uniform(.8, 1.05), graine * 100 + 50000 + int(s * 50), .60, 44); o += poser([q], M=M @ Tr(s + r.uniform(-.06, .06), h + t * .15, -r.uniform(.28, .40)) @ Rx(-PI / 2) @ Rz(r.uniform(0, 6.28)))
         s += t * r.uniform(1.25, 1.75)
     return o
 
@@ -142,29 +142,29 @@ M_RUE_ = lambda x1: Matrix(((-1, 0, 0, x1), (0, 0, 1, MR), (0, 1, 0, ZM), (0, 0,
 @objet((XA0 - .1, MR - .70, ZM - .1), (2.3, MR + .30, 1.05), (-2.6, -2.2, 1.45), (-3.6, MR, .05), (-1.0, -2.0, 2.5), angle=56, expo=.4, fond=("terrain_proche",))
 def muret_rue_ouest():
     """Low wall between the lane and the drop; a stretch has slid down the hill, and somebody has gone through since."""
-    x1 = 2.08; g = lambda x: -.40 + .012 * x - .03 - ZM; tr = lambda x: 1 - .74 * math.exp(-((x + 5.9) / .62) ** 4); return [Piece("muret_rue_ouest", murette(M_RUE_(x1), x1 - XA0, lambda s: g(x1 - s) + .90 * tr(x1 - s), 71, 17000), son="pierre", note="muret de pierre sèche ; éboulé à x = -5,9 : on peut l'enjamber")]
+    x1 = 2.08; g = lambda x: -.40 + .012 * x - .03 - ZM; tr = lambda x: 1 - .74 * math.exp(-((x + 5.9) / .62) ** 4); return [Piece("muret_rue_ouest", murette(M_RUE_(x1), x1 - XA0, lambda s: g(x1 - s) + .90 * tr(x1 - s), 71, 10000), son="pierre", note="muret de pierre sèche ; éboulé à x = -5,9 : on peut l'enjamber")]
 
 
 @objet((1.7, MR - .70, ZM - .1), (XA1 + .1, MR + .30, 1.25), (10.2, -2.4, 1.45), (8.6, MR, .10), (11.6, -2.0, 2.5), angle=56, expo=.4, fond=("terrain_proche",))
 def muret_rue_est():
-    x1 = XA1; g = lambda x: -.40 + .012 * x - .03 - ZM; return [Piece("muret_rue_est", murette(M_RUE_(x1), x1 - 1.90, lambda s: g(x1 - s) + .90 + .10 * math.exp(-((x1 - s - OL[0]) / .9) ** 2), 72, 17500), son="pierre", note="muret de pierre sèche, soulevé par les racines de l'olivier")]
+    x1 = XA1; g = lambda x: -.40 + .012 * x - .03 - ZM; return [Piece("muret_rue_est", murette(M_RUE_(x1), x1 - 1.90, lambda s: g(x1 - s) + .90 + .10 * math.exp(-((x1 - s - OL[0]) / .9) ** 2), 72, 11000), son="pierre", note="muret de pierre sèche, soulevé par les racines de l'olivier")]
 
 
 @objet((7.0, YT - .5, ZM - .1), (XR + .65, YR + .6, 2.35), (8.3, 1.0, 1.5), (11.4, 6.2, .7), (8.6, .6, 2.8), angle=64, expo=.4, fond=("terrain_proche",))
 def mur_ruelle():
     """Retaining wall along the lane to the gate, and the one that closes it."""
     A = Matrix(((0, 0, -1, XR), (-1, 0, 0, YR + .05), (0, 1, 0, ZM), (0, 0, 0, 1))); B_ = Matrix(((1, 0, 0, 7.25), (0, 0, -1, YR), (0, 1, 0, ZM), (0, 0, 0, 1))); LA = YR + .05 - YT
-    o = murette(A, LA, lambda s: 1.22 + .045 * max(0, YR - s - 2) - ZM, 73, 17000, pas=.066) + murette(B_, XR + .02 - 7.25, lambda s: 1.80 - ZM, 74, 7000, pas=.066); return [Piece("mur_ruelle", o, son="pierre", note="mur de soutènement de la ruelle")]
+    o = murette(A, LA, lambda s: 1.22 + .045 * max(0, YR - s - 2) - ZM, 73, 10000, pas=.066) + murette(B_, XR + .02 - 7.25, lambda s: 1.80 - ZM, 74, 4500, pas=.066); return [Piece("mur_ruelle", o, son="pierre", note="mur de soutènement de la ruelle")]
 
 
 @objet((XR - .15, YT - .30, ZM - .1), (XA1 + .15, YT + .70, 1.95), (12.6, -4.2, 1.5), (15.2, YT, .45), (11.8, -4.0, 2.6), angle=56, expo=.4, fond=("terrain_proche",))
 def mur_talus():
-    M = Matrix(((1, 0, 0, XR - .02), (0, 0, -1, YT), (0, 1, 0, ZM), (0, 0, 0, 1))); return [Piece("mur_talus", murette(M, XA1 - XR + .04, lambda s: 1.22 + .05 * s - .35 * rampe((s - 5.2) / 1.6) - ZM, 75, 13000), son="pierre", note="mur de soutènement, après la ruelle")]
+    M = Matrix(((1, 0, 0, XR - .02), (0, 0, -1, YT), (0, 1, 0, ZM), (0, 0, 0, 1))); return [Piece("mur_talus", murette(M, XA1 - XR + .04, lambda s: 1.22 + .05 * s - .35 * rampe((s - 5.2) / 1.6) - ZM, 75, 8000), son="pierre", note="mur de soutènement, après la ruelle")]
 
 
 @objet((XA0 - .22, YJ - .30, ZM - .1), (FXW + .10, YJ + .70, 1.45), (-7.0, -.7, 1.5), (-9.0, YJ, .15), (-6.2, -.9, 2.6), angle=58, expo=.4, fond=("terrain_proche",))
 def mur_jardin():
-    M = Matrix(((1, 0, 0, XA0), (0, 0, -1, YJ), (0, 1, 0, ZM), (0, 0, 0, 1))); return [Piece("mur_jardin", murette(M, FXW - .01 - XA0, lambda s: .82 + .10 * math.sin(s * .9) - ZM, 76, 13000), son="pierre", note="muret du jardin, contre le salon")]
+    M = Matrix(((1, 0, 0, XA0), (0, 0, -1, YJ), (0, 1, 0, ZM), (0, 0, 0, 1))); return [Piece("mur_jardin", murette(M, FXW - .01 - XA0, lambda s: .82 + .10 * math.sin(s * .9) - ZM, 76, 9000), son="pierre", note="muret du jardin, contre le salon")]
 
 
 @objet((XA0 - .8, MR - .3, -1.0), (-9.2, YJ + .2, 1.5), (-7.4, -1.8, 1.5), (-12.0, -1.9, .0), (-7.0, -.4, 2.8), angle=52, expo=.4)
@@ -178,7 +178,7 @@ def eboulis_rue():
         P.append((t, x, y))
     P.sort(reverse=True); H = []
     for i, (t, x, y) in enumerate(P):                                          # big ones first, the others settle on them
-        z = float(sol(x, y)); lit = [h + math.sqrt(max(0, (T + t * .7) ** 2 - (math.hypot(x - a, y - b)) ** 2)) * .72 for T, a, b, h in H if math.hypot(x - a, y - b) < T + t * .7]; zc = max([z + t * .28] + [v for v in lit if v < z + 1.05]); H.append((t * .85, x, y, zc)); q = bloc(t, 7300 + i, .7, 60 + int(260 * min(1, t / .35))); o += poser([q], M=Tr(x, y, zc) @ Rz(r.uniform(0, 6.28)) @ Rx(r.uniform(-.5, .5)))
+        z = float(sol(x, y)); lit = [h + math.sqrt(max(0, (T + t * .7) ** 2 - (math.hypot(x - a, y - b)) ** 2)) * .72 for T, a, b, h in H if math.hypot(x - a, y - b) < T + t * .7]; zc = max([z + t * .28] + [v for v in lit if v < z + 1.05]); H.append((t * .85, x, y, zc)); q = bloc(t, 7300 + i, .7, 44 + int(200 * min(1, t / .35))); o += poser([q], M=Tr(x, y, zc) @ Rz(r.uniform(0, 6.28)) @ Rx(r.uniform(-.5, .5)))
     a, b = Vector((-10.35, -5.55, float(sol(-10.35, -5.55)) + .10)), Vector((-12.55, 1.75, .78)); o.append(rondin(a, b, .100, .078, 9, "poteau_bois", 26, 14, .15, 0)); return [Piece("eboulis_rue", o, son="pierre", note="ferme la rue côté village : on ne repart pas par là")]
 
 
@@ -236,7 +236,7 @@ def olivier():
                 continue
             e = b - a; t = np.clip((X[w] - a) @ e / (e @ e), 0, 1); q = np.linalg.norm(X[w] - a - t[:, None] * e, axis=1) - (g[6] + (g[7] - g[6]) * t); h = np.clip(.5 + .5 * (d[w] - q) / k, 0, 1); d[w] = d[w] * (1 - h) + q * h - k * h * (1 - h)
         d = d.reshape(s_); cav = sunion(ellips(x, y, z, tuple(cr), (.115, .24, .34)), ellips(x, y, z, (OL[0], OL[1], zb + .72), (.19, .19, .46)), .05); d = np.maximum(d, -cav); a = np.arctan2(y - OL[1], x - OL[0]) - (z - zb) * .65; st = np.sin(a * 13 + 2 * np.sin(z * 3)) * np.clip(1.9 - (z - zb), 0, 1) ; return d + .0165 * st + .020 * bruit(x, y, z * .45, 7) + .0070 * bruit(x, y, z * .35, 24) + .0024 * bruit(x, y, z, 60)
-    lo = np.minimum(A_[:, :3], A_[:, 3:6]).min(0) - .2; hi = np.maximum(A_[:, :3], A_[:, 3:6]).max(0) + .2; t_ = solide(tronc, lo, hi, .0235, "ecorce_ancienne", 24000, "tronc"); o = [t_]; bouts = []; me = t_.data; ce = np.array([p.center for p in me.polygons]); no_ = np.array([p.normal for p in me.polygons]); D = np.full((len(ce), len(A_)), 9.0); T = SIZE["ecorce_ancienne"]
+    lo = np.minimum(A_[:, :3], A_[:, 3:6]).min(0) - .2; hi = np.maximum(A_[:, :3], A_[:, 3:6]).max(0) + .2; t_ = solide(tronc, lo, hi, .0235, "ecorce_ancienne", 17000, "tronc"); o = [t_]; bouts = []; me = t_.data; ce = np.array([p.center for p in me.polygons]); no_ = np.array([p.normal for p in me.polygons]); D = np.full((len(ce), len(A_)), 9.0); T = SIZE["ecorce_ancienne"]
     for j, g in enumerate(A_):                                                 # the grain follows the nearest limb
         e = g[3:6] - g[:3]; t = np.clip((ce - g[:3]) @ e / (e @ e), 0, 1); D[:, j] = np.linalg.norm(ce - g[:3] - t[:, None] * e, axis=1) - g[6]
     dr = (A_[:, 3:6] - A_[:, :3])[D.argmin(1)]; dr[ce[:, 2] < zb + H - .15] = (0, 0, 1); lay = me.uv_layers.active or me.uv_layers.new(name="UVMap")
@@ -249,12 +249,12 @@ def olivier():
         o.append(tube(spline(Q[1:], 2), [Qr[1] + (Qr[-1] - Qr[1]) * i / (2 * (len(Q) - 2)) for i in range(2 * (len(Q) - 2) + 1)], "ecorce_ancienne", 7, wob=.10))
         for k in range(1, 7):
             for _ in range(3 if k > 2 else 2):
-                d = (Q[k] - Q[k - 1]).normalized(); a = r.uniform(0, 6.28); u = d.cross(Vector((0, 0, 1))).normalized(); w = d.cross(u); e = (d * .55 + (u * math.cos(a) + w * math.sin(a)) * .8 + Vector((0, 0, .15))).normalized(); q = min(Qr[k] * .7, r.uniform(.005, .008)); L = r.uniform(.30, .75); G, Gr = pousse(Q[k], e, L, q, q * .45, 5, -.22, .16); o.append(tube(G, Gr, "ecorce_ancienne", 4)); bouts.append(G)
+                d = (Q[k] - Q[k - 1]).normalized(); a = r.uniform(0, 6.28); u = d.cross(Vector((0, 0, 1))).normalized(); w = d.cross(u); e = (d * .55 + (u * math.cos(a) + w * math.sin(a)) * .8 + Vector((0, 0, .15))).normalized(); q = min(Qr[k] * .7, r.uniform(.005, .008)); L = r.uniform(.30, .75); G, Gr = pousse(Q[k], e, L, q, q * .45, 5, -.22, .16); o.append(tube(G, Gr, "ecorce_ancienne", 3)); bouts.append(G)
         bouts.append(Q[2:])
     f = Feuillage("feuilles_olivier")
     for G in bouts:                                                            # sprigs all along the twigs, hanging at the ends
         n = len(G) - 1
-        for j in range(r.choice((7, 8, 9, 10))):
+        for j in range(r.choice((6, 7, 7, 8))):
             s = min(n - .001, n * r.uniform(.15, 1.0)); i = int(s); p = G[i].lerp(G[i + 1], s - i); d = (G[i + 1] - G[i]).normalized(); a = r.uniform(0, 6.28); y = (d * .5 + Vector((math.cos(a), math.sin(a), r.uniform(-.55, .45))) * .8).normalized(); z = Vector((r.gauss(0, .5), r.gauss(0, .5), 1)); x = y.cross(z).normalized(); z = x.cross(y); M = Matrix((x, y, z)).transposed().to_4x4(); M.translation = p; f.feuille(M, r.choice((0, 0, 1, 1, 2, 2, 3) if r.random() < .5 else (0, 1, 2)), r.uniform(.26, .46), r.uniform(.05, .35), r.uniform(-.2, .3), n=1 if j % 2 else 2)
     return [Piece("olivier", o, son="bois", note="creux dans le tronc, côté rue, à 80 cm du sol : où cacher un objet"), Piece("olivier_feuilles", [f.objet()], son="feuillage", note="à faire trembler au vent (sommets) ; deux faces, découpe par l'alpha")]
 
@@ -315,11 +315,11 @@ def voiture_bachee():
         for a in (-1.28, 1.30):
             d = scut(d, np.maximum(np.hypot(x - a, z - .30) - .372, .50 - np.abs(y)), .010)
         return d - .012 + .0010 * bruit(x, y, z, 3)
-    q = solide(coque, (-2.16, -.86, .18), (2.16, .86, 1.47), .034, m, 6000, "coque"); boxuv(q); o = [q, box((3.7, 1.18, .05), (0, 0, .255), "noir", bev=.01)]
+    q = solide(coque, (-2.16, -.86, .18), (2.16, .86, 1.47), .034, m, 4200, "coque"); boxuv(q); o = [q, box((3.7, 1.18, .05), (0, 0, .255), "noir", bev=.01)]
     for a in (-1.28, 1.30):                                                    # wheels: tyres gone flat, rust on the rims
         o.append(tube([(a, -.55, .285), (a, .55, .285)], .030, "noir", 8))
         for s in (-1, 1):
-            w = [tour(arrondi([(.165, -.060), (.185, -.076), (.255, -.082), (.286, -.066), (.292, -.030), (.292, .030), (.286, .066), (.255, .082), (.185, .076), (.165, .060)], [0, .006, .02, .012, .004, .004, .012, .02, .006, 0], 3), "caoutchouc", 44), tour(arrondi([(0, .030), (.050, .036), (.075, .020), (.120, .028), (.150, .050), (.168, .066), (.172, .062), (.160, -.05), (0, -.05)], [0, .01, .01, .01, .008, .003, .003, 0, 0], 3), "fer_rouille", 36), tour(arrondi([(0, .058), (.045, .054), (.062, .036)], .01, 3), "chrome", 26)] + [tour(arrondi([(0, .044), (.007, .044), (.0085, .030)], .002, 1), "fer_rouille", 6, (.098 * math.cos(t), .098 * math.sin(t), 0)) for t in np.arange(4) * PI / 2 + .4 + a]
+            w = [tour(arrondi([(.165, -.060), (.185, -.076), (.255, -.082), (.286, -.066), (.292, -.030), (.292, .030), (.286, .066), (.255, .082), (.185, .076), (.165, .060)], [0, .006, .02, .012, .004, .004, .012, .02, .006, 0], 3), "caoutchouc", 28), tour(arrondi([(0, .030), (.050, .036), (.075, .020), (.120, .028), (.150, .050), (.168, .066), (.172, .062), (.160, -.05), (0, -.05)], [0, .01, .01, .01, .008, .003, .003, 0, 0], 3), "fer_rouille", 24), tour(arrondi([(0, .058), (.045, .054), (.062, .036)], .01, 1), "chrome", 18)] + [tour(arrondi([(0, .044), (.007, .044), (.0085, .030)], .002, 1), "fer_rouille", 6, (.098 * math.cos(t), .098 * math.sin(t), 0)) for t in np.arange(4) * PI / 2 + .4 + a]
             poser(w, M=Tr(a, s * .655, .262) @ Rz(0 if s > 0 else PI) @ Rx(-PI / 2) @ Rz(r.uniform(0, 6)))
             for v in w[0].data.vertices:                                       # flat: spread on the ground
                 h = v.co.z
@@ -338,7 +338,7 @@ def voiture_bachee():
         for i in range(nu + 1):
             x, y = (i / nu - .5) * L - .06, (j / nv - .5) * W; bord_ = max(0, abs(x) - 1.9) * .25 + max(0, abs(y) - .75) * .30; V.append((x + .05 * math.sin(y * 2), y, 1.475 - bord_ + .010 * math.sin(x * 5 + y * 3))); U.append((x / T, y / T))
     b = make("bache", V, [(j * (nu + 1) + i, j * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i) for j in range(nv) for i in range(nu)], "bache", True, U); col = solide(lambda x, y, z: coque(x, y, z) - .016, (-2.20, -.90, .16), (2.20, .90, 1.50), .050, "noir", 3200, "col"); pare = [box((.09, 1.62, .13), (s * 2.17, 0, .40), "noir", bev=.03) for s in (-1, 1)]; terre = box((9, 6, .1), (0, 0, -.046), "noir", bev=0)
-    b = tissu(b, [col] + pare + [terre], lambda i: False, 46, masse=.9, pli=2.2, amorti=3.0, tris=9000, ep=.0030, auto=False, raide=28)
+    b = tissu(b, [col] + pare + [terre], lambda i: False, 46, masse=.9, pli=2.2, amorti=3.0, tris=6400, ep=.0030, auto=False, raide=28)
     for q in [col] + pare + [terre]:
         bpy.data.objects.remove(q)
     A = arbre(b); cd = []

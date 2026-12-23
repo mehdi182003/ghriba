@@ -1,6 +1,6 @@
 # Lieux du jeu
 
-Le **sous-sol**, puis la **cuisine et la cour**, sont accordés par Mehdi (23 décembre 2026) : les plans ci-dessous sont ceux qui sont modélisés. La **chambre de Nna Tassadit** est modélisée aussi. La **salle d'eau** et la **façade** sont accordées et viennent ensuite. Les **autres lieux** sont des propositions : rien n'est modélisé avant l'accord de Mehdi, qui écrit le scénario.
+Le **sous-sol**, puis la **cuisine et la cour**, sont accordés par Mehdi (23 décembre 2026) : les plans ci-dessous sont ceux qui sont modélisés. La **chambre de Nna Tassadit**, la **salle d'eau** et la **façade avec sa rue** sont modélisées aussi : la maison est complète. Les **autres lieux** sont des propositions : rien n'est modélisé avant l'accord de Mehdi, qui écrit le scénario.
 
 L'histoire se passe en **novembre 1989** : tous les objets sont de cette époque ou plus anciens.
 
@@ -86,7 +86,7 @@ Le refuge : aucun monstre n'y entre, on y revient entre deux lieux. On passe du 
        lavoir                     étendoir (deux draps, une robe)
    4   trottoir ----- fenêtre ---- gaz ---- porte bleue --- parpaings
        +--porte------------------+         |
-       |  évier, paillasse       |         |  salle d'eau (à venir)
+       |  évier, paillasse       |         |  salle d'eau        
    2   |  table        cuisinière|         |
   porte|  buffet     réfrigérateur
    0   +-------------------------+
@@ -208,6 +208,125 @@ Mesuré comme pour la cuisine, avec un rayon de 28 cm : toute la surface libre (
 | Marques sur les boîtes et les étiquettes | **Inventées** |
 | Ligne de sel qui enferme, reflet différent, clé prise dans le miroir | **Invention**, règle du jeu |
 
+## La salle d'eau
+
+Au fond de la cour, à droite, derrière la porte bleue. Trois mètres sur deux, sans fenêtre qui s'ouvre. On l'a refaite dans les années 60, et on n'y a plus touché.
+
+```
+ vue de dessus                                (nord en haut)
+
+  y                porte de la cour
+ 3,60 +-------------[=======]--------[étagère]--+
+      | cabinet    /                   seau     |
+      | turc     (griffures)                    |
+ 2,85 | chasse                         lavabo   |
+      |            grille de sol     (journal)  |
+      | tabouret     caillebotis                |
+ 2,29 |  + . . rideau . . .+-------------------+|
+      | chauffe-bain | baignoire, eau noire     | fenestron
+ 1,55 +--------------+--------------------------+
+     4,76           5,5                       7,05   x
+```
+
+| Limites (x ; y) | Ce qu'on y voit |
+|---|---|
+| 4,76 à 7,05 ; 1,55 à 3,60 ; 2,80 m de haut | Baignoire pleine d'une eau noire, à moitié cachée par un rideau de toile. Une corde de cheveux mouillés en sort et file dans la grille du sol. Le miroir du lavabo est couvert d'un journal du 15 novembre 1989. Un dentier dans un verre. Des griffures sur la porte, **à l'intérieur** |
+
+### Passage du joueur
+
+Pièce étroite, et c'est voulu : mesuré avec un rayon de 25 cm, il reste environ 0,9 m² où se tenir, devant la porte. De là on touche tout. Avec la capsule par défaut d'Unreal (34 cm), il faudra la réduire ou écarter le tabouret et le seau, qui sont libres. Pas encore essayé dans Unreal.
+
+### Ce qu'on y joue (proposition)
+
+**Règle du lieu** : l'eau couvre les bruits. Les tiens, donc on peut agir. Les siens aussi.
+
+1. La porte se ferme par un crochet, **côté cour**. Les griffures sont de l'autre côté.
+2. Tant que la pompe de la cour est arrêtée, les robinets crachent de l'air et la baignoire reste pleine. Une fois l'eau revenue, on tire la **chaînette du bouchon** : l'eau descend, puis s'arrête (`eau_baignoire` laisse la place à `eau_baignoire_basse`). Quelque chose bouche l'écoulement.
+3. On tire sur les **cheveux**. Il en vient, et il en vient encore. Au bout, un objet noué dedans. **Il reste à choisir et à modéliser** : une bague, une clé, la moitié d'un bracelet.
+4. Si on arrache le **journal**, le miroir est dessous, et la règle de la chambre s'applique. Le bruit du papier s'entend de loin.
+5. On peut aussi rallumer le **chauffe-bain** avec le bois de la cour. La buée monte et cache tout, sauf ce qu'un doigt a déjà tracé.
+
+**Ce qui inquiète sans attaquer** : les claquettes de bois sont rangées devant la baignoire, mais on les entend marcher derrière la porte. Le rideau laisse passer la lumière : une ombre peut s'y dessiner, assise.
+
+### Tradition et invention
+
+| Élément | Statut |
+|---|---|
+| Ghassoul, savon, fouta, *tassa* de cuivre, claquettes de bois (*qabqab*), broc de fer-blanc | Objets réels du bain |
+| Journal posé sur le miroir, faute de drap | **Invention**, dans la suite des miroirs couverts |
+| Titre, articles et date du journal, marques des boîtes | **Inventés** |
+| Cheveux dans l'écoulement, dentier, ombre au rideau | **Invention** |
+
+## La façade et la rue
+
+Le début du jeu, et l'endroit où l'on revient entre deux chapitres. Un village de montagne, la nuit, après trois jours de pluie. En face, la vallée, cinq fenêtres éclairées de l'autre côté, et la neige sur la crête.
+
+```
+ vue de dessus                                                      (nord en haut)
+
+  y                                                              ruelle
+ 13,4                                              cour       |      |
+                                                   [portail]=>|      |
+              +------------------+                            |      | mur de
+              | chambre, salon   |                            |      | soutènement
+  2,8 jardin  +---------+        |                            |      |
+              chaises de|        |                            |      |
+              la veillée|  fût   | couloir   cuisine   s. eau |      |
+ -0,24                  +--------+==porte=====================+      +--------
+      éboulis                     perron  banc                          barrière
+      (route    voiture bâchée                         flaque           (route
+      coupée)              poteau et                olivier             fermée)
+ -6,2 ------ brèche ------ lampadaire ---------------- creux ------------------
+                                  la vallée
+     -13          -6      -2        0        3        5,5         11,5     16,3  x
+```
+
+| Endroit | Ce qu'on y voit |
+|---|---|
+| **Façade** | Chaux et soubassement bleu refaits chaque année, jusqu'à ce qu'il n'y ait plus personne pour le faire. Boîte aux lettres pleine, une lettre encore dans la fente. Affiche de la mairie : l'eau coupée, et le bétail à ne pas sortir la nuit. Un verre de café oublié sur le banc |
+| **Coin du salon** | Les chaises pliantes de la veillée : quatre rangées contre le mur, une renversée, et une ouverte, **tournée vers l'angle du mur** |
+| **Rue** | Voiture sous sa bâche, immatriculée en 1978 à Tizi Ouzou, pneus à plat. Poteau et son lampadaire. Le fil du téléphone est coupé et pend jusqu'au sol. Un olivier creux, plus vieux que la maison |
+| **Limites** | À l'ouest, un éboulis ferme la route du village. À l'est, une barrière de rondins et de barbelés. À droite, la ruelle monte au portail de la cour |
+
+### Raccords avec la maison
+
+- `couloir/porte_entree.glb` tombe au fond du renfoncement de `facade_mur_rue`. Les fenêtres du salon et de la chambre tombent dans `facade_mur_ouest`, le fenestron dans `facade_mur_est`, le portail de la cour dans la ruelle.
+- `facade_toit` continue `cour/toit_terrasse`. `facade_pignon` ferme l'axxam à l'ouest.
+- Les murs de la maison ont maintenant deux faces modélisées à part : celle de la pièce et celle de la rue.
+
+### Passage du joueur
+
+Mesuré avec un rayon de 30 cm : la rue, le coin du salon et la ruelle se rejoignent, de l'éboulis à la barrière. On atteint la porte, la boîte aux lettres, le banc, l'olivier, la voiture et le portail. **Une seule sortie est ouverte** : la brèche du muret, vers x = -5,9. Y mettre un mur invisible, ou s'en servir plus tard pour descendre vers la source. Pas encore essayé dans Unreal.
+
+### Ce qu'on y joue (proposition)
+
+**Règle du lieu** : on ne peut pas repartir, on peut seulement rentrer.
+
+1. **Arrivée.** Le numéro 17, la porte fermée à clé. Le courrier de la boîte raconte la situation : dernier rappel d'électricité, deux lettres de France, une carte de Marseille. La clé de secours est sous un bidon de basilic mort, à gauche du perron.
+2. **Le téléphone.** Dehors, on voit que la ligne est coupée. Plus tard, le téléphone du couloir sonne quand même.
+3. **Les chaises.** À chaque retour dans la rue, une chaise de plus est dépliée. Elles se tournent peu à peu vers la porte. Il y en a six.
+4. **Le lampadaire** se rallume avec le courant de la maison. Sa lumière n'atteint pas l'olivier. Le creux du tronc est à 80 cm du sol, assez grand pour un objet, ou pour une main.
+
+**Le son** : le vent dans l'olivier et sous la bâche, le grésillement du lampadaire, un chien très loin, de l'autre côté de la vallée. Puis le chien se tait.
+
+### Pour Unreal
+
+- `terrain_loin`, `montagne_fond`, `village_loin`, `oliviers_versant` sont du décor : sans collision ni ombre portée, noyés dans la brume (sur les images de contrôle, elle commence à se voir vers 1 500 m).
+- Les cinq fenêtres éclairées du village sont en matière `ampoule`. En éteindre une de temps en temps ne coûte rien.
+- Les murets, l'éboulis, l'olivier et la voiture sont les plus lourds : essayer Nanite dessus. Les feuilles, l'herbe et les arbres lointains sont des cartes découpées.
+- `bache_voiture` est une pièce à part, à simuler au vent. `cordes_bache` est à cacher si on la retire.
+- Lampadaire : la lumière part de `lampadaire_ampoule`, orangée, vers le bas.
+
+### Tradition et invention
+
+| Élément | Statut |
+|---|---|
+| Soubassement bleu, murets de pierre sèche, banc contre la façade, vieux olivier | Réels dans les villages. Le bleu contre le mauvais œil est une croyance répandue au Maghreb |
+| Chaises pliantes sorties pour la veillée | Usage réel |
+| Coupures d'eau de la fin des années 80 | Situation réelle. Le texte de l'affiche est **inventé** |
+| Nom du village, adresses, noms de marques et de services | **Inventés** |
+| Chaise tournée vers le mur, téléphone à la ligne coupée | **Invention** |
+
 ## Autres lieux proposés
 
 Classés dans l'ordre où je les ferais. Chacun ajoute **une règle** au jeu, sonore ou lumineuse, comme la porte et les bracelets. La colonne « Travail » compare au salon (71 fichiers).
@@ -234,3 +353,5 @@ Ce que disent les traditions sur Settut, Bou Berrak et la mariée de la source v
 5. Le chien et les empreintes de la cour : les garder dès le début, ou les faire apparaître après une étape ?
 6. Qui sont les deux femmes voilées de la photo du **21 novembre 1959** ? L'une peut être Nna Tassadit jeune. L'autre reste à choisir.
 7. Qui a cloué la porte de la chambre, et qui a posé le sel derrière ?
+8. Quel objet est noué dans les cheveux de la baignoire ? Il n'est pas encore modélisé.
+9. Qui a écrit les deux lettres de France, et de quand date la dernière que Nna Tassadit a ouverte ?
