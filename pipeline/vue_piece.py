@@ -49,6 +49,20 @@ def flammes(l, seul=None):
         point("braises", (-3.95, 25.35, -10.02), (1, .30, .06), 9.0, .10)
 
 
+LUNE = Vector((-4.45, 1.27, -3.38)).normalized()               # the moon of the corridor window: the same for the kitchen and the courtyard
+
+
+def cuisine(opt):
+    """Moonlight through the pierced blocks; the neon tube when the power is back (--courant); lamp and burner (--lampe)."""
+    c = Vector((4.60, 2.50, 2.42)); spot("lune", c - LUNE * 9, c, (.55, .70, 1), 26000, 9, .05); l = bpy.data.lights.new("ciel", "AREA"); l.energy, l.color, l.shape, l.size, l.size_y = 9, (.45, .60, 1), "RECTANGLE", 1.6, 1.6
+    o = bpy.data.objects.new("ciel", l); o.location = (3.45, 4.7, 2.3); o.rotation_euler = (Vector((3.3, 2.6, 1.0)) - Vector(o.location)).to_track_quat("-Z", "Y").to_euler(); o.visible_camera = False; bpy.context.scene.collection.objects.link(o)
+    if "courant" in opt:
+        l = bpy.data.lights.new("neon", "AREA"); l.energy, l.color, l.shape, l.size, l.size_y = 34, (.86, 1, .90), "RECTANGLE", 1.10, .05; o = bpy.data.objects.new("neon", l); o.location = (2.90, 1.80, 2.735); o.visible_camera = False; bpy.context.scene.collection.objects.link(o)
+    J = carnet("cuisine")
+    if "lampe" in opt and "lampe_petrole" in J:
+        x, y, z = J["lampe_petrole"]["origine"]; point("lampe", (x, y, z + .035), (1, .58, .24), 14, .010)
+
+
 def main():
     noms = [a for a in sys.argv[1:] if not a.startswith("--")]; opt = {a[2:].split("=")[0]: a.split("=")[1] if "=" in a else True for a in sys.argv[1:] if a.startswith("--")}; v3 = lambda k: Vector(tuple(float(x) for x in opt[k].split(",")))
     l, img = noms; importlib.import_module("objets_" + l); preparer(); room("vue"); sauf = str(opt.get("sauf", "")).split(","); pose = dict(q.split(":") for q in str(opt.get("pose", "")).split(",") if q); [charger(l, [k], float(t)) for k, t in pose.items()]; charger(l, [k for k, v in carnet(l).items() if k not in sauf and k not in pose and (v["genre"] != "rechange" or k in str(opt.get("avec", "")).split(","))], "ouvert" in opt); sc = bpy.context.scene; cam, c = v3("cam"), v3("cible"); d = (c - cam).normalized(); s = d.cross(Vector((0, 0, 1))).normalized()
@@ -66,6 +80,8 @@ def main():
     lumieres(l)
     if l == "sous_sol":
         flammes(l)
+    if l == "cuisine":
+        cuisine(opt)
     if "jour" in opt:
         point("jour", cam + Vector((0, 0, .5)), (1, .95, .88), 160, .5); point("jour2", (cam + c) / 2 + Vector((0, 0, .6)), (1, .95, .88), 60, .5)
     if "torche" in opt:

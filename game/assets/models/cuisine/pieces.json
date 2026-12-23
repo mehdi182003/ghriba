@@ -1,0 +1,1110 @@
+{
+ "battant_cuisine_d": {
+  "objet": "fenetre_cuisine",
+  "genre": "ouvrant",
+  "origine": [
+   3.9035,
+   3.7395,
+   1.688
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 92,
+  "unite": "degres",
+  "masse": 4,
+  "son": "bois",
+  "note": "s'ouvre vers la cuisine ; un carton remplace la vitre du haut",
+  "montre": 0.0
+ },
+ "battant_cuisine_g": {
+  "objet": "fenetre_cuisine",
+  "genre": "ouvrant",
+  "origine": [
+   2.9965,
+   3.7395,
+   1.688
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": -92,
+  "unite": "degres",
+  "masse": 4,
+  "son": "bois",
+  "note": "s'ouvre vers la cuisine ; la buée peut s'y déposer (vitre à part : matériau verre_vitre)",
+  "montre": 0.0
+ },
+ "bouteille_gaz": {
+  "objet": "bouteille_gaz",
+  "genre": "libre",
+  "origine": [
+   2.845,
+   3.33,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 14,
+  "son": "métal creux",
+  "note": "vide ; la pleine est dans la cour (bouteille_gaz_pleine)",
+  "montre": 0.0
+ },
+ "bouteille_gaz_robinet": {
+  "objet": "bouteille_gaz",
+  "genre": "ouvrant",
+  "origine": [
+   2.845,
+   3.33,
+   0.546
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 300,
+  "unite": "degres",
+  "masse": 0.05,
+  "son": "plastique",
+  "note": "se visse et se dévisse ; solidaire de la bouteille",
+  "montre": 0.0
+ },
+ "buffet_cuisine": {
+  "objet": "buffet_formica",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 44,
+  "son": "bois creux",
+  "note": "deux placards, deux tiroirs, vitrine : vaisselle à part (vaisselle_buffet)",
+  "montre": 0.0
+ },
+ "buffet_cuisine_porte_d": {
+  "objet": "buffet_formica",
+  "genre": "ouvrant",
+  "origine": [
+   1.7075,
+   0.4145,
+   0.39
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 95,
+  "unite": "degres",
+  "masse": 2.8,
+  "son": "bois",
+  "note": "",
+  "montre": 0.6
+ },
+ "buffet_cuisine_porte_g": {
+  "objet": "buffet_formica",
+  "genre": "ouvrant",
+  "origine": [
+   2.9925,
+   0.4145,
+   0.39
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": -95,
+  "unite": "degres",
+  "masse": 2.8,
+  "son": "bois",
+  "note": "",
+  "montre": 0
+ },
+ "buffet_cuisine_tiroir_d": {
+  "objet": "buffet_formica",
+  "genre": "ouvrant",
+  "origine": [
+   2.0275,
+   0.436,
+   0.764
+  ],
+  "axe": [
+   0,
+   1,
+   0
+  ],
+  "course": 0.28,
+  "unite": "metres",
+  "masse": 1.6,
+  "son": "bois",
+  "note": "tiroir à tout : la manivelle du puits y est rangée (objet à part)",
+  "montre": 0.0
+ },
+ "buffet_cuisine_tiroir_g": {
+  "objet": "buffet_formica",
+  "genre": "ouvrant",
+  "origine": [
+   2.6725,
+   0.436,
+   0.764
+  ],
+  "axe": [
+   0,
+   1,
+   0
+  ],
+  "course": 0.28,
+  "unite": "metres",
+  "masse": 1.6,
+  "son": "bois",
+  "note": "tiroir à couverts",
+  "montre": 0.35
+ },
+ "buffet_cuisine_vitre_d": {
+  "objet": "buffet_formica",
+  "genre": "ouvrant",
+  "origine": [
+   2.045,
+   0.2735,
+   1.53
+  ],
+  "axe": [
+   1,
+   0,
+   0
+  ],
+  "course": 0.56,
+  "unite": "metres",
+  "masse": 1.4,
+  "son": "verre",
+  "note": "vitre coulissante",
+  "montre": 0
+ },
+ "buffet_cuisine_vitre_g": {
+  "objet": "buffet_formica",
+  "genre": "ouvrant",
+  "origine": [
+   2.655,
+   0.2845,
+   1.53
+  ],
+  "axe": [
+   -1,
+   0,
+   0
+  ],
+  "course": 0.56,
+  "unite": "metres",
+  "masse": 1.4,
+  "son": "verre",
+  "note": "vitre coulissante",
+  "montre": 0.45
+ },
+ "chaise_cuisine_1": {
+  "objet": "chaises_cuisine",
+  "genre": "libre",
+  "origine": [
+   2.3503,
+   1.4727,
+   0.434
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 4.2,
+  "son": "métal",
+  "note": "reculée, tournée vers la porte",
+  "montre": 0.0
+ },
+ "chaise_cuisine_2": {
+  "objet": "chaises_cuisine",
+  "genre": "libre",
+  "origine": [
+   3.5423,
+   1.7602,
+   0.434
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 4.2,
+  "son": "métal",
+  "note": "",
+  "montre": 0.0
+ },
+ "claustra": {
+  "objet": "claustra",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "ciment",
+  "note": "on voit dehors et on entend la nuit par ces trous",
+  "montre": 0.0
+ },
+ "cuisine_mur_couloir": {
+  "objet": "cuisine_mur_couloir",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "face côté cuisine du mur droit du couloir ; percer ce mur de y = 1,06 à 1,94, sur 2,08 m de haut",
+  "montre": 0.0
+ },
+ "cuisine_mur_cour": {
+  "objet": "cuisine_mur_cour",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "ouvertures de la porte de la cour et de la fenêtre comprises",
+  "montre": 0.0
+ },
+ "cuisine_mur_droit": {
+  "objet": "cuisine_mur_droit",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "trou d'aération du claustra compris",
+  "montre": 0.0
+ },
+ "cuisine_mur_rue": {
+  "objet": "cuisine_mur_rue",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "",
+  "montre": 0.0
+ },
+ "cuisine_plafond": {
+  "objet": "cuisine_plafond",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "trou au-dessus de la cuisinière, ferraille visible",
+  "montre": 0.0
+ },
+ "cuisine_sol": {
+  "objet": "cuisine_sol",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "carrelage",
+  "note": "deux carreaux manquent devant la cuisinière : ils sont à côté (carreaux_partis)",
+  "montre": 0.0
+ },
+ "cuisiniere": {
+  "objet": "cuisiniere",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 46,
+  "son": "tôle émaillée",
+  "note": "four et tiroir vides : on peut y cacher un objet",
+  "montre": 0.0
+ },
+ "cuisiniere_bouton_1": {
+  "objet": "cuisiniere",
+  "genre": "ouvrant",
+  "origine": [
+   3.9598,
+   2.915,
+   0.806
+  ],
+  "axe": [
+   -1,
+   0,
+   0
+  ],
+  "course": -90,
+  "unite": "degres",
+  "masse": 0.04,
+  "son": "plastique",
+  "note": "grand feu",
+  "montre": 0.0
+ },
+ "cuisiniere_bouton_2": {
+  "objet": "cuisiniere",
+  "genre": "ouvrant",
+  "origine": [
+   3.9598,
+   2.815,
+   0.806
+  ],
+  "axe": [
+   -1,
+   0,
+   0
+  ],
+  "course": -90,
+  "unite": "degres",
+  "masse": 0.04,
+  "son": "plastique",
+  "note": "petit feu",
+  "montre": 0.0
+ },
+ "cuisiniere_bouton_3": {
+  "objet": "cuisiniere",
+  "genre": "ouvrant",
+  "origine": [
+   3.9598,
+   2.715,
+   0.806
+  ],
+  "axe": [
+   -1,
+   0,
+   0
+  ],
+  "course": -90,
+  "unite": "degres",
+  "masse": 0.04,
+  "son": "plastique",
+  "note": "petit feu (resté ouvert)",
+  "montre": 0.0
+ },
+ "cuisiniere_bouton_4": {
+  "objet": "cuisiniere",
+  "genre": "ouvrant",
+  "origine": [
+   3.9598,
+   2.615,
+   0.806
+  ],
+  "axe": [
+   -1,
+   0,
+   0
+  ],
+  "course": -90,
+  "unite": "degres",
+  "masse": 0.04,
+  "son": "plastique",
+  "note": "feu moyen",
+  "montre": 0.0
+ },
+ "cuisiniere_bouton_5": {
+  "objet": "cuisiniere",
+  "genre": "ouvrant",
+  "origine": [
+   3.9598,
+   2.515,
+   0.806
+  ],
+  "axe": [
+   -1,
+   0,
+   0
+  ],
+  "course": -90,
+  "unite": "degres",
+  "masse": 0.04,
+  "son": "plastique",
+  "note": "four",
+  "montre": 0.0
+ },
+ "cuisiniere_four": {
+  "objet": "cuisiniere",
+  "genre": "ouvrant",
+  "origine": [
+   3.992,
+   2.715,
+   0.262
+  ],
+  "axe": [
+   0,
+   -1,
+   0
+  ],
+  "course": 84,
+  "unite": "degres",
+  "masse": 5,
+  "son": "tôle émaillée",
+  "note": "porte du four, bascule vers l'avant",
+  "montre": 0
+ },
+ "cuisiniere_grille_d": {
+  "objet": "cuisiniere",
+  "genre": "libre",
+  "origine": [
+   4.252,
+   2.58,
+   0.8519
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.1,
+  "son": "fonte",
+  "note": "",
+  "montre": 0.0
+ },
+ "cuisiniere_grille_g": {
+  "objet": "cuisiniere",
+  "genre": "libre",
+  "origine": [
+   4.252,
+   2.85,
+   0.8519
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.1,
+  "son": "fonte",
+  "note": "",
+  "montre": 0.0
+ },
+ "cuisiniere_tiroir": {
+  "objet": "cuisiniere",
+  "genre": "ouvrant",
+  "origine": [
+   3.962,
+   2.715,
+   0.132
+  ],
+  "axe": [
+   -1,
+   0,
+   0
+  ],
+  "course": 0.36,
+  "unite": "metres",
+  "masse": 2.5,
+  "son": "tôle",
+  "note": "tiroir à casseroles",
+  "montre": 0.0
+ },
+ "detendeur_gaz": {
+  "objet": "bouteille_gaz",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "métal",
+  "note": "détendeur et tuyau jusqu'à la cuisinière ; à rebrancher sur la bouteille pleine",
+  "montre": 0.0
+ },
+ "disjoncteur": {
+  "objet": "tableau_fusibles",
+  "genre": "ouvrant",
+  "origine": [
+   1.311,
+   0.43,
+   1.782
+  ],
+  "axe": [
+   0,
+   1,
+   0
+  ],
+  "course": -62,
+  "unite": "degres",
+  "masse": 0.2,
+  "son": "métal",
+  "note": "interrupteur à couteau, ouvert ; il se ferme une fois le fusible remis",
+  "montre": 0.0
+ },
+ "dormant_porte_cour": {
+  "objet": "porte_cour",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "métal",
+  "note": "cornière et seuil",
+  "montre": 0.0
+ },
+ "encadrement_cuisine": {
+  "objet": "encadrement_cuisine",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "cache les bords du trou à percer dans le mur du couloir : y de 1,06 à 1,94, 2,08 m de haut",
+  "montre": 0.0
+ },
+ "faience_cuisine": {
+  "objet": "faience_cuisine",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "carrelage",
+  "note": "carreaux de 15 cm posés un par un ; quatre sont tombés près de la cuisinière",
+  "montre": 0.0
+ },
+ "fenetre_cuisine": {
+  "objet": "fenetre_cuisine",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "dormant, appui et grille",
+  "montre": 0.0
+ },
+ "fusible_chambres": {
+  "objet": "tableau_fusibles",
+  "genre": "libre",
+  "origine": [
+   1.3123,
+   0.43,
+   1.615
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.06,
+  "son": "porcelaine",
+  "note": "",
+  "montre": 0.0
+ },
+ "fusible_pompe": {
+  "objet": "tableau_fusibles",
+  "genre": "libre",
+  "origine": [
+   1.3123,
+   0.322,
+   1.615
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.06,
+  "son": "porcelaine",
+  "note": "",
+  "montre": 0.0
+ },
+ "interrupteur_cuisine": {
+  "objet": "interrupteur_cuisine",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plastique",
+  "note": "",
+  "montre": 0.0
+ },
+ "interrupteur_cuisine_touche": {
+  "objet": "interrupteur_cuisine",
+  "genre": "ouvrant",
+  "origine": [
+   1.267,
+   0.9,
+   1.25
+  ],
+  "axe": [
+   0,
+   1,
+   0
+  ],
+  "course": -16,
+  "unite": "degres",
+  "masse": 0.01,
+  "son": "plastique",
+  "note": "allume le néon quand le courant est là",
+  "montre": 0.0
+ },
+ "nappe_ciree": {
+  "objet": "nappe_ciree",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.5,
+  "son": "toile cirée",
+  "note": "posée sur la table ; dessin unique, taches comprises",
+  "montre": 0.0
+ },
+ "neon_cuisine": {
+  "objet": "neon_cuisine",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 2,
+  "son": "tôle",
+  "note": "réglette et fil jusqu'à l'interrupteur",
+  "montre": 0.0
+ },
+ "neon_cuisine_tube": {
+  "objet": "neon_cuisine",
+  "genre": "libre",
+  "origine": [
+   2.9,
+   1.8,
+   2.749
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.2,
+  "son": "verre",
+  "note": "matière tube_neon : la rendre lumineuse quand le courant revient ; lumière froide, 1,2 m de long",
+  "montre": 0.0
+ },
+ "paillasse": {
+  "objet": "paillasse",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "ciment",
+  "note": "évier en granito, plomberie et support du robinet",
+  "montre": 0.0
+ },
+ "porte_cour": {
+  "objet": "porte_cour",
+  "genre": "ouvrant",
+  "origine": [
+   1.559,
+   3.8435,
+   1.04
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 105,
+  "unite": "degres",
+  "masse": 34,
+  "son": "métal",
+  "note": "s'ouvre vers la cour ; se bloque avec les deux verrous",
+  "montre": 0
+ },
+ "porte_cuisine": {
+  "objet": "porte_cuisine",
+  "genre": "ouvrant",
+  "origine": [
+   1.266,
+   1.915,
+   1.04
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 100,
+  "unite": "degres",
+  "masse": 19,
+  "son": "bois",
+  "note": "vitre martelée : une silhouette se devine derrière ; un éclat manque en bas",
+  "montre": 0.35
+ },
+ "refrigerateur": {
+  "objet": "refrigerateur",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 52,
+  "son": "tôle émaillée",
+  "note": "intérieur complet, trois clayettes ; débranché (pas de courant)",
+  "montre": 0.0
+ },
+ "refrigerateur_clayette_1": {
+  "objet": "refrigerateur",
+  "genre": "libre",
+  "origine": [
+   4.21,
+   0.365,
+   0.4702
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.5,
+  "son": "fil d'acier",
+  "note": "",
+  "montre": 0.0
+ },
+ "refrigerateur_clayette_2": {
+  "objet": "refrigerateur",
+  "genre": "libre",
+  "origine": [
+   4.21,
+   0.365,
+   0.6602
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.5,
+  "son": "fil d'acier",
+  "note": "",
+  "montre": 0.0
+ },
+ "refrigerateur_clayette_3": {
+  "objet": "refrigerateur",
+  "genre": "libre",
+  "origine": [
+   4.21,
+   0.365,
+   0.8602
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.5,
+  "son": "fil d'acier",
+  "note": "",
+  "montre": 0.0
+ },
+ "refrigerateur_porte": {
+  "objet": "refrigerateur",
+  "genre": "ouvrant",
+  "origine": [
+   3.978,
+   0.091,
+   0.7
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 92,
+  "unite": "degres",
+  "masse": 11,
+  "son": "tôle émaillée",
+  "note": "joint collé : bruit de ventouse à l'ouverture",
+  "montre": 0.75
+ },
+ "refrigerateur_volet": {
+  "objet": "refrigerateur",
+  "genre": "ouvrant",
+  "origine": [
+   4.052,
+   0.365,
+   1.201
+  ],
+  "axe": [
+   0,
+   -1,
+   0
+  ],
+  "course": -85,
+  "unite": "degres",
+  "masse": 0.3,
+  "son": "aluminium",
+  "note": "volet du compartiment à glace, se relève quand la porte est ouverte",
+  "montre": 0.0
+ },
+ "rideau_paillasse_c": {
+  "objet": "rideaux_paillasse",
+  "genre": "ouvrant",
+  "origine": [
+   3.075,
+   3.056,
+   0.745
+  ],
+  "axe": [
+   1,
+   0,
+   0
+  ],
+  "course": -0.18,
+  "unite": "metres",
+  "masse": 0.15,
+  "son": "tissu",
+  "note": "glisse sur le fil ; à simuler comme un tissu fixé en haut",
+  "montre": 0.0
+ },
+ "rideau_paillasse_d": {
+  "objet": "rideaux_paillasse",
+  "genre": "ouvrant",
+  "origine": [
+   3.83,
+   3.056,
+   0.745
+  ],
+  "axe": [
+   1,
+   0,
+   0
+  ],
+  "course": 0.18,
+  "unite": "metres",
+  "masse": 0.15,
+  "son": "tissu",
+  "note": "glisse sur le fil ; à simuler comme un tissu fixé en haut",
+  "montre": 0.0
+ },
+ "rideau_paillasse_g": {
+  "objet": "rideaux_paillasse",
+  "genre": "ouvrant",
+  "origine": [
+   2.6,
+   3.056,
+   0.745
+  ],
+  "axe": [
+   1,
+   0,
+   0
+  ],
+  "course": -0.1,
+  "unite": "metres",
+  "masse": 0.15,
+  "son": "tissu",
+  "note": "glisse sur le fil ; à simuler comme un tissu fixé en haut",
+  "montre": 0.0
+ },
+ "robinet_evier": {
+  "objet": "paillasse",
+  "genre": "ouvrant",
+  "origine": [
+   3.36,
+   3.512,
+   1.151
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 270,
+  "unite": "degres",
+  "masse": 0.1,
+  "son": "métal",
+  "note": "croisillon du robinet ; rien ne coule tant que la pompe de la cour n'est pas réamorcée",
+  "montre": 0.0
+ },
+ "table_cuisine": {
+  "objet": "table_cuisine",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 17,
+  "son": "bois creux",
+  "note": "",
+  "montre": 0.0
+ },
+ "table_cuisine_tiroir": {
+  "objet": "table_cuisine",
+  "genre": "ouvrant",
+  "origine": [
+   3.02,
+   1.122,
+   0.691
+  ],
+  "axe": [
+   0,
+   -1,
+   0
+  ],
+  "course": 0.22,
+  "unite": "metres",
+  "masse": 0.9,
+  "son": "bois",
+  "note": "petit tiroir de la table",
+  "montre": 0.5
+ },
+ "tableau_fusibles": {
+  "objet": "tableau_fusibles",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 3,
+  "son": "bois",
+  "note": "le fusible « cuisine » manque : c'est celui à retrouver ; voyant éteint sous les fusibles",
+  "montre": 0.0
+ },
+ "tringles_paillasse": {
+  "objet": "rideaux_paillasse",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "métal",
+  "note": "fils de fer tendus sous la paillasse",
+  "montre": 0.0
+ },
+ "verrou_cour_bas": {
+  "objet": "porte_cour",
+  "genre": "ouvrant",
+  "origine": [
+   2.279,
+   3.7845,
+   0.62
+  ],
+  "axe": [
+   1,
+   0,
+   0
+  ],
+  "course": 0.034,
+  "unite": "metres",
+  "masse": 0.3,
+  "son": "métal",
+  "note": "coulisse de 34 mm vers la droite pour verrouiller ; solidaire de la porte",
+  "montre": 0.0
+ },
+ "verrou_cour_haut": {
+  "objet": "porte_cour",
+  "genre": "ouvrant",
+  "origine": [
+   2.279,
+   3.7845,
+   1.72
+  ],
+  "axe": [
+   1,
+   0,
+   0
+  ],
+  "course": 0.034,
+  "unite": "metres",
+  "masse": 0.3,
+  "son": "métal",
+  "note": "coulisse de 34 mm vers la droite pour verrouiller ; solidaire de la porte",
+  "montre": 0.0
+ }
+}

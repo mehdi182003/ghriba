@@ -24,7 +24,7 @@ Tr = lambda *a: Matrix.Translation(Vector(a[0] if len(a) == 1 else a))
 
 
 # see-through materials: colour, roughness, and how Unreal should treat them
-CLAIR = dict(verre_the=((.86, .93, .88), .06), verre_vitre=((.80, .86, .84), .12), verre_lampe=((.95, .93, .88), .05))
+CLAIR = dict(verre_the=((.86, .93, .88), .06), verre_vitre=((.80, .86, .84), .12), verre_lampe=((.95, .93, .88), .05), verre_martele=((.78, .84, .78), .34), verre_vert=((.20, .42, .24), .07))
 FLAT.update({k: (c, r, 0) for k, (c, r) in CLAIR.items()}); FLAT.update(the=((.030, .011, .004), .10, 0), dorure=((.62, .42, .16), .30, 1), meche=((.020, .017, .015), .95, 0))
 
 
@@ -131,13 +131,14 @@ def fabriquer(nom, img, res, spp, dessus=None):
         bon = False; print("   PROBLEME : " + " ; ".join(x[:6]), flush=True)
     for p, o in faits:
         O = Vector(p.origine or (0, 0, 0)); place = Tr(O) @ (mathutils.Euler([math.radians(a) for a in p.rot]).to_matrix().to_4x4() if p.rot else Matrix.Identity(4)); o.data.transform(place.inverted()); bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o
-        bpy.ops.export_scene.gltf(filepath=os.path.join(d, p.nom + ".glb"), use_selection=True, export_image_format="NONE", export_yup=True, export_animations=False, export_apply=False, export_vertex_color="NONE", export_extras=False)
+        bpy.ops.export_scene.gltf(filepath=os.path.join(d, "tmp_%d.glb" % os.getpid()), use_selection=True, export_image_format="NONE", export_yup=True, export_animations=False, export_apply=False, export_vertex_color="NONE", export_extras=False); os.replace(os.path.join(d, "tmp_%d.glb" % os.getpid()), os.path.join(d, p.nom + ".glb"))       # never a half-written file: other props may be reading it
         o.data.transform(place); fiche_[p.nom] = dict(objet=nom, genre=p.genre, origine=[round(float(v), 4) for v in O], **(dict(rotation=[round(a, 3) for a in p.rot]) if p.rot else {}), axe=list(p.axe) if p.axe else None, course=p.course, unite=("degres" if p.tourne else "metres") if p.genre == "ouvrant" else None, masse=p.masse, son=p.son, note=p.note, montre=p.montre)
     import fcntl
     with open(os.path.join(ROOT, "build", "pieces.lock") if os.path.isdir(os.path.join(ROOT, "build")) else os.path.join(d, ".lock"), "w") as v:      # several props may be built at once
         fcntl.flock(v, fcntl.LOCK_EX); J = carnet(q["lieu"]); J = {k: v_ for k, v_ in J.items() if v_["objet"] != nom}; J.update(fiche_)
-        with open(os.path.join(d, "pieces.json"), "w", encoding="utf-8") as f:
+        with open(os.path.join(d, "pieces.json.tmp"), "w", encoding="utf-8") as f:
             json.dump(dict(sorted(J.items())), f, ensure_ascii=False, indent=1)
+        os.replace(os.path.join(d, "pieces.json.tmp"), os.path.join(d, "pieces.json"))
     print("%s : %d pieces, %d triangles, %.0f s" % (nom, len(P), tot, time.time() - t0), flush=True)
     if img:
         os.makedirs(IMG, exist_ok=True)

@@ -156,6 +156,12 @@ def porcelaine():
     n = N; a = champ(n, 11321, 2.3, 1); p = spectral(n, 11322, 2.2, 10, 80); q = champ(n, 11323, 1.4, 12); br = smooth(champ(n, 11324, 2.0, 3), .74, .96); cr = cracks(n, 120, 11325, .0012, .008, .4); c = mix(rgb(208, 202, 186), rgb(188, 176, 148), a); c = mix(c, rgb(88, 54, 26), br * .65); c = mix(c, rgb(110, 92, 68), np.clip(cr * .6 + smooth(q, .6, 1) * .25, 0, 1)); save("porcelaine", c, p * .00001 - cr * .00003, .12 + smooth(q, .5, 1) * .35 + br * .25, size=.12, ao_k=.3)
 
 
+@mat(1.0, "nouvelle matière : tube fluorescent (à rendre lumineux quand le courant revient)", 512, True)
+def tube_neon():
+    """Fluorescent tube, V along its length: phosphor white, black burnt ends, dust and flies' specks."""
+    n = 512; u, v = grid(n); t = np.minimum(v, 1 - v); a = champ(n, 11331, 1.8, 3); c = mix(np.broadcast_to(rgb(206, 206, 196), (n, n, 3)), rgb(172, 164, 142), a * .6); c = mix(c, rgb(36, 32, 30), (1 - smooth(t + (a - .5) * .02, .012, .060)) * .85); g = np.clip(spectral(n, 11332, .5, 60) - 3.1, 0, 1); c = mix(c, rgb(40, 32, 24), g); save("tube_neon", c, a * .00001, .16 + a * .3, size=1.0, ao_k=.1)
+
+
 def tole(nom, coul, fane, seed, part, taille=1.0, n=1024):
     """Sheet steel under oil paint: brush marks, second coat of red lead, rust eating out from the scratches, runs."""
     u, v = grid(n); a = champ(n, seed, 2.4, 1); br = spectral(n, seed + 1, 1.3, 30, 500, (1, .06)); c = mix(np.broadcast_to(coul, (n, n, 3)), fane, a * .8) * (1 + br * .035)[..., None]; nu, rim = ecailles(n, seed + 2, part + .16 * smooth(a, .7, 1), taille=taille); nu2, _ = ecailles(n, seed + 5, part * 1.6); nu2 = nu2 * nu; r1 = champ(n, seed + 8, 1.2, 40)
@@ -168,11 +174,23 @@ def tole_gaz():
     tole("tole_gaz", rgb(54, 78, 100), rgb(88, 106, 116), 11341, .16, .60)
 
 
+@mat(1.0, "nouvelle matière : tôle peinte en vert (porte de la cour, portail)")
+def tole_verte():
+    tole("tole_verte", rgb(46, 78, 64), rgb(92, 116, 98), 11361, .15, 1.0)
+
+
+@mat(.50, "nouvelle matière : carton")
+def carton():
+    """Corrugated board: ribs showing through, tide marks, crushed corners."""
+    n = N; u, v = grid(n); a = champ(n, 11381, 2.2, 2); f = spectral(n, 11382, 1.0, 60, None, (1, .3)); r = np.sin(v * 80 * 2 * np.pi + spectral(n, 11383, 2.4, 3, 30) * .25); c = mix(rgb(150, 114, 72), rgb(118, 86, 52), a) * (1 + f * .035 + r * .02)[..., None]; t = champ(n, 11384, 2.5, 2); an = np.exp(-((t - .64) / .010) ** 2) * .8 + smooth(t, .64, .72) * .35; c = mix(c, rgb(74, 50, 30), an * .6); pl = cracks(n, 14, 11385, .003, .01, .5); c = mix(c, rgb(170, 140, 98), pl * .5)
+    save("carton", c, r * .00010 + f * .00003 - pl * .0008, .88 - an * .1, size=.50, ao_k=.6)
+
+
 # ------------------------------------------------------------------ formica, plastics, cloth
 def formica(nom, fond, motif, seed):
     """Laminate: tiny printed linen, shine rubbed off, brown burns, cut marks, black grease in the scratches."""
     n = N; a = champ(n, seed, 2.3, 1); u, v = grid(n); k = 170; t = (np.sin(u * k * 2 * np.pi + spectral(n, seed + 1, 2.0, 8, 60) * 1.2) * .5 + .5) * champ(n, seed + 2, .6, 60, None, (1, .05)) + (np.sin(v * k * 2 * np.pi + spectral(n, seed + 3, 2.0, 8, 60) * 1.2) * .5 + .5) * champ(n, seed + 4, .6, 60, None, (.05, 1)); c = mix(np.broadcast_to(fond, (n, n, 3)), motif, smooth(t, .55, 1.0) * .55); c = mix(c, fond * rgb(224, 196, 140), a * .5)
-    scr = scratches(n, seed + 5, thr=2.0); c = mix(c, rgb(70, 56, 40), scr * .40); d, i = voronoi(n, 34, seed + 6, 1, wobble=.008); r = np.random.default_rng(seed).random(34).astype(np.float32)[i]; br = np.exp(-(d[..., 0] / (.006 + .012 * r)) ** 2) * (r > .80); c = mix(c, rgb(72, 42, 20), br * .8); an = np.exp(-((d[..., 0] - .075) / .0035) ** 2) * (r < .16) * champ(n, seed + 7, 1.6, 5); c = mix(c, rgb(128, 92, 50), an * .6); g = smooth(champ(n, seed + 8, 1.9, 3), .5, .95); c = mix(c, rgb(104, 82, 50), g * .28)
+    scr = scratches(n, seed + 5, thr=2.0); c = mix(c, rgb(70, 56, 40), scr * .40); d, i = voronoi(n, 34, seed + 6, 1, wobble=.008); r = np.random.default_rng(seed).random(34).astype(np.float32)[i]; br = smooth(-d[..., 0] - spectral(n, seed + 10, 1.8, 20) * .0008, -.012, -.007) * (r > .95); c = mix(c, rgb(72, 42, 20), br * .8); an = np.exp(-((d[..., 0] - .075) / .0035) ** 2) * (r < .16) * champ(n, seed + 7, 1.6, 5); c = mix(c, rgb(128, 92, 50), an * .6); g = smooth(champ(n, seed + 8, 1.9, 3), .5, .95); c = mix(c, rgb(104, 82, 50), g * .28)
     save(nom, c, spectral(n, seed + 9, 1.5, 30, 160) * .000010 - scr * .00005 - br * .00010, .20 + a * .10 + scr * .22 + g * .25 + br * .3, size=.50, ao_k=.3)
 
 
@@ -200,6 +218,11 @@ def plastique_rouge():
 @mat(.40, "nouvelle matière : plastique crème (radio, réfrigérateur)")
 def plastique_creme():
     plastique("plastique_creme", rgb(196, 184, 152), rgb(206, 190, 146), 11461)
+
+
+@mat(.40, "nouvelle matière : tuyau de gaz")
+def tuyau_orange():
+    plastique("tuyau_orange", rgb(170, 78, 30), rgb(150, 98, 62), 11471)
 
 
 @mat(.40, "nouvelle matière : plastique vert (balai, pinces, jerrican)")
@@ -235,6 +258,14 @@ def toile_ciree():
     save("toile_ciree", c, spectral(n, 11528, 1.0, 120, 600) * .000014 + spectral(n, 11529, 2.4, 3, 20) * .0002 + pli * .0003 - np.clip(cu * 3, 0, 1) * .0004 - br * .0003, .20 + sa * .26 + smooth(us, .3, .9) * .16 + br * .4 + t_ * .2, size=1.24, ao_k=.3)
 
 
+@mat(.80, "bois_verni (porte, fenêtre et étagères de la cuisine)")
+def bois_creme():
+    """Joinery under three coats of cream gloss: brush marks along the grain, drips, chips down to an older green, black hands round the knobs."""
+    n = N; ring, pore, soie, e = veines(n, 11541, 14, 1.0); bo = mix(rgb(132, 104, 72), rgb(88, 64, 42), np.clip(ring * .6 + (e - .5) * .5, 0, 1)); big = champ(n, 11542, 2.4, 1); br = spectral(n, 11543, 1.2, 30, 400, (1, .05)); c = mix(rgb(190, 178, 146), rgb(172, 152, 108), big) * (1 + br * .025)[..., None]
+    nu, rim = ecailles(n, 11544, .13, taille=.8); nu2, _ = ecailles(n, 11544, .09, taille=.8); vert = mix(rgb(78, 98, 82), rgb(62, 80, 68), big); c = mix(c, vert, nu); c = mix(c, bo, nu2); crq = cracks(n, 1000, 11547, .0008, .003, .5) * (1 - nu); sa = smooth(champ(n, 11548, 2.0, 2), .5, .95); cou = smooth(champ(n, 11549, 1.7, 9, None, (1, .04)), .74, .96)
+    c = mix(c, rgb(64, 52, 36), np.clip(crq * .6 + cou * .35 + blur(nu, 4) * (1 - nu) * .5, 0, 1)); c = mix(c, rgb(96, 78, 48), sa * .42); save("bois_creme", c, br * .00004 + pore * -.00004 * (1 + nu2 * 4) - nu * .00016 - nu2 * .00020 + rim * .00035 - crq * .00012, .26 + sa * .22 + nu * .26 + nu2 * .22 + cou * .1, size=.80, ao_k=.6)
+
+
 # ------------------------------------------------------------------ cement, bread
 @mat(1.2, "nouvelle matière : ciment lissé (paillasse, lavoir, dalles)", 2048)
 def ciment_use():
@@ -242,6 +273,16 @@ def ciment_use():
     n = 2048; a = champ(n, 11601, 2.3, 1); tr = spectral(n, 11602, 1.7, 6, 90, (.25, 1)); g_ = spectral(n, 11603, .8, 90); us = smooth(champ(n, 11604, 1.9, 4), .52, .74); d, i = voronoi(n, 9000, 11605, 1, wobble=.002); r = np.random.default_rng(6).random((9000, 2)).astype(np.float32)[i]; ca = (r[..., 0] > .55) * (1 - smooth(d[..., 0], .0022, .0040)) * us; c = mix(rgb(128, 122, 110), rgb(98, 92, 82), a) * (1 + tr * .035 + g_ * .04)[..., None]; c = mix(c, rgb(118, 106, 88) * (1 + g_ * .09)[..., None], us * .65); c = mix(c, mix(rgb(150, 138, 116), rgb(84, 78, 72), r[..., 1]), ca * .9)
     hu = smooth(champ(n, 11606, 2.4, 2), .55, .85); c = c * (1 - .30 * hu)[..., None]; cal = smooth(champ(n, 11607, 1.6, 5), .78, .95); c = mix(c, rgb(176, 170, 156), cal * .45); f1 = cracks(n, 20, 11608, .0008, .02, .5); f2 = cracks(n, 300, 11609, .0006, .006, .4); c = mix(c, rgb(38, 33, 27), np.clip(f1 + f2 * .6, 0, 1))
     save("ciment_use", c, tr * .00018 + g_ * .00004 * (1 + us * 3) - us * .0010 + ca * .0008 - f1 * .0022 - f2 * .0005, .62 + us * .24 - hu * .16 + cal * .12, size=1.2, ao_k=.7)
+
+
+@mat(.80, "granito (évier, appuis de fenêtre)", 2048)
+def granito_coule():
+    """Terrazzo cast in one piece, no joints: marble chips in grey cement, polish gone round the basin, stains of tea and rust, hairlines."""
+    n = 2048; rng = np.random.default_rng(11641); base = np.broadcast_to(rgb(150, 142, 126), (n, n, 3)).copy() * (1 + spectral(n, 11642, .9, 60) * .03)[..., None]; pal = np.stack([rgb(186, 176, 156), rgb(104, 88, 74), rgb(148, 104, 82), rgb(78, 76, 74), rgb(164, 150, 126), rgb(202, 196, 182), rgb(112, 116, 108)]); chips = np.zeros((n, n), np.float32)
+    for cnt, thr, k, sd in ((2600, .0040, .36, 1), (9000, .0024, .44, 2), (34000, .0013, .42, 3)):
+        d, i = voronoi(n, cnt, 11643 + sd * 10, 2, wobble=.0012); e = smooth(d[..., 1] - d[..., 0], thr * .30, thr * .42) * (rng.random(cnt)[i] < k) * (chips < .5); col = pal[rng.integers(0, len(pal), cnt)][i] * (.84 + .26 * rng.random(cnt)[i])[..., None]; base = mix(base, col, e * .72); chips = np.maximum(chips, e)
+    a = champ(n, 11681, 2.2, 1); g = smooth(champ(n, 11682, 1.9, 3), .5, .95); c = mix(base, base * rgb(206, 176, 128), a * .7); c = mix(c, rgb(66, 48, 30), g * .38); t = champ(n, 11683, 2.4, 2); an = np.exp(-((t - .70) / .012) ** 2) * .7 + smooth(t, .70, .78) * .3; c = mix(c, rgb(104, 58, 28), an * .45); f = cracks(n, 14, 11684, .0006, .02, .45); pic = smooth(champ(n, 11685, 1.0, 60), .90, .96) * (1 - chips); c = mix(c, rgb(38, 30, 23), np.clip(f + pic * .7, 0, 1))
+    save("granito_coule", c, chips * .00004 - f * .0008 - pic * .0005, .20 + a * .12 + g * .30 + an * .1 + pic * .3 - chips * .03, size=.80, ao_k=.5)
 
 
 @mat(.24, "nouvelle matière : pain rassis")

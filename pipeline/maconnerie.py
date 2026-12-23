@@ -164,7 +164,7 @@ def plinthe(M, x0, x1, mat="granito_salon", h=.075, ep=.009, long=.40, graine=1,
             a, z = r.uniform(-.0012, .0012), r.uniform(0, .0006); q = box((l - .0022, h, ep), (x + l / 2, h / 2 + a * .5, ep / 2 - .001 + z), mat, (0, 0, a * 2), .0016, 1); c = r.choice((0, 1, 2, 3, 4, 5, 6)); me = q.data; lay = me.uv_layers.active or me.uv_layers.new(name="UVMap")
             for p in me.polygons:
                 for li in p.loop_indices:
-                    v = me.vertices[me.loops[li].vertex_index].co; s = (v.x - x) / .40; t = (v.y / .40 + .12) if abs(p.normal.y) < .8 else (h + v.z) / .40 + .12; lay.data[li].uv = ((c % 4 + .02 + min(max(s, 0), 1) * .96) / 4, (c // 4 + min(max(t, .02), .98)) / 4)
+                    v = me.vertices[me.loops[li].vertex_index].co; s = (v.x - x) / long; t = (v.y / long + .12) if abs(p.normal.y) < .8 else (h + v.z) / long + .12; lay.data[li].uv = ((c % 4 + .02 + min(max(s, 0), 1) * .96) / 4, (c // 4 + min(max(t, .02), .98)) / 4)
             q["uv"] = 1; o.append(q)
         x += l; i += 1
     return poser(o, M=M)
