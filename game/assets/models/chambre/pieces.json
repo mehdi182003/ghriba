@@ -500,7 +500,7 @@
   "genre": "libre",
   "origine": [
    -2.855,
-   8.0781,
+   8.0779,
    0.8915
   ],
   "axe": null,
@@ -880,7 +880,7 @@
   "unite": null,
   "masse": null,
   "son": "tissu",
-  "note": "visible seulement dans le miroir de l'armoire : y remplace couverture_lit. Quelqu'un est couché, visage couvert",
+  "note": "sans oreiller (retirer la pièce « oreiller » du reflet) ; visible seulement dans le miroir de l'armoire : y remplace couverture_lit. Quelqu'un est couché, visage couvert",
   "montre": 0.0
  },
  "foulard_cachette": {
@@ -1703,9 +1703,9 @@
   "objet": "linge_armoire",
   "genre": "libre",
   "origine": [
-   -4.625,
-   10.4912,
-   1.3523
+   -4.6253,
+   10.491,
+   1.3516
   ],
   "axe": null,
   "course": null,

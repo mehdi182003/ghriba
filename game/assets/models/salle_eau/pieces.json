@@ -1,0 +1,1046 @@
+{
+ "baignoire": {
+  "objet": "baignoire",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 95,
+  "son": "fonte",
+  "note": "la bonde est du côté du robinet ; se vide quand on tire la chaîne",
+  "montre": 0.0
+ },
+ "bouchon_bain": {
+  "objet": "eau_baignoire",
+  "genre": "libre",
+  "origine": [
+   5.6874,
+   1.935,
+   0.2996
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.08,
+  "son": "caoutchouc",
+  "note": "bouchon et sa chaînette, accrochée au trop-plein : à tirer pour vider la baignoire",
+  "montre": 0.0
+ },
+ "brosse_dents": {
+  "objet": "tablette",
+  "genre": "libre",
+  "origine": [
+   6.9675,
+   2.8422,
+   1.1444
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.012,
+  "son": "plastique",
+  "note": "",
+  "montre": 0.0
+ },
+ "cabinet_turc": {
+  "objet": "cabinet_turc",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 60,
+  "son": "carrelage",
+  "note": "grès émaillé sur une marche carrelée",
+  "montre": 0.0
+ },
+ "caillebotis": {
+  "objet": "caillebotis",
+  "genre": "libre",
+  "origine": [
+   6.4985,
+   2.6246,
+   0.0097
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 3.2,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "chasse_eau": {
+  "objet": "chasse",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 17,
+  "son": "fonte",
+  "note": "chasse d'eau haute, en fonte émaillée ; tuyau jusqu'au bac",
+  "montre": 0.0
+ },
+ "chauffe_bain": {
+  "objet": "chauffe_bain",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 48,
+  "son": "cuivre",
+  "note": "chauffe-bain à bois, tuyau au plafond, mitigeur et douchette ; allumé, il fait monter la buée",
+  "montre": 0.0
+ },
+ "chauffe_bain_porte": {
+  "objet": "chauffe_bain",
+  "genre": "ouvrant",
+  "origine": [
+   4.9988,
+   1.9934,
+   0.25
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 112,
+  "unite": "degres",
+  "masse": 1.3,
+  "son": "fonte",
+  "note": "foyer à bois ; vrai intérieur, cendre froide : cachette",
+  "montre": 0.55
+ },
+ "cheveux_bonde": {
+  "objet": "cheveux_bonde",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "mou",
+  "note": "sort de la baignoire et file dans la grille ; à cacher au premier passage si on veut qu'ils soient venus ensuite",
+  "montre": 0.0
+ },
+ "dentier": {
+  "objet": "tablette",
+  "genre": "libre",
+  "origine": [
+   6.9938,
+   3.0683,
+   1.172
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.02,
+  "son": "os",
+  "note": "dans le verre ; il manque une dent d'un regard à l'autre (à scripter)",
+  "montre": 0.0
+ },
+ "dentifrice": {
+  "objet": "tablette",
+  "genre": "libre",
+  "origine": [
+   6.9939,
+   2.8428,
+   1.1454
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.05,
+  "son": "tôle",
+  "note": "",
+  "montre": 0.0
+ },
+ "eau_baignoire": {
+  "objet": "eau_baignoire",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "eau",
+  "note": "translucide presque noire ; descend quand la bonde s'ouvre : baisser la pièce et la remplacer par eau_baignoire_basse sous z = 0,30",
+  "montre": 0.0
+ },
+ "eau_baignoire_basse": {
+  "objet": "eau_baignoire",
+  "genre": "rechange",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "eau",
+  "note": "le fond qui reste, une fois la bonde bouchée par les cheveux",
+  "montre": 0.0
+ },
+ "eau_dentier": {
+  "objet": "tablette",
+  "genre": "libre",
+  "origine": [
+   6.9895,
+   3.065,
+   1.1952
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "eau",
+  "note": "solidaire du verre ; eau trouble",
+  "montre": 0.0
+ },
+ "eau_mur_baignoire": {
+  "objet": "eau_mur_baignoire",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "carrelage",
+  "note": "",
+  "montre": 0.0
+ },
+ "eau_mur_cuisine": {
+  "objet": "eau_mur_cuisine",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "carrelage",
+  "note": "mur mitoyen avec la cuisine ; la citerne descend le long",
+  "montre": 0.0
+ },
+ "eau_mur_fenetre": {
+  "objet": "eau_mur_fenetre",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "carrelage",
+  "note": "mur est : le fenestron, au-dessus de la baignoire",
+  "montre": 0.0
+ },
+ "eau_mur_porte": {
+  "objet": "eau_mur_porte",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "carrelage",
+  "note": "ouverture de la porte de la cour comprise : dos de cour_mur_sud",
+  "montre": 0.0
+ },
+ "eau_plafond": {
+  "objet": "eau_plafond",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "la ferraille se voit au-dessus de la baignoire",
+  "montre": 0.0
+ },
+ "eau_sol": {
+  "objet": "eau_sol",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "carrelage",
+  "note": "en pente vers la grille : l'eau doit y courir",
+  "montre": 0.0
+ },
+ "etagere_bain": {
+  "objet": "etagere_bain",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 2.0,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "fenestron": {
+  "objet": "fenestron",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "métal",
+  "note": "fenêtre à lames de verre ; il manque la deuxième lame",
+  "montre": 0.0
+ },
+ "fouta_bain": {
+  "objet": "etagere_bain",
+  "genre": "libre",
+  "origine": [
+   6.645,
+   3.5285,
+   1.2653
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.3,
+  "son": "tissu",
+  "note": "encore humide au bout de trois jours",
+  "montre": 0.0
+ },
+ "ghassoul": {
+  "objet": "tabouret_bain",
+  "genre": "libre",
+  "origine": [
+   5.4057,
+   2.356,
+   0.3377
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.2,
+  "son": "papier",
+  "note": "terre à laver les cheveux",
+  "montre": 0.0
+ },
+ "gravats_eau": {
+  "objet": "gravats_eau",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "gravier",
+  "note": "",
+  "montre": 0.0
+ },
+ "griffures_porte": {
+  "objet": "griffures_porte",
+  "genre": "ouvrant",
+  "origine": [
+   5.65,
+   3.894,
+   0.045
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 105,
+  "unite": "degres",
+  "masse": null,
+  "son": "",
+  "note": "calque alpha, solidaire de cour/porte_salle_eau, côté intérieur ; même pivot, même course",
+  "montre": 0.0
+ },
+ "hublot": {
+  "objet": "hublot",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "céramique",
+  "note": "",
+  "montre": 0.0
+ },
+ "hublot_ampoule": {
+  "objet": "hublot",
+  "genre": "libre",
+  "origine": [
+   5.95,
+   3.529,
+   2.345
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.03,
+  "son": "verre",
+  "note": "matière à rendre lumineuse quand le courant revient",
+  "montre": 0.0
+ },
+ "hublot_verre": {
+  "objet": "hublot",
+  "genre": "libre",
+  "origine": [
+   5.9502,
+   3.532,
+   2.345
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.2,
+  "son": "verre",
+  "note": "",
+  "montre": 0.0
+ },
+ "ibrik": {
+  "objet": "ibrik",
+  "genre": "libre",
+  "origine": [
+   5.3647,
+   3.4443,
+   0.2647
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "tôle",
+  "note": "broc de fer-blanc",
+  "montre": 0.0
+ },
+ "ibrik_couvercle": {
+  "objet": "ibrik",
+  "genre": "libre",
+  "origine": [
+   5.3752,
+   3.4551,
+   0.383
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.06,
+  "son": "tôle",
+  "note": "",
+  "montre": 0.0
+ },
+ "javel_clairval": {
+  "objet": "etagere_bain",
+  "genre": "libre",
+  "origine": [
+   6.7662,
+   3.5166,
+   1.7769
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.9,
+  "son": "plastique",
+  "note": "",
+  "montre": 0.0
+ },
+ "journal_miroir": {
+  "objet": "journal_miroir",
+  "genre": "libre",
+  "origine": [
+   6.9918,
+   2.9492,
+   1.5741
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.05,
+  "son": "papier",
+  "note": "journal du 15 novembre 1989, posé pour le deuil : à arracher ; le bruit s'entend de loin",
+  "montre": 0.0
+ },
+ "lame_fenestron_1": {
+  "objet": "fenestron",
+  "genre": "ouvrant",
+  "origine": [
+   7.165,
+   2.06,
+   1.855
+  ],
+  "axe": [
+   0,
+   1,
+   0
+  ],
+  "course": -34,
+  "unite": "degres",
+  "masse": 0.3,
+  "son": "verre",
+  "note": "lame du fenestron ; toutes tournent ensemble",
+  "montre": 0.0
+ },
+ "lame_fenestron_3": {
+  "objet": "fenestron",
+  "genre": "ouvrant",
+  "origine": [
+   7.165,
+   2.06,
+   2.027
+  ],
+  "axe": [
+   0,
+   1,
+   0
+  ],
+  "course": -34,
+  "unite": "degres",
+  "masse": 0.3,
+  "son": "verre",
+  "note": "lame du fenestron ; toutes tournent ensemble",
+  "montre": 0.0
+ },
+ "lame_fenestron_4": {
+  "objet": "fenestron",
+  "genre": "ouvrant",
+  "origine": [
+   7.165,
+   2.06,
+   2.113
+  ],
+  "axe": [
+   0,
+   1,
+   0
+  ],
+  "course": -34,
+  "unite": "degres",
+  "masse": 0.3,
+  "son": "verre",
+  "note": "lame du fenestron ; toutes tournent ensemble ; fendue",
+  "montre": 0.0
+ },
+ "lame_fenestron_5": {
+  "objet": "fenestron",
+  "genre": "ouvrant",
+  "origine": [
+   7.165,
+   2.06,
+   2.199
+  ],
+  "axe": [
+   0,
+   1,
+   0
+  ],
+  "course": -34,
+  "unite": "degres",
+  "masse": 0.3,
+  "son": "verre",
+  "note": "lame du fenestron ; toutes tournent ensemble",
+  "montre": 0.0
+ },
+ "lavabo": {
+  "objet": "lavabo",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 16,
+  "son": "céramique",
+  "note": "",
+  "montre": 0.0
+ },
+ "lessive_neigeol": {
+  "objet": "etagere_bain",
+  "genre": "libre",
+  "origine": [
+   6.57,
+   3.514,
+   1.7582
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.5,
+  "son": "carton",
+  "note": "",
+  "montre": 0.0
+ },
+ "miroir_eau": {
+  "objet": "journal_miroir",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 2.1,
+  "son": "verre",
+  "note": "miroir du lavabo, piqué ; à ne montrer que si le journal est arraché",
+  "montre": 0.0
+ },
+ "plomberie": {
+  "objet": "plomberie",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "métal",
+  "note": "alimente le chauffe-bain, la chasse, le robinet bas et le lavabo ; vibre et cogne quand l'eau revient",
+  "montre": 0.0
+ },
+ "poudre_riz": {
+  "objet": "tablette",
+  "genre": "libre",
+  "origine": [
+   6.9915,
+   2.968,
+   1.1512
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.09,
+  "son": "tôle",
+  "note": "",
+  "montre": 0.0
+ },
+ "raclette": {
+  "objet": "seau_raclette",
+  "genre": "libre",
+  "origine": [
+   6.8615,
+   3.4745,
+   0.6583
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.7,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "rideau_bain": {
+  "objet": "rideau_bain",
+  "genre": "ouvrant",
+  "origine": [
+   7.035,
+   2.338,
+   1.98
+  ],
+  "axe": [
+   1,
+   0,
+   0
+  ],
+  "course": 0.6,
+  "unite": "metres",
+  "masse": 0.9,
+  "son": "tissu",
+  "note": "tiré sur la moitié de la baignoire ; à simuler comme un tissu tenu par ses anneaux, ou à échanger avec rideau_bain_ouvert ; laisse passer la lumière : une ombre peut s'y dessiner",
+  "montre": 0.0
+ },
+ "rideau_bain_ouvert": {
+  "objet": "rideau_bain_ouvert",
+  "genre": "rechange",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.9,
+  "son": "tissu",
+  "note": "rideau_bain, une fois tiré",
+  "montre": 0.0
+ },
+ "robinet_bain_chaud": {
+  "objet": "chauffe_bain",
+  "genre": "ouvrant",
+  "origine": [
+   5.465,
+   1.869,
+   0.8
+  ],
+  "axe": [
+   0.0,
+   -1.0,
+   7.549790126404332e-08
+  ],
+  "course": 220,
+  "unite": "degres",
+  "masse": 0.1,
+  "son": "métal",
+  "note": "croisillon ; l'eau vient quand la pompe de la cour tourne",
+  "montre": 0.0
+ },
+ "robinet_bain_froid": {
+  "objet": "chauffe_bain",
+  "genre": "ouvrant",
+  "origine": [
+   5.465,
+   2.001,
+   0.8
+  ],
+  "axe": [
+   0.0,
+   1.0,
+   -4.371138828673793e-08
+  ],
+  "course": 220,
+  "unite": "degres",
+  "masse": 0.1,
+  "son": "métal",
+  "note": "croisillon ; l'eau vient quand la pompe de la cour tourne",
+  "montre": 0.0
+ },
+ "robinet_bas": {
+  "objet": "plomberie",
+  "genre": "ouvrant",
+  "origine": [
+   4.8194,
+   3.5322,
+   0.548
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 90,
+  "unite": "degres",
+  "masse": 0.05,
+  "son": "métal",
+  "note": "",
+  "montre": 0.0
+ },
+ "robinet_lavabo": {
+  "objet": "lavabo",
+  "genre": "ouvrant",
+  "origine": [
+   7.0115,
+   2.95,
+   0.909
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 270,
+  "unite": "degres",
+  "masse": 0.1,
+  "son": "métal",
+  "note": "grippé ; crache noir, puis clair",
+  "montre": 0.0
+ },
+ "sabot_bain_d": {
+  "objet": "caillebotis",
+  "genre": "libre",
+  "origine": [
+   6.613,
+   2.6371,
+   0.0681
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.3,
+  "son": "bois",
+  "note": "claquettes de bois (qabqab) : le claquement qu'on entend derrière la porte",
+  "montre": 0.0
+ },
+ "sabot_bain_g": {
+  "objet": "caillebotis",
+  "genre": "libre",
+  "origine": [
+   6.5068,
+   2.613,
+   0.0681
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.3,
+  "son": "bois",
+  "note": "claquettes de bois (qabqab) : le claquement qu'on entend derrière la porte",
+  "montre": 0.0
+ },
+ "savon_bain": {
+  "objet": "tabouret_bain",
+  "genre": "libre",
+  "origine": [
+   5.4368,
+   2.4833,
+   0.2984
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.09,
+  "son": "mou",
+  "note": "entamé, sec, un cheveu dessus",
+  "montre": 0.0
+ },
+ "seau_bain": {
+  "objet": "seau_raclette",
+  "genre": "libre",
+  "origine": [
+   6.4901,
+   3.4118,
+   0.1193
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.1,
+  "son": "tôle",
+  "note": "",
+  "montre": 0.0
+ },
+ "seau_bain_anse": {
+  "objet": "seau_raclette",
+  "genre": "ouvrant",
+  "origine": [
+   6.49,
+   3.412,
+   0.2136
+  ],
+  "axe": [
+   -0.5722145708524369,
+   0.8201039476213742,
+   0
+  ],
+  "course": -80,
+  "unite": "degres",
+  "masse": 0.05,
+  "son": "métal",
+  "note": "",
+  "montre": 0.0
+ },
+ "serpilliere": {
+  "objet": "seau_raclette",
+  "genre": "libre",
+  "origine": [
+   6.4108,
+   3.3511,
+   0.1553
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.25,
+  "son": "tissu",
+  "note": "",
+  "montre": 0.0
+ },
+ "tablette_lavabo": {
+  "objet": "tablette",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.6,
+  "son": "verre",
+  "note": "",
+  "montre": 0.0
+ },
+ "tabouret_bain": {
+  "objet": "tabouret_bain",
+  "genre": "libre",
+  "origine": [
+   5.3755,
+   2.4153,
+   0.1407
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.8,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "tassa_cuivre": {
+  "objet": "tabouret_bain",
+  "genre": "libre",
+  "origine": [
+   5.3302,
+   2.455,
+   0.312
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.32,
+  "son": "cuivre",
+  "note": "bol à verser l'eau",
+  "montre": 0.0
+ },
+ "tirette_chasse": {
+  "objet": "chasse",
+  "genre": "ouvrant",
+  "origine": [
+   4.8635,
+   3.06,
+   2.255
+  ],
+  "axe": [
+   0,
+   0,
+   -1
+  ],
+  "course": 0.055,
+  "unite": "metres",
+  "masse": 0.15,
+  "son": "métal",
+  "note": "chaîne et poignée de porcelaine ; se balance ; bruit fort, attire ce qui écoute",
+  "montre": 0.0
+ },
+ "toiles_eau": {
+  "objet": "toiles_eau",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "alpha, deux faces, sans collision",
+  "montre": 0.0
+ },
+ "tringle_bain": {
+  "objet": "rideau_bain",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "métal",
+  "note": "",
+  "montre": 0.0
+ },
+ "verre_dentier": {
+  "objet": "tablette",
+  "genre": "libre",
+  "origine": [
+   6.9897,
+   3.065,
+   1.1802
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.16,
+  "son": "verre",
+  "note": "",
+  "montre": 0.0
+ }
+}
