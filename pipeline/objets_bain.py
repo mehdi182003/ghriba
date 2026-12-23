@@ -356,7 +356,7 @@ def cheveux_bonde():
                     y += nn[1] * lev; z += nn[2] * lev
                 V.append((x, y, z)); U.append(((col + .5 + c * .86) / 4, 1 - q if inv else q))
         F_ += [(b0 + 2 * i, b0 + 2 * i + 1, b0 + 2 * i + 3, b0 + 2 * i + 2) for i in range(n - 1)]
-    o.append(make("meches", V, F_, "cheveux_meches", True, U))
+    o.append(make("meches", V, F_, "cheveux_trempes", True, U))
     for k in range(34):
         gros = k < 7; a0 = 0 if r.random() < .8 else r.uniform(.05, .2); a1 = 1 if r.random() < .75 else r.uniform(.72, .95); u = r.gauss(0, .48); u = max(-1.25, min(1.25, u)); ph, fr, am = r.uniform(0, 6.28), r.uniform(.9, 2.6), r.uniform(.15, .60); e = r.uniform(.0018, .0032) if gros else r.uniform(.0007, .0014); P_ = []
         for t in np.linspace(a0, a1, 50 if gros else 40):

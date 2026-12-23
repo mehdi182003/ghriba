@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 from textures_cuisine import *
 from textures_maison import mat as mat_, ecailles
 
-NOMS = []
+NOMS = []; TEX_ = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "game", "assets", "textures")
 
 
 def mat(*a, **k):
@@ -133,6 +133,13 @@ def resine_rose():
 @mat(.20, "nouvelle matière : cheveux noirs mouillés, en mèches (V le long de la mèche)", 512)
 def cheveux_mouilles():
     n = 512; f, g = champ(n, 14215, 1.0, 40, None, (.03, 1)), champ(n, 14216, 1.6, 8, None, (.05, 1)); f2, g2 = champ(n, 14217, 1.0, 40, None, (1, .03)), champ(n, 14218, 2.0, 3); k = f * .5 + f2 * .5; c = mix(rgb(20, 16, 15), rgb(54, 42, 36), smooth(k, .45, .85)); c = mix(c, rgb(92, 76, 62), smooth(k * .7 + g * .3, .70, .92) * .5); c = mix(c, rgb(70, 64, 46), smooth(g2, .7, .95) * .25); save("cheveux_mouilles", c, (k - .5) * .0005, .20 + g2 * .20, size=.20, ao_k=.8)
+
+
+@mat(None, "nouvelle matière : mèches noires trempées (découpe alpha), d'après cheveux_meches", 1024)
+def cheveux_trempes():
+    from PIL import Image
+    d = lambda k: os.path.join(TEX_, "cheveux_meches_%s.webp" % k); a = Image.open(d("albedo")); c = np.asarray(a.convert("RGB"), float) / 255; g = c.mean(2, keepdims=True); c = np.clip((c * .35 + g * .65) * np.array((.40, .36, .34)), 0, 1); im = Image.fromarray((c * 255).astype("uint8")); im.putalpha(a.split()[-1]) if a.mode == "RGBA" else None; im.save(os.path.join(TEX_, "cheveux_trempes_albedo.webp"), quality=92, method=6)
+    Image.open(d("normal")).save(os.path.join(TEX_, "cheveux_trempes_normal.webp"), quality=92, method=6); o = np.asarray(Image.open(d("orm")).convert("RGB")).copy(); o[..., 1] = (o[..., 1] * .45).astype("uint8"); Image.fromarray(o).save(os.path.join(TEX_, "cheveux_trempes_orm.webp"), quality=92, method=6)
 
 
 @mat(.10, "nouvelle matière : crêpe noir du gant de gommage", 512)

@@ -106,7 +106,7 @@ def cour_trottoir():
 def appui(x0, x1, z, M, prof=.105, dedans_=.035):
     """Cement sill outside a window, sloping, with its drip edge. M: frame of the wall."""
     L = x1 - x0 + .12; q = loft([[(x, p, h) for p, h in arrondi([(0, .0), (prof, -.012), (prof, -.045), (prof - .018, -.047), (0, -.050), (-dedans_, -.050), (-dedans_, .004), (0, 0)], [0, .006, .004, .002, 0, 0, 0, 0], 2)[:-1]] for x in np.linspace(-L / 2, L / 2, 7)], "ciment_use", (True, True), 30)
-    boxuv(q); return poser([q], M=M @ Tr((x0 + x1) / 2, z, 0) @ Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1))))
+    boxuv(q); poser([q], M=M @ Tr((x0 + x1) / 2, z, 0) @ Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))); q.data.flip_normals(); return [q]      # this frame is a mirror: the faces have to be turned back
 
 
 @objet((CX0 - .06, CY0 - .02, CZ - .02), (CX0 + .13, CY1 + .05, CH + .02), (5.9, 7.2, 1.35), (CX0, 7.4, 1.25), (4.4, 4.9, 2.9), angle=78)

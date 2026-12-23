@@ -1,0 +1,486 @@
+{
+ "avis_mur": {
+  "objet": "avis_mur",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "papier",
+  "note": "affiche de la mairie : eau coupée, bétail à rentrer la nuit",
+  "montre": 0.0
+ },
+ "banc_pierre": {
+  "objet": "banc_pierre",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "banc des vieux, contre la façade",
+  "montre": 0.0
+ },
+ "boite_lettres": {
+  "objet": "boite_lettres",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.6,
+  "son": "tôle",
+  "note": "vrai intérieur, 28 x 34 x 11 cm : où cacher une lettre ou une clé",
+  "montre": 0.0
+ },
+ "boite_lettres_porte": {
+  "objet": "boite_lettres",
+  "genre": "ouvrant",
+  "origine": [
+   0.9925,
+   -0.36,
+   1.12
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": -112,
+  "unite": "degres",
+  "masse": 0.4,
+  "son": "tôle",
+  "note": "fermée à clé ; ou à forcer avec la pelle",
+  "montre": 0.42
+ },
+ "chaise_pliante_1": {
+  "objet": "chaises_veillee",
+  "genre": "libre",
+  "origine": [
+   -3.05,
+   2.5725,
+   0.0113
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 3.4,
+  "son": "métal et bois",
+  "note": "pliée, appuyée contre le mur du salon",
+  "montre": 0.0
+ },
+ "chaise_pliante_2": {
+  "objet": "chaises_veillee",
+  "genre": "libre",
+  "origine": [
+   -3.0001,
+   2.4975,
+   0.0068
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 3.4,
+  "son": "métal et bois",
+  "note": "pliée, appuyée contre le mur du salon",
+  "montre": 0.0
+ },
+ "chaise_pliante_3": {
+  "objet": "chaises_veillee",
+  "genre": "libre",
+  "origine": [
+   -3.0795,
+   2.4233,
+   0.0014
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 3.4,
+  "son": "métal et bois",
+  "note": "pliée, appuyée contre le mur du salon",
+  "montre": 0.0
+ },
+ "chaise_pliante_4": {
+  "objet": "chaises_veillee",
+  "genre": "libre",
+  "origine": [
+   -2.8922,
+   2.3504,
+   -0.0016
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 3.4,
+  "son": "métal et bois",
+  "note": "pliée, appuyée contre le mur du salon",
+  "montre": 0.0
+ },
+ "chaise_pliante_5": {
+  "objet": "chaises_veillee",
+  "genre": "libre",
+  "origine": [
+   -4.9776,
+   2.0154,
+   -0.048
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 3.4,
+  "son": "métal et bois",
+  "note": "ouverte, tournée vers le coin du mur",
+  "montre": 0.0
+ },
+ "chaise_pliante_6": {
+  "objet": "chaises_veillee",
+  "genre": "libre",
+  "origine": [
+   -2.8866,
+   0.7277,
+   -0.1573
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 3.4,
+  "son": "métal et bois",
+  "note": "renversée",
+  "montre": 0.0
+ },
+ "descente_pluie": {
+  "objet": "descente_pluie",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "tôle",
+  "note": "descente d'eau du toit",
+  "montre": 0.0
+ },
+ "facade_mur_couloir": {
+  "objet": "facade_mur_couloir",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "ciment",
+  "note": "face extérieure du mur gauche du couloir",
+  "montre": 0.0
+ },
+ "facade_mur_est": {
+  "objet": "facade_mur_est",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "ciment",
+  "note": "mur de la salle d'eau, le long de la ruelle du portail",
+  "montre": 0.0
+ },
+ "facade_mur_ouest": {
+  "objet": "facade_mur_ouest",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "ciment",
+  "note": "côté du soleil couchant : fenêtres du salon et de la chambre",
+  "montre": 0.0
+ },
+ "facade_mur_rue": {
+  "objet": "facade_mur_rue",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "ciment",
+  "note": "face extérieure du couloir, de la cuisine et de la salle d'eau, côté rue ; la porte d'entrée (couloir/porte_entree) est au fond du renfoncement",
+  "montre": 0.0
+ },
+ "facade_mur_salon": {
+  "objet": "facade_mur_salon",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "ciment",
+  "note": "mur du salon, en retrait de la rue",
+  "montre": 0.0
+ },
+ "facade_pignon": {
+  "objet": "facade_pignon",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "pignon ouest de l'axxam",
+  "montre": 0.0
+ },
+ "facade_toit": {
+  "objet": "facade_toit",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "ciment",
+  "note": "dalle au-dessus du salon et de la chambre ; continue cour/toit_terrasse",
+  "montre": 0.0
+ },
+ "fut_eau": {
+  "objet": "descente_pluie",
+  "genre": "libre",
+  "origine": [
+   -1.6139,
+   0.36,
+   0.0313
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 160,
+  "son": "tôle",
+  "note": "bidon de 200 litres, plein d'eau de pluie : trop lourd pour bouger ; vide, 15 kg",
+  "montre": 0.0
+ },
+ "fut_eau_eau": {
+  "objet": "descente_pluie",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "eau",
+  "note": "surface de l'eau, sans collision",
+  "montre": 0.0
+ },
+ "lettre_boite_1": {
+  "objet": "boite_lettres",
+  "genre": "libre",
+  "origine": [
+   1.075,
+   -0.2662,
+   1.2044
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.012,
+  "son": "papier",
+  "note": "facture d'électricité, dernier rappel",
+  "montre": 0.0
+ },
+ "lettre_boite_2": {
+  "objet": "boite_lettres",
+  "genre": "libre",
+  "origine": [
+   1.165,
+   -0.2822,
+   1.1812
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.012,
+  "son": "papier",
+  "note": "lettre par avion, timbrée le 24 octobre 1989",
+  "montre": 0.0
+ },
+ "lettre_boite_3": {
+  "objet": "boite_lettres",
+  "genre": "libre",
+  "origine": [
+   1.15,
+   -0.2937,
+   1.1758
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.012,
+  "son": "papier",
+  "note": "carte postale de Marseille",
+  "montre": 0.0
+ },
+ "lettre_boite_4": {
+  "objet": "boite_lettres",
+  "genre": "libre",
+  "origine": [
+   1.1,
+   -0.3065,
+   1.1832
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.012,
+  "son": "papier",
+  "note": "seconde lettre par avion",
+  "montre": 0.0
+ },
+ "lettre_fente": {
+  "objet": "boite_lettres",
+  "genre": "libre",
+  "origine": [
+   1.142,
+   -0.368,
+   1.3792
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.012,
+  "son": "papier",
+  "note": "lettre restée dans la fente",
+  "montre": 0.0
+ },
+ "numero_maison": {
+  "objet": "numero_maison",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.15,
+  "son": "métal",
+  "note": "le 17",
+  "montre": 0.0
+ },
+ "perron": {
+  "objet": "perron",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "ciment",
+  "note": "deux marches et seuil ; décrottoir",
+  "montre": 0.0
+ },
+ "pot_fleurs_1": {
+  "objet": "pots_fleurs",
+  "genre": "libre",
+  "origine": [
+   -1.0229,
+   -0.4867,
+   -0.1803
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 5.5,
+  "son": "tôle",
+  "note": "basilic mort ; bidon d'huile : on y cache la clé de secours, sous le fond",
+  "montre": 0.0
+ },
+ "pot_fleurs_2": {
+  "objet": "pots_fleurs",
+  "genre": "libre",
+  "origine": [
+   -1.0488,
+   -0.8021,
+   -0.2121
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 3.5,
+  "son": "tôle",
+  "note": "basilic mort ; bidon d'huile",
+  "montre": 0.0
+ },
+ "verre_cafe": {
+  "objet": "banc_pierre",
+  "genre": "libre",
+  "origine": [
+   2.86,
+   -0.44,
+   0.0856
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.11,
+  "son": "verre",
+  "note": "café de la veillée, séché au fond",
+  "montre": 0.0
+ }
+}

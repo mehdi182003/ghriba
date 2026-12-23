@@ -159,7 +159,7 @@ def charger(l, pieces, montre=False):
     """Delivered files, put back in the house."""
     J, out = carnet(l), []
     for n in pieces:
-        a = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=os.path.join(dossier(l), n + ".glb")); f = J[n]
+        a = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=os.path.join(dossier(l), n + ".glb")); f = J.get(n) or dict(genre="fixe", origine=(0, 0, 0), axe=None, course=None, unite=None)      # the corridor has no notebook: all in house space
         p = Piece(n, [], f["genre"], tuple(f["origine"]), f["axe"], f["course"], f["unite"] == "degres")
         for o in [x for x in bpy.data.objects if x not in a and x.type == "MESH"]:
             bpy.ops.object.select_all(action="DESELECT"); bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
