@@ -207,6 +207,38 @@
   "note": "10 cm sous le sol de la cuisine",
   "montre": 0.0
  },
+ "drap_linge_1": {
+  "objet": "linge",
+  "genre": "libre",
+  "origine": [
+   3.512,
+   5.6527,
+   1.2717
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.9,
+  "son": "tissu",
+  "note": "à simuler (tissu, vent faible) ; tenu par trois pinces",
+  "montre": 0.0
+ },
+ "drap_linge_2": {
+  "objet": "linge",
+  "genre": "libre",
+  "origine": [
+   5.6504,
+   5.8715,
+   1.2944
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.9,
+  "son": "tissu",
+  "note": "à simuler (tissu, vent faible)",
+  "montre": 0.0
+ },
  "fers_attente": {
   "objet": "fers_attente",
   "genre": "fixe",
@@ -221,6 +253,86 @@
   "masse": null,
   "son": "métal",
   "note": "fers en attente d'un étage jamais construit",
+  "montre": 0.0
+ },
+ "feuilles_mortes": {
+  "objet": "feuilles_mortes",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuilles",
+  "note": "bruit de pas différent dessus ; deux faces, découpe par l'alpha",
+  "montre": 0.0
+ },
+ "figuier": {
+  "objet": "figuier",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "nu en novembre ; branches au-dessus du mur et du toit",
+  "montre": 0.0
+ },
+ "figuier_barbarie": {
+  "objet": "figuier_barbarie",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plante",
+  "note": "dehors, contre le mur de clôture ; dépasse au-dessus des tessons, en contre-jour de la lune",
+  "montre": 0.0
+ },
+ "figuier_feuilles": {
+  "objet": "figuier",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "dernières feuilles ; à faire trembler au vent (sommets) ; deux faces, découpe par l'alpha",
+  "montre": 0.0
+ },
+ "fil_linge": {
+  "objet": "linge",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "métal",
+  "note": "fil de fer tendu entre deux murs",
   "montre": 0.0
  },
  "flaque": {
@@ -319,6 +431,38 @@
   "note": "rangée dans le tiroir droit du buffet de la cuisine ; s'emmanche sur le carré du treuil, en (3.748, 8.30, 1.36), le long de X",
   "montre": 0.0
  },
+ "perche_linge": {
+  "objet": "linge",
+  "genre": "libre",
+  "origine": [
+   4.1832,
+   5.9191,
+   0.9823
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.4,
+  "son": "bois",
+  "note": "perche fourchue qui soutient le fil",
+  "montre": 0.0
+ },
+ "pinces_linge": {
+  "objet": "linge",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "pinces en bois",
+  "montre": 0.0
+ },
  "portail_d": {
   "objet": "portail",
   "genre": "ouvrant",
@@ -405,6 +549,22 @@
   "masse": null,
   "son": "eau",
   "note": "3,4 m plus bas ; à remplacer si possible par une matière d'eau",
+  "montre": 0.0
+ },
+ "robe_linge": {
+  "objet": "linge",
+  "genre": "libre",
+  "origine": [
+   4.6333,
+   5.7528,
+   1.3886
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.5,
+  "son": "tissu",
+  "note": "robe de Nna Tassadit, tenue aux épaules par deux pinces ; à simuler avec un vent faible ; de loin, on croit voir quelqu'un",
   "montre": 0.0
  },
  "robinet_lavoir": {

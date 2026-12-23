@@ -233,6 +233,14 @@ def robe_fleurie():
     c = blur3(np.asarray(im, np.float32) / 255, .8) ** 1.15 * .92; u, v = grid(n); tx = np.sin(u * 2 * np.pi * 340) * np.sin(v * 2 * np.pi * 340); a, g_ = champ(n, 12482, 2.3, 1), spectral(n, 12483, 1.0, 80); c = mix(c, rgb(196, 176, 134), .16 + a * .22) * (1 + tx * .05 + g_ * .03)[..., None]; s = smooth(champ(n, 12484, 2.2, 2), .62, .92); c = mix(c, rgb(120, 96, 62), s * .35); save("robe_fleurie", c, tx * .00006 + g_ * .00005, .90, size=.60, ao_k=.3)
 
 
+@mat(1.0, "nouvelle matière : drap lavé, resté dehors (linge sur le fil)", 1024)
+def drap_lave():
+    """Old cotton sheet, washed a thousand times, then left out for weeks: rain tide lines, grey dust, a few specks of mould."""
+    n = 1024; u, v = grid(n); tx = np.sin(u * 2 * np.pi * 360) * np.sin(v * 2 * np.pi * 360); f = spectral(n, 12541, 1.2, 60, None, (1, .2)) + spectral(n, 12542, 1.2, 60, None, (.2, 1)); a, b = champ(n, 12543, 2.5, 1), champ(n, 12544, 2.2, 2); c = mix(rgb(206, 201, 188), rgb(186, 178, 160), a) * (1 + tx * .02 + f * .012)[..., None]
+    t = blur(b, 2); an = np.exp(-((t - .60) / .007) ** 2) * .9 + np.exp(-((t - .70) / .005) ** 2) * .6 + smooth(t, .58, .75) * .25; c = mix(c, rgb(150, 132, 100), an * .32); p = blur(champ(n, 12545, 1.5, 6), 1); c = mix(c, rgb(140, 134, 122), smooth(p, .55, .95) * .25); d, i = voronoi(n, 2600, 12546, 1); r = np.random.default_rng(12547).random((2600, 2)).astype(np.float32)[i]; mo = (r[..., 0] > .55) * (1 - smooth(d[..., 0], .0010, .0040 * r[..., 1] + .0012)) * smooth(champ(n, 12548, 2.0, 3), .62, .82); c = mix(c, rgb(66, 64, 56), mo * .65)
+    save("drap_lave", c, tx * .00005 + f * .00003, .90, size=1.0, ao_k=.3)
+
+
 def blur3(c, s):
     return np.stack([blur(c[..., i].astype(np.float32), s) for i in range(3)], -1)
 

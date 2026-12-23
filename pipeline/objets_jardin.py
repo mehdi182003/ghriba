@@ -5,6 +5,7 @@ usage: objets_jardin.py [name ...] [--image] [--res=1000x750] [--spp=24]       b
 """
 from objets_cour import *
 from objets_cuisine import porte_fusible, chaise_formica
+from formes import tissu, TRACES
 from objets_vaisselle import atlas, fer_blanc, boite_ronde
 import objets_cour as oc_
 
@@ -164,6 +165,193 @@ def four_pain():
     c = [(-.185, 0), (.185, 0), (.185, .19)] + [(.185 * math.cos(a), .19 + .16 * math.sin(a)) for a in np.linspace(0, PI, 15)[1:-1]] + [(-.185, .19)]; p = [plaque([c], .0035, .0008, "fer_rouille")]
     p += poser([tube(spline([(-.055, .17, .002), (-.055, .17, .030), (-.030, .17, .042), (.030, .17, .042), (.055, .17, .030), (.055, .17, .002)], 4), .0058, "fer_rouille", 8)]); p += [box((.300, .024, .004), (0, y, .0035), "fer_rouille", bev=.001) for y in (.06, .245)] + [tour(arrondi([(.0055, 0), (.0045, .003), (0, .004)], .001, 1), "fer_rouille", 8, (x, y, .0055)) for x in (-.135, .135) for y in (.06, .245)]
     t = .26; P.append(Piece("porte_four", poser(p, M=Tr(FX - .765, FY - .395, float(sol(FX - .765, FY - .40)) + .004) @ Rz(-PI / 2 + .35) @ Rx(PI / 2 - t)), "libre", masse=2.4, son="métal", note="plaque de tôle qui ferme la bouche ; ici posée contre le four")); return P
+
+
+# ------------------------------------------------------------------ the fig tree
+AR = (4.72, 10.12)                                             # foot of the tree
+
+
+class Feuillage:
+    """Leaves cut out by their alpha, gathered in one mesh: a bent sheet of 2 x 2 for each."""
+    def __init__(s, mat="feuilles_figuier"):
+        s.V, s.F, s.U, s.mat = [], [], [], mat
+
+    def feuille(s, M, cellule, t, plie=.2, creux=.15, n=2):
+        """M: place of the end of the stalk, the leaf runs along +Y, its face up. t: height of the cell in metres."""
+        k = len(s.V); cx, cy = cellule % 2, cellule // 2
+        for j in range(n + 1):
+            for i in range(n + 1):
+                x, y = (i / n - .5) * t, j / n * t; s.V.append(tuple(M @ Vector((x, y, -plie * t * (y / t) ** 2 * 1.2 + creux * abs(x) * 1.4)))); s.U.append(((cx + .02 + i / n * .96) / 2, 1 - (cy + 1 - .01 - j / n * .98) / 2))
+        s.F += [(k + j * (n + 1) + i, k + j * (n + 1) + i + 1, k + (j + 1) * (n + 1) + i + 1, k + (j + 1) * (n + 1) + i) for j in range(n) for i in range(n)]
+
+    def objet(s, nom="feuilles"):
+        o = maille(nom, s.V, s.F, [s.mat], [0] * len(s.F), [[s.U[i] for i in f] for f in s.F]); return lisser(o, 80)
+
+
+@objet((2.4, 8.2, -.45), (7.4, 12.1, 4.55), (4.1, 5.1, 1.55), (4.75, 10.1, 1.75), (2.4, 6.4, 3.4), angle=54, expo=.4, fond=("cour_sol", "cour_mur_nord", "cour_mur_axxam", "cour_mur_est"))
+def figuier():
+    """Old fig tree in November: a short grey trunk, limbs spread like a candlestick with their tips turned up, bare but for a few leaves."""
+    r = random.Random(77); C = []; T = []; F_ = Feuillage(); B = Vector((AR[0], AR[1], float(sol(*AR)) - .10)); o = []
+    def pousse(p, d, L, r0, r1, n, monte, tors):
+        """A limb: wanders, turns up towards the light."""
+        P, Rr = [Vector(p)], [r0]; d = Vector(d).normalized()
+        for i in range(n):
+            k = (i + 1) / n; d = (d + Vector((r.gauss(0, tors), r.gauss(0, tors), r.gauss(0, tors * .7) + monte * k))).normalized(); q = P[-1] + d * L / n
+            if q.y > 10.55 and q.x < 3.9:                                      # keeps clear of the tiles
+                d.y -= .35; q = P[-1] + d.normalized() * L / n
+            if q.y > 11.9 or q.x > 7.1 or q.x < 2.7 or q.y < 8.5:
+                d = (d + Vector((AR[0] - q.x, AR[1] - q.y, .5)) * .5).normalized(); q = P[-1] + d * L / n
+            P.append(q); Rr.append(r0 + (r1 - r0) * k ** .8)
+        return P, Rr
+    tr, rt = pousse(B, (.10, -.12, 1), .80, .150, .118, 5, .0, .06); C.append((tr, rt)); tete = tr[-1]
+    M1 = []
+    for i, (a, el, L, q) in enumerate(((-2.75, .62, 1.55, .088), (-1.35, .55, 1.45, .080), (.10, .60, 1.65, .090), (1.55, .95, 1.35, .078), (2.75, 1.05, 1.15, .070))):
+        d = (math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el)); P, Rr = pousse(tete - Vector((0, 0, .06 + .03 * (i % 3))), d, L, q, q * .52, 7, .16, .10); C.append((P, Rr)); M1.append((P, Rr))
+    M2 = []
+    for P, Rr in M1:                                                           # second forks, still in one piece with the trunk
+        for k, sg in ((4, 1), (6, -1), (7, 1), (7, -1)):
+            d = (P[k] - P[k - 1]).normalized(); c = Vector((-d.y, d.x, 0)).normalized() * sg; e = (d * .75 + c * r.uniform(.55, .95) + Vector((0, 0, r.uniform(-.05, .35)))).normalized(); L = r.uniform(.62, 1.05); q = Rr[k] * r.uniform(.60, .78); Q, Qr = pousse(P[k] - d * .02, e, L, q, max(.0105, q * .42), 6, .22, .12); M2.append((Q, Qr))
+    seg = [(P[i], P[i + 1], Rr[i], Rr[i + 1]) for P, Rr in C for i in range(len(P) - 1)] + [(Q[i], Q[i + 1], Qr[i], Qr[i + 1]) for Q, Qr in M2 for i in range(2)]
+    for a in (.4, 1.9, 3.3, 4.6, 5.6):                                         # roots showing at the foot
+        e = Vector((math.cos(a), math.sin(a), 0)); seg.append((B + Vector((0, 0, .20)), B + e * r.uniform(.26, .38) + Vector((0, 0, .03)), .085, .030))
+    A_ = np.array([[*a, *b, ra, rb] for a, b, ra, rb in seg], np.float32)
+    def tronc(x, y, z):
+        x, y, z = np.broadcast_arrays(x, y, z); s_ = x.shape; X = np.stack([x.ravel(), y.ravel(), z.ravel()], 1).astype(np.float32); d = np.full(len(X), 9.0, np.float32); k = .030
+        for g in A_:
+            a, b = g[:3], g[3:6]; m = np.linalg.norm(b - a) / 2 + .35; w = np.nonzero((np.abs(X - (a + b) / 2) < m).all(1))[0]
+            if len(w) == 0:
+                continue
+            e = b - a; t = np.clip((X[w] - a) @ e / (e @ e), 0, 1); q = np.linalg.norm(X[w] - a - t[:, None] * e, axis=1) - (g[6] + (g[7] - g[6]) * t); h = np.clip(.5 + .5 * (d[w] - q) / k, 0, 1); d[w] = d[w] * (1 - h) + q * h - k * h * (1 - h)
+        d = d.reshape(s_); return d + .0050 * bruit(x, y, z, 7) + .0018 * bruit(x * 1.0, y * 1.0, z * 2.6, 17)
+    lo = np.minimum(A_[:, :3], A_[:, 3:6]).min(0) - .12; hi = np.maximum(A_[:, :3], A_[:, 3:6]).max(0) + .12; t_ = solide(tronc, lo, hi, .0165, "ecorce_figuier", 15000, "tronc"); boxuv(t_); o.append(t_); bouts = []
+    for Q, Qr in M2:
+        o.append(tube(spline(Q[1:], 2), [Qr[1] + (Qr[-1] - Qr[1]) * i / (2 * (len(Q) - 2)) for i in range(2 * (len(Q) - 2) + 1)], "ecorce_figuier", 7, wob=.10)); bouts.append((Q[-1], (Q[-1] - Q[-2]).normalized(), Qr[-1]))
+        for k in (2, 3, 4, 5, 6):                                              # twigs, blunt, a bud at the end
+            for _ in range(2 if k > 3 else 1):
+                d = (Q[k] - Q[k - 1]).normalized(); a = r.uniform(0, 6.28); u = d.cross(Vector((0, 0, 1))).normalized(); w = d.cross(u); e = (d * .65 + (u * math.cos(a) + w * math.sin(a)) * .8 + Vector((0, 0, .45))).normalized(); q = min(Qr[k] * .8, r.uniform(.0062, .0088)); L = r.uniform(.14, .46); G, Gr = pousse(Q[k], e, L, q, q * .72, 4, .22, .10); o.append(tube(G, Gr[:-1] + [q * .85], "ecorce_figuier", 5)); bouts.append((G[-1], (G[-1] - G[-2]).normalized(), q))
+    for p, d, q in bouts:                                                      # pointed bud
+        o.append(tour([(0, 0), (q * 1.0, 0), (q * .95, q * 1.2), (0, q * 3.6)], "ecorce_figuier", 5)); poser([o[-1]], M=Matrix.Translation(p - d * q * .3) @ d.to_track_quat("Z", "Y").to_matrix().to_4x4())
+    r.shuffle(bouts); feu = Feuillage()
+    for p, d, q in bouts[:46]:                                                 # the last leaves, hanging by their stalk
+        a = r.uniform(0, 6.28); e = Vector((math.cos(a) * .55, math.sin(a) * .55, -r.uniform(.5, 1.1))).normalized(); z = Vector((math.cos(a), math.sin(a), .6)); y = e; x = y.cross(z).normalized(); z = x.cross(y); M = Matrix((x, y, z)).transposed().to_4x4(); M.translation = p - d * r.uniform(0, .05); feu.feuille(M, r.choice((0, 0, 1, 1, 3)), r.uniform(.17, .27), r.uniform(-.1, .35), r.uniform(.05, .35))
+    return [Piece("figuier", o, son="bois", note="nu en novembre ; branches au-dessus du mur et du toit"), Piece("figuier_feuilles", [feu.objet()], son="feuillage", note="dernières feuilles ; à faire trembler au vent (sommets) ; deux faces, découpe par l'alpha")]
+
+
+@objet((CX0, CY0 + .3, -.30), (CX1, CY1 + .06, .12), (4.4, 8.0, .75), (4.5, 9.35, -.12), (3.2, 8.6, 1.5), angle=48, expo=.5, fond=("cour_sol", "cour_mur_nord", "figuier"))
+def feuilles_mortes():
+    """Fallen leaves, thick under the tree, blown against the walls and into the corners."""
+    r = random.Random(91); f = Feuillage()
+    for i in range(230):
+        k = r.random()
+        if k < .62:
+            x, y = AR[0] + r.gauss(-.25, .95), AR[1] + r.gauss(-.35, .75)
+        elif k < .82:
+            x, y = r.uniform(CX0 + .1, CX1 - .1), CY1 - .10 - abs(r.gauss(0, .12))
+        else:
+            x, y = r.uniform(CX0 + .1, CX1 - .1), r.uniform(CY0 + 1.1, CY1 - .3)
+        if not (CX0 + .08 < x < CX1 - .08 and CY0 + 1.08 < y < CY1 - .08) or math.hypot(x - PX, y - PY) < .74 or math.hypot(x - AR[0], y - AR[1]) < .17 or math.hypot(x - FX, y - FY) < .75:
+            continue
+        t = r.uniform(.13, .25); e = .02; n = Vector((float(sol(x - e, y) - sol(x + e, y)) / (2 * e), float(sol(x, y - e) - sol(x, y + e)) / (2 * e), 1)).normalized(); q = n.to_track_quat("Z", "Y").to_matrix().to_4x4(); dos = r.random() < .4; pl = r.uniform(.05, .28) * (-1 if not dos else 1); M = Tr(x, y, float(sol(x, y)) + .006 + (abs(pl) * t * .10 if pl > 0 else 0) + (.004 + r.random() * .012)) @ q @ Rz(r.uniform(0, 6.28)) @ (Rx(PI) if dos else Matrix.Identity(4)) @ Rx(r.uniform(-.06, .06)) @ Tr(0, -t * .5, 0); f.feuille(M, r.choice((1, 1, 2, 2, 2, 3, 0)), t, pl, r.uniform(-.05, .30) * (-1 if dos else 1))
+    return [Piece("feuilles_mortes", [f.objet()], son="feuilles", note="bruit de pas différent dessus ; deux faces, découpe par l'alpha")]
+
+
+# ------------------------------------------------------------------ prickly pear, behind the east wall
+@objet((CX1 - .30, 5.0, -.45), (9.4, 8.9, 3.95), (4.3, 6.2, 1.6), (7.7, 7.0, 2.55), (4.6, 4.6, 3.4), angle=40, expo=.4, fond=("cour_mur_est",))
+def figuier_barbarie():
+    """Prickly pear grown against the outside of the wall; its pads lean over the broken glass."""
+    r = random.Random(63); o = []; P_ = []; prof = [(0, .055), (.10, .15), (.25, .30), (.45, .44), (.62, .50), (.78, .47), (.90, .35), (.97, .18), (1, 0)]
+    def raq(M, L, l, e):
+        """One pad: egg-shaped outline, thick at the base."""
+        V, G = [], []; n = 14; m = len(prof)
+        for t, w in prof:
+            for i in range(n):
+                a = 2 * PI * i / n; ep = e * (1 - .55 * t) * math.sqrt(max(.0, min(1, w * 2.6))) * (1 if t < 1 else 0); x = math.cos(a) * w * l; V.append((x + .02 * L * math.sin(t * 5 + L * 40), math.copysign(abs(math.sin(a)) ** .8, math.sin(a)) * ep + .10 * L * (t - .5) ** 2 * math.sin(L * 91), t * L))
+        G = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(m - 1) for i in range(n)] + [tuple(range(n))[::-1]]; q = souder(make("raquette", V, G, "raquette", True)); boxuv(q); lisser(q, 70); q.data.transform(M); o.append(q)
+    def pousse(M, niv, L):
+        if niv > 8 or len(o) > 70:
+            return
+        h = (M.to_3x3() @ Vector((0, 0, 1))); droit = Vector((h.x * .45, h.y * .45, max(.55, h.z))).normalized()      # each pad grows back towards the light
+        M = Matrix.Translation(M.translation) @ (h.rotation_difference(droit).to_matrix() @ M.to_3x3()).to_4x4()
+        l, e = L * r.uniform(.62, .74), .020 + .012 * max(0, 3 - niv) + L * .03
+        for essai in range(9):                                                 # never through the wall, nor far over it
+            q = [M @ Vector((x * l * .5, 0, t * L)) for x, t in ((0, 0), (-1, .5), (1, .5), (0, 1), (-.7, .9), (.7, .9))]
+            if all((p.x > CX1 + .24 or p.z > 2.46) and 7.02 < p.x < 9.3 and 5.1 < p.y < 8.8 and p.z < 3.88 for p in q):
+                break
+            M = M @ Ry(r.uniform(-.35, .35)) @ Rx(r.uniform(-.25, .25)) @ Rz(r.uniform(-.6, .6))
+        else:
+            return
+        raq(M, L, l, e); P_.append((M, L, l)); nb = (1, 1, 2, 1, 2, 2, 2, 1, 0)[niv]
+        for j in range(nb):
+            a = (r.uniform(-.25, .25) if nb == 1 else (-1 if j == 0 else 1) * r.uniform(.30, .85)); t = .92 - .25 * abs(a); x = math.sin(a) * l * .47; pousse(M @ Tr(x, 0, L * (.96 - .22 * abs(a) ** 1.4)) @ Ry(a * .95) @ Rz(r.uniform(-1.3, 1.3)) @ Rx(r.uniform(-.28, .28)), niv + 1, L * r.uniform(.86, 1.0) if niv else L * .95)
+    for y, a, L in ((6.55, .2, .52), (7.35, -.5, .54), (7.85, .9, .48), (6.0, 1.2, .46)):
+        k = Tr(7.78 + .1 * math.sin(y * 9), y, -.35) @ Rz(PI / 2 + a) @ Rx(r.uniform(-.10, .06)); pousse(k, 0, L)
+    for M, L, l in P_[-26:]:                                                   # fruit left on the rims
+        for a in r.sample((-.5, -.25, 0, .25, .5), r.choice((0, 1, 2, 2))):
+            q = tour(arrondi([(0, 0), (.011, .002), (.019, .022), (.020, .040), (.015, .055), (.010, .053), (0, .050)], [0, .004, .012, .012, .004, .002, 0], 2), "raquette", 9); boxuv(q); q.data.transform(M @ Tr(math.sin(a) * l * .50, 0, L * (.985 - .30 * a * a)) @ Ry(a * 1.1)); o.append(q)
+    return [Piece("figuier_barbarie", o, son="plante", note="dehors, contre le mur de clôture ; dépasse au-dessus des tessons, en contre-jour de la lune")]
+
+
+# ------------------------------------------------------------------ washing on the line
+FA, FB, FS = Vector((CX0 + .035, 5.42, 2.12)), Vector((CX1 - .035, 6.02, 2.12)), .20       # hooks, sag
+
+
+def fil(s):
+    """Point of the line at the fraction s; the prop holds it up in the middle."""
+    a = abs(s - .47); d = .47 if s < .47 else .53; t = a / d; return FA.lerp(FB, s) + Vector((0, 0, -FS * math.sin(PI * t) * .55 + .02 * (1 - t)))
+
+
+def pince(s, ouvre=.12):
+    """Wooden peg astride the line."""
+    o = []; p = fil(s); d = (FB - FA).normalized(); z = Vector((0, 0, 1)); n = z.cross(d)
+    for k in (-1, 1):
+        o.append(loft([[(x, y + k * e, h) for x, y in rrect(.0095, w, .0015, 1)] for h, w, e in ((-.034, .0040, .0040), (-.010, .0070, .0050), (.004, .0065, .0052), (.036, .0050, .0095))], "bois_gris", (True, True), 40))
+    o.append(tour([(0, -.0060), (.0052, -.0060), (.0052, .0060), (0, .0060)], "fer_rouille", 8, (0, 0, 0), (0, PI / 2, 0))); M = Matrix((d, n, z)).transposed().to_4x4(); M.translation = p + Vector((0, 0, .004)); return poser(o, M=M @ Rx(random.uniform(-.2, .2)))
+
+
+def etendu(s0, s1, H_, revers, graine, mat, tris, pinces, nu=46, vent=.05, coin=None):
+    """A sheet thrown over the line and pegged: falls as cloth does, heavier at the hem."""
+    r = random.Random(graine); L = (fil(s1) - fil(s0)).length * 1.035; d = (FB - FA).normalized(); n = d.cross(Vector((0, 0, 1))); nv = int(nu * (H_ + revers) / L); V, U = [], []; T = SIZE[mat]; jr = round(revers / (H_ + revers) * nv)
+    for j in range(nv + 1):
+        for i in range(nu + 1):
+            u = i / nu; h = (j - jr) / nv * (H_ + revers); p = fil(s0 + (s1 - s0) * u); k = -1 if h < 0 else 1; e = (.010 + .012 * min(1, abs(h) / .2)) * k * min(1, abs(h) / .02); w = (.042 * math.sin(u * 17 + graine) + .022 * math.sin(u * 31 + graine * 2)) * min(1, abs(h) / .25); V.append(tuple(p + n * (e + w * k * .8 + vent * (abs(h) / H_) ** 1.5 * math.sin(u * 3 + graine)) - Vector((0, 0, abs(h) - .006)))); U.append((u * L / T + graine * .13, -h / T + graine * .21))
+    m = nu + 1; o = make("drap", V, [(j * m + i, j * m + i + 1, (j + 1) * m + i + 1, (j + 1) * m + i) for j in range(nv) for i in range(nu)], mat, True, U); tenus = [round((s - s0) / (s1 - s0) * nu) for s in pinces]
+    c = tube([fil(s0 - .02 + (s1 - s0 + .04) * k / 24) for k in range(25)], .0050, "noir", 8)
+    o = tissu(o, [c], lambda k: abs(k // m - jr) <= 1 and any(abs(k % m - t) <= 1 for t in tenus), 30, masse=.45, pli=.5, amorti=2.2, tris=tris, ep=.0022, auto=True, raide=24); bpy.data.objects.remove(c); return o
+
+
+@objet((CX0 - .04, 5.0, -.25), (CX1 + .04, 6.5, 2.40), (2.35, 9.2, 1.35), (4.2, 5.8, 1.20), (4.7, 8.4, 2.6), angle=60, expo=.4, fond=("cour_sol", "cour_mur_sud", "cour_mur_est", "cour_mur_ouest", "cour_trottoir"))
+def linge():
+    """The washing nobody took in after the funeral: two sheets, and between them a dress that hangs like somebody."""
+    r = random.Random(17); w = [tube([fil(k / 40) for k in range(41)], .0016, "fer_rouille", 5)]
+    for p, sx in ((FA, -1), (FB, 1)):                                          # eye bolts in the walls
+        w += [tube([(p.x + sx * .06, p.y, p.z), (p.x + sx * .012, p.y, p.z)] + [(p.x + .011 * math.cos(a) * sx, p.y, p.z + .011 * math.sin(a)) for a in np.linspace(0, 5.6, 12)], .0032, "fer_rouille", 6)]
+    pr = fil(.47); pied = Vector((pr.x + .22, pr.y + .42, float(sol(pr.x + .22, pr.y + .42)) - .03)); h = pr - pied; g = [rondin(pied, pr - h.normalized() * .06, .021, .015, 5, "bois_gris", 12, 7, .9, 3)] + [tube(spline([pr - h.normalized() * .085, pr - h.normalized() * .02 + Vector((sx * .022, 0, 0)), pr + Vector((sx * .034, 0, .045))], 3), [.012, .011, .010, .009, .008, .007, .006], "bois_gris", 6) for sx in (-1, 1)]
+    P = [Piece("fil_linge", w, son="métal", note="fil de fer tendu entre deux murs"), Piece("perche_linge", g, "libre", masse=1.4, son="bois", note="perche fourchue qui soutient le fil")]
+    p1, p2, p3 = (.305, .375, .445), (.655, .735, .815), (.527, .598); q = []
+    P.append(Piece("drap_linge_1", [etendu(.290, .458, 1.62, .13, 3, "drap_lave", 6200, p1)], "libre", masse=.9, son="tissu", note="à simuler (tissu, vent faible) ; tenu par trois pinces")); P.append(Piece("drap_linge_2", [etendu(.640, .830, 1.48, .30, 8, "drap_lave", 6200, p2)], "libre", masse=.9, son="tissu", note="à simuler (tissu, vent faible)"))
+    for s in p1 + p2 + p3 + (.12, .165, .905):
+        q += pince(s)
+    P.append(Piece("pinces_linge", q, son="bois", note="pinces en bois"))
+    c = (fil(p3[0]) + fil(p3[1])) / 2; d = (FB - FA).normalized(); n = d.cross(Vector((0, 0, 1))); T = SIZE["robe_fleurie"]; ha = (fil(p3[1]) - fil(p3[0])).length / 2      # the dress: a flattened tube held at the shoulders, then let fall
+    rows = [(0, .198, .010), (.030, .200, .018), (.07, .198, .028), (.13, .194, .040), (.20, .190, .046), (.28, .188, .050), (.36, .186, .052), (.44, .188, .056), (.50, .196, .066)] + [(.50 + k * .082, .200 + .017 * k, .070 + .006 * k) for k in range(1, 12)]; nt = 72; V, U = [], []
+    for j, (h, a, b) in enumerate(rows):
+        k = min(1, max(0, (h - .40) / .5))
+        for i in range(nt):
+            t = 2 * PI * i / nt; f = 1 + k * (.30 * math.sin(t * 11 + 1) + .16 * math.sin(t * 19 + h * 2)); x = math.copysign(abs(math.cos(t)) ** (.55 if h < .3 else .85), math.cos(t)) * a * (1 + .03 * k * math.sin(t * 11)); y = math.sin(t) * b * f; cr = max(0, 1 - (x / .088) ** 2) ** .5; dz = -(.080 if math.sin(t) > 0 else .040) * cr * max(0, 1 - h / .13); V.append(tuple(c + d * x + n * y + Vector((0, 0, -h + dz + .012)))); U.append((i / nt * 1.5 / T, -h / T))
+    F_ = [(j * nt + i, (j + 1) * nt + i, (j + 1) * nt + (i + 1) % nt, j * nt + (i + 1) % nt) for j in range(len(rows) - 1) for i in range(nt)]; ro = maille("robe", V, F_, ["robe_fleurie"], [0] * len(F_), [[(U[q][0] + (1.5 / T if q % nt == 0 and i == nt - 1 else 0), U[q][1]) for q in f] for f, i in ((f, k % nt) for k, f in enumerate(F_))])
+    if sum((p.center - (c - Vector((0, 0, .6)))).dot(p.normal) for p in ro.data.polygons) < 0:
+        ro.data.flip_normals()
+    tenu = {k for k, v in enumerate(V) if k < 2 * nt and abs(abs((Vector(v) - c).dot(d)) - ha) < .016}; bas = [(len(rows) - 2) * nt + i for i in range(nt)] ; haut_ = [(len(rows) - 4) * nt + i for i in range(nt)]
+    corps = loft([[tuple(c + d * math.cos(t) * a * .90 + n * math.sin(t) * b * .55 - Vector((0, 0, h - .012))) for t in np.linspace(0, 2 * PI, 25)[:-1]] for h, a, b in rows[4:-1]], "noir", (True, True))      # nobody inside; only what keeps the skirt from closing up
+    ro = tissu(ro, [corps], lambda k: k in tenu, 34, masse=.30, pli=.35, amorti=2.5, tris=5200, ep=.0020, auto=True, raide=22, suivre=(bas, haut_)); bpy.data.objects.remove(corps); galons = [list(q) for q in TRACES]; D = [ro]; ax = c - Vector((0, 0, 1.2))
+    for q in galons:                                                           # two rows of red braid above the hem
+        L_ = [Vector(p) for p in q]; m_ = sum(L_, Vector()) / len(L_); L_ = [p + Vector(((p - m_).x, (p - m_).y, 0)).normalized() * .0020 for p in L_]; D.append(tube([tuple(p) for p in L_ + [L_[0]]], .0040, "laine_rouge", 5))
+    for sx in (-1, 1):                                                         # sleeves, falling straight down against the skirt
+        S = []
+        for h, x, a, b in ((.022, .176, .020, .012), (.050, .204, .036, .017), (.10, .222, .044, .019), (.18, .230, .050, .021), (.28, .236, .058, .024), (.38, .240, .066, .028), (.47, .243, .070, .031)):
+            e = c + d * sx * x + n * (.006 + .03 * h) - Vector((0, 0, h - .012)); S.append([tuple(e + d * (math.cos(t) * a * (1 + .10 * math.sin(t * 4 + 1) * min(1, h * 3))) + n * (math.sin(t) * b * (1 + .45 * math.sin(t * 6 + sx) * min(1, h * 3))) + Vector((0, 0, -sx * math.cos(t) * a * .75 * max(0, 1 - h / .22)))) for t in np.linspace(0, 2 * PI, 25)[:-1]])
+        q_ = loft(S, "robe_fleurie", deg=70); mo = q_.modifiers.new("s", "SOLIDIFY"); mo.thickness, mo.offset = .0020, -1; apply(q_); D.append(q_); b_ = [tuple(Vector(v) + Vector((0, 0, .004))) for v in S[-1]]; D.append(tube(b_ + [b_[0]], .0042, "laine_rouge", 5))
+    P.append(Piece("robe_linge", D, "libre", masse=.5, son="tissu", note="robe de Nna Tassadit, tenue aux épaules par deux pinces ; à simuler avec un vent faible ; de loin, on croit voir quelqu'un")); return P
 
 
 if __name__ == "__main__":
