@@ -1031,6 +1031,22 @@
   "note": "lampe à huile : une flamme peut y être placée",
   "montre": 0.0
  },
+ "lampe_galerie": {
+  "objet": "etais_galerie",
+  "genre": "libre",
+  "origine": [
+   0.1837,
+   25.9797,
+   -3.3137
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.4,
+  "son": "terre cuite",
+  "note": "lampe à huile : une flamme peut y être placée",
+  "montre": 0.0
+ },
  "lampe_ossuaire": {
   "objet": "autel",
   "genre": "libre",
@@ -1371,9 +1387,9 @@
   "objet": "paniers",
   "genre": "libre",
   "origine": [
-   -0.6252,
-   22.8863,
-   -4.2198
+   -0.6208,
+   22.8789,
+   -4.2152
   ],
   "axe": null,
   "course": null,
@@ -1387,9 +1403,9 @@
   "objet": "paniers",
   "genre": "libre",
   "origine": [
-   -1.0995,
-   22.553,
-   -4.2169
+   -1.1037,
+   22.55,
+   -4.2199
   ],
   "axe": null,
   "course": null,
@@ -1403,9 +1419,9 @@
   "objet": "paniers",
   "genre": "libre",
   "origine": [
-   -0.7654,
-   23.5563,
-   -4.2423
+   -0.7626,
+   23.5599,
+   -4.2539
   ],
   "axe": null,
   "course": null,
@@ -1435,9 +1451,9 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   0.7202,
-   24.0395,
-   -4.0656
+   0.7817,
+   23.9928,
+   -4.0545
   ],
   "axe": null,
   "course": null,
@@ -1451,9 +1467,9 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   0.883,
-   24.1226,
-   -4.3106
+   0.943,
+   24.2871,
+   -4.3535
   ],
   "axe": null,
   "course": null,
@@ -1467,9 +1483,9 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   1.8861,
-   25.6222,
-   -4.3952
+   1.9897,
+   25.5024,
+   -4.4209
   ],
   "axe": null,
   "course": null,
@@ -1483,9 +1499,9 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   4.3558,
-   28.2445,
-   -5.2544
+   4.5544,
+   28.2802,
+   -5.2913
   ],
   "axe": null,
   "course": null,
@@ -1499,9 +1515,9 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   4.456,
-   28.417,
-   -5.2117
+   4.4746,
+   28.6762,
+   -4.9424
   ],
   "axe": null,
   "course": null,
@@ -1515,9 +1531,9 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   5.7918,
-   30.1056,
-   -5.517
+   5.8123,
+   30.1547,
+   -5.5121
   ],
   "axe": null,
   "course": null,
@@ -1531,9 +1547,9 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   5.4394,
-   31.1717,
-   -5.6019
+   5.547,
+   31.165,
+   -5.5649
   ],
   "axe": null,
   "course": null,

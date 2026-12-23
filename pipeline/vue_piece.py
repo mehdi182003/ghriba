@@ -1,6 +1,6 @@
 """Whole rooms, put back together from the delivered files and lit as in the story.
 
-usage: vue_piece.py <salon|axxam|sous_sol> <picture> --cam=x,y,z --cible=x,y,z [--angle=70] [--torche] [--expo=0] [--res=1280x720] [--spp=32] [--jour] [--sauf=a,b] [--avec=a,b]
+usage: vue_piece.py <salon|axxam|sous_sol> <picture> --cam=x,y,z --cible=x,y,z [--angle=70] [--torche] [--expo=0] [--res=1280x720] [--spp=32] [--jour] [--sauf=a,b] [--avec=a,b] [--ouvert] [--plus=lieu/objet,...]
 --torche: the player's lamp, held a little below and to the right of the eye. --jour: flat light, to check shapes.
 """
 import importlib, sys
@@ -34,6 +34,21 @@ def lumieres(l):
             point(q["name"], q["pos"], q["color"], q["energy"] * 9, q["radius"])
 
 
+def flammes(l, seul=None):
+    """Basement: the small oil lamps and the candles are lit, the embers glow."""
+    J = carnet(l)
+    for k, v in J.items():
+        if seul and v["objet"] != seul:
+            continue
+        x, y, z = v["origine"]
+        if k.startswith("lampe_"):
+            point(k, (x, y, z + .085), (1, .56, .22), 5.0, .012)
+        elif k.startswith("bougie_"):
+            point(k, (x, y, z + .075), (1, .60, .26), 1.6, .006)
+    if "braises_ogresse" in J and not seul:
+        point("braises", (-3.95, 25.35, -10.02), (1, .30, .06), 9.0, .10)
+
+
 def main():
     noms = [a for a in sys.argv[1:] if not a.startswith("--")]; opt = {a[2:].split("=")[0]: a.split("=")[1] if "=" in a else True for a in sys.argv[1:] if a.startswith("--")}; v3 = lambda k: Vector(tuple(float(x) for x in opt[k].split(",")))
     l, img = noms; importlib.import_module("objets_" + l); preparer(); room("vue"); sauf = str(opt.get("sauf", "")).split(","); charger(l, [k for k, v in carnet(l).items() if k not in sauf and (v["genre"] != "rechange" or k in str(opt.get("avec", "")).split(","))], "ouvert" in opt); sc = bpy.context.scene; cam, c = v3("cam"), v3("cible"); d = (c - cam).normalized(); s = d.cross(Vector((0, 0, 1))).normalized()
@@ -44,7 +59,13 @@ def main():
         for o in [x for x in bpy.data.objects if x not in a and x.type == "MESH"]:
             for i, m in enumerate(o.data.materials):
                 k = m.name.lstrip("_").split(".")[0]; m.name = "_" + k; o.data.materials[i] = material(k)
+    for q in [q for q in str(opt.get("plus", "")).split(",") if q]:                 # props of a neighbouring place
+        l2, ob = q.split("/"); importlib.import_module("objets_" + l2); charger(l2, [k for k, v in carnet(l2).items() if v["objet"] == ob], True)
+        if l2 == "sous_sol":
+            flammes(l2, ob)
     lumieres(l)
+    if l == "sous_sol":
+        flammes(l)
     if "jour" in opt:
         point("jour", cam + Vector((0, 0, .5)), (1, .95, .88), 160, .5); point("jour2", (cam + c) / 2 + Vector((0, 0, .6)), (1, .95, .88), 60, .5)
     if "torche" in opt:

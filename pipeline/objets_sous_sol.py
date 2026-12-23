@@ -128,7 +128,7 @@ def zone_(i):
     nom = ZONES[i]; cam, cible, angle = VUES[nom]; roche = "roche_caverne" if i == 5 else "roche_taillee"
     def f():
         return [Piece("%s_%s" % (nom, g), [coque(i, k, m)], son="pierre" if k else "terre", note=NOTES[nom] if not k else "") for k, (g, m) in enumerate((("sol", "sol_caverne" if i not in (0, 4) else roche), ("parois", roche), ("plafond", roche)))]
-    f.__name__ = nom + "_coque"; objet(*LIM[nom], cam, cible, tuple(np.array(cam) * .62 + np.array(cible) * .38 + (.0, 0, .12)), angle=angle, expo=-.75)(f)
+    f.__name__ = nom + "_coque"; objet(*LIM[nom], cam, cible, tuple(np.array(cam) + (.10, 0, .10)), angle=angle, expo=-1.8 if i in (0, 2, 4) else -.5)(f)
 
 
 for i_ in range(6):
@@ -401,7 +401,7 @@ def vue_lit(i, d=1.05, h=.62, lon=.35, vise=.10):
 
 
 def vue_pots(i, p):
-    q = caverne.lieux()[i]; n, a = np.array((*q["n"], 0)), np.array((*q["d"], 0)); p = np.array(p); return tuple(p - n * .62 + a * .16 + (0, 0, .36)), tuple(p + n * .05), tuple(p - n * .55 - a * .35 + (0, 0, .62))
+    q = caverne.lieux()[i]; n, a = np.array((*q["n"], 0)), np.array((*q["d"], 0)); p = np.array(p); return tuple(p - n * .74 + a * .10 + (0, 0, .34)), tuple(p + n * .05), tuple(p - n * .55 - a * .35 + (0, 0, .62))
 
 
 def au_mort(i, nom, f, note, **k):
@@ -433,16 +433,27 @@ au_mort(2, "lit_vide", lit_vide, "")
 
 
 # ------------------------------------------------------------------ C. pots beside the dead, and the props that hold the roof
+def a_plat(i, x, y, rayon, pris):
+    """Flattest place near (x, y) on the edge of bed i, for a pot of that radius: no rock may come up through it."""
+    M = lit(i); C = []
+    for dx in np.linspace(-.10, .16, 9):
+        for dy in np.linspace(-.24, .24, 13):
+            p = M @ Vector((x + dx, y + dy, .30))
+            if any(math.hypot(p.x - a, p.y - b) < rayon + c + .025 for a, b, c in pris): continue
+            h = [sol(p.x + math.cos(a) * rr, p.y + math.sin(a) * rr, p.z) for rr in (rayon, rayon * .55) for a in np.arange(8) * PI / 4] + [sol(p.x, p.y, p.z)]; C.append((max(h) - min(h) + .10 * math.hypot(dx, dy), p.x, p.y, max(h) - .25 * (max(h) - min(h))))
+    e, a, b, z = min(C); pris.append((a, b, rayon)); print("pot", i, round(e, 3)); return Vector((a, b, z))
+
+
 def bord(i, x, y, dz=.30):
     """A place on the edge of bed i."""
     M = lit(i); p = M @ Vector((x, y, dz)); return Vector((p.x, p.y, sol(p.x, p.y, p.z)))
 
 
-@objet((-1.5, 23.0, -7.6), (7.2, 34.5, -2.6), *vue_pots(3, (4.41, 28.33, -5.20)), angle=62, expo=-.2, fond=("mort_3",))
+@objet((-1.5, 23.0, -7.6), (7.2, 34.5, -2.6), *vue_pots(3, (4.50, 28.50, -5.08)), angle=62, expo=-.2, fond=("mort_3",))
 def poteries_tombes():
-    r = random.Random(5); L = ((0, .24, .66, "ecuelle"), (0, .27, .47, "lampe"), (1, .25, -.62, "cruche"), (3, .24, -.60, "ecuelle"), (3, .25, -.40, "cruche"), (4, .22, .58, "lampe"), (4, .24, -.55, "ecuelle")); out = []
+    r = random.Random(5); L = ((0, .24, .66, "ecuelle"), (0, .27, .47, "lampe"), (1, .25, -.62, "cruche"), (3, .24, -.60, "ecuelle"), (3, .25, -.40, "cruche"), (4, .22, .58, "lampe"), (4, .24, -.55, "ecuelle")); out, pris = [], []
     for k, (i, x, y, t) in enumerate(L):
-        p = bord(i, x, y); q = ax.ecuelle(r.uniform(.070, .090), r.uniform(.045, .058), "terre_cuite", k + 1, 26) if t == "ecuelle" else ax.mesbah(1) if t == "lampe" else ax.cruche(.46, "poterie_kabyle", k + 1); out.append(Piece("poterie_tombe_%d" % (k + 1), poser([alleger(w, 900) for w in q], M=Tr(p - Vector((0, 0, .004))) @ Rz(r.uniform(0, 6)) @ Rx(r.uniform(-.05, .05))), "libre", masse=.4, **TERRE_))
+        p = a_plat(i, x, y, .095 if t == "ecuelle" else .075, pris); q = ax.ecuelle(r.uniform(.070, .090), r.uniform(.045, .058), "terre_cuite", k + 1, 26) if t == "ecuelle" else ax.mesbah(1) if t == "lampe" else ax.cruche(.46, "poterie_kabyle", k + 1); out.append(Piece("poterie_tombe_%d" % (k + 1), poser([alleger(w, 900) for w in q], M=Tr(p - Vector((0, 0, .003))) @ Rz(r.uniform(0, 6)) @ Rx(r.uniform(-.05, .05))), "libre", masse=.4, **TERRE_))
     return out
 
 
@@ -460,7 +471,7 @@ def etai(s, graine, casse=False):
 
 @objet((-1.5, 23.0, -7.6), (7.2, 34.5, -2.6), (.55, 24.70, -3.55), (2.4, 25.4, -3.95), (.62, 24.55, -3.25), angle=74, expo=.0, fond=("mort_1", "mort_2"))
 def etais_galerie():
-    return [Piece("etai_%d" % (k + 1), etai(s, 20 + k * 7, k == 1), note="bois de mine ; le deuxième a cédé" if k == 1 else "", **BOIS_) for k, s in enumerate((1.95, 4.55, 7.35))]
+    return [Piece("etai_%d" % (k + 1), etai(s, 20 + k * 7, k == 1), note="bois de mine ; le deuxième a cédé" if k == 1 else "", **BOIS_) for k, s in enumerate((1.95, 4.55, 7.35))] + [lampe_posee(2, "lampe_galerie")]
 
 
 # ------------------------------------------------------------------ shared small tools
@@ -570,7 +581,7 @@ def monceau(x0, y0, R_, ep, mat, z0, seuil=.006, n=56, graine=0, large=.20):
     N_ /= np.linalg.norm(N_, axis=1, keepdims=True); N_ *= np.sign((N_ * (Q - Q.mean(0))).sum()); h_ = RegularGridInterpolator((ax_, ay_), np.maximum(H, G_), bounds_error=False, fill_value=None); T = SIZE[mat + "_bord"]; tours = max(1, round(l[-1] / T)); K = np.array([-.30, -.12, .05, .25, .50, .75, 1.0]); V, UV, F_ = [], [], []
     for a in range(m + 1):
         for b, k in enumerate(K):
-            q = Q[a] + N_[a] * k * large * (1 + .55 * math.sin(a * 2 * PI / m * 3 + graine) * .5 + .45 * math.sin(a * 2 * PI / m * 7 + 2) * .5); z = max(float(h_(q)[0]), sol(q[0], q[1], z0)) if k < .30 else sol(q[0], q[1], z0); V.append((q[0], q[1], z + (.0045 if k < .6 else .0035))); UV.append((a / m * tours, (k + .30) / 1.30))
+            q = Q[a] + N_[a] * k * large * (1 + .55 * math.sin(a * 2 * PI / m * 3 + graine) * .5 + .45 * math.sin(a * 2 * PI / m * 7 + 2) * .5); z = max(float(h_(q)[0]), sol(q[0], q[1], z0)) if k < .30 else sol(q[0], q[1], z0); V.append((q[0], q[1], z + (-.004 if k < -.2 else .0040))); UV.append((a / m * tours, (k + .30) / 1.30))
     nk = len(K)
     for a in range(m):
         for b in range(nk - 1):
