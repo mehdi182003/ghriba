@@ -5,7 +5,7 @@
   "origine": [
    -0.55,
    27.45,
-   -7.1096
+   -7.1088
   ],
   "axe": null,
   "course": null,
@@ -21,7 +21,7 @@
   "origine": [
    -1.15,
    26.55,
-   -6.691
+   -6.6911
   ],
   "axe": null,
   "course": null,
@@ -37,7 +37,7 @@
   "origine": [
    -0.25,
    26.35,
-   -7.1968
+   -7.1894
   ],
   "axe": null,
   "course": null,
@@ -53,7 +53,7 @@
   "origine": [
    -4.75,
    27.25,
-   -7.2368
+   -7.2366
   ],
   "axe": null,
   "course": null,
@@ -69,7 +69,7 @@
   "origine": [
    -3.05,
    24.35,
-   -7.1056
+   -7.1051
   ],
   "axe": null,
   "course": null,
@@ -85,7 +85,7 @@
   "origine": [
    -1.45,
    25.15,
-   -7.0678
+   -7.0659
   ],
   "axe": null,
   "course": null,
@@ -115,9 +115,9 @@
   "objet": "autel",
   "genre": "libre",
   "origine": [
-   3.4795,
-   35.3538,
-   -5.6481
+   3.4798,
+   35.3544,
+   -5.6468
   ],
   "axe": null,
   "course": null,
@@ -131,9 +131,9 @@
   "objet": "autel",
   "genre": "libre",
   "origine": [
-   3.3919,
-   35.4511,
-   -5.6536
+   3.3921,
+   35.4518,
+   -5.6541
   ],
   "axe": null,
   "course": null,
@@ -147,9 +147,9 @@
   "objet": "autel",
   "genre": "libre",
   "origine": [
-   2.9952,
-   35.3709,
-   -5.6994
+   2.9946,
+   35.3713,
+   -5.6988
   ],
   "axe": null,
   "course": null,
@@ -163,9 +163,9 @@
   "objet": "autel",
   "genre": "libre",
   "origine": [
-   2.8691,
+   2.869,
    35.4356,
-   -5.6445
+   -5.6451
   ],
   "axe": null,
   "course": null,
@@ -180,8 +180,8 @@
   "genre": "libre",
   "origine": [
    3.5714,
-   35.4594,
-   -5.6523
+   35.46,
+   -5.6543
   ],
   "axe": null,
   "course": null,
@@ -197,7 +197,7 @@
   "origine": [
    -3.35,
    28.62,
-   -7.1838
+   -7.1844
   ],
   "axe": null,
   "course": null,
@@ -213,7 +213,7 @@
   "origine": [
    -3.02,
    28.8,
-   -7.2728
+   -7.2741
   ],
   "axe": null,
   "course": null,
@@ -229,7 +229,7 @@
   "origine": [
    -2.72,
    28.55,
-   -7.1404
+   -7.1374
   ],
   "axe": null,
   "course": null,
@@ -245,7 +245,7 @@
   "origine": [
    -2.42,
    28.86,
-   -7.2395
+   -7.2378
   ],
   "axe": null,
   "course": null,
@@ -261,7 +261,7 @@
   "origine": [
    -2.1,
    28.6,
-   -7.1952
+   -7.1962
   ],
   "axe": null,
   "course": null,
@@ -277,7 +277,7 @@
   "origine": [
    -1.78,
    28.78,
-   -7.187
+   -7.1859
   ],
   "axe": null,
   "course": null,
@@ -293,7 +293,7 @@
   "origine": [
    -1.42,
    28.52,
-   -7.2738
+   -7.2796
   ],
   "axe": null,
   "course": null,
@@ -309,7 +309,7 @@
   "origine": [
    -2.88,
    27.95,
-   -7.1391
+   -7.1338
   ],
   "axe": null,
   "course": null,
@@ -325,7 +325,7 @@
   "origine": [
    -1.95,
    27.85,
-   -6.7268
+   -6.7301
   ],
   "axe": null,
   "course": null,
@@ -389,7 +389,7 @@
   "origine": [
    0.4603,
    26.3328,
-   -10.116
+   -10.1135
   ],
   "axe": null,
   "course": null,
@@ -405,7 +405,7 @@
   "origine": [
    0.5048,
    28.3503,
-   -10.1447
+   -10.1458
   ],
   "axe": null,
   "course": null,
@@ -419,9 +419,9 @@
   "objet": "chaussures",
   "genre": "libre",
   "origine": [
-   0.5282,
+   0.5275,
    28.0143,
-   -10.1705
+   -10.1689
   ],
   "axe": null,
   "course": null,
@@ -437,7 +437,7 @@
   "origine": [
    0.5996,
    27.6803,
-   -10.1255
+   -10.1254
   ],
   "axe": null,
   "course": null,
@@ -453,7 +453,7 @@
   "origine": [
    0.599,
    27.3451,
-   -10.1083
+   -10.108
   ],
   "axe": null,
   "course": null,
@@ -469,7 +469,7 @@
   "origine": [
    0.6011,
    27.0105,
-   -10.197
+   -10.1977
   ],
   "axe": null,
   "course": null,
@@ -485,7 +485,7 @@
   "origine": [
    0.5998,
    26.6754,
-   -10.1916
+   -10.192
   ],
   "axe": null,
   "course": null,
@@ -517,7 +517,7 @@
   "origine": [
    -2.9687,
    23.6038,
-   -9.6482
+   -9.6481
   ],
   "axe": null,
   "course": null,
@@ -533,7 +533,7 @@
   "origine": [
    -4.55,
    25.05,
-   -4.3747
+   -4.3718
   ],
   "axe": [
    0.8,
@@ -553,7 +553,7 @@
   "origine": [
    -1.88,
    26.1899,
-   -4.3746
+   -4.373
   ],
   "axe": null,
   "course": null,
@@ -569,7 +569,7 @@
   "origine": [
    -2.5106,
    26.7078,
-   -4.4417
+   -4.4441
   ],
   "axe": null,
   "course": null,
@@ -585,7 +585,7 @@
   "origine": [
    -1.59,
    23.1,
-   -4.3383
+   -4.3373
   ],
   "axe": [
    -0.92,
@@ -603,9 +603,9 @@
   "objet": "autel",
   "genre": "libre",
   "origine": [
-   3.1872,
-   35.4443,
-   -5.6211
+   3.1877,
+   35.445,
+   -5.6195
   ],
   "axe": null,
   "course": null,
@@ -939,9 +939,9 @@
   "objet": "jarres_ogresse",
   "genre": "libre",
   "origine": [
-   -5.2379,
+   -5.2378,
    24.7499,
-   -9.7236
+   -9.7204
   ],
   "axe": null,
   "course": null,
@@ -956,8 +956,8 @@
   "genre": "libre",
   "origine": [
    -5.0319,
-   24.1338,
-   -9.7425
+   24.1369,
+   -9.7397
   ],
   "axe": null,
   "course": null,
@@ -971,9 +971,9 @@
   "objet": "jarres_ogresse",
   "genre": "libre",
   "origine": [
-   -4.5338,
+   -4.5334,
    23.7966,
-   -9.7568
+   -9.7548
   ],
   "axe": null,
   "course": null,
@@ -988,8 +988,8 @@
   "genre": "libre",
   "origine": [
    -5.0486,
-   24.3069,
-   -4.1611
+   24.306,
+   -4.1669
   ],
   "axe": null,
   "course": null,
@@ -1003,9 +1003,9 @@
   "objet": "outils_silos",
   "genre": "libre",
   "origine": [
-   -4.7226,
+   -4.7251,
    24.018,
-   -4.2694
+   -4.2711
   ],
   "axe": null,
   "course": null,
@@ -1021,7 +1021,7 @@
   "origine": [
    -2.8668,
    19.5996,
-   -2.0088
+   -2.0061
   ],
   "axe": null,
   "course": null,
@@ -1037,7 +1037,7 @@
   "origine": [
    0.1837,
    25.9797,
-   -3.3137
+   -3.3167
   ],
   "axe": null,
   "course": null,
@@ -1053,7 +1053,7 @@
   "origine": [
    3.2004,
    35.7076,
-   -5.5336
+   -5.5389
   ],
   "axe": null,
   "course": null,
@@ -1069,7 +1069,7 @@
   "origine": [
    -4.9807,
    22.2706,
-   -3.2867
+   -3.2894
   ],
   "axe": null,
   "course": null,
@@ -1099,9 +1099,9 @@
   "objet": "chaudron",
   "genre": "libre",
   "origine": [
-   -3.8009,
-   25.9388,
-   -9.3562
+   -3.8008,
+   25.9387,
+   -9.3575
   ],
   "axe": null,
   "course": null,
@@ -1387,9 +1387,9 @@
   "objet": "paniers",
   "genre": "libre",
   "origine": [
-   -0.6195,
-   22.8791,
-   -4.2189
+   -0.619,
+   22.8738,
+   -4.2167
   ],
   "axe": null,
   "course": null,
@@ -1403,9 +1403,9 @@
   "objet": "paniers",
   "genre": "libre",
   "origine": [
-   -1.0959,
-   22.5448,
-   -4.2207
+   -1.0985,
+   22.55,
+   -4.2228
   ],
   "axe": null,
   "course": null,
@@ -1419,9 +1419,9 @@
   "objet": "paniers",
   "genre": "libre",
   "origine": [
-   -0.7684,
-   23.5533,
-   -4.2494
+   -0.768,
+   23.5525,
+   -4.2469
   ],
   "axe": null,
   "course": null,
@@ -1435,9 +1435,9 @@
   "objet": "outils_silos",
   "genre": "libre",
   "origine": [
-   -5.4953,
-   23.5504,
-   -3.889
+   -5.4898,
+   23.5499,
+   -3.8861
   ],
   "axe": null,
   "course": null,
@@ -1451,9 +1451,9 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   0.7826,
-   23.9929,
-   -4.0539
+   0.7821,
+   23.9918,
+   -4.0583
   ],
   "axe": null,
   "course": null,
@@ -1467,9 +1467,9 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   0.943,
-   24.2871,
-   -4.3535
+   0.9302,
+   24.317,
+   -4.3614
   ],
   "axe": null,
   "course": null,
@@ -1483,9 +1483,9 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   1.9905,
-   25.5017,
-   -4.4214
+   1.9689,
+   25.5261,
+   -4.4207
   ],
   "axe": null,
   "course": null,
@@ -1499,9 +1499,9 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   4.553,
-   28.2806,
-   -5.2921
+   4.5537,
+   28.2808,
+   -5.2917
   ],
   "axe": null,
   "course": null,
@@ -1515,9 +1515,9 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   4.475,
-   28.6752,
-   -4.9426
+   4.4759,
+   28.6758,
+   -4.9403
   ],
   "axe": null,
   "course": null,
@@ -1533,7 +1533,7 @@
   "origine": [
    5.8123,
    30.1547,
-   -5.5121
+   -5.5113
   ],
   "axe": null,
   "course": null,
@@ -1547,9 +1547,9 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   5.5456,
-   31.1638,
-   -5.5648
+   5.5323,
+   31.2021,
+   -5.566
   ],
   "axe": null,
   "course": null,

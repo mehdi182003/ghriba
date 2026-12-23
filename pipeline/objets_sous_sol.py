@@ -32,7 +32,7 @@ def grotte():
     return _G
 
 
-def decouper(cible=150000):
+def decouper(cible=300000):
     d = np.load(caverne.CACHE); caverne._L = [tuple(q) for q in d["lampes"]]; from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components; V0, T0 = d["v"], d["t"]; _, lab = connected_components(coo_matrix((np.ones(len(T0) * 2), (np.r_[T0[:, 0], T0[:, 1]], np.r_[T0[:, 1], T0[:, 2]])), (len(V0), len(V0))), directed=False); T0 = T0[lab[T0[:, 0]] == np.bincount(lab[T0[:, 0]]).argmax()]
     me = bpy.data.meshes.new("g"); me.from_pydata(V0.astype(float).tolist(), [], T0.tolist()); o = bpy.data.objects.new("g", me); bpy.context.scene.collection.objects.link(o); m = o.modifiers.new("d", "DECIMATE"); m.ratio = cible / len(d["t"]); apply(o); me = o.data; me.validate(); me.calc_loop_triangles()
     v = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", v); v = v.reshape(-1, 3); t = np.empty(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get("vertices", t); t = t.reshape(-1, 3); e = .012; n = np.stack([vide(*(v + a).T)[0] - vide(*(v - a).T)[0] for a in np.eye(3) * e], 1); n = -n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-9)

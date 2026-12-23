@@ -457,113 +457,113 @@ Notes :
 
 ## Sous-sol
 
-`game/assets/models/sous_sol/` : 104 fichiers, 519 604 triangles, soit escalier, silos et galerie 174 112 ; ossuaire 130 722 ; descente et garde-manger 214 770. Limites et origines en mètres, axes de Blender, repère de la maison, sous l'étable de l'axxam.
+`game/assets/models/sous_sol/` : 104 fichiers, 669 503 triangles, soit escalier, silos et galerie 244 942 ; ossuaire 141 751 ; descente et garde-manger 282 810. Limites et origines en mètres, axes de Blender, repère de la maison, sous l'étable de l'axxam.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
-| `ballot_1` | libre | -0.550 27.450 -7.110 | -0.76 27.22 -9.20 | -0.32 27.63 -7.03 | 3384 | — | 38 kg | tissu | corde_alfa, laine_ballot |
+| `ballot_1` | libre | -0.550 27.450 -7.109 | -0.76 27.22 -9.20 | -0.32 27.63 -7.03 | 3384 | — | 38 kg | tissu | corde_alfa, laine_ballot |
 | `ballot_2` | libre | -1.150 26.550 -6.691 | -1.37 26.31 -9.13 | -0.90 26.75 -6.61 | 4452 | — | 38 kg | tissu | corde_alfa, laine_ballot, os_ancien |
-| `ballot_3` | libre | -0.250 26.350 -7.197 | -0.47 26.18 -9.36 | -0.05 26.55 -7.12 | 3420 | — | 38 kg | tissu | corde_alfa, laine_ballot |
+| `ballot_3` | libre | -0.250 26.350 -7.189 | -0.47 26.18 -9.35 | -0.05 26.55 -7.11 | 3420 | — | 38 kg | tissu | corde_alfa, laine_ballot |
 | `ballot_4` | libre | -4.750 27.250 -7.237 | -5.02 27.09 -9.30 | -4.50 27.47 -7.16 | 3372 | — | 38 kg | tissu | corde_alfa, laine_ballot |
-| `ballot_5` | libre | -3.050 24.350 -7.106 | -3.25 24.13 -9.29 | -2.83 24.53 -7.03 | 4440 | — | 38 kg | tissu | corde_alfa, laine_ballot, os_ancien |
-| `ballot_6` | libre | -1.450 25.150 -7.068 | -1.63 24.97 -8.85 | -1.26 25.30 -6.99 | 3396 | — | 38 kg | tissu | corde_alfa, laine_ballot |
-| `billot` | fixe | 0 0 0 | -3.24 23.22 -10.24 | -2.67 23.81 -9.54 | 1086 | — | 60 kg | bois | bois_coupe, bois_fume, os_ancien |
+| `ballot_5` | libre | -3.050 24.350 -7.105 | -3.25 24.13 -9.29 | -2.83 24.53 -7.03 | 4440 | — | 38 kg | tissu | corde_alfa, laine_ballot, os_ancien |
+| `ballot_6` | libre | -1.450 25.150 -7.066 | -1.63 24.97 -8.85 | -1.26 25.30 -6.99 | 3396 | — | 38 kg | tissu | corde_alfa, laine_ballot |
+| `billot` | fixe | 0 0 0 | -3.25 23.22 -10.24 | -2.67 23.82 -9.54 | 1086 | — | 60 kg | bois | bois_coupe, bois_fume, os_ancien |
 | `couperet` | libre | -2.969 23.604 -9.648 | -3.11 23.43 -9.73 | -2.83 23.77 -9.56 | 578 | — | 1,1 kg | metal | bois_vieux, fer_rouille |
-| `bougie_ossuaire_1` | libre | 3.479 35.354 -5.648 | 3.46 35.32 -5.69 | 3.50 35.39 -5.61 | 2344 | — | 0,06 kg | cire | cire_use, meche_brulee |
-| `bougie_ossuaire_2` | libre | 3.392 35.451 -5.654 | 3.36 35.42 -5.72 | 3.42 35.49 -5.59 | 2344 | — | 0,06 kg | cire | cire_use, meche_brulee |
+| `bougie_ossuaire_1` | libre | 3.480 35.354 -5.647 | 3.46 35.32 -5.69 | 3.50 35.39 -5.60 | 2344 | — | 0,06 kg | cire | cire_use, meche_brulee |
+| `bougie_ossuaire_2` | libre | 3.392 35.452 -5.654 | 3.36 35.42 -5.72 | 3.42 35.49 -5.59 | 2344 | — | 0,06 kg | cire | cire_use, meche_brulee |
 | `bougie_ossuaire_3` | libre | 2.995 35.371 -5.699 | 2.96 35.34 -5.73 | 3.03 35.40 -5.67 | 2344 | — | 0,06 kg | cire | cire_use, meche_brulee |
-| `bougie_ossuaire_4` | libre | 2.869 35.436 -5.644 | 2.84 35.41 -5.70 | 2.90 35.46 -5.59 | 2344 | — | 0,06 kg | cire | cire_use, meche_brulee |
-| `bougie_ossuaire_5` | libre | 3.571 35.459 -5.652 | 3.53 35.43 -5.67 | 3.61 35.49 -5.63 | 2344 | — | 0,06 kg | cire | cire_use, meche_brulee |
-| `crane_autel` | libre | 3.187 35.444 -5.621 | 3.11 35.34 -5.73 | 3.26 35.55 -5.51 | 3700 | — | 0,8 kg | os | crane_ancien, os_ancien |
-| `lampe_ossuaire` | libre | 3.200 35.708 -5.534 | 3.15 35.64 -5.60 | 3.25 35.77 -5.47 | 1628 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
-| `bracelet_suspendu_1` | libre | -3.350 28.620 -7.184 | -3.39 28.59 -9.07 | -3.31 28.65 -7.15 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
-| `bracelet_suspendu_2` | libre | -3.020 28.800 -7.273 | -3.05 28.76 -8.90 | -2.99 28.84 -7.24 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
-| `bracelet_suspendu_3` | libre | -2.720 28.550 -7.140 | -2.76 28.52 -8.72 | -2.68 28.58 -7.11 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
-| `bracelet_suspendu_4` | libre | -2.420 28.860 -7.239 | -2.46 28.85 -9.08 | -2.38 28.87 -7.21 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
-| `bracelet_suspendu_5` | libre | -2.100 28.600 -7.195 | -2.13 28.56 -8.87 | -2.08 28.64 -7.17 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
-| `bracelet_suspendu_6` | libre | -1.780 28.780 -7.187 | -1.80 28.74 -9.06 | -1.76 28.82 -7.16 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
-| `bracelet_suspendu_7` | libre | -1.420 28.520 -7.274 | -1.46 28.50 -8.85 | -1.38 28.54 -7.24 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
-| `bracelet_suspendu_8` | libre | -2.880 27.950 -7.139 | -2.90 27.91 -8.89 | -2.85 27.99 -7.11 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
-| `bracelet_suspendu_9` | libre | -1.950 27.850 -6.727 | -1.99 27.84 -9.05 | -1.91 27.86 -6.70 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
-| `braises_ogresse` | fixe | 0 0 0 | -4.19 25.11 -10.17 | -3.71 25.59 -10.11 | 98 | — | — | braise | braise_vive |
+| `bougie_ossuaire_4` | libre | 2.869 35.436 -5.645 | 2.84 35.41 -5.70 | 2.90 35.46 -5.59 | 2344 | — | 0,06 kg | cire | cire_use, meche_brulee |
+| `bougie_ossuaire_5` | libre | 3.571 35.460 -5.654 | 3.53 35.43 -5.68 | 3.61 35.49 -5.63 | 2344 | — | 0,06 kg | cire | cire_use, meche_brulee |
+| `crane_autel` | libre | 3.188 35.445 -5.620 | 3.12 35.34 -5.73 | 3.26 35.55 -5.51 | 3700 | — | 0,8 kg | os | crane_ancien, os_ancien |
+| `lampe_ossuaire` | libre | 3.200 35.708 -5.539 | 3.15 35.64 -5.60 | 3.25 35.77 -5.48 | 1628 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
+| `bracelet_suspendu_1` | libre | -3.350 28.620 -7.184 | -3.39 28.59 -9.06 | -3.31 28.65 -7.15 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
+| `bracelet_suspendu_2` | libre | -3.020 28.800 -7.274 | -3.05 28.76 -8.90 | -2.99 28.84 -7.24 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
+| `bracelet_suspendu_3` | libre | -2.720 28.550 -7.137 | -2.76 28.52 -8.72 | -2.68 28.58 -7.11 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
+| `bracelet_suspendu_4` | libre | -2.420 28.860 -7.238 | -2.46 28.85 -9.08 | -2.38 28.87 -7.21 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
+| `bracelet_suspendu_5` | libre | -2.100 28.600 -7.196 | -2.13 28.56 -8.87 | -2.08 28.64 -7.17 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
+| `bracelet_suspendu_6` | libre | -1.780 28.780 -7.186 | -1.80 28.74 -9.06 | -1.76 28.82 -7.16 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
+| `bracelet_suspendu_7` | libre | -1.420 28.520 -7.280 | -1.46 28.50 -8.85 | -1.38 28.54 -7.25 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
+| `bracelet_suspendu_8` | libre | -2.880 27.950 -7.134 | -2.90 27.91 -8.89 | -2.85 27.99 -7.10 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
+| `bracelet_suspendu_9` | libre | -1.950 27.850 -6.730 | -1.99 27.84 -9.06 | -1.91 27.86 -6.70 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
+| `braises_ogresse` | fixe | 0 0 0 | -4.19 25.11 -10.17 | -3.71 25.59 -10.10 | 98 | — | — | braise | braise_vive |
 | `foyer_ogresse` | fixe | 0 0 0 | -4.77 24.46 -10.32 | -3.04 26.24 -9.92 | 5514 | — | — | pierre | cendre_fine, cendre_fine_bord, charbon_bois, moellons |
-| `chaudron` | fixe | 0 0 0 | -4.50 24.83 -9.97 | -3.39 25.84 -9.35 | 4954 | — | 90 kg | metal | fer_rouille |
+| `chaudron` | fixe | 0 0 0 | -4.50 24.83 -9.98 | -3.39 25.84 -9.35 | 4954 | — | 90 kg | metal | fer_rouille |
 | `chaudron_contenu` | fixe | 0 0 0 | -4.41 24.88 -9.68 | -3.48 25.80 -9.35 | 2302 | — | — | eau | crane_ancien, eau_noire, os_ancien |
-| `louche` | libre | -3.801 25.939 -9.356 | -3.91 25.67 -9.57 | -3.69 26.21 -9.14 | 126 | — | 1,2 kg | bois | bois_vieux |
-| `chaussure_enfant` | libre | 0.460 26.333 -10.116 | 0.37 26.26 -10.16 | 0.55 26.41 -10.09 | 12654 | — | 0,16 kg | caoutchouc | coton_file, gomme_blanche, laiton, linceul, toile_rouge |
-| `chaussures_1` | libre | 0.505 28.350 -10.145 | 0.36 28.23 -10.17 | 0.65 28.47 -10.12 | 1365 | — | 0,7 kg | cuir | cuir_brut, cuir_use, paille |
-| `chaussures_2` | libre | 0.528 28.014 -10.171 | 0.40 27.88 -10.20 | 0.66 28.15 -10.14 | 1500 | — | 0,7 kg | bois | bois_vieux, cuir_use, fer_rouille |
-| `chaussures_3` | libre | 0.600 27.680 -10.126 | 0.46 27.57 -10.15 | 0.74 27.79 -10.10 | 1365 | — | 0,7 kg | cuir | cuir_brut, cuir_use, paille |
+| `louche` | libre | -3.801 25.939 -9.357 | -3.91 25.67 -9.58 | -3.69 26.21 -9.14 | 126 | — | 1,2 kg | bois | bois_vieux |
+| `chaussure_enfant` | libre | 0.460 26.333 -10.114 | 0.37 26.26 -10.16 | 0.55 26.41 -10.08 | 12654 | — | 0,16 kg | caoutchouc | coton_file, gomme_blanche, laiton, linceul, toile_rouge |
+| `chaussures_1` | libre | 0.505 28.350 -10.146 | 0.36 28.23 -10.17 | 0.65 28.47 -10.12 | 1365 | — | 0,7 kg | cuir | cuir_brut, cuir_use, paille |
+| `chaussures_2` | libre | 0.527 28.014 -10.169 | 0.40 27.88 -10.20 | 0.66 28.15 -10.13 | 1500 | — | 0,7 kg | bois | bois_vieux, cuir_use, fer_rouille |
+| `chaussures_3` | libre | 0.600 27.680 -10.125 | 0.46 27.57 -10.15 | 0.74 27.79 -10.10 | 1365 | — | 0,7 kg | cuir | cuir_brut, cuir_use, paille |
 | `chaussures_4` | libre | 0.599 27.345 -10.108 | 0.45 27.22 -10.13 | 0.75 27.47 -10.08 | 1365 | — | 0,7 kg | cuir | cuir_brut, cuir_use, paille |
-| `chaussures_5` | libre | 0.601 27.011 -10.197 | 0.49 26.90 -10.23 | 0.72 27.12 -10.17 | 1500 | — | 0,7 kg | bois | bois_vieux, cuir_use, fer_rouille |
+| `chaussures_5` | libre | 0.601 27.011 -10.198 | 0.49 26.90 -10.23 | 0.72 27.12 -10.17 | 1500 | — | 0,7 kg | bois | bois_vieux, cuir_use, fer_rouille |
 | `chaussures_6` | libre | 0.600 26.675 -10.192 | 0.48 26.58 -10.21 | 0.72 26.77 -10.17 | 1365 | — | 0,7 kg | cuir | cuir_brut, cuir_use, paille |
 | `corde_silo` | fixe | 0 0 0 | -2.67 25.23 -10.12 | -0.89 26.00 -4.03 | 1860 | — | — | corde | corde_alfa |
-| `couvercle_silo_1` | ouvrant | -4.550 25.050 -4.375 | -4.99 24.61 -4.44 | -4.13 25.47 -4.31 | 1500 | glisse le long de (0.80 0.60 0.00), de 0 à 62 cm | 68 kg | pierre | pierre_meule |
-| `couvercle_silo_2a` | libre | -1.880 26.190 -4.375 | -2.27 25.80 -4.44 | -1.49 26.57 -4.31 | 900 | — | 36 kg | pierre | pierre_meule |
-| `couvercle_silo_2b` | libre | -2.511 26.708 -4.442 | -2.89 26.38 -4.51 | -2.14 27.04 -4.37 | 900 | — | 32 kg | pierre | pierre_meule |
-| `couvercle_silo_3` | ouvrant | -1.590 23.100 -4.338 | -2.04 22.68 -4.40 | -1.15 23.56 -4.27 | 1500 | glisse le long de (-0.92 0.40 0.00), de 0 à 50 cm | 68 kg | pierre | pierre_meule |
-| `descente_parois` | fixe | 0 0 0 | -2.92 29.87 -9.86 | 1.28 34.11 -4.99 | 6778 | — | — | pierre | roche_taillee |
-| `descente_plafond` | fixe | 0 0 0 | -2.82 29.75 -8.41 | 1.42 33.86 -4.92 | 1843 | — | — | pierre | roche_taillee |
-| `descente_sol` | fixe | 0 0 0 | -3.04 28.60 -10.19 | 2.28 34.04 -6.50 | 3113 | — | — | terre | roche_taillee |
-| `escalier_parois` | fixe | 0 0 0 | -3.94 16.49 -4.25 | -2.23 22.01 -0.60 | 6131 | — | — | pierre | roche_taillee |
-| `escalier_plafond` | fixe | 0 0 0 | -3.81 17.73 -2.71 | -2.36 22.49 -0.78 | 1181 | — | — | pierre | roche_taillee |
-| `escalier_sol` | fixe | 0 0 0 | -3.94 16.49 -4.38 | -2.31 21.82 -0.82 | 2186 | — | — | terre | roche_taillee |
-| `etai_1` | fixe | 0 0 0 | 1.39 24.46 -4.54 | 1.97 25.60 -3.30 | 540 | — | — | bois | bois_fume |
+| `couvercle_silo_1` | ouvrant | -4.550 25.050 -4.372 | -4.99 24.61 -4.44 | -4.13 25.47 -4.31 | 1500 | glisse le long de (0.80 0.60 0.00), de 0 à 62 cm | 68 kg | pierre | pierre_meule |
+| `couvercle_silo_2a` | libre | -1.880 26.190 -4.373 | -2.27 25.80 -4.44 | -1.49 26.57 -4.30 | 900 | — | 36 kg | pierre | pierre_meule |
+| `couvercle_silo_2b` | libre | -2.511 26.708 -4.444 | -2.89 26.38 -4.52 | -2.14 27.04 -4.37 | 900 | — | 32 kg | pierre | pierre_meule |
+| `couvercle_silo_3` | ouvrant | -1.590 23.100 -4.337 | -2.04 22.68 -4.40 | -1.15 23.56 -4.27 | 1500 | glisse le long de (-0.92 0.40 0.00), de 0 à 50 cm | 68 kg | pierre | pierre_meule |
+| `descente_parois` | fixe | 0 0 0 | -3.04 29.87 -9.87 | 1.32 34.11 -5.00 | 13084 | — | — | pierre | roche_taillee |
+| `descente_plafond` | fixe | 0 0 0 | -2.86 29.77 -8.43 | 1.41 33.91 -4.91 | 3343 | — | — | pierre | roche_taillee |
+| `descente_sol` | fixe | 0 0 0 | -3.04 28.62 -10.18 | 2.29 34.07 -6.53 | 6167 | — | — | terre | roche_taillee |
+| `escalier_parois` | fixe | 0 0 0 | -3.94 16.49 -4.25 | -2.23 22.30 -0.60 | 12017 | — | — | pierre | roche_taillee |
+| `escalier_plafond` | fixe | 0 0 0 | -3.79 18.36 -2.75 | -2.36 22.50 -0.95 | 2090 | — | — | pierre | roche_taillee |
+| `escalier_sol` | fixe | 0 0 0 | -3.92 16.49 -4.33 | -2.31 21.78 -0.78 | 4387 | — | — | terre | roche_taillee |
+| `etai_1` | fixe | 0 0 0 | 1.39 24.46 -4.55 | 1.97 25.60 -3.30 | 540 | — | — | bois | bois_fume |
 | `etai_2` | fixe | 0 0 0 | 3.34 26.05 -4.96 | 4.28 27.10 -3.82 | 616 | — | — | bois | bois_fume |
-| `etai_3` | fixe | 0 0 0 | 4.68 28.56 -5.56 | 5.80 29.19 -4.55 | 540 | — | — | bois | bois_fume |
-| `lampe_galerie` | libre | 0.184 25.980 -3.314 | 0.13 25.93 -3.38 | 0.24 26.03 -3.25 | 1628 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
-| `galerie_parois` | fixe | 0 0 0 | 0.46 23.45 -6.43 | 6.40 32.41 -3.06 | 11283 | — | — | pierre | roche_taillee |
-| `galerie_plafond` | fixe | 0 0 0 | 0.39 23.48 -5.29 | 6.38 32.27 -2.94 | 5455 | — | — | pierre | roche_taillee |
-| `galerie_sol` | fixe | 0 0 0 | -0.41 24.11 -6.48 | 6.32 32.35 -4.29 | 3868 | — | — | terre | sol_caverne |
-| `garde_manger_parois` | fixe | 0 0 0 | -6.46 21.73 -10.28 | 4.18 30.56 -6.51 | 19639 | — | — | pierre | roche_caverne |
-| `garde_manger_plafond` | fixe | 0 0 0 | -6.25 21.83 -9.69 | 4.16 30.40 -6.49 | 14863 | — | — | pierre | roche_caverne |
-| `garde_manger_sol` | fixe | 0 0 0 | -6.31 22.00 -10.44 | 4.13 30.46 -9.13 | 13004 | — | — | terre | sol_caverne |
+| `etai_3` | fixe | 0 0 0 | 4.68 28.56 -5.56 | 5.80 29.19 -4.57 | 540 | — | — | bois | bois_fume |
+| `lampe_galerie` | libre | 0.184 25.980 -3.317 | 0.13 25.93 -3.38 | 0.24 26.03 -3.25 | 1628 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
+| `galerie_parois` | fixe | 0 0 0 | 0.46 23.45 -6.40 | 6.40 32.36 -3.06 | 21436 | — | — | pierre | roche_taillee |
+| `galerie_plafond` | fixe | 0 0 0 | 0.38 23.48 -5.40 | 6.36 32.26 -2.93 | 10619 | — | — | pierre | roche_taillee |
+| `galerie_sol` | fixe | 0 0 0 | -0.39 24.08 -6.48 | 6.34 32.35 -4.33 | 7915 | — | — | terre | sol_caverne |
+| `garde_manger_parois` | fixe | 0 0 0 | -6.46 21.73 -10.28 | 4.18 30.56 -6.51 | 41208 | — | — | pierre | roche_caverne |
+| `garde_manger_plafond` | fixe | 0 0 0 | -6.24 21.82 -9.74 | 4.12 30.40 -6.50 | 30955 | — | — | pierre | roche_caverne |
+| `garde_manger_sol` | fixe | 0 0 0 | -6.31 21.98 -10.43 | 4.11 30.46 -9.14 | 28146 | — | — | terre | sol_caverne |
 | `grain_1` | fixe | 0 0 0 | -5.35 24.25 -5.64 | -3.75 25.85 -5.42 | 978 | — | — | grain | orge_moisie |
 | `grain_2` | fixe | 0 0 0 | -2.85 22.50 -5.38 | -1.25 24.10 -5.16 | 978 | — | — | grain | orge_moisie |
 | `grain_renverse` | fixe | 0 0 0 | -1.39 22.71 -4.47 | 0.32 24.21 -4.22 | 3406 | — | — | grain | orge_moisie, orge_moisie_bord |
 | `grain_effondre` | fixe | 0 0 0 | -3.47 24.84 -10.28 | -1.69 26.59 -9.98 | 3602 | — | — | grain | orge_moisie, orge_moisie_bord |
 | `refus_os` | fixe | 0 0 0 | -4.45 24.06 -10.27 | -1.76 26.59 -9.89 | 14132 | — | — | os | crane_ancien, os_ancien |
-| `jarre_ogresse_1` | libre | -5.238 24.750 -9.724 | -5.48 24.45 -10.15 | -5.00 25.05 -9.30 | 2248 | — | 13,95 kg | terre cuite | poterie_jarre |
-| `jarre_ogresse_2` | libre | -5.032 24.134 -9.742 | -5.35 23.82 -10.17 | -4.71 24.45 -9.31 | 2068 | — | 15,75 kg | terre cuite | terre_cuite |
-| `jarre_ogresse_3` | libre | -4.534 23.797 -9.757 | -4.73 23.56 -10.10 | -4.34 24.04 -9.41 | 2248 | — | 11,25 kg | terre cuite | poterie_jarre |
-| `jarre_silo_1` | libre | -5.049 24.307 -4.161 | -5.21 24.18 -4.39 | -4.89 24.43 -3.94 | 2248 | — | 4,1 kg | terre cuite | poterie_jarre |
-| `jarre_silo_2` | libre | -4.723 24.018 -4.269 | -4.83 23.89 -4.42 | -4.61 24.14 -4.12 | 2068 | — | 3 kg | terre cuite | terre_cuite |
-| `lampe_silos` | libre | -4.981 22.271 -3.287 | -5.03 22.21 -3.35 | -4.93 22.33 -3.22 | 1628 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
-| `pic` | libre | -5.495 23.550 -3.889 | -5.66 23.30 -4.32 | -5.33 23.81 -3.45 | 844 | — | 2,8 kg | metal | bois_vieux, fer_rouille |
+| `jarre_ogresse_1` | libre | -5.238 24.750 -9.720 | -5.47 24.45 -10.15 | -5.00 25.05 -9.29 | 2248 | — | 13,95 kg | terre cuite | poterie_jarre |
+| `jarre_ogresse_2` | libre | -5.032 24.137 -9.740 | -5.35 23.82 -10.17 | -4.71 24.46 -9.31 | 2068 | — | 15,75 kg | terre cuite | terre_cuite |
+| `jarre_ogresse_3` | libre | -4.533 23.797 -9.755 | -4.73 23.56 -10.10 | -4.34 24.04 -9.41 | 2248 | — | 11,25 kg | terre cuite | poterie_jarre |
+| `jarre_silo_1` | libre | -5.049 24.306 -4.167 | -5.21 24.18 -4.39 | -4.89 24.43 -3.94 | 2248 | — | 4,1 kg | terre cuite | poterie_jarre |
+| `jarre_silo_2` | libre | -4.725 24.018 -4.271 | -4.83 23.89 -4.42 | -4.62 24.14 -4.13 | 2068 | — | 3 kg | terre cuite | terre_cuite |
+| `lampe_silos` | libre | -4.981 22.271 -3.289 | -5.03 22.21 -3.35 | -4.93 22.33 -3.23 | 1628 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
+| `pic` | libre | -5.490 23.550 -3.886 | -5.65 23.30 -4.32 | -5.33 23.80 -3.45 | 844 | — | 2,8 kg | metal | bois_vieux, fer_rouille |
 | `main_courante` | fixe | 0 0 0 | -3.95 17.53 -3.76 | -3.27 21.72 -0.99 | 2744 | — | — | metal | corde_alfa, fer_rouille |
-| `lampe_escalier` | libre | -2.867 19.600 -2.009 | -2.93 19.55 -2.07 | -2.80 19.65 -1.95 | 1628 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
+| `lampe_escalier` | libre | -2.867 19.600 -2.006 | -2.93 19.55 -2.07 | -2.80 19.65 -1.94 | 1628 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
 | `lit_vide` | fixe | 0 0 0 | 3.86 25.65 -5.13 | 5.46 27.08 -4.50 | 15742 | — | — | tissu | corde_alfa, linceul |
-| `mains_henne` | fixe | 0 0 0 | 3.80 33.77 -5.18 | 5.16 35.25 -4.30 | 3808 | — | — | pierre | mains_roche |
-| `mare` | fixe | 0 0 0 | -1.84 24.02 -10.24 | 0.75 25.49 -10.24 | 899 | — | — | eau | eau_noire |
-| `mare_berge` | fixe | 0 0 0 | -2.00 23.27 -10.37 | 1.10 26.20 -9.99 | 4199 | — | — | boue | sol_caverne |
+| `mains_henne` | fixe | 0 0 0 | 3.82 33.77 -5.18 | 5.16 35.25 -4.30 | 3808 | — | — | pierre | mains_roche |
+| `mare` | fixe | 0 0 0 | -1.84 24.02 -10.24 | 0.75 25.49 -10.24 | 900 | — | — | eau | eau_noire |
+| `mare_berge` | fixe | 0 0 0 | -2.00 23.27 -10.37 | 1.10 26.20 -9.99 | 4200 | — | — | boue | sol_caverne |
 | `mort_1` | fixe | 0 0 0 | 0.69 23.71 -4.09 | 2.16 24.44 -3.90 | 7298 | — | — | tissu | corde_alfa, linceul |
 | `mort_2` | fixe | 0 0 0 | 1.58 25.68 -4.33 | 2.83 26.75 -4.11 | 12276 | — | — | tissu | corde_alfa, crane_ancien, linceul, os_ancien |
-| `mort_3` | fixe | 0 0 0 | 4.01 28.17 -5.31 | 4.96 29.61 -4.81 | 20046 | — | — | os | corde_alfa, crane_ancien, linceul, os_ancien |
-| `mort_4` | fixe | 0 0 0 | 5.54 29.98 -5.59 | 6.21 31.48 -5.42 | 7298 | — | — | tissu | corde_alfa, linceul |
+| `mort_3` | fixe | 0 0 0 | 4.01 28.17 -5.31 | 4.96 29.61 -4.80 | 20046 | — | — | os | corde_alfa, crane_ancien, linceul, os_ancien |
+| `mort_4` | fixe | 0 0 0 | 5.54 29.98 -5.60 | 6.21 31.48 -5.42 | 7298 | — | — | tissu | corde_alfa, linceul |
 | `nid` | fixe | 0 0 0 | -5.93 27.45 -10.30 | -3.53 29.54 -9.77 | 15547 | — | — | tissu | cheveux_feutres, cheveux_meches, crane_ancien, jute, linceul, os_ancien, tissage_axxam |
 | `ossements_eboules` | fixe | 0 0 0 | 1.97 31.88 -6.63 | 3.35 33.23 -6.40 | 17430 | — | — | os | crane_ancien, os_ancien |
 | `ossuaire_cranes_1` | fixe | 0 0 0 | 1.48 32.73 -6.23 | 5.12 35.47 -5.12 | 33160 | — | — | os | crane_ancien |
 | `ossuaire_cranes_2` | fixe | 0 0 0 | 1.50 31.64 -6.22 | 3.69 32.92 -5.14 | 15400 | — | — | os | crane_ancien |
 | `ossuaire_mur_1` | fixe | 0 0 0 | 1.08 32.50 -6.75 | 5.52 35.88 -4.54 | 27227 | — | — | os | os_ancien, ossuaire_os |
-| `ossuaire_mur_2` | fixe | 0 0 0 | 1.13 31.24 -6.74 | 3.80 32.94 -4.52 | 13543 | — | — | os | os_ancien, ossuaire_os |
-| `ossuaire_parois` | fixe | 0 0 0 | 1.12 31.49 -6.63 | 5.27 35.88 -4.60 | 7105 | — | — | pierre | roche_taillee |
-| `ossuaire_plafond` | fixe | 0 0 0 | 1.31 31.71 -5.55 | 5.11 35.87 -3.97 | 4205 | — | — | pierre | roche_taillee |
-| `ossuaire_sol` | fixe | 0 0 0 | 1.14 31.55 -6.67 | 5.21 35.64 -6.48 | 4270 | — | — | terre | sol_caverne |
-| `panier_1` | libre | -0.620 22.879 -4.219 | -0.86 22.64 -4.38 | -0.38 23.11 -4.06 | 3556 | — | 6 kg | végétal | corde_alfa, orge_moisie |
-| `panier_2` | libre | -1.096 22.545 -4.221 | -1.29 22.34 -4.35 | -0.90 22.75 -4.09 | 2872 | — | 0,7 kg | végétal | corde_alfa |
-| `panier_3` | libre | -0.768 23.553 -4.249 | -0.91 23.34 -4.48 | -0.62 23.77 -4.02 | 3180 | — | 0,7 kg | végétal | corde_alfa |
-| `poterie_tombe_1` | libre | 0.783 23.993 -4.054 | 0.70 23.91 -4.09 | 0.86 24.07 -4.02 | 900 | — | 0,4 kg | terre cuite | terre_cuite |
-| `poterie_tombe_2` | libre | 0.943 24.287 -4.354 | 0.89 24.21 -4.43 | 1.00 24.36 -4.28 | 1028 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
-| `poterie_tombe_3` | libre | 1.990 25.502 -4.421 | 1.91 25.43 -4.52 | 2.07 25.57 -4.32 | 1274 | — | 0,4 kg | terre cuite | poterie_kabyle |
-| `poterie_tombe_4` | libre | 4.553 28.281 -5.292 | 4.46 28.19 -5.32 | 4.64 28.37 -5.26 | 900 | — | 0,4 kg | terre cuite | terre_cuite |
-| `poterie_tombe_5` | libre | 4.475 28.675 -4.943 | 4.40 28.61 -5.04 | 4.55 28.74 -4.84 | 1274 | — | 0,4 kg | terre cuite | poterie_kabyle |
-| `poterie_tombe_6` | libre | 5.812 30.155 -5.512 | 5.73 30.10 -5.59 | 5.89 30.21 -5.44 | 1028 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
-| `poterie_tombe_7` | libre | 5.546 31.164 -5.565 | 5.48 31.09 -5.59 | 5.62 31.23 -5.54 | 900 | — | 0,4 kg | terre cuite | terre_cuite |
-| `racines` | fixe | 0 0 0 | -3.86 18.29 -2.34 | -2.84 21.03 -0.97 | 4052 | — | — | bois | bois_vieux |
-| `silos_parois` | fixe | 0 0 0 | -5.89 21.51 -7.00 | 0.77 27.35 -2.07 | 24729 | — | — | pierre | roche_taillee |
-| `silos_plafond` | fixe | 0 0 0 | -5.80 21.60 -5.37 | 0.67 27.21 -1.90 | 10047 | — | — | pierre | roche_taillee |
-| `silos_sol` | fixe | 0 0 0 | -5.79 21.68 -6.32 | 0.72 27.19 -4.20 | 10188 | — | — | terre | sol_caverne |
-| `stalactites` | fixe | 0 0 0 | -5.59 23.12 -9.09 | 0.89 28.24 -6.67 | 10810 | — | — | pierre | calcite |
+| `ossuaire_mur_2` | fixe | 0 0 0 | 1.13 31.24 -6.74 | 3.80 32.94 -4.52 | 13552 | — | — | os | os_ancien, ossuaire_os |
+| `ossuaire_parois` | fixe | 0 0 0 | 1.11 31.49 -6.63 | 5.27 35.89 -4.55 | 14300 | — | — | pierre | roche_taillee |
+| `ossuaire_plafond` | fixe | 0 0 0 | 1.28 31.68 -5.23 | 5.10 35.48 -3.97 | 8030 | — | — | pierre | roche_taillee |
+| `ossuaire_sol` | fixe | 0 0 0 | 1.19 31.54 -6.67 | 5.20 35.64 -6.49 | 8645 | — | — | terre | sol_caverne |
+| `panier_1` | libre | -0.619 22.874 -4.217 | -0.86 22.64 -4.38 | -0.38 23.11 -4.06 | 3556 | — | 6 kg | végétal | corde_alfa, orge_moisie |
+| `panier_2` | libre | -1.099 22.550 -4.223 | -1.29 22.35 -4.36 | -0.90 22.75 -4.09 | 2872 | — | 0,7 kg | végétal | corde_alfa |
+| `panier_3` | libre | -0.768 23.552 -4.247 | -0.91 23.33 -4.47 | -0.62 23.78 -4.03 | 3180 | — | 0,7 kg | végétal | corde_alfa |
+| `poterie_tombe_1` | libre | 0.782 23.992 -4.058 | 0.70 23.91 -4.09 | 0.86 24.07 -4.03 | 900 | — | 0,4 kg | terre cuite | terre_cuite |
+| `poterie_tombe_2` | libre | 0.930 24.317 -4.361 | 0.87 24.24 -4.44 | 0.99 24.39 -4.29 | 1028 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
+| `poterie_tombe_3` | libre | 1.969 25.526 -4.421 | 1.89 25.46 -4.52 | 2.05 25.60 -4.32 | 1274 | — | 0,4 kg | terre cuite | poterie_kabyle |
+| `poterie_tombe_4` | libre | 4.554 28.281 -5.292 | 4.47 28.19 -5.32 | 4.64 28.37 -5.26 | 900 | — | 0,4 kg | terre cuite | terre_cuite |
+| `poterie_tombe_5` | libre | 4.476 28.676 -4.940 | 4.40 28.61 -5.04 | 4.55 28.74 -4.84 | 1274 | — | 0,4 kg | terre cuite | poterie_kabyle |
+| `poterie_tombe_6` | libre | 5.812 30.155 -5.511 | 5.73 30.10 -5.58 | 5.89 30.21 -5.44 | 1028 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
+| `poterie_tombe_7` | libre | 5.532 31.202 -5.566 | 5.46 31.13 -5.59 | 5.60 31.27 -5.54 | 900 | — | 0,4 kg | terre cuite | terre_cuite |
+| `racines` | fixe | 0 0 0 | -3.86 18.29 -2.34 | -2.84 21.03 -0.96 | 4052 | — | — | bois | bois_vieux |
+| `silos_parois` | fixe | 0 0 0 | -5.89 21.55 -7.00 | 0.75 27.35 -2.07 | 46730 | — | — | pierre | roche_taillee |
+| `silos_plafond` | fixe | 0 0 0 | -5.80 21.60 -5.23 | 0.69 27.29 -1.90 | 19873 | — | — | pierre | roche_taillee |
+| `silos_sol` | fixe | 0 0 0 | -5.80 21.69 -6.32 | 0.69 27.19 -4.21 | 20831 | — | — | terre | sol_caverne |
+| `stalactites` | fixe | 0 0 0 | -5.59 23.12 -9.08 | 0.89 28.24 -6.67 | 10810 | — | — | pierre | calcite |
 | `stalagmites` | fixe | 0 0 0 | -5.75 23.12 -10.49 | 0.74 27.75 -8.87 | 4022 | — | — | pierre | calcite |
 
 Notes :
