@@ -192,7 +192,7 @@ def chasse():
     P = [Piece("chasse_eau", o, masse=17, son="fonte", note="chasse d'eau haute, en fonte émaillée ; tuyau jusqu'au bac")]; zt = CHZ + .270; zb = 1.255; c = []; xk = cx
     n = int((zt - zb) / .0125)
     for i in range(n):                                                         # chain: links turned one way then the other
-        z = zt - i * .0125; a = (i % 2) * PI / 2 + .3; c.append(tube([(xk + .0032 * math.cos(t) * math.cos(a) * 1.0, yl + .0032 * math.cos(t) * math.sin(a), z + .0085 * math.sin(t)) for t in np.linspace(0, 2 * PI, 7)], .0011, "fer_rouille", 3, cap=False))
+        z = zt - i * .0125; a = (i % 2) * PI / 2 + .3; c.append(tube([(xk + .0032 * math.cos(t) * math.cos(a) * 1.0, yl + .0032 * math.cos(t) * math.sin(a), z + .0085 * math.sin(t)) for t in np.linspace(0, 2 * PI, 9)], .0010, "fer_rouille", 4, cap=False))
     c += [tour(arrondi([(0, 0), (.0040, -.002), (.0060, -.012), (.0125, -.030), (.0165, -.056), (.0140, -.080), (.0070, -.092), (0, -.094)], [0, .001, .003, .006, .006, .006, .003, 0], 3), "porcelaine", 20, (xk, yl, zb - .004)), tour(arrondi([(.0050, .004), (.0068, 0), (.0062, -.010), (.0050, -.012)], .001, 1), "laiton", 12, (xk, yl, zb - .004))]
     P.append(Piece("tirette_chasse", c, "ouvrant", (xk, yl, zt), (0, 0, -1), .055, False, .15, "métal", "chaîne et poignée de porcelaine ; se balance ; bruit fort, attire ce qui écoute", contact=("chasse_eau",))); return P
 
