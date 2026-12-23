@@ -1,4 +1,184 @@
 {
+ "allumettes": {
+  "objet": "allumettes",
+  "genre": "libre",
+  "origine": [
+   3.925,
+   3.095,
+   0.8676
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.02,
+  "son": "carton",
+  "note": "boîte d'allumettes : pour le gaz, la lampe à pétrole et les bougies",
+  "montre": 0.0
+ },
+ "allumettes_tiroir": {
+  "objet": "allumettes",
+  "genre": "ouvrant",
+  "origine": [
+   3.925,
+   3.095,
+   0.8677
+  ],
+  "axe": [
+   0.9130889177322388,
+   0.40776053071022034,
+   0.0
+  ],
+  "course": 0.034,
+  "unite": "metres",
+  "masse": 0.01,
+  "son": "carton",
+  "note": "solidaire de la boîte",
+  "montre": 0.65
+ },
+ "assiette_egouttoir_1": {
+  "objet": "egouttoir",
+  "genre": "libre",
+  "origine": [
+   3.9772,
+   3.334,
+   0.994
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.4,
+  "son": "porcelaine",
+  "note": "",
+  "montre": 0.0
+ },
+ "assiette_egouttoir_2": {
+  "objet": "egouttoir",
+  "genre": "libre",
+  "origine": [
+   4.0197,
+   3.334,
+   0.994
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.4,
+  "son": "porcelaine",
+  "note": "",
+  "montre": 0.0
+ },
+ "assiette_egouttoir_3": {
+  "objet": "egouttoir",
+  "genre": "libre",
+  "origine": [
+   4.0622,
+   3.334,
+   0.994
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.4,
+  "son": "porcelaine",
+  "note": "",
+  "montre": 0.0
+ },
+ "assiette_egouttoir_4": {
+  "objet": "egouttoir",
+  "genre": "libre",
+  "origine": [
+   4.1047,
+   3.334,
+   0.994
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.4,
+  "son": "porcelaine",
+  "note": "",
+  "montre": 0.0
+ },
+ "assiette_frigo": {
+  "objet": "contenu_frigo",
+  "genre": "libre",
+  "origine": [
+   4.18,
+   0.2828,
+   0.7376
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.3,
+  "son": "porcelaine",
+  "note": "",
+  "montre": 0.0
+ },
+ "assiette_table": {
+  "objet": "couvert_table",
+  "genre": "libre",
+  "origine": [
+   2.8298,
+   1.42,
+   0.7755
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.45,
+  "son": "porcelaine",
+  "note": "couvert mis pour une seule personne",
+  "montre": 0.0
+ },
+ "attrape_mouches": {
+  "objet": "attrape_mouches",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "papier",
+  "note": "papier tue-mouches ; peut tourner lentement",
+  "montre": 0.0
+ },
+ "balai": {
+  "objet": "balai",
+  "genre": "libre",
+  "origine": [
+   1.3915,
+   3.4375,
+   0.6908
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.7,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "bassine": {
+  "objet": "bassine",
+  "genre": "libre",
+  "origine": [
+   2.7702,
+   3.33,
+   0.9202
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.4,
+  "son": "plastique",
+  "note": "",
+  "montre": 0.0
+ },
  "battant_cuisine_d": {
   "objet": "fenetre_cuisine",
   "genre": "ouvrant",
@@ -37,6 +217,234 @@
   "masse": 4,
   "son": "bois",
   "note": "s'ouvre vers la cuisine ; la buée peut s'y déposer (vitre à part : matériau verre_vitre)",
+  "montre": 0.0
+ },
+ "bidon_huile": {
+  "objet": "provisions",
+  "genre": "libre",
+  "origine": [
+   4.42,
+   1.345,
+   0.1641
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 3.2,
+  "son": "fer-blanc plein",
+  "note": "huile d'olive : sert aussi à dégripper la pompe du puits",
+  "montre": 0.0
+ },
+ "bidon_huile_bouchon": {
+  "objet": "provisions",
+  "genre": "libre",
+  "origine": [
+   4.4481,
+   1.309,
+   0.3092
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.01,
+  "son": "plastique",
+  "note": "",
+  "montre": 0.0
+ },
+ "bocal_olives": {
+  "objet": "contenu_frigo",
+  "genre": "libre",
+  "origine": [
+   4.1,
+   0.485,
+   0.7236
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.5,
+  "son": "verre",
+  "note": "olives noires",
+  "montre": 0.0
+ },
+ "boite_cafe": {
+  "objet": "boites_cuisine",
+  "genre": "libre",
+  "origine": [
+   4.46,
+   1.755,
+   1.4343
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.2,
+  "son": "fer-blanc",
+  "note": "un fond de café moulu",
+  "montre": 0.0
+ },
+ "boite_cafe_couvercle": {
+  "objet": "boites_cuisine",
+  "genre": "libre",
+  "origine": [
+   4.46,
+   1.755,
+   1.4993
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.05,
+  "son": "fer-blanc",
+  "note": "",
+  "montre": 0.0
+ },
+ "boite_sucre": {
+  "objet": "boites_cuisine",
+  "genre": "libre",
+  "origine": [
+   4.448,
+   1.905,
+   1.4463
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.2,
+  "son": "fer-blanc",
+  "note": "vide",
+  "montre": 0.0
+ },
+ "boite_sucre_couvercle": {
+  "objet": "boites_cuisine",
+  "genre": "libre",
+  "origine": [
+   4.448,
+   1.905,
+   1.5233
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.05,
+  "son": "fer-blanc",
+  "note": "",
+  "montre": 0.0
+ },
+ "boite_the": {
+  "objet": "boites_cuisine",
+  "genre": "libre",
+  "origine": [
+   4.442,
+   1.628,
+   1.4223
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.2,
+  "son": "fer-blanc",
+  "note": "peut cacher le fusible, au choix du scénario",
+  "montre": 0.0
+ },
+ "boite_the_couvercle": {
+  "objet": "boites_cuisine",
+  "genre": "libre",
+  "origine": [
+   4.442,
+   1.628,
+   1.4753
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.05,
+  "son": "fer-blanc",
+  "note": "",
+  "montre": 0.0
+ },
+ "bol_frigo": {
+  "objet": "contenu_frigo",
+  "genre": "libre",
+  "origine": [
+   4.18,
+   0.285,
+   0.6946
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.4,
+  "son": "tôle émaillée",
+  "note": "restes, couverts d'une assiette",
+  "montre": 0.0
+ },
+ "bouilloire": {
+  "objet": "bouilloire",
+  "genre": "libre",
+  "origine": [
+   4.1342,
+   2.5916,
+   0.9301
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.7,
+  "son": "tôle émaillée",
+  "note": "vide ; à remplir au robinet, une fois la pompe réamorcée",
+  "montre": 0.0
+ },
+ "bouilloire_anse": {
+  "objet": "bouilloire",
+  "genre": "ouvrant",
+  "origine": [
+   4.134,
+   2.577,
+   0.9838
+  ],
+  "axe": [
+   0.598471999168396,
+   0.8011437654495239,
+   0.0
+  ],
+  "course": -54,
+  "unite": "degres",
+  "masse": 0.05,
+  "son": "métal",
+  "note": "anse rabattue ; se redresse",
+  "montre": 0.0
+ },
+ "bouilloire_couvercle": {
+  "objet": "bouilloire",
+  "genre": "libre",
+  "origine": [
+   4.134,
+   2.577,
+   0.9972
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.08,
+  "son": "tôle émaillée",
+  "note": "",
+  "montre": 0.0
+ },
+ "bouteille_eau": {
+  "objet": "contenu_frigo",
+  "genre": "libre",
+  "origine": [
+   4.2257,
+   0.3579,
+   0.5158
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.9,
+  "son": "verre",
+  "note": "couchée sur la grille du bas",
   "montre": 0.0
  },
  "bouteille_gaz": {
@@ -169,7 +577,7 @@
   "masse": 1.6,
   "son": "bois",
   "note": "tiroir à couverts",
-  "montre": 0.35
+  "montre": 0.75
  },
  "buffet_cuisine_vitre_d": {
   "objet": "buffet_formica",
@@ -211,13 +619,157 @@
   "note": "vitre coulissante",
   "montre": 0.45
  },
+ "cafetiere": {
+  "objet": "bassine",
+  "genre": "libre",
+  "origine": [
+   2.764,
+   3.3548,
+   0.9582
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.5,
+  "son": "tôle émaillée",
+  "note": "",
+  "montre": 0.0
+ },
+ "cageot": {
+  "objet": "provisions",
+  "genre": "libre",
+  "origine": [
+   4.3599,
+   1.6899,
+   0.1
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.8,
+  "son": "bois léger",
+  "note": "",
+  "montre": 0.0
+ },
+ "calendrier": {
+  "objet": "calendrier",
+  "genre": "libre",
+  "origine": [
+   1.265,
+   2.83,
+   1.7467
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.15,
+  "son": "papier",
+  "note": "novembre 1989 ; jours barrés jusqu'au 17, le 21 entouré : à relier au scénario",
+  "montre": 0.0
+ },
+ "carafe": {
+  "objet": "couvert_table",
+  "genre": "libre",
+  "origine": [
+   3.065,
+   1.495,
+   0.865
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.7,
+  "son": "verre",
+  "note": "un fond d'eau, la dernière avant la coupure",
+  "montre": 0.0
+ },
+ "carreau_parti_1": {
+  "objet": "carreaux_partis",
+  "genre": "libre",
+  "origine": [
+   3.6955,
+   1.585,
+   -0.0009
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.4,
+  "son": "carreau de ciment",
+  "note": "à demi reposé sur le trou : cachette",
+  "montre": 0.0
+ },
+ "carreau_parti_2": {
+  "objet": "carreaux_partis",
+  "genre": "libre",
+  "origine": [
+   3.98,
+   2.02,
+   0.0093
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.4,
+  "son": "carreau de ciment",
+  "note": "posé à côté",
+  "montre": 0.0
+ },
+ "casserole_1": {
+  "objet": "batterie_cuisine",
+  "genre": "libre",
+  "origine": [
+   4.4113,
+   1.4476,
+   1.7753
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.45,
+  "son": "aluminium",
+  "note": "emboîtées",
+  "montre": 0.0
+ },
+ "casserole_2": {
+  "objet": "batterie_cuisine",
+  "genre": "libre",
+  "origine": [
+   4.3977,
+   1.4597,
+   1.7893
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "aluminium",
+  "note": "emboîtées",
+  "montre": 0.0
+ },
+ "casserole_3": {
+  "objet": "batterie_cuisine",
+  "genre": "libre",
+  "origine": [
+   4.425,
+   1.4301,
+   1.8033
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.25,
+  "son": "aluminium",
+  "note": "emboîtées",
+  "montre": 0.0
+ },
  "chaise_cuisine_1": {
   "objet": "chaises_cuisine",
   "genre": "libre",
   "origine": [
    2.3503,
    1.4727,
-   0.434
+   0.4339
   ],
   "axe": null,
   "course": null,
@@ -233,7 +785,7 @@
   "origine": [
    3.5423,
    1.7602,
-   0.434
+   0.4339
   ],
   "axe": null,
   "course": null,
@@ -241,6 +793,22 @@
   "masse": 4.2,
   "son": "métal",
   "note": "",
+  "montre": 0.0
+ },
+ "citrons": {
+  "objet": "contenu_frigo",
+  "genre": "libre",
+  "origine": [
+   4.1031,
+   0.2699,
+   0.8898
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.25,
+  "son": "fruit",
+  "note": "desséchés",
   "montre": 0.0
  },
  "claustra": {
@@ -257,6 +825,154 @@
   "masse": null,
   "son": "ciment",
   "note": "on voit dehors et on entend la nuit par ces trous",
+  "montre": 0.0
+ },
+ "cocotte": {
+  "objet": "batterie_cuisine",
+  "genre": "libre",
+  "origine": [
+   4.432,
+   1.83,
+   1.7988
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.6,
+  "son": "aluminium",
+  "note": "cocotte-minute, creuse",
+  "montre": 0.0
+ },
+ "cocotte_couvercle": {
+  "objet": "batterie_cuisine",
+  "genre": "libre",
+  "origine": [
+   4.432,
+   1.83,
+   1.8993
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.9,
+  "son": "aluminium",
+  "note": "couvercle à étrier, soupape",
+  "montre": 0.0
+ },
+ "couscoussier_bande": {
+  "objet": "couscoussier",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "tissu",
+  "note": "bande de tissu qui bouche le joint ; solidaire de la marmite",
+  "montre": 0.0
+ },
+ "couscoussier_couvercle": {
+  "objet": "couscoussier",
+  "genre": "libre",
+  "origine": [
+   4.379,
+   2.851,
+   1.1873
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.3,
+  "son": "aluminium",
+  "note": "",
+  "montre": 0.0
+ },
+ "couscoussier_haut": {
+  "objet": "couscoussier",
+  "genre": "libre",
+  "origine": [
+   4.38,
+   2.853,
+   1.0907
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.7,
+  "son": "aluminium",
+  "note": "panier percé ; peut cacher un petit objet",
+  "montre": 0.0
+ },
+ "couscoussier_marmite": {
+  "objet": "couscoussier",
+  "genre": "libre",
+  "origine": [
+   4.38,
+   2.853,
+   0.961
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.9,
+  "son": "aluminium",
+  "note": "marmite du bas, vide",
+  "montre": 0.0
+ },
+ "couteau_pain": {
+  "objet": "pain_table",
+  "genre": "libre",
+  "origine": [
+   3.0835,
+   1.7744,
+   0.7845
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.14,
+  "son": "métal",
+  "note": "couteau à pain, objet utile",
+  "montre": 0.0
+ },
+ "couverts_tiroir": {
+  "objet": "couverts_tiroir",
+  "genre": "ouvrant",
+  "origine": [
+   2.6725,
+   0.436,
+   0.764
+  ],
+  "axe": [
+   0,
+   1,
+   0
+  ],
+  "course": 0.28,
+  "unite": "metres",
+  "masse": 0.9,
+  "son": "métal",
+  "note": "solidaire du tiroir gauche du buffet : même axe, même course",
+  "montre": 0.75
+ },
+ "cuillere_table": {
+  "objet": "couvert_table",
+  "genre": "libre",
+  "origine": [
+   2.8398,
+   1.2813,
+   0.7623
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.04,
+  "son": "métal",
+  "note": "",
   "montre": 0.0
  },
  "cuisine_mur_couloir": {
@@ -595,6 +1311,182 @@
   "note": "cornière et seuil",
   "montre": 0.0
  },
+ "eclat_assiette_1": {
+  "objet": "assiette_cassee",
+  "genre": "libre",
+  "origine": [
+   2.6254,
+   2.4995,
+   0.0145
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.05,
+  "son": "porcelaine cassée",
+  "note": "marcher dessus fait du bruit",
+  "montre": 0.0
+ },
+ "eclat_assiette_2": {
+  "objet": "assiette_cassee",
+  "genre": "libre",
+  "origine": [
+   2.4494,
+   2.7053,
+   0.0127
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.05,
+  "son": "porcelaine cassée",
+  "note": "marcher dessus fait du bruit",
+  "montre": 0.0
+ },
+ "eclat_assiette_3": {
+  "objet": "assiette_cassee",
+  "genre": "libre",
+  "origine": [
+   2.3173,
+   2.5923,
+   0.0146
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.05,
+  "son": "porcelaine cassée",
+  "note": "marcher dessus fait du bruit",
+  "montre": 0.0
+ },
+ "eclat_assiette_4": {
+  "objet": "assiette_cassee",
+  "genre": "libre",
+  "origine": [
+   2.4432,
+   2.3653,
+   0.0123
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.05,
+  "son": "porcelaine cassée",
+  "note": "marcher dessus fait du bruit",
+  "montre": 0.0
+ },
+ "eclat_assiette_5": {
+  "objet": "assiette_cassee",
+  "genre": "libre",
+  "origine": [
+   2.6117,
+   2.2372,
+   0.0132
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.05,
+  "son": "porcelaine cassée",
+  "note": "marcher dessus fait du bruit",
+  "montre": 0.0
+ },
+ "eclat_assiette_6": {
+  "objet": "assiette_cassee",
+  "genre": "libre",
+  "origine": [
+   2.7,
+   2.4282,
+   0.0127
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.05,
+  "son": "porcelaine cassée",
+  "note": "marcher dessus fait du bruit",
+  "montre": 0.0
+ },
+ "eclat_assiette_7": {
+  "objet": "assiette_cassee",
+  "genre": "libre",
+  "origine": [
+   2.4957,
+   2.6936,
+   0.0036
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.05,
+  "son": "porcelaine cassée",
+  "note": "marcher dessus fait du bruit",
+  "montre": 0.0
+ },
+ "eclat_assiette_8": {
+  "objet": "assiette_cassee",
+  "genre": "libre",
+  "origine": [
+   2.4169,
+   2.4023,
+   0.0035
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.05,
+  "son": "porcelaine cassée",
+  "note": "marcher dessus fait du bruit",
+  "montre": 0.0
+ },
+ "eclat_assiette_9": {
+  "objet": "assiette_cassee",
+  "genre": "libre",
+  "origine": [
+   2.6008,
+   2.3747,
+   0.0036
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.05,
+  "son": "porcelaine cassée",
+  "note": "marcher dessus fait du bruit",
+  "montre": 0.0
+ },
+ "ecumoire": {
+  "objet": "ustensiles_mur",
+  "genre": "libre",
+  "origine": [
+   4.5028,
+   1.615,
+   1.1006
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.13,
+  "son": "aluminium",
+  "note": "pendu à la barre",
+  "montre": 0.0
+ },
+ "egouttoir": {
+  "objet": "egouttoir",
+  "genre": "libre",
+  "origine": [
+   4.11,
+   3.33,
+   0.9017
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.5,
+  "son": "fil d'acier",
+  "note": "",
+  "montre": 0.0
+ },
  "encadrement_cuisine": {
   "objet": "encadrement_cuisine",
   "genre": "fixe",
@@ -609,6 +1501,22 @@
   "masse": null,
   "son": "bois",
   "note": "cache les bords du trou à percer dans le mur du couloir : y de 1,06 à 1,94, 2,08 m de haut",
+  "montre": 0.0
+ },
+ "etagere_cuisine": {
+  "objet": "etagere_cuisine",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 6,
+  "son": "bois",
+  "note": "",
   "montre": 0.0
  },
  "faience_cuisine": {
@@ -643,6 +1551,22 @@
   "note": "dormant, appui et grille",
   "montre": 0.0
  },
+ "fourchette_table": {
+  "objet": "couvert_table",
+  "genre": "libre",
+  "origine": [
+   2.832,
+   1.5664,
+   0.7623
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.04,
+  "son": "métal",
+  "note": "",
+  "montre": 0.0
+ },
  "fusible_chambres": {
   "objet": "tableau_fusibles",
   "genre": "libre",
@@ -672,6 +1596,134 @@
   "unite": null,
   "masse": 0.06,
   "son": "porcelaine",
+  "note": "",
+  "montre": 0.0
+ },
+ "gobelet_1": {
+  "objet": "vaisselle_buffet",
+  "genre": "libre",
+  "origine": [
+   2.885,
+   0.181,
+   1.5786
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.16,
+  "son": "verre",
+  "note": "",
+  "montre": 0.0
+ },
+ "gobelet_2": {
+  "objet": "vaisselle_buffet",
+  "genre": "libre",
+  "origine": [
+   2.793,
+   0.181,
+   1.5786
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.16,
+  "son": "verre",
+  "note": "",
+  "montre": 0.0
+ },
+ "gobelet_3": {
+  "objet": "vaisselle_buffet",
+  "genre": "libre",
+  "origine": [
+   2.701,
+   0.181,
+   1.5786
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.16,
+  "son": "verre",
+  "note": "",
+  "montre": 0.0
+ },
+ "gobelet_4": {
+  "objet": "vaisselle_buffet",
+  "genre": "libre",
+  "origine": [
+   2.885,
+   0.089,
+   1.5786
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.16,
+  "son": "verre",
+  "note": "",
+  "montre": 0.0
+ },
+ "gobelet_5": {
+  "objet": "vaisselle_buffet",
+  "genre": "libre",
+  "origine": [
+   2.793,
+   0.089,
+   1.5786
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.16,
+  "son": "verre",
+  "note": "",
+  "montre": 0.0
+ },
+ "gobelet_6": {
+  "objet": "vaisselle_buffet",
+  "genre": "libre",
+  "origine": [
+   2.701,
+   0.089,
+   1.5786
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.16,
+  "son": "verre",
+  "note": "",
+  "montre": 0.0
+ },
+ "gobelet_egouttoir": {
+  "objet": "egouttoir",
+  "genre": "libre",
+  "origine": [
+   4.218,
+   3.3,
+   0.9212
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.16,
+  "son": "verre",
+  "note": "",
+  "montre": 0.0
+ },
+ "gobelet_table": {
+  "objet": "couvert_table",
+  "genre": "libre",
+  "origine": [
+   2.995,
+   1.315,
+   0.8004
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.16,
+  "son": "verre",
   "note": "",
   "montre": 0.0
  },
@@ -710,6 +1762,174 @@
   "son": "plastique",
   "note": "allume le néon quand le courant est là",
   "montre": 0.0
+ },
+ "lampe_petrole": {
+  "objet": "lampe_petrole",
+  "genre": "libre",
+  "origine": [
+   2.68,
+   0.201,
+   0.9736
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.7,
+  "son": "verre",
+  "note": "éclaire sans courant ; flamme à poser 18 cm au-dessus de la base, il faut des allumettes",
+  "montre": 0.0
+ },
+ "lampe_petrole_verre": {
+  "objet": "lampe_petrole",
+  "genre": "libre",
+  "origine": [
+   2.6798,
+   0.201,
+   1.1256
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.12,
+  "son": "verre",
+  "note": "verre de lampe : à soulever pour allumer la mèche",
+  "montre": 0.0
+ },
+ "louche": {
+  "objet": "ustensiles_mur",
+  "genre": "libre",
+  "origine": [
+   4.4674,
+   1.7598,
+   1.1367
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.15,
+  "son": "aluminium",
+  "note": "pendu à la barre",
+  "montre": 0.0
+ },
+ "mesure_semoule": {
+  "objet": "provisions",
+  "genre": "libre",
+  "origine": [
+   4.2378,
+   1.0747,
+   0.383
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.12,
+  "son": "tôle",
+  "note": "mesure en zinc à demi enfoncée",
+  "montre": 0.0
+ },
+ "miettes_pain": {
+  "objet": "pain_table",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pain",
+  "note": "miettes, décor",
+  "montre": 0.0
+ },
+ "morceau_pain": {
+  "objet": "pain_table",
+  "genre": "libre",
+  "origine": [
+   2.8817,
+   1.7288,
+   0.7705
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.08,
+  "son": "pain dur",
+  "note": "",
+  "montre": 0.0
+ },
+ "mortier": {
+  "objet": "batterie_cuisine",
+  "genre": "libre",
+  "origine": [
+   4.442,
+   1.1,
+   1.7945
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 2.4,
+  "son": "laiton",
+  "note": "mortier de laiton : lourd, sonne clair",
+  "montre": 0.0
+ },
+ "moulin_cafe": {
+  "objet": "moulin_cafe",
+  "genre": "libre",
+  "origine": [
+   2.2,
+   0.226,
+   0.9659
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.9,
+  "son": "bois",
+  "note": "le tiroir cache la place d'un petit objet",
+  "montre": 0.0
+ },
+ "moulin_cafe_manivelle": {
+  "objet": "moulin_cafe",
+  "genre": "ouvrant",
+  "origine": [
+   2.2,
+   0.226,
+   1.0534
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 360,
+  "unite": "degres",
+  "masse": 0.1,
+  "son": "fer",
+  "note": "",
+  "montre": 0.0
+ },
+ "moulin_cafe_tiroir": {
+  "objet": "moulin_cafe",
+  "genre": "ouvrant",
+  "origine": [
+   2.2,
+   0.226,
+   0.9144
+  ],
+  "axe": [
+   -0.2955200672149658,
+   0.9553365111351013,
+   0.0
+  ],
+  "course": 0.08,
+  "unite": "metres",
+  "masse": 0.1,
+  "son": "bois",
+  "note": "",
+  "montre": 0.55
  },
  "nappe_ciree": {
   "objet": "nappe_ciree",
@@ -759,6 +1979,42 @@
   "note": "matière tube_neon : la rendre lumineuse quand le courant revient ; lumière froide, 1,2 m de long",
   "montre": 0.0
  },
+ "oeufs": {
+  "objet": "contenu_frigo",
+  "genre": "ouvrant",
+  "origine": [
+   3.978,
+   0.091,
+   0.7
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 92,
+  "unite": "degres",
+  "masse": 0.15,
+  "son": "œuf",
+  "note": "dans la porte : même axe et même course que refrigerateur_porte",
+  "montre": 0.75
+ },
+ "oignons": {
+  "objet": "provisions",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 2,
+  "son": "légumes",
+  "note": "germés dans le noir ; solidaires du cageot",
+  "montre": 0.0
+ },
  "paillasse": {
   "objet": "paillasse",
   "genre": "fixe",
@@ -773,6 +2029,134 @@
   "masse": null,
   "son": "ciment",
   "note": "évier en granito, plomberie et support du robinet",
+  "montre": 0.0
+ },
+ "pain": {
+  "objet": "pain_table",
+  "genre": "libre",
+  "origine": [
+   3.1033,
+   1.8949,
+   0.789
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.5,
+  "son": "pain dur",
+  "note": "aghroum (galette de semoule) entamé, trop dur pour être coupé",
+  "montre": 0.0
+ },
+ "paquet_sel": {
+  "objet": "boites_cuisine",
+  "genre": "libre",
+  "origine": [
+   4.455,
+   1.505,
+   1.4242
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.6,
+  "son": "carton",
+  "note": "paquet de sel fin entamé",
+  "montre": 0.0
+ },
+ "pile_assiettes": {
+  "objet": "vaisselle_buffet",
+  "genre": "libre",
+  "origine": [
+   2.8048,
+   0.136,
+   1.2757
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 2.6,
+  "son": "porcelaine",
+  "note": "six assiettes, en une seule pièce",
+  "montre": 0.0
+ },
+ "pile_bols": {
+  "objet": "vaisselle_buffet",
+  "genre": "libre",
+  "origine": [
+   2.5853,
+   0.1157,
+   1.2938
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.0,
+  "son": "porcelaine",
+  "note": "quatre bols, en une seule pièce",
+  "montre": 0.0
+ },
+ "pilon": {
+  "objet": "batterie_cuisine",
+  "genre": "libre",
+  "origine": [
+   4.453,
+   1.0629,
+   1.8556
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.6,
+  "son": "laiton",
+  "note": "",
+  "montre": 0.0
+ },
+ "planche_pain": {
+  "objet": "pain_table",
+  "genre": "libre",
+  "origine": [
+   3.0697,
+   1.8799,
+   0.7662
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.9,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "plat_buffet": {
+  "objet": "vaisselle_buffet",
+  "genre": "libre",
+  "origine": [
+   2.08,
+   0.0963,
+   1.6673
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.7,
+  "son": "porcelaine",
+  "note": "plat posé debout contre le fond",
+  "montre": 0.0
+ },
+ "poele": {
+  "objet": "ustensiles_mur",
+  "genre": "libre",
+  "origine": [
+   4.5125,
+   1.1678,
+   1.0822
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.9,
+  "son": "fer",
+  "note": "pendu à la barre",
   "montre": 0.0
  },
  "porte_cour": {
@@ -815,6 +2199,134 @@
   "note": "vitre martelée : une silhouette se devine derrière ; un éclat manque en bas",
   "montre": 0.35
  },
+ "pot_smen": {
+  "objet": "contenu_frigo",
+  "genre": "libre",
+  "origine": [
+   4.16,
+   0.4648,
+   0.9056
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.9,
+  "son": "terre cuite",
+  "note": "pot de smen (beurre rance salé) : l'odeur couvre celle du joueur, idée à garder ou non",
+  "montre": 0.0
+ },
+ "radio_cuisine": {
+  "objet": "radio_cuisine",
+  "genre": "libre",
+  "origine": [
+   4.4718,
+   1.1403,
+   1.4449
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.1,
+  "son": "bois creux",
+  "note": "marche sur piles : peut grésiller sans courant quand Teryel approche",
+  "montre": 0.0
+ },
+ "radio_cuisine_antenne": {
+  "objet": "radio_cuisine",
+  "genre": "ouvrant",
+  "origine": [
+   4.4767,
+   1.2552,
+   1.531
+  ],
+  "axe": [
+   0.9872272610664368,
+   0.1593182533979416,
+   0.0
+  ],
+  "course": 60,
+  "unite": "degres",
+  "masse": 0.02,
+  "son": "métal",
+  "note": "antenne orientable, repliée aux deux tiers",
+  "montre": 0.0
+ },
+ "radio_cuisine_bouton_stations": {
+  "objet": "radio_cuisine",
+  "genre": "ouvrant",
+  "origine": [
+   4.4581,
+   1.0365,
+   1.418
+  ],
+  "axe": [
+   -0.9872272610664368,
+   -0.1593182533979416,
+   0.0
+  ],
+  "course": -270,
+  "unite": "degres",
+  "masse": 0.01,
+  "son": "plastique",
+  "note": "",
+  "montre": 0.0
+ },
+ "radio_cuisine_bouton_volume": {
+  "objet": "radio_cuisine",
+  "genre": "ouvrant",
+  "origine": [
+   4.4505,
+   1.0839,
+   1.418
+  ],
+  "axe": [
+   -0.9872272610664368,
+   -0.1593182533979416,
+   0.0
+  ],
+  "course": -270,
+  "unite": "degres",
+  "masse": 0.01,
+  "son": "plastique",
+  "note": "",
+  "montre": 0.0
+ },
+ "radio_cuisine_poignee": {
+  "objet": "radio_cuisine",
+  "genre": "ouvrant",
+  "origine": [
+   4.474,
+   1.1403,
+   1.504
+  ],
+  "axe": [
+   0.1593182533979416,
+   -0.9872272610664368,
+   0.0
+  ],
+  "course": 85,
+  "unite": "degres",
+  "masse": 0.05,
+  "son": "métal",
+  "note": "",
+  "montre": 0.0
+ },
+ "rape": {
+  "objet": "ustensiles_mur",
+  "genre": "libre",
+  "origine": [
+   4.5042,
+   1.0,
+   1.1466
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.15,
+  "son": "tôle",
+  "note": "pendu à la barre",
+  "montre": 0.0
+ },
  "refrigerateur": {
   "objet": "refrigerateur",
   "genre": "fixe",
@@ -837,7 +2349,7 @@
   "origine": [
    4.21,
    0.365,
-   0.4702
+   0.47
   ],
   "axe": null,
   "course": null,
@@ -853,7 +2365,7 @@
   "origine": [
    4.21,
    0.365,
-   0.6602
+   0.66
   ],
   "axe": null,
   "course": null,
@@ -869,7 +2381,7 @@
   "origine": [
    4.21,
    0.365,
-   0.8602
+   0.86
   ],
   "axe": null,
   "course": null,
@@ -979,6 +2491,22 @@
   "note": "glisse sur le fil ; à simuler comme un tissu fixé en haut",
   "montre": 0.0
  },
+ "rideau_perles": {
+  "objet": "rideau_perles",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.2,
+  "son": "perles",
+  "note": "22 fils entiers, deux cassés ; à simuler fil par fil (câbles) ou en tissu fixé en haut. Le bruit rappelle les bracelets",
+  "montre": 0.0
+ },
  "robinet_evier": {
   "objet": "paillasse",
   "genre": "ouvrant",
@@ -997,6 +2525,122 @@
   "masse": 0.1,
   "son": "métal",
   "note": "croisillon du robinet ; rien ne coule tant que la pompe de la cour n'est pas réamorcée",
+  "montre": 0.0
+ },
+ "sac_semoule": {
+  "objet": "provisions",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 18,
+  "son": "sac de grain",
+  "note": "sac ouvert ; on peut y enfouir un objet",
+  "montre": 0.0
+ },
+ "sachet_levure": {
+  "objet": "boites_cuisine",
+  "genre": "libre",
+  "origine": [
+   4.4797,
+   1.4308,
+   1.3988
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.02,
+  "son": "papier",
+  "note": "",
+  "montre": 0.0
+ },
+ "seau_evier": {
+  "objet": "seau_evier",
+  "genre": "libre",
+  "origine": [
+   3.3402,
+   3.3449,
+   0.1285
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.1,
+  "son": "zinc",
+  "note": "sous l'évier, derrière le rideau",
+  "montre": 0.0
+ },
+ "seau_evier_anse": {
+  "objet": "seau_evier",
+  "genre": "ouvrant",
+  "origine": [
+   3.34,
+   3.345,
+   0.231
+  ],
+  "axe": [
+   0.8775825500488281,
+   0.4794255495071411,
+   0.0
+  ],
+  "course": 78,
+  "unite": "degres",
+  "masse": 0.1,
+  "son": "métal",
+  "note": "",
+  "montre": 0.0
+ },
+ "serpilliere": {
+  "objet": "seau_evier",
+  "genre": "libre",
+  "origine": [
+   3.381,
+   3.2377,
+   0.1389
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.3,
+  "son": "tissu",
+  "note": "raide, sèche",
+  "montre": 0.0
+ },
+ "soupiere": {
+  "objet": "vaisselle_buffet",
+  "genre": "libre",
+  "origine": [
+   2.305,
+   0.136,
+   1.2924
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.3,
+  "son": "porcelaine",
+  "note": "soupière ; assez grande pour cacher un objet",
+  "montre": 0.0
+ },
+ "soupiere_couvercle": {
+  "objet": "vaisselle_buffet",
+  "genre": "libre",
+  "origine": [
+   2.305,
+   0.136,
+   1.3786
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.5,
+  "son": "porcelaine",
+  "note": "",
   "montre": 0.0
  },
  "table_cuisine": {
@@ -1051,6 +2695,134 @@
   "note": "le fusible « cuisine » manque : c'est celui à retrouver ; voyant éteint sous les fusibles",
   "montre": 0.0
  },
+ "tabouret": {
+  "objet": "tabouret",
+  "genre": "libre",
+  "origine": [
+   1.56,
+   0.66,
+   0.22
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 2.4,
+  "son": "bois",
+  "note": "pour atteindre le tableau de fusibles ou le haut du buffet",
+  "montre": 0.0
+ },
+ "tamis": {
+  "objet": "ustensiles_mur",
+  "genre": "libre",
+  "origine": [
+   4.512,
+   1.405,
+   1.1523
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.3,
+  "son": "bois",
+  "note": "tamis à semoule",
+  "montre": 0.0
+ },
+ "tasse_1": {
+  "objet": "vaisselle_buffet",
+  "genre": "libre",
+  "origine": [
+   2.115,
+   0.191,
+   1.2622
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.25,
+  "son": "porcelaine",
+  "note": "tasse à café et sa soucoupe",
+  "montre": 0.0
+ },
+ "tasse_2": {
+  "objet": "vaisselle_buffet",
+  "genre": "libre",
+  "origine": [
+   1.98,
+   0.191,
+   1.2622
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.25,
+  "son": "porcelaine",
+  "note": "tasse à café et sa soucoupe",
+  "montre": 0.0
+ },
+ "tasse_3": {
+  "objet": "vaisselle_buffet",
+  "genre": "libre",
+  "origine": [
+   2.095,
+   0.066,
+   1.2622
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.25,
+  "son": "porcelaine",
+  "note": "tasse à café et sa soucoupe",
+  "montre": 0.0
+ },
+ "tasse_4": {
+  "objet": "vaisselle_buffet",
+  "genre": "libre",
+  "origine": [
+   1.96,
+   0.066,
+   1.2622
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.25,
+  "son": "porcelaine",
+  "note": "tasse à café et sa soucoupe",
+  "montre": 0.0
+ },
+ "torchon": {
+  "objet": "torchon",
+  "genre": "libre",
+  "origine": [
+   4.5383,
+   2.2278,
+   1.3471
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.12,
+  "son": "tissu",
+  "note": "à simuler comme un tissu fixé au clou, ou à laisser fixe",
+  "montre": 0.0
+ },
+ "tringle_perles": {
+  "objet": "rideau_perles",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.5,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
  "tringles_paillasse": {
   "objet": "rideaux_paillasse",
   "genre": "fixe",
@@ -1065,6 +2837,102 @@
   "masse": null,
   "son": "métal",
   "note": "fils de fer tendus sous la paillasse",
+  "montre": 0.0
+ },
+ "verre_buffet_1": {
+  "objet": "vaisselle_buffet",
+  "genre": "libre",
+  "origine": [
+   2.5448,
+   0.171,
+   1.5745
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.09,
+  "son": "verre",
+  "note": "verre à thé",
+  "montre": 0.0
+ },
+ "verre_buffet_2": {
+  "objet": "vaisselle_buffet",
+  "genre": "libre",
+  "origine": [
+   2.4788,
+   0.171,
+   1.5745
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.09,
+  "son": "verre",
+  "note": "verre à thé",
+  "montre": 0.0
+ },
+ "verre_buffet_3": {
+  "objet": "vaisselle_buffet",
+  "genre": "libre",
+  "origine": [
+   2.4128,
+   0.171,
+   1.5745
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.09,
+  "son": "verre",
+  "note": "verre à thé",
+  "montre": 0.0
+ },
+ "verre_buffet_4": {
+  "objet": "vaisselle_buffet",
+  "genre": "libre",
+  "origine": [
+   2.5448,
+   0.101,
+   1.5745
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.09,
+  "son": "verre",
+  "note": "verre à thé",
+  "montre": 0.0
+ },
+ "verre_buffet_5": {
+  "objet": "vaisselle_buffet",
+  "genre": "libre",
+  "origine": [
+   2.4788,
+   0.101,
+   1.5745
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.09,
+  "son": "verre",
+  "note": "verre à thé",
+  "montre": 0.0
+ },
+ "verre_buffet_6": {
+  "objet": "vaisselle_buffet",
+  "genre": "libre",
+  "origine": [
+   2.4128,
+   0.101,
+   1.5745
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.09,
+  "son": "verre",
+  "note": "verre à thé",
   "montre": 0.0
  },
  "verrou_cour_bas": {

@@ -182,7 +182,7 @@ def carreau(poly, cell, tour_, z, incl, X, Y, T=.40, mat="granito_salon", ch=.00
     Q = list(ins) + list(poly) + (list(poly) if dessous else []); c, s = ((1, 0), (0, 1), (-1, 0), (0, -1))[tour_ % 4]
     def uv(p):
         x, y = p[0] - .5, p[1] - .5; return ((cell % 4 + .5 + (x * c - y * s) * .999) / 4, (cell // 4 + .5 + (x * s + y * c) * .999) / 4)
-    idx = [0] * (n + 1) + ([1] * (n + 1) if dessous else []); o = maille("carreau", V, F, [mat] + (["platre_casse"] if dessous else []), idx, [[uv(Q[i]) for i in f] if m == 0 else [(V[i][0] / .5 + V[i][1] / .5, V[i][2] / .5) if len(f) == 4 else (V[i][0] / .5, V[i][1] / .5) for i in f] for f, m in zip(F, idx)])
+    idx = [0] * (n + 1) + ([1] * (n + 1) if dessous else []); o = maille("carreau", V, F, [mat] + (["platre_casse"] if dessous else []), idx, [[uv(Q[i]) for i in f] if m == 0 else [(V[i][0] / .5 + V[i][1] / .5, V[i][2] / .5) if len(f) == 4 and f != F[-1] else (V[i][0] / .5, V[i][1] / .5) for i in f] for f, m in zip(F, idx)])
     for p in o.data.polygons:
         p.use_smooth = False
     return o

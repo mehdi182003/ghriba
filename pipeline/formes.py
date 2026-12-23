@@ -115,15 +115,19 @@ def ombrer(o, f, eps, pos=None, seuil=.45):
 
 
 # ------------------------------------------------------------------ profiles
+FIN = 0.0                            # corners sharper than this get a single facet: set by the rooms that hold many small things
+
+
 def arrondi(pts, r, n=3):
     """Rounds the corners of an open polyline [(a, b)]. r: one radius, or one per point."""
+    n0 = n
     P = [np.array(p, float) for p in pts]; out = [tuple(P[0])]
     for i in range(1, len(P) - 1):
         a, b, c = P[i - 1], P[i], P[i + 1]; u, w = a - b, c - b; lu, lw = np.linalg.norm(u), np.linalg.norm(w)
         q = min(r[i] if hasattr(r, "__len__") else r, lu * .49, lw * .49)
         if q < 1e-6:
             out.append(tuple(b)); continue
-        s, e = b + u / lu * q, b + w / lw * q
+        s, e = b + u / lu * q, b + w / lw * q; n = 1 if q < FIN else min(n0, 2) if q < 4 * FIN else n0
         out += [tuple((1 - t) ** 2 * s + 2 * t * (1 - t) * b + t * t * e) for t in np.linspace(0, 1, n + 1)]
     return out + [tuple(P[-1])]
 

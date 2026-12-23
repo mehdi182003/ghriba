@@ -285,6 +285,48 @@ def granito_coule():
     save("granito_coule", c, chips * .00004 - f * .0008 - pic * .0005, .20 + a * .12 + g * .30 + an * .1 + pic * .3 - chips * .03, size=.80, ao_k=.5)
 
 
+@mat(1.0, "nouvelle matière : oignons (U autour, V de la racine au col)", 512, True)
+def oignon():
+    """Onion skins: fine nerves from root to neck, copper glaze, torn papery patches showing the pale layer."""
+    n = 512; u, v = grid(n); a = champ(n, 11811, 1.8, 3); ne = np.abs(np.sin((u * 26 + .06 * spectral(n, 11812, 1.6, 4)) * 2 * np.pi)) ** 8; fi = spectral(n, 11813, 1.0, 60); c = mix(np.broadcast_to(rgb(150, 82, 34), (n, n, 3)), rgb(186, 124, 58), a); c = c * (1 + fi * .07)[..., None]; c = mix(c, rgb(98, 46, 20), ne * .45); d = smooth(champ(n, 11814, 1.9, 5), .74, .77); b = np.abs(champ(n, 11814, 1.9, 5) - .75) < .010; c = mix(c, rgb(192, 160, 104), d * .75); c = mix(c, rgb(86, 48, 24), b * .6); c = mix(c, rgb(70, 48, 30), smooth(.10 - v, 0, .08) * .8); save("oignon", c, ne * .0004 - d * .0003 + fi * .00004, .34 + a * .16 + d * .2, size=.1, ao_k=.3)
+
+
+def peau_fruit(nom, c0, c1, graine, r0, grain, k=.0002, taille=.2, points=0.0):
+    """Skin of a fruit or a shoot: two tones, pores, dry blemishes."""
+    n = 512; a = champ(n, graine, 1.9, 3); f = spectral(n, graine + 1, .8, grain); c = mix(np.broadcast_to(c0, (n, n, 3)), c1, a) * (1 + f * .05)[..., None]; t = smooth(champ(n, graine + 2, 1.3, 12), .86, .95); c = mix(c, c * .45, t * (.35 + points)); save(nom, c, f * k, r0 + a * .14 + t * .2, size=taille, ao_k=.3)
+
+
+@mat(.20, "nouvelle matière : pousse d'oignon", 512)
+def pousse_verte():
+    peau_fruit("pousse_verte", rgb(96, 122, 52), rgb(150, 156, 84), 11821, .42, 30)
+
+
+@mat(.20, "nouvelle matière : olives noires", 512)
+def olive_noire():
+    peau_fruit("olive_noire", rgb(30, 20, 26), rgb(62, 40, 40), 11831, .24, 60)
+
+
+@mat(.10, "nouvelle matière : citron desséché", 512)
+def citron():
+    peau_fruit("citron", rgb(178, 142, 44), rgb(140, 98, 34), 11841, .46, 40, .0005, .10, .3)
+
+
+@mat(.10, "nouvelle matière : coquille d'œuf", 512)
+def oeuf():
+    peau_fruit("oeuf", rgb(186, 142, 108), rgb(200, 162, 130), 11851, .50, 80, .00004, .10)
+
+
+@mat(.20, "nouvelle matière : semoule en grain", 1024)
+def semoule_grain():
+    """Coarse durum semolina: cream and straw grains, a few bran specks."""
+    n = 1024; d, i = voronoi(n, 16000, 11871, 2); rng = np.random.default_rng(11872); h = 1 - np.clip(d[..., 0] / np.maximum(d[..., 1], 1e-5), 0, 1); t = rng.random(16000)[i]; c = mix(np.broadcast_to(rgb(206, 176, 112), (n, n, 3)), rgb(222, 200, 150), t); c = mix(c, rgb(132, 92, 48), (rng.random(16000)[i] < .035) * .8); c = c * (.55 + .45 * smooth(h, .0, .55))[..., None]; save("semoule_grain", c, h * .00035, .82 - h * .1, size=.20, ao_k=.7)
+
+
+@mat(.30, "nouvelle matière : smen (beurre salé)", 512)
+def smen():
+    peau_fruit("smen", rgb(196, 166, 92), rgb(168, 128, 60), 11861, .34, 10, .0012, .30)
+
+
 @mat(.24, "nouvelle matière : pain rassis")
 def pain_rassis():
     """Flat semolina bread three weeks old: burnt blisters, flour, blue-green mould."""

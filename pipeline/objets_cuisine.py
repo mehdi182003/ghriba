@@ -8,6 +8,10 @@ The room lies to the right of the corridor, behind a new door in its right wall 
 from rustique import *
 import textures_cuisine
 from textures_cuisine import BOITES
+import formes
+
+formes.FIN = .0032
+tour_, tube_ = tour, tube
 
 SIZE.update(TAILLE_M)
 lieu("cuisine")
@@ -25,6 +29,22 @@ M_JAR = Matrix(((1, 0, 0, KX0), (0, 0, -1, KY1), (0, 1, 0, 0), (0, 0, 0, 1)))   
 M_PLA = Matrix(((1, 0, 0, KX0), (0, -1, 0, KY1), (0, 0, -1, KH), (0, 0, 0, 1)))     # ceiling: s = x - KX0, t = KY1 - y
 ZONES = [(1.35, "cuisine_bas", 0.0, 2.0), (99, "cuisine_haut", 1.35, 2.0)]
 SURFACES = ("cuisine_sol", "cuisine_plafond", "cuisine_mur_couloir", "cuisine_mur_droit", "cuisine_mur_rue", "cuisine_mur_cour", "faience_cuisine", "claustra")
+
+
+def cotes(r, e):
+    """Fewest sides for a round of radius r whose flats stray less than e from the circle."""
+    return max(6, math.ceil(PI / math.sqrt(2 * e / max(r, 1e-4))))
+
+
+def tour(profile, mat, seg=48, *a, **k):
+    """Turned part, with no more sides than its size calls for: this room holds hundreds of them."""
+    return tour_(profile, mat, min(seg, cotes(max(p[0] for p in profile), .0005)), *a, **k)
+
+
+def tube(path, r, mat, seg=8, *a, **k):
+    return tube_(path, r, mat, min(seg, max(5, cotes(r if isinstance(r, (int, float)) else max(r), .0005))), *a, **k)
+
+
 AUTOUR = {}                                                    # props that need another one in their picture
 
 
@@ -303,7 +323,7 @@ def coude(P, r, n=5):
 
 def rideau(x0, x1, z0, z1, y, plis, amp, graine, mat, large=None, nu=None, nv=14, ep=.0012, axe="x", bas=.004):
     """Gathered curtain on a wire. The folds are tight at the top, wander and open towards the hem. large: true width of the cloth."""
-    r = random.Random(graine); ph = [r.uniform(0, 6.28) for _ in range(6)]; L = large or (x1 - x0) * 1.7; nu = nu or plis * 10; T = SIZE[mat]; H_ = z1 - z0; V, UV, G = [], [], []; k = [r.uniform(.55, 1.2) for _ in range(plis + 2)]
+    r = random.Random(graine); ph = [r.uniform(0, 6.28) for _ in range(6)]; L = large or (x1 - x0) * 1.7; nu = nu or plis * 8; T = SIZE[mat]; H_ = z1 - z0; V, UV, G = [], [], []; k = [r.uniform(.55, 1.2) for _ in range(plis + 2)]
     for j in range(nv + 1):
         v = j / nv
         for i in range(nu + 1):
@@ -356,7 +376,7 @@ def paillasse():
     def evier(x, y, z):                                                         # basin on the left, ribbed drainer on the right
         d = rbox(x, y, z, (cx, cy, zt - .085), ((x1 - x0) / 2 - .001, (y1 - y0) / 2 - .001, .085), .012); bx = cx - .110; b = rbox(x, y, z, (bx, cy + .010, zt - .020 + .060), (.235, .190, .195 - .010), .050); d = scut(d, b, .012); pe = np.clip((x - (cx + .16)) / .20, 0, 1)
         dr = rbox(x, y, z, (cx + .245, cy + .010, zt + .026 - 0 * pe), (.112, .190, .034), .010) + .0030 * np.cos((y - cy) / .0230 * 2 * PI) * 1.0; d = scut(d, dr, .006); d = scut(d, rbox(x, y, z, (cx + .125, cy + .010, zt + .012), (.05, .13, .017), .010), .010); d = scut(d, cyl(x, y, z, (bx, cy + .06, zt - .15), .021, .06, .002), .004); return d + .0006 * bruit(x, y, z, 22)
-    ev = solide(evier, (x0, y0, zt - .172), (x1, y1, zt + .002), .0060, "granito_coule", 9000, "evier"); o.append(ev); bx = cx - .110; zf = zt - .145
+    ev = solide(evier, (x0, y0, zt - .172), (x1, y1, zt + .002), .0060, "granito_coule", 6500, "evier"); o.append(ev); bx = cx - .110; zf = zt - .145
     o += poser([plaque([rond(0, 0, .024, 28)] + [rond(.011 * math.cos(a), .011 * math.sin(a), .0040, 10) for a in np.arange(5) * 2 * PI / 5], .0030, .0008, "laiton")], (bx, cy + .06, zf + .0005)); o.append(tour(arrondi([(.0240, -.030), (.0240, 0), (.0200, .002), (.0200, -.030)], .001, 1), "laiton", 24, (bx, cy + .06, zf - .003)))
     S_ = coude([(bx, cy + .06, zf - .020), (bx, cy + .06, .56), (bx + .10, cy + .06, .56), (bx + .10, cy + .06, .640), (bx + .10, KY1 + .01, .640)], .045, 6); o.append(tube(S_, .0200, "plastique_gris_use", 14))
     for a, ax in (((bx, cy + .06, .660), 2), ((bx + .10, cy + .16, .640), 1)):
@@ -382,7 +402,7 @@ def rideaux_paillasse():
         o.append(tube([(x + .004 * math.cos(a), y - .004 + .004 * math.sin(a), z) for a in np.linspace(0, 5.2, 9)], .0010, "fer_rouille", 5))
     P = [Piece("tringles_paillasse", o, son="métal", note="fils de fer tendus sous la paillasse")]
     for n, a, b, k, g, L in (("g", XT + .10, 2.76, 5, 3, .62), ("c", 3.075, 3.435, 6, 5, .60), ("d", 3.425, 3.83, 7, 8, .66)):
-        q = rideau(a, b, .060, z + .010, y, k, .021, g, "vichy_rouge", L, nv=12); hem = []
+        q = rideau(a, b, .060, z + .010, y, k, .021, g, "vichy_rouge", L, nv=9); hem = []
         P.append(Piece("rideau_paillasse_" + n, [q], "ouvrant", ((a if n != "d" else b), y, z), (1, 0, 0), (-.10 if n == "g" else -.18 if n == "c" else .18), False, .15, "tissu", "glisse sur le fil ; à simuler comme un tissu fixé en haut", contact=("tringles_paillasse", "rideau_paillasse_c", "rideau_paillasse_d", "paillasse")))
     return P
 
@@ -408,7 +428,7 @@ def cuisiniere():
     xs, ys = (-.135, .135), (.165, .415); zt = H_ - .012                       # pressed hob
     def table_(x, y, z):
         w = np.minimum.reduce([np.sqrt((x - a) ** 2 + (y - b) ** 2) for a in xs for b in ys]); h = zt - .010 * (1 - step(np.maximum(np.abs(x) - (W / 2 - .040), np.abs(y - .290) - (D / 2 - .035)), -.012, .010)) - .0035 * (1 - step(w, .066, .082)); return np.maximum(np.abs(z - h) - .0022, rect2(x, y - (D / 2 + .004), (W / 2, D / 2 + .000), .016))
-    o.append(solide(table_, (-W / 2, 0, zt - .024), (W / 2, D + .006, zt + .006), .0042, m, 5200, "table")); o.append(moulure(W, D + .004, .016, [(0, -.040), (0, -.006), (.0020, -.0022), (.0040, -.0022)], m, (False, False))); o[-1].data.transform(Tr(0, D / 2 + .004, zt))
+    o.append(solide(table_, (-W / 2, 0, zt - .024), (W / 2, D + .006, zt + .006), .0042, m, 4000, "table")); o.append(moulure(W, D + .004, .016, [(0, -.040), (0, -.006), (.0020, -.0022), (.0040, -.0022)], m, (False, False))); o[-1].data.transform(Tr(0, D / 2 + .004, zt))
     for i, (x, y) in enumerate((a, b) for a in xs for b in ys):                # burners
         k = (1.18, .86, .86, 1.0)[i]; z = zt - .014; o.append(tour(arrondi([(.050 * k, 0), (.050 * k, .003), (.036 * k, .005), (.034 * k, .016), (.036 * k, .018), (.036 * k, .021), (.020 * k, .021)], .001, 1), "alu_cuisine", 30, (x, y, z)))
         q = tour(arrondi([(.030 * k, .021), (.041 * k, .023), (.041 * k, .027), (.036 * k, .0325), (.012 * k, .0350), (0, .0345)], .002, 2), "fonte_grasse", 36, (x, y, z)); o.append(q)
@@ -469,7 +489,7 @@ def refrigerateur():
     """Round-shouldered refrigerator of the sixties, enamel gone cream, chrome latch. Off for three days: what it holds is in contenu_frigo."""
     m = "email_blanc"; W, D, H_ = .560, .500, 1.300; c = "plastique_creme"; z0 = .075; iw, id_, zi0, zi1 = .232, .205, .270, 1.225; dy = .060                   # the carcass starts behind the door
     f = lambda x, y, z: np.maximum(scut(rbox(x, y, z, (0, dy + D / 2 + .02, (z0 + H_) / 2), (W / 2, D / 2 + .02, (H_ - z0) / 2), .050), rbox(x, y, z, (0, dy + .170, (zi0 + zi1) / 2), (iw, .270, (zi1 - zi0) / 2), .030), .004), dy - y)
-    o = [solide(f, (-W / 2, dy, z0), (W / 2, dy + D, H_), .0080, m, 6000, "caisse")]; me = o[0].data; me.materials.append(material(c))
+    o = [solide(f, (-W / 2, dy, z0), (W / 2, dy + D, H_), .0080, m, 4600, "caisse")]; me = o[0].data; me.materials.append(material(c))
     for p in me.polygons:                                                      # moulded liner inside
         q = p.center
         if abs(q.x) < iw + .004 and zi0 - .004 < q.z < zi1 + .004 and q.y < dy + .444 and q.y > dy + .003:
@@ -492,7 +512,7 @@ def refrigerateur():
     P = [Piece("refrigerateur", poser(o, M=FRI), masse=52, son="tôle émaillée", note="intérieur complet, trois clayettes ; débranché (pas de courant)")]
     q = []; zd0, zd1 = z0 + .035, H_ - .004; zc, hh = (zd0 + zd1) / 2, (zd1 - zd0) / 2                                         # door, gently bowed
     g = lambda x, y, z: scut(np.maximum(rbox(x, y - .016 * ((x / .28) ** 2 + .5 * ((z - zc) / hh) ** 2), z, (0, .022, zc), (W / 2, .034, hh), .024), y - (dy - .004)), rbox(x, y, z, (0, dy + .010, zc + .01), (iw - .012, .040, hh - .085), .026), .004)
-    q.append(solide(g, (-W / 2, -.014, zd0), (W / 2, dy, zd1), .0068, m, 5200, "porte")); me = q[0].data; me.materials.append(material(c))
+    q.append(solide(g, (-W / 2, -.014, zd0), (W / 2, dy, zd1), .0068, m, 4200, "porte")); me = q[0].data; me.materials.append(material(c))
     for p in me.polygons:
         if p.center.y > dy - .040 and p.normal.y > -.2 and abs(p.center.x) < iw + .010 and abs(p.center.z - zc - .01) < hh - .062:
             p.material_index = 1
@@ -550,7 +570,7 @@ def buffet_formica():
         q += [planche(.010, d, .110, (x + t * iw / 2, .021 + d / 2, zb + .055), b) for t in (-1, 1)] + [planche(iw, .010, .110, (x, .021 + d, zb + .055), b), planche(iw, d, .005, (x, .021 + d / 2, zb + .006), b), planche(iw, .010, .110, (x, .0265, zb + .055), b)]
         if n == "g":                                                           # cutlery partitions
             q += [planche(.006, d - .02, .050, (x + t, .021 + d / 2, zb + .033), b) for t in (-.14, .02)]
-        P.append(Piece("buffet_cuisine_tiroir_" + n, poser(q, M=BUFF), "ouvrant", tuple(BUFF @ Vector((x, 0, .764))), (0, 1, 0), .28, False, 1.6, "bois", "tiroir à couverts" if n == "g" else "tiroir à tout : la manivelle du puits y est rangée (objet à part)", contact=("buffet_cuisine",), montre=.0 if n == "d" else .35))
+        P.append(Piece("buffet_cuisine_tiroir_" + n, poser(q, M=BUFF), "ouvrant", tuple(BUFF @ Vector((x, 0, .764))), (0, 1, 0), .28, False, 1.6, "bois", "tiroir à couverts" if n == "g" else "tiroir à tout : la manivelle du puits y est rangée (objet à part)", contact=("buffet_cuisine",), montre=.0 if n == "d" else .75))
         gw = (W - 2 * e) / 2 + .020; zv0, zv1 = z2 + .0110, zt - .0120; y = D - DH + (.0115 if n == "g" else .0225); xv = s * ((W - 2 * e) / 2 - gw / 2 - .001); q = [vitre(gw, zv1 - zv0, "verre_vitre", .0040)]; poser(q, M=Tr(xv, y, (zv0 + zv1) / 2) @ AXE_Y); q.append(tour(arrondi([(.0110, -.0016), (.0110, .0002), (.0080, .0002), (.0070, -.0010), (0, -.0010)], .0004, 1), al, 20, (s * (gw - .040), y - .0022, 1.53), (PI / 2, 0, 0)))
         P.append(Piece("buffet_cuisine_vitre_" + n, poser(q, M=BUFF), "ouvrant", tuple(BUFF @ Vector((xv, y, 1.53))), (s, 0, 0), .56, False, 1.4, "verre", "vitre coulissante", contact=("buffet_cuisine",), montre=.45 if n == "g" else 0))
     return P
@@ -586,7 +606,7 @@ def nappe_ciree():
             dx, dy = max(0, abs(x) - a + r), max(0, abs(y) - b + r); d = math.hypot(dx, dy); sx, sy = math.copysign(1, x), math.copysign(1, y); q = min(1, d / (r * PI / 2)); ang = q * PI / 2; h = r * math.sin(ang) if d else 0; dz = r * (1 - math.cos(ang)) + max(0, d - r * PI / 2); ux, uy = (dx / d, dy / d) if d else (0, 0)
             an = math.atan2(dy, dx); on = .016 * min(1, max(0, d - .02) / .06) * (math.sin(an * 6) if dx > 0 and dy > 0 else .35 * math.sin((y if dx > 0 else x) * 13 + 2 * (dx > 0)) + .2 * math.sin((y if dx > 0 else x) * 31)); ev = .10 * max(0, d - .02) + on
             V.append((sx * (min(abs(x), a - r) + ux * (h + ev)), sy * (min(abs(y), b - r) + uy * (h + ev)), TH + .0018 - dz + .0008 * noise.noise(Vector((x * 9, y * 9, 0))) * (d == 0))); UV.append((y / 1.24 + .5, x / 1.24 + .5))
-    o = make("nappe", V, [(j * N1 + i, j * N1 + i + 1, (j + 1) * N1 + i + 1, (j + 1) * N1 + i) for j in range(N2 - 1) for i in range(N1 - 1)], "toile_ciree", True, UV); m = o.modifiers.new("s", "SOLIDIFY"); m.thickness, m.offset = .0011, -1; apply(o)
+    o = make("nappe", V, [(j * N1 + i, j * N1 + i + 1, (j + 1) * N1 + i + 1, (j + 1) * N1 + i) for j in range(N2 - 1) for i in range(N1 - 1)], "toile_ciree", True, UV); m = o.modifiers.new("s", "SOLIDIFY"); m.thickness, m.offset = .0011, -1; apply(o); alleger(o, 6000)
     return [Piece("nappe_ciree", poser([lisser(o, 70)], (*TAB, 0)), masse=.5, son="toile cirée", note="posée sur la table ; dessin unique, taches comprises")]
 
 
@@ -677,8 +697,8 @@ def neon_cuisine():
     for s in (-1, 1):
         x = x0 + s * .45; o += [tube([(x, y, z + .02), (x, y, KH)], .0045, "email_blanc", 8), tour(arrondi([(.0200, 0), (.0200, -.004), (.0080, -.010)], .002, 2), "email_blanc", 18, (x, y, KH))]
         o.append(solide(lambda a, b, c, s=s: np.maximum(rbox(a, b, c, (x0 + s * (L / 2 - .012), y, z - .034), (.0110, .0190, .0300), .0050), 0 * a - 1), (x0 + s * (L / 2 - .012) - .012, y - .02, z - .066), (x0 + s * (L / 2 - .012) + .012, y + .02, z - .002), .0022, "plastique_creme", 500, "douille"))
-    o.append(tour(arrondi([(0, 0), (.0100, 0), (.0100, .032), (0, .032)], .002, 2), "plastique_creme", 16, (x0 - .40, y + .012, z - .050))); w = [Vector((x0 - .30, y, KH - .008)), Vector((1.80, 1.62, KH - .012)), Vector((1.275, .98, KH - .016))]; o += torsade(sum([[a.lerp(b, t) for t in np.linspace(0, 1, 16, False)] for a, b in zip(w, w[1:])], []) + [w[-1]], .0018, .030, "coton_file", 6)
-    o += torsade([Vector((1.268, .98 - .08 * t, KH - .016 - (KH - 1.33) * t)) + Vector((0, .004 * math.sin(t * 9), 0)) for t in np.linspace(0, 1, 40)], .0018, .030, "coton_file", 6)
+    o.append(tour(arrondi([(0, 0), (.0100, 0), (.0100, .032), (0, .032)], .002, 2), "plastique_creme", 16, (x0 - .40, y + .012, z - .050))); w = [Vector((x0 - .30, y, KH - .008)), Vector((1.80, 1.62, KH - .012)), Vector((1.275, .98, KH - .016))]; o += torsade(sum([[a.lerp(b, t) for t in np.linspace(0, 1, 16, False)] for a, b in zip(w, w[1:])], []) + [w[-1]], .0018, .066, "coton_file", 5)
+    o += torsade([Vector((1.268, .98 - .08 * t, KH - .016 - (KH - 1.33) * t)) + Vector((0, .004 * math.sin(t * 9), 0)) for t in np.linspace(0, 1, 40)], .0018, .066, "coton_file", 5)
     for t in (.3, .75):
         for a, b in zip(w, w[1:]):
             p = a.lerp(b, t); o.append(tour(arrondi([(.0075, 0), (.0075, -.006), (.0050, -.009), (.0075, -.013), (0, -.016)], .0015, 2), "porcelaine", 12, (p.x, p.y, KH)))

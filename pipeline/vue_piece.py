@@ -55,12 +55,12 @@ LUNE = Vector((-4.45, 1.27, -3.38)).normalized()               # the moon of the
 def cuisine(opt):
     """Moonlight through the pierced blocks; the neon tube when the power is back (--courant); lamp and burner (--lampe)."""
     c = Vector((4.60, 2.50, 2.42)); spot("lune", c - LUNE * 9, c, (.55, .70, 1), 26000, 9, .05); l = bpy.data.lights.new("ciel", "AREA"); l.energy, l.color, l.shape, l.size, l.size_y = 9, (.45, .60, 1), "RECTANGLE", 1.6, 1.6
-    o = bpy.data.objects.new("ciel", l); o.location = (3.45, 4.7, 2.3); o.rotation_euler = (Vector((3.3, 2.6, 1.0)) - Vector(o.location)).to_track_quat("-Z", "Y").to_euler(); o.visible_camera = False; bpy.context.scene.collection.objects.link(o)
+    o = bpy.data.objects.new("ciel", l); o.location = (3.45, 4.7, 2.3); o.rotation_euler = (Vector((3.3, 2.6, 1.0)) - Vector(o.location)).to_track_quat("-Z", "Y").to_euler(); o.visible_camera = o.visible_transmission = o.visible_glossy = False; bpy.context.scene.collection.objects.link(o)
     if "courant" in opt:
-        l = bpy.data.lights.new("neon", "AREA"); l.energy, l.color, l.shape, l.size, l.size_y = 34, (.86, 1, .90), "RECTANGLE", 1.10, .05; o = bpy.data.objects.new("neon", l); o.location = (2.90, 1.80, 2.735); o.visible_camera = False; bpy.context.scene.collection.objects.link(o)
+        l = bpy.data.lights.new("neon", "AREA"); l.energy, l.color, l.shape, l.size, l.size_y = 80, (.90, 1, .92), "RECTANGLE", 1.10, .05; o = bpy.data.objects.new("neon", l); o.location = (2.90, 1.80, 2.735); o.visible_camera = False; bpy.context.scene.collection.objects.link(o)
     J = carnet("cuisine")
     if "lampe" in opt and "lampe_petrole" in J:
-        x, y, z = J["lampe_petrole"]["origine"]; point("lampe", (x, y, z + .035), (1, .58, .24), 14, .010)
+        x, y, z = J["lampe_petrole"]["origine"]; point("lampe", (x, y, z + .090), (1, .58, .24), 30, .010)
 
 
 def main():

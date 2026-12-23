@@ -198,7 +198,7 @@ def image(nom, objs, res, spp, vue=None):
 
 
 def rendre(nom, res, spp, expo=.3):
-    sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = spp; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 5; sc.cycles.transparent_max_bounces = 32; sc.render.resolution_x, sc.render.resolution_y = res
+    sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = spp; sc.cycles.use_denoising = True; sc.cycles.max_bounces, sc.cycles.diffuse_bounces, sc.cycles.glossy_bounces, sc.cycles.transmission_bounces = 14, 4, 4, 14; sc.cycles.transparent_max_bounces = 32; sc.render.resolution_x, sc.render.resolution_y = res
     sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.view_settings.exposure = expo
     if os.environ.get("FILS"):
         sc.render.threads_mode, sc.render.threads = "FIXED", int(os.environ["FILS"])
