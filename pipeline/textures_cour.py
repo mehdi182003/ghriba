@@ -1,0 +1,220 @@
+"""Materials of the courtyard: roughcast, bare blocks, trodden earth, fig bark and leaves, prickly pear, tiles, weathered wood, washing. Same conventions as textures_maison.py.
+
+`python pipeline/textures_cour.py [name ...]`
+"""
+import math, sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from concurrent.futures import ProcessPoolExecutor
+from PIL import Image, ImageDraw
+from textures_cuisine import *
+from textures_maison import mat as mat_, brins, ecailles, veines
+
+NOMS = []
+
+
+def mat(*a, **k):
+    d = mat_(*a, **k)
+    def deco(f):
+        NOMS.append(f.__name__); return d(f)
+    return deco
+
+
+# ------------------------------------------------------------------ walls
+def crepi(nom, seed, bas):
+    """Roughcast thrown with a broom, limewashed long ago: sharp grains, runs under the roof, black algae. bas: V is the height over the ground, mud and moss climb from it."""
+    n = 2048; u, v = grid(n); z = (1 - v) * 2.0; big = champ(n, seed, 2.5, 1); g1 = spectral(n, seed + 1, .7, 60, 500); d, i = voronoi(n, 26000, seed + 2, 1, wobble=.0012); r = np.random.default_rng(seed).random((26000, 2)).astype(np.float32)[i]; grain = (r[..., 0] > .25) * np.sqrt(np.clip(1 - (d[..., 0] / (.0022 + .0014 * r[..., 1])) ** 2, 0, 1)); blot = champ(n, seed + 3, 1.6, 14, 120)
+    c = mix(rgb(156, 146, 126), rgb(134, 124, 106), big) * (1 + g1 * .05)[..., None]; c = c * (.80 + .22 * grain + .06 * blot)[..., None]; la = smooth(champ(n, seed + 4, 2.3, 2) + .10 * grain, .46, .66); c = mix(c, mix(rgb(196, 178, 138), rgb(186, 180, 162), big) * (.80 + .20 * grain)[..., None], la * .70)          # what is left of the limewash, on the tips
+    cou = champ(n, seed + 5, 1.7, 9, None, (1, .03)); al = smooth(cou, .50, .80) * smooth(champ(n, seed + 6, 2.2, 1), .25, .65); c = mix(c, rgb(58, 53, 43), al * .72); li = smooth(champ(n, seed + 7, 1.6, 10), .80, .90); c = mix(c, mix(rgb(150, 128, 62), rgb(108, 116, 92), champ(n, seed + 8, 2, 4)), li * .50)
+    nu, rim = ecailles(n, seed + 10, .13 + (.24 * smooth(.9 - z, 0, .9) if bas else 0)); ci = mix(rgb(118, 112, 102), rgb(94, 88, 80), blot) * (1 + g1 * .08)[..., None]; c = mix(c, ci, nu); br = smooth(champ(n, seed + 11, 2.2, 2), .72, .80) * nu; c = mix(c, rgb(150, 84, 56) * (.85 + .2 * blot)[..., None], br * .8); h = grain * .0016 + blot * .0010 + g1 * .00012 - nu * .0030 + rim * .0004
+    f = cracks(n, 12, seed + 20, .0009, .02, .5); c = mix(c, rgb(44, 38, 32), f * .9); h = h - f * .0025; ro = .90 - la * .04
+    if bas:
+        w = (champ(n, seed + 21, 2.1, 2) - .5); bo = smooth(.42 + w * .5 - z, 0, .42); c = mix(c, rgb(112, 86, 58) * (.8 + .3 * grain)[..., None], bo * .62); m = smooth(.70 + w * .9 - z, 0, .55) * smooth(champ(n, seed + 22, 1.6, 8), .42, .72); c = mix(c, mix(rgb(62, 74, 36), rgb(40, 48, 28), blot), m * .78); s = smooth(champ(n, seed + 23, 1.2, 18), .70, .92) * smooth(.95 + w * .5 - z, .05, .5) * (1 - m); c = mix(c, rgb(198, 194, 182), s * .45); h = h * (1 - bo * .4) + m * .0008 + s * .0003; ro = ro - bo * .05
+    save(nom, c, h, ro, size=2.0, ao_k=.8)
+
+
+@mat(2.0, "nouvelle matière : crépi des murs de la cour, plus de 1,25 m au-dessus du sol", 2048)
+def cour_crepi():
+    crepi("cour_crepi", 12001, False)
+
+
+@mat(2.0, "nouvelle matière : crépi des murs de la cour, de 0 à 1,25 m (V = hauteur)", 2048)
+def cour_crepi_bas():
+    crepi("cour_crepi_bas", 12001, True)                                      # same drawing as above: no seam where they meet
+
+
+@mat(2.0, "nouvelle matière : parpaings nus (mur de clôture)", 2048)
+def cour_parpaing():
+    """Hollow blocks laid without care: 40 x 20 cm, mortar squeezed out of the joints and never struck, whitewash started and abandoned."""
+    n = 2048; u, v = grid(n); g1 = spectral(n, 12081, .8, 80); w = spectral(n, 12082, 2.6, 6, 40) * .0022; y = (1 - v) * 2.0 + w; ra = np.floor(y / .20).astype(int); x = (u * 2.0 + spectral(n, 12083, 2.6, 6, 40) * .0022 + (ra % 2) * .20) % 2.0; co = np.floor(x / .40).astype(int); t = np.random.default_rng(12084).random((11, 6, 4)).astype(np.float32)[ra % 10, co % 5]
+    bx = np.minimum(x % .40, .40 - x % .40); by = np.minimum(y % .20, .20 - y % .20); b = np.minimum(bx, by); jo = 1 - smooth(b, .0050, .0078); d, i = voronoi(n, 60000, 12085, 1); r = np.random.default_rng(12086).random(60000).astype(np.float32)[i]; po = (r > .72) * (1 - smooth(d[..., 0], .0006, .0013)); a = champ(n, 12087, 2.0, 3)
+    c = mix(rgb(126, 122, 114), rgb(104, 100, 94), t[..., 0]) * (.90 + .16 * a + g1 * .06)[..., None]; c = mix(c, rgb(52, 48, 44), po * .75); ba = smooth(champ(n, 12088, 1.9, 8, 90) - np.clip(b, 0, .05) * 14, .42, .54); mo = np.maximum(jo, ba); c = mix(c, mix(rgb(140, 134, 122), rgb(116, 110, 98), a) * (1 + g1 * .08)[..., None], mo)
+    ch = smooth(champ(n, 12089, 2.4, 1) + .10 * a, .60, .74) * (1 - po * .8); c = mix(c, rgb(188, 184, 170) * (.92 + g1 * .05)[..., None], ch * .70); cou = smooth(champ(n, 12090, 1.7, 9, None, (1, .03)), .60, .95); c = mix(c, rgb(60, 54, 44), cou * .5); li = smooth(champ(n, 12091, 1.6, 9), .80, .90); c = mix(c, rgb(136, 120, 62), li * .45); ec = smooth(champ(n, 12092, 2.0, 12, 160) * .75 + np.exp(-b / .010) * .3 * t[..., 1], .80, .84) * (1 - jo); c = mix(c, rgb(96, 90, 82) * (1 + g1 * .12)[..., None], ec)
+    h = -jo * .0060 * (1 - ba) + ba * .0045 + t[..., 2] * .0035 + g1 * .00025 - po * .0016 - ec * .0060 + a * .0006; save("cour_parpaing", c, h, .92 - ch * .03, size=2.0, ao_k=.8)
+
+
+@mat(2.0, "nouvelle matière : mur de pierres, dehors (façade de l'axxam)", 2048)
+def moellons_cour():
+    """The front of the old house: limestone and schist bleached by the sun, earth joints washed hollow by the rain, lichen."""
+    n = 2048; st, e, i, r = pierres(n, 150, 12101, .010, (1, 1.6), .0046); a = champ(n, 12102, 1.7, 6); g_ = spectral(n, 12103, .9, 80); lit = spectral(n, 12104, 1.7, 8, 200, (1.0, .10)); t = r[i]; dome = 1 - np.exp(-np.clip(e, 0, None) / .016); facet = champ(n, 12105, 2.2, 6, 60); h = st * (.016 + .026 * t[..., 0]) * dome + st * (facet - .5) * .012 + st * (lit * .0003 + champ(n, 12106, 1.9, 30, 300) * .0018) + g_ * .0003
+    pal = np.stack([rgb(156, 146, 126), rgb(124, 118, 108), rgb(170, 152, 120), rgb(112, 98, 82), rgb(140, 134, 122)]); c = pal[(t[..., 2] * 4.999).astype(int)] * (.76 + .34 * a + g_ * .05 + lit * .04)[..., None]; te = mix(rgb(138, 112, 80), rgb(100, 80, 57), a) * (1 + g_ * .08)[..., None]; mo = 1 - st; c = mix(c, te, mo); ba = smooth(champ(n, 12107, 2.9, 3, 60) - np.clip(e, 0, .06) * 12, .56, .66); c = mix(c, te * 1.06, ba * .8); h = h * (1 - ba * .45) + ba * .008
+    li = smooth(champ(n, 12108, 1.6, 10) + (t[..., 3] - .5) * .25, .70, .82) * st; c = mix(c, mix(rgb(176, 172, 150), rgb(158, 130, 58), smooth(champ(n, 12109, 2, 5), .5, .62)), li * .65); no = smooth(champ(n, 12110, 1.8, 7, None, (1, .25)), .60, .9); c = mix(c, rgb(58, 54, 46), no * .45); m = smooth(champ(n, 12111, 1.7, 8), .70, .86) * mo; c = mix(c, rgb(66, 74, 38), m * .7); releve("moellons_cour", h); save("moellons_cour", c, h, .92 - li * .02, size=2.0, ao_k=.8)
+
+
+@mat(1.5, "nouvelle matière : béton coffré (dalle du toit, poteaux, margelle)", 2048)
+def beton_coffre():
+    """Concrete as it came out of the planks: board grain, a ridge at each joint, blowholes, laitance, rust weeping from the bars, black algae."""
+    n = 2048; u, v = grid(n); w = spectral(n, 12115, 2.6, 4, 30) * .0010; y = v * 1.5 + w; b = np.floor(y / .125).astype(int); f = y % .125; t = np.random.default_rng(12116).random((13, 3)).astype(np.float32)[b % 12]; fi = spectral(n, 12117, 1.2, 10, None, (.012, 1)); g_ = spectral(n, 12118, .8, 90); a = champ(n, 12119, 2.2, 2); j = np.exp(-(np.minimum(f, .125 - f) / .0016) ** 2); d, i = voronoi(n, 5200, 12120, 1); r = np.random.default_rng(12125).random((5200, 2)).astype(np.float32)[i]; bu = (r[..., 0] > .84) * (1 - smooth(d[..., 0] * 1.0, .0010 + .0022 * r[..., 1], .0016 + .0028 * r[..., 1]))
+    c = mix(rgb(142, 138, 128), rgb(112, 108, 100), t[..., 0] * .6 + a * .4) * (1 + fi * .05 + g_ * .04)[..., None]; c = mix(c, rgb(166, 162, 150), j * .35); c = mix(c, rgb(52, 48, 43), bu * .8); la = smooth(champ(n, 12126, 1.9, 5), .62, .85); c = mix(c, rgb(170, 164, 148), la * .35); al = smooth(champ(n, 12127, 1.7, 8, None, (1, .05)), .52, .85) * smooth(champ(n, 12128, 2.2, 1), .3, .7); c = mix(c, rgb(56, 52, 43), al * .65); ro = smooth(champ(n, 12129, 1.6, 9, None, (1, .06)), .80, .95); c = mix(c, rgb(122, 74, 40), ro * .5); cr = cracks(n, 14, 12114, .0010, .02, .5); c = mix(c, rgb(40, 35, 30), cr * .85)
+    save("beton_coffre", c, fi * .00035 + j * .0012 + (t[..., 1] - .5) * .0016 + g_ * .00008 - bu * .0022 - cr * .0024, .86 - la * .06, size=1.5, ao_k=.7)
+
+
+# ------------------------------------------------------------------ ground
+@mat(2.0, "nouvelle matière : terre de la cour", 2048)
+def cour_terre():
+    """Trodden yard: clay packed smooth on the paths, gravel washed out by the rain, bits of leaf and straw, a few cracks."""
+    n = 2048; a, b, g_ = champ(n, 12121, 2.4, 1), champ(n, 12122, 1.7, 6), spectral(n, 12123, .9, 90); c = mix(rgb(124, 100, 74), rgb(92, 74, 55), a) * (.84 + .26 * b + g_ * .06)[..., None]; tas = smooth(champ(n, 12124, 2.1, 2), .40, .70); c = mix(c, rgb(136, 112, 82), tas * .35); h = blur(b, 10) * .0080 * (1 - tas * .6) + blur(b, 2.5) * .0012 + g_ * .00012 * (1.4 - tas)
+    for nb, p, r0, s in ((900, .55, .0085, 1), (5000, .50, .0040, 2), (26000, .42, .0018, 3)):                        # stones of three sizes, buried to various depths
+        d, i = voronoi(n, nb, 12130 + s * 7, 1, wobble=.0016); r = np.random.default_rng(12150 + s).random((nb, 4)).astype(np.float32)[i]; R_ = r0 * (.5 + r[..., 1]) ; k = np.clip(1 - (d[..., 0] * 2.0 / R_) ** 2, 0, 1); q = (r[..., 0] < p * (1.15 - tas * .7)) * smooth(k, .05, .30); col = np.stack([rgb(142, 132, 116), rgb(112, 102, 90), rgb(156, 142, 116), rgb(120, 88, 66)])[(r[..., 2] * 3.999).astype(int)] * (.85 + .25 * r[..., 3])[..., None]; c = mix(c, col * (1 + g_ * .05)[..., None], q * .92); h = h + q * np.sqrt(k) * R_ * .55
+    pa = brins(n, 12160, 700, .030, .0013, 2.0); c = mix(c, rgb(150, 122, 74), pa * .7); br = brins(n, 12161, 420, .050, .0022, 2.0); c = mix(c, rgb(64, 50, 38), br * .8); f = cracks(n, 120, 12162, .0010, .010, .5) * tas; c = mix(c, rgb(50, 38, 27), f * .85); hu = smooth(champ(n, 12163, 2.5, 1), .62, .86); c = c * (1 - .34 * hu)[..., None]
+    save("cour_terre", c, h + pa * .0006 + br * .0012 - f * .0028, .92 - hu * .26 - tas * .06, size=2.0, ao_k=.8)
+
+
+@mat(2.0, "nouvelle matière : dalle de ciment du trottoir", 2048)
+def cour_dalle():
+    """Cement walk poured by hand: broom lines, gravel showing where feet and rain wore it, moss in the cracks, rust under the gas bottle."""
+    n = 2048; a, g_ = champ(n, 12181, 2.4, 1), spectral(n, 12182, .8, 90); ba = spectral(n, 12183, 1.3, 50, 600, (.04, 1)); us = smooth(champ(n, 12184, 2.0, 3), .48, .72); d, i = voronoi(n, 12000, 12185, 1, wobble=.0018); r = np.random.default_rng(12186).random((12000, 3)).astype(np.float32)[i]; k = np.clip(1 - (d[..., 0] / (.0040 + .0030 * r[..., 1])) ** 2, 0, 1); ca = (r[..., 0] > .35) * smooth(k, .05, .35) * us
+    c = mix(rgb(138, 132, 120), rgb(108, 102, 92), a) * (1 + ba * .04 + g_ * .05)[..., None]; c = mix(c, rgb(120, 108, 90) * (1 + g_ * .09)[..., None], us * .55); c = mix(c, np.stack([rgb(150, 140, 122), rgb(98, 92, 84), rgb(140, 112, 88)])[(r[..., 2] * 2.999).astype(int)], ca * .85); hu = smooth(champ(n, 12187, 2.4, 2), .52, .84); c = c * (1 - .32 * hu)[..., None]; f1, f2 = cracks(n, 14, 12188, .0012, .02, .55), cracks(n, 260, 12189, .0006, .006, .4); m = np.clip(blur(f1, 9) * 5, 0, 1) * smooth(champ(n, 12190, 1.6, 10), .35, .65); c = mix(c, rgb(34, 30, 25), np.clip(f1 + f2 * .6, 0, 1)); c = mix(c, rgb(58, 70, 34), m * .8); t = smooth(champ(n, 12191, 2.2, 3), .74, .88); c = mix(c, rgb(112, 76, 48), t * .3)
+    save("cour_dalle", c, ba * .00035 * (1 - us) + g_ * .00008 - us * .0022 + ca * np.sqrt(k) * .0026 - f1 * .0040 - f2 * .0006 + m * .0020 + a * .002, .82 + us * .08 - hu * .26, size=2.0, ao_k=.8)
+
+
+# ------------------------------------------------------------------ plants
+@mat(.80, "nouvelle matière : écorce de figuier (V le long de la branche)", 1024)
+def ecorce_figuier():
+    """Smooth ash-grey bark: pale lenticels in rows, wrinkles where the limbs bend, scars of old leaves, green algae."""
+    n = 1024; u, v = grid(n); a, g_ = champ(n, 12201, 2.2, 2), spectral(n, 12202, 1.0, 60); ri = spectral(n, 12203, 1.6, 6, 120, (.10, 1)); d, i = voronoi(n, 1500, 12204, 1); r = np.random.default_rng(12205).random((1500, 2)).astype(np.float32)[i]; le = (r[..., 0] > .35) * (1 - smooth(d[..., 0], .0022, .0050)); c = mix(rgb(142, 136, 122), rgb(108, 102, 90), a) * (1 + ri * .06 + g_ * .04)[..., None]; c = mix(c, rgb(168, 156, 132), le * .55)
+    an = (1 - smooth(np.abs(((v * 4 + spectral(n, 12206, 2.6, 2, 20) * .30) % 1) - .5), .004, .018)) * smooth(champ(n, 12207, 1.8, 5), .56, .70); c = mix(c, rgb(78, 70, 60), an * .7); al = smooth(champ(n, 12208, 1.8, 4), .60, .86); c = mix(c, rgb(98, 106, 68), al * .45); li = smooth(champ(n, 12209, 1.6, 12), .84, .92); c = mix(c, rgb(172, 170, 150), li * .6); f = cracks(n, 60, 12210, .0014, .01, .5); c = mix(c, rgb(66, 56, 46), f * .7)
+    save("ecorce_figuier", c, ri * .0006 + le * .0009 - an * .0014 - f * .0016 + g_ * .0001 + li * .0003, .80 + a * .06, size=.80, ao_k=.8)
+
+
+@mat(.50, "nouvelle matière : écorce d'olivier (bois de chauffage)", 1024)
+def ecorce_olivier():
+    """Deeply furrowed bark, plates and grey lichen."""
+    n = 1024; d, i = voronoi(n, 420, 12221, 2, wobble=.010); e = d[..., 1] - d[..., 0]; r = np.random.default_rng(12222).random((420, 2)).astype(np.float32)[i]; s = spectral(n, 12223, 1.5, 6, 200, (1, .12)); g_ = spectral(n, 12224, 1.0, 60); p = smooth(e + s * .0030, .002, .014); c = mix(rgb(52, 42, 33), mix(rgb(118, 104, 86), rgb(88, 76, 62), r[..., 0]), p) * (1 + s * .10 + g_ * .06)[..., None]; li = smooth(champ(n, 12225, 1.7, 8), .74, .86) * p; c = mix(c, rgb(146, 146, 120), li * .6); save("ecorce_olivier", c, p * (.004 + .003 * r[..., 1]) + s * .0010 + g_ * .0002, .92, size=.50, ao_k=.9)
+
+
+FEUILLES = [(0, 0, 1), (1, 0, 1), (0, 1, 1), (1, 1, 1)]        # cells of the sheet: column, row from the top, width
+
+
+@mat(.60, "nouvelle matière : feuilles de figuier (découpées par l'alpha, deux faces ; planche 2 x 2)", 2048, True)
+def feuilles_figuier():
+    """Four fig leaves, one per quarter: yellowing, half brown, brown and curled, torn. Petiole at the bottom of each cell. Five lobes, veins, spots."""
+    n = 2048; m = n // 2; C = np.zeros((n, n, 3), np.float32); A_ = np.zeros((n, n), np.float32); H = np.zeros((n, n), np.float32)
+    for k, (cx, cy, _) in enumerate(FEUILLES):
+        rng = np.random.default_rng(12241 + k); y, x = np.mgrid[0:m, 0:m].astype(np.float32); x = (x + .5) / m - .5; y = 1 - (y + .5) / m - .30; wx = blur(spectral(m, 12250 + k, 2.4, 2, 12), 9) * .011; wy = blur(spectral(m, 12260 + k, 2.4, 2, 12), 9) * .011; x, y = x + wx, y + wy; an, r = np.arctan2(x, y), np.hypot(x, y)      # base of the blade at the origin, tip up
+        lobes = [(0, .60, .22), (.80, .47, .23), (-.80, .46, .23), (1.62, .30, .24), (-1.62, .29, .24)]; d = np.full((m, m), -1.0, np.float32); ve = np.zeros((m, m), np.float32)
+        for q, (a, l, w) in enumerate(lobes):
+            a = a + rng.uniform(-.06, .06); l = l * rng.uniform(.93, 1.05); s, c = math.sin(a), math.cos(a); t = (x * s + y * c) / l; o = (x * c - y * s) / l; la = w * np.sqrt(np.clip(np.sin(np.pi * np.clip(t, 0, 1) ** .72), 0, 1)) * (1 + .045 * np.sin(t * 34 + q) + .02 * np.sin(t * 71 + q * 2)) + .03 * (t < .1); d = np.maximum(d, (la - np.abs(o)) * (t > -.06) * l - 9 * (t < -.06) - 9 * (t > 1)); ve = np.maximum(ve, (np.abs(o * l) < .0045 * (1.25 - t)) * (t > 0) * (t < .97))
+            for j in range(1, 8):                                              # side veins
+                tj = .10 + j * .115; e = (np.abs(o) - (t - tj) * .95); ve = np.maximum(ve, (np.abs(e * l) < .0022) * (t > tj) * (np.abs(o) < la * .96) * .6)
+        d = np.maximum(d, .115 - np.hypot(x, y - .055)); lame = smooth(d, 0, .004); pet = (np.abs(x + .02 * np.sin(y * 9)) < .0075 + .004 * (y < -.24)) * (y < .02) * (y > -.27); fi, ta, bo = champ(m, 12270 + k, 1.6, 10), champ(m, 12280 + k, 2.0, 5), np.exp(-np.clip(d, 0, 1) / .035)
+        base = (rgb(178, 146, 52), rgb(156, 120, 48), rgb(110, 74, 42), rgb(142, 122, 58))[k]; autre = (rgb(126, 128, 56), rgb(98, 66, 36), rgb(74, 50, 32), rgb(84, 58, 36))[k]; c = mix(np.broadcast_to(base, (m, m, 3)), autre, smooth(blur(ta, 3) + bo * (.5 if k else .2), .45, .85)); c = c * (.86 + .24 * fi)[..., None]; c = mix(c, rgb(66, 42, 26), smooth(blur(champ(m, 12290 + k, 1.4, 16), 1.5) + bo * .22, .80, .86) * .85); c = mix(c, base * 1.25 + .03, ve * .50); c = mix(c, rgb(140, 116, 66), pet * (1 - lame))
+        tr = smooth(blur(champ(m, 12300 + k, 1.9, 6), 3), .84 - .10 * (k == 3), .85 - .10 * (k == 3)); al = np.maximum(lame * (1 - tr), pet); ox, oy = cx * m, cy * m; C[oy:oy + m, ox:ox + m] = c; A_[oy:oy + m, ox:ox + m] = al; H[oy:oy + m, ox:ox + m] = ve * .0010 + fi * .0004
+    save("feuilles_figuier", C, H, .66, size=.60, ao_k=.4, alpha=A_)
+
+
+@mat(.50, "nouvelle matière : raquette de figuier de Barbarie", 1024)
+def raquette():
+    """Prickly pear pad: waxy grey-green, areoles in a diamond lattice with their tufts, corky scars at the base."""
+    n = 1024; u, v = grid(n); a, g_ = champ(n, 12321, 2.2, 2), spectral(n, 12322, 1.0, 60); p = 14; x, y = u * p, v * p; k = np.floor(x + y), np.floor(x - y); fx, fy = (x + y) % 1 - .5, (x - y) % 1 - .5; r = np.hypot(fx, fy) / p * .5 * .7071; ar = 1 - smooth(r, .0022, .0036); bos = np.exp(-(r / .009) ** 2); c = mix(rgb(106, 118, 84), rgb(76, 90, 66), a) * (1 + g_ * .03)[..., None]; ci = smooth(champ(n, 12323, 2.0, 4), .45, .9); c = mix(c, rgb(136, 150, 122), ci * .35); c = mix(c, rgb(70, 52, 34), ar * .85); c = mix(c, rgb(180, 160, 110), (1 - smooth(r, .0008, .0016)) * .8); li = smooth(champ(n, 12324, 2.1, 5), .76, .86); c = mix(c, rgb(142, 122, 86) * (1 + g_ * .10)[..., None], li * .8); t = smooth(champ(n, 12325, 1.6, 10), .86, .93); c = mix(c, rgb(56, 46, 32), t * .7)
+    save("raquette", c, bos * .0016 + ar * .0006 + li * (.0004 + g_ * .0002) - t * .0006, .46 + ci * .12 + li * .35 + ar * .2, size=.50, ao_k=.5)
+
+
+# ------------------------------------------------------------------ roof, metal, wood
+@mat(.60, "nouvelle matière : tuile canal", 1024)
+def tuile_canal():
+    """Hand-made round tile: finger drags along it, lime nodules, grey and yellow lichen, moss at the overlap."""
+    n = 1024; a, g_ = champ(n, 12341, 2.2, 2), spectral(n, 12342, .9, 60); tr = spectral(n, 12343, 1.4, 20, 300, (1, .04)); c = mix(rgb(150, 104, 80), rgb(112, 80, 64), a) * (1 + tr * .05 + g_ * .05)[..., None]; pat = smooth(champ(n, 12344, 2.0, 3), .40, .80); c = mix(c, rgb(104, 88, 72), pat * .55); li = smooth(champ(n, 12345, 1.6, 7) + g_ * .03, .54, .68); c = mix(c, mix(rgb(158, 156, 136), rgb(166, 136, 62), smooth(champ(n, 12346, 1.8, 5), .45, .6)), li * .75); no = smooth(champ(n, 12349, 2.0, 3), .45, .80); c = mix(c, rgb(66, 56, 47), no * .62); mo = smooth(champ(n, 12347, 1.8, 6), .70, .84); c = mix(c, rgb(56, 64, 34), mo * .8); f = smooth(champ(n, 12348, 1.1, 60), .90, .96); c = mix(c, rgb(190, 176, 150), f * .6)
+    save("tuile_canal", c, tr * .0003 + g_ * .00012 + li * .0006 + mo * .0016 - f * .0005, .84 + li * .06, size=.60, ao_k=.7)
+
+
+@mat(1.0, "nouvelle matière : tôle peinte en bleu (portail)", 1024)
+def tole_bleue():
+    tole("tole_bleue", rgb(44, 78, 108), rgb(96, 122, 132), 12361, .24, 1.0)
+
+
+@mat(.80, "nouvelle matière : bois grisé par la pluie", 1024)
+def bois_gris():
+    """Softwood left outside for years: silver fibres, raised winter grain, splits, nail rust."""
+    n = 1024; ring, pore, soie, e = veines(n, 12381, 9); ring = ring ** 2.2; g_ = spectral(n, 12385, 1.0, 40, None, (1, .012)); a = champ(n, 12386, 2.2, 2); lo = champ(n, 12389, 1.5, 6, None, (1, .03)); c = mix(rgb(152, 144, 130), rgb(92, 84, 73), np.clip(ring * .42 + (lo - .5) * .9 + .18, 0, 1)) * (.98 + .03 * soie + g_ * .10)[..., None]; c = mix(c, rgb(126, 100, 72), smooth(a, .62, .9) * .45); fe = np.clip(spectral(n, 12387, .8, 10, None, (1, .02)) - 2.0, 0, 1); fe = np.clip(fe * 1.6, 0, 1); c = mix(c, rgb(38, 31, 25), fe); al = smooth(champ(n, 12388, 1.9, 4), .68, .90); c = mix(c, rgb(84, 94, 62), al * .4); save("bois_gris", c, ring * .0007 + g_ * .00040 - fe * .0030 - pore * .0003, .90, size=.80, ao_k=.8)
+
+
+@mat(.24, "nouvelle matière : alfa tressé (paniers)", 1024)
+def alfa_tresse():
+    """Plaited esparto: broad strands over and under, on the slant, frayed and dusty."""
+    n = 1024; u, v = grid(n); w = spectral(n, 12401, 2.4, 3, 30) * .05; p = 10; x, y = (u + v) * p + w, (u - v) * p + w; ix, iy = np.floor(x), np.floor(y); fx, fy = x % 1, y % 1; des = (ix + iy) % 2 == 0; tr = np.where(des, fx, fy); lo = np.where(des, fy, fx); h = np.sqrt(np.clip(1 - (tr * 2 - 1) ** 2, 0, 1)) * (.55 + .45 * np.sin(np.pi * lo)); br = .5 + .5 * np.sin(tr * 2 * np.pi * 5 + np.where(des, ix, iy) * 2.1); t = np.random.default_rng(12402).random((64, 64)).astype(np.float32)[(ix.astype(int) % 64), (iy.astype(int) % 64)]; f = spectral(n, 12403, 1.0, 80); c = mix(rgb(148, 120, 72), rgb(186, 158, 104), t) * (.44 + .50 * h + .10 * br + f * .06)[..., None]; s = champ(n, 12404, 2.2, 2); c = mix(c, rgb(84, 62, 38), smooth(s, .5, .95) * .5); save("alfa_tresse", c, h * .0022 + br * .0003 * h, .86, size=.24, ao_k=.9)
+
+
+@mat(.10, "nouvelle matière : grillage à poules (découpé par l'alpha, deux faces)", 1024)
+def grillage_poule():
+    """Hexagonal netting, 2 x 4 meshes over 10 x 10 cm: twisted pairs on the short sides, zinc gone to rust."""
+    n = 1024; u, v = grid(n); X, Y = u * .10, v * .10; w, h = .025, .050; al = np.zeros((n, n), np.float32); H = np.zeros((n, n), np.float32)
+    def seg(ax, ay, bx, by, r, tors=0.0):
+        nonlocal al, H
+        px, py = X - ax, Y - ay; dx, dy = bx - ax, by - ay; L = math.hypot(dx, dy); t = np.clip((px * dx + py * dy) / L ** 2, 0, 1); q = (px * dy - py * dx) / L; e = np.hypot(px - dx * t, py - dy * t)
+        if tors:
+            k = np.sin(t * L / .0055 * 2 * np.pi) * .00055; e = np.where((t > 0) & (t < 1), np.minimum(np.abs(q - k), np.abs(q + k)), e)
+        al = np.maximum(al, smooth(-e, -r - .00008, -r + .00008)); H = np.maximum(H, np.sqrt(np.clip(1 - (e / r) ** 2, 0, 1)) * r)
+    r = .00055; a, b = .0085, .0165
+    for i in range(-1, 6):
+        for j in range(-1, 4):
+            x0, y0 = i * w, j * h
+            for k in (0, 1):
+                x, y = x0 + k * w / 2, y0 + k * h / 2; seg(x, y - a / 1, x, y + a / 1, r, 1); seg(x, y + a, x + w / 2, y + h / 2 - a, r); seg(x, y + a, x - w / 2, y + h / 2 - a, r)
+    ro = champ(n, 12421, 1.6, 6); c = mix(rgb(132, 130, 124), rgb(96, 58, 34), smooth(ro, .35, .65)); save("grillage_poule", c * (.6 + .4 * H / r)[..., None], H, .62, smooth(-ro, -.5, -.35) * .7, size=.10, ao_k=.2, alpha=al)
+
+
+# ------------------------------------------------------------------ oven, washing
+@mat(1.0, "nouvelle matière : terre du four à pain", 1024)
+def terre_four():
+    """Clay and chopped straw baked a thousand times: heat cracks, pale ash rubbed in, soot licking upwards."""
+    n = 1024; a, b, g_ = champ(n, 12441, 2.3, 1), champ(n, 12442, 1.7, 6), spectral(n, 12443, .9, 60); c = mix(rgb(158, 112, 74), rgb(124, 86, 58), a) * (.86 + .22 * b + g_ * .05)[..., None]; pa = brins(n, 12444, 900, .026, .0014, 1.0); c = mix(c, rgb(176, 142, 92), pa * .6); f1, f2 = cracks(n, 60, 12445, .0022, .010, .6), cracks(n, 600, 12446, .0011, .005, .4); c = mix(c, rgb(48, 34, 25), np.clip(f1 + f2 * .6, 0, 1)); ce = smooth(champ(n, 12447, 1.9, 3), .60, .9); c = mix(c, rgb(166, 156, 140), ce * .4); save("terre_four", c, blur(b, 5) * .0050 + g_ * .0002 + pa * .0005 - f1 * .0036 - f2 * .0012, .93, size=1.0, ao_k=.9)
+
+
+@mat(.60, "nouvelle matière : suie", 1024)
+def suie():
+    """Greasy soot, flaking to ash where it burnt off."""
+    n = 1024; a, g_ = champ(n, 12461, 2.1, 2), spectral(n, 12462, 1.0, 60); nu, rim = ecailles(n, 12463, .16, taille=.6); c = mix(rgb(24, 20, 18), rgb(44, 36, 30), a) * (1 + g_ * .10)[..., None]; c = mix(c, rgb(134, 118, 100), nu * .55); save("suie", c, g_ * .0003 - nu * .0006 + rim * .0008, .90 - a * .12, size=.60, ao_k=.8)
+
+
+@mat(.60, "nouvelle matière : cotonnade fleurie (robe sur le fil)", 1024)
+def robe_fleurie():
+    """House dress cotton: small dark-red flowers and leaves scattered on faded saffron, plain weave, washed thin."""
+    n = 1024; im = Image.new("RGB", (n, n), (188, 140, 66)); d = ImageDraw.Draw(im); r = np.random.default_rng(12481); pts = []
+    for _ in range(3000):
+        p = r.random(2) * n
+        if all(min(abs(p[0] - q[0]), n - abs(p[0] - q[0])) ** 2 + min(abs(p[1] - q[1]), n - abs(p[1] - q[1])) ** 2 > 86 ** 2 for q in pts):
+            pts.append(p)
+    for x, y in pts:
+        t = r.random() * 6.3; k = r.uniform(.8, 1.15); co = [(132, 34, 28), (150, 58, 34), (110, 26, 40)][r.integers(3)]
+        for ox in (-n, 0, n):
+            for oy in (-n, 0, n):
+                X, Y = x + ox, y + oy
+                if -80 < X < n + 80 and -80 < Y < n + 80:
+                    for s in (0, 2.3, 4.1):
+                        a = t + s + .5; d.polygon([(X + math.cos(a) * 16 * k + math.cos(a + o) * l * k, Y + math.sin(a) * 16 * k + math.sin(a + o) * l * k) for o, l in ((0, 26), (.5, 13), (3.1, 3), (-.5, 13))], fill=(74, 92, 52))
+                    for q in range(5):
+                        a = t + q * 1.2566; d.ellipse((X + math.cos(a) * 12 * k - 10 * k, Y + math.sin(a) * 12 * k - 10 * k, X + math.cos(a) * 12 * k + 10 * k, Y + math.sin(a) * 12 * k + 10 * k), fill=co)
+                    d.ellipse((X - 6 * k, Y - 6 * k, X + 6 * k, Y + 6 * k), fill=(214, 190, 120))
+    c = blur3(np.asarray(im, np.float32) / 255, .8) ** 1.15 * .92; u, v = grid(n); tx = np.sin(u * 2 * np.pi * 340) * np.sin(v * 2 * np.pi * 340); a, g_ = champ(n, 12482, 2.3, 1), spectral(n, 12483, 1.0, 80); c = mix(c, rgb(196, 176, 134), .16 + a * .22) * (1 + tx * .05 + g_ * .03)[..., None]; s = smooth(champ(n, 12484, 2.2, 2), .62, .92); c = mix(c, rgb(120, 96, 62), s * .35); save("robe_fleurie", c, tx * .00006 + g_ * .00005, .90, size=.60, ao_k=.3)
+
+
+def blur3(c, s):
+    return np.stack([blur(c[..., i].astype(np.float32), s) for i in range(3)], -1)
+
+
+if __name__ == "__main__":
+    noms = sys.argv[1:] or NOMS
+    with ProcessPoolExecutor(3) as ex:
+        for f in [ex.submit(globals()[k]) for k in noms]:
+            f.result()
+    print("ok", *noms)

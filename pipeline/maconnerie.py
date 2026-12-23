@@ -118,7 +118,7 @@ def paroi(nom, M, L, H, zones, breches=(), trous=(), ep=.2, graine=1, onde=.0035
             q.data.flip_normals()
         o.append(q)
     for t in murs:                                                             # reveals with a soft arris
-        c = rect(*t)[::-1]; n = len(c); prof_ = (0, .0015, .006, .03, ep * .5, ep); av = (0, .0042, .0060, .0060, .0062, .0060); W, G = [], []; X = [Vector((p[0], p[1])) for p in c]
+        c = rect(*t)[::-1]; n = len(c); prof_ = (0, .0015, .006, min(.03, ep * .4), ep * .5, ep); av = (0, .0042, .0060, .0060, .0062, .0060); W, G = [], []; X = [Vector((p[0], p[1])) for p in c]
         cx, cy = (t[0] + t[2]) / 2, (t[1] + t[3]) / 2; k = len(zones) - 1
         for d, a in zip(prof_, av):
             for p in c:                                                        # the rounded arris bites a little into the opening

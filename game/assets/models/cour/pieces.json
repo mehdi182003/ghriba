@@ -1,0 +1,298 @@
+{
+ "cadenas_portail": {
+  "objet": "portail",
+  "genre": "libre",
+  "origine": [
+   7.2194,
+   9.3991,
+   1.0643
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.18,
+  "son": "métal",
+  "note": "neuf, brillant : quelqu'un a fermé la grille depuis peu ; à retirer quand le joueur a la clé",
+  "montre": 0.0
+ },
+ "chaine_portail": {
+  "objet": "portail",
+  "genre": "libre",
+  "origine": [
+   7.2561,
+   9.3989,
+   1.0335
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.4,
+  "son": "métal",
+  "note": "passe entre les deux derniers barreaux",
+  "montre": 0.0
+ },
+ "cour_mur_axxam": {
+  "objet": "cour_mur_axxam",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "face extérieure du mur d'entrée de l'axxam ; trois pierres saillantes servent d'échelons",
+  "montre": 0.0
+ },
+ "cour_mur_est": {
+  "objet": "cour_mur_est",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "ciment",
+  "note": "mur de clôture et poteaux du portail",
+  "montre": 0.0
+ },
+ "cour_mur_nord": {
+  "objet": "cour_mur_nord",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "ciment",
+  "note": "parpaings nus ; il en manque un au dernier rang",
+  "montre": 0.0
+ },
+ "cour_mur_ouest": {
+  "objet": "cour_mur_ouest",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "ciment",
+  "note": "face extérieure du mur droit du couloir, avec l'appui de sa fenêtre",
+  "montre": 0.0
+ },
+ "cour_mur_sud": {
+  "objet": "cour_mur_sud",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "ciment",
+  "note": "face extérieure de la cuisine et de la salle d'eau",
+  "montre": 0.0
+ },
+ "cour_sol": {
+  "objet": "cour_sol",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "trou de 50 cm de rayon sous la margelle du puits",
+  "montre": 0.0
+ },
+ "cour_trottoir": {
+  "objet": "cour_trottoir",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "ciment",
+  "note": "10 cm sous le sol de la cuisine",
+  "montre": 0.0
+ },
+ "fers_attente": {
+  "objet": "fers_attente",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "métal",
+  "note": "fers en attente d'un étage jamais construit",
+  "montre": 0.0
+ },
+ "flaque": {
+  "objet": "flaque",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "eau",
+  "note": "plan d'eau immobile ; reflète le ciel ; à remplacer si possible par une matière d'eau",
+  "montre": 0.0
+ },
+ "gonds_portail": {
+  "objet": "portail",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "métal",
+  "note": "scellés dans les poteaux",
+  "montre": 0.0
+ },
+ "portail_d": {
+  "objet": "portail",
+  "genre": "ouvrant",
+  "origine": [
+   7.264,
+   8.6035,
+   0.925
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 95,
+  "unite": "degres",
+  "masse": 46,
+  "son": "métal",
+  "note": "s'ouvre vers la cour, une fois la chaîne ôtée",
+  "montre": 0.0
+ },
+ "portail_g": {
+  "objet": "portail",
+  "genre": "ouvrant",
+  "origine": [
+   7.264,
+   10.1965,
+   0.925
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": -95,
+  "unite": "degres",
+  "masse": 46,
+  "son": "métal",
+  "note": "s'ouvre vers la cour, une fois la chaîne ôtée",
+  "montre": 0.0
+ },
+ "tessons_est": {
+  "objet": "cour_mur_est",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "verre",
+  "note": "verre planté dans le mortier",
+  "montre": 0.0
+ },
+ "tessons_nord": {
+  "objet": "cour_mur_nord",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "verre",
+  "note": "verre planté dans le mortier : blesse si on grimpe",
+  "montre": 0.0
+ },
+ "toit_terrasse": {
+  "objet": "toit_terrasse",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "ciment",
+  "note": "dalle au-dessus du couloir, de la cuisine et de la salle d'eau ; débord de 30 à 55 cm sur la cour",
+  "montre": 0.0
+ },
+ "toit_tuiles": {
+  "objet": "toit_tuiles",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre cuite",
+  "note": "pan avant du toit de l'axxam, au-dessus de axxam_toit_avant : cacher la peau unie « couverture » de ce fichier si elle dépasse",
+  "montre": 0.0
+ }
+}
