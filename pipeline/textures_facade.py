@@ -146,51 +146,6 @@ def poteau_bois():
 PAPIERS_F = {"numero": (0, 0, 512, 384), "boite": (540, 0, 600, 220), "plaque": (1170, 0, 860, 230), "avion": (0, 420, 900, 560), "avion_dos": (930, 420, 560, 350), "facture": (0, 1010, 620, 900), "avis": (650, 1010, 640, 900), "carte": (1320, 1010, 640, 440), "carte_dos": (1320, 1470, 640, 440)}
 
 
-@mat(1.0, "nouvelle matière : plaques et papiers de la façade (planche)", 2048, True)
-def papiers_facade():
-    """Number of the house, label of the letter box, number plate, letters nobody took in. Names and firms are invented."""
-    n = 2048; im = Image.new("RGB", (n, n), (176, 160, 128)); d = ImageDraw.Draw(im); T = lambda *a, **k: texte(d, *a, **k); P = PAPIERS_F; cr, en = (206, 198, 174), (50, 52, 74); r = random.Random(15701)
-    def main_(x, y, w, l, col=en, h=17):                                       # a line of handwriting
-        X = x
-        while X < x + w:
-            m = r.randint(26, 92); p = [(X + i * 6.5, y + r.uniform(-h * .35, h * .35) - (h * .8 if r.random() < .16 else 0)) for i in range(max(3, int(m / 6.5)))]; d.line(p, fill=col, width=l, joint="curve"); X += m + 20
-    x, y, w, h = P["numero"]; d.rectangle((x, y, x + w, y + h), fill=(24, 48, 98)); d.rounded_rectangle((x + 16, y + 16, x + w - 16, y + h - 16), 26, outline=(208, 206, 194), width=10); T(x + w / 2, y + h / 2 + 6, "17", 250, (212, 210, 198), g=6)
-    x, y, w, h = P["boite"]; d.rectangle((x, y, x + w, y + h), fill=cr); T(x + w / 2, y + 80, "Nna Tassadit", 74, en, g=1); T(x + w / 2, y + 168, "17", 56, en, g=1)
-    x, y, w, h = P["plaque"]; d.rectangle((x, y, x + w, y + h), fill=(196, 192, 180)); d.rounded_rectangle((x + 10, y + 10, x + w - 10, y + h - 10), 18, outline=(26, 26, 26), width=8); T(x + w / 2, y + h / 2 + 6, "03418 178 15", 128, (24, 24, 24), g=4)
-    for k in ("avion", "avion_dos"):
-        x, y, w, h = P[k]; d.rectangle((x, y, x + w, y + h), fill=(204, 206, 200)); s = 38
-        for i in range(-2, int((w + h) / s) + 2):                              # red and blue border
-            col = (160, 44, 40) if i % 4 == 0 else (40, 66, 122) if i % 4 == 2 else None
-            if col:
-                for a, b, c_, e in ((x + i * s, y, 0, 0), (x + i * s, y + h - 22, 0, 0)):
-                    q = [(a, b), (a + s, b), (a + s - 12, b + 22), (a - 12, b + 22)]; q = [(min(max(X, x), x + w), Y) for X, Y in q]; d.polygon(q, fill=col)
-                for a in (x, x + w - 22):
-                    q = [(a, y + i * s), (a, y + (i + 1) * s), (a + 22, y + (i + 1) * s - 12), (a + 22, y + i * s - 12)]; q = [(X, min(max(Y, y), y + h)) for X, Y in q]; d.polygon(q, fill=col)
-    x, y, w, h = P["avion"]; T(x + 190, y + 74, "PAR AVION", 44, (40, 66, 122), g=1); T(x + 440, y + 300, "Mme Tassadit", 44, en); main_(x + 590, y + 302, 190, 5, (96, 104, 122), 22); T(x + 540, y + 370, "Village d'Ighil", 42, en); T(x + 540, y + 436, "Algérie", 48, en); d.line((x + 470, y + 466, x + 616, y + 462), fill=en, width=4); d.rectangle((x + 700, y + 50, x + 850, y + 226), fill=(148, 84, 66)); d.rectangle((x + 712, y + 62, x + 838, y + 214), outline=(206, 198, 178), width=5); T(x + 775, y + 120, "3,60", 48, (212, 204, 186), g=1); T(x + 775, y + 180, "POSTE", 26, (212, 204, 186))
-    for R_ in (84, 70):
-        d.ellipse((x + 660 - R_, y + 176 - R_, x + 660 + R_, y + 176 + R_), outline=(40, 38, 40), width=4)
-    T(x + 660, y + 160, "24 OCT.", 28, (40, 38, 40)); T(x + 660, y + 194, "1989", 30, (40, 38, 40))
-    x, y, w, h = P["avion_dos"]; d.line((x + 30, y + 30, x + w / 2, y + h * .56), fill=(166, 168, 162), width=5); d.line((x + w - 30, y + 30, x + w / 2, y + h * .56), fill=(166, 168, 162), width=5); main_(x + 90, y + h - 110, 240, 4); main_(x + 90, y + h - 72, 190, 4)
-    x, y, w, h = P["facture"]; d.rectangle((x, y, x + w, y + h), fill=(200, 196, 180)); d.rectangle((x, y, x + w, y + 96), fill=(150, 62, 44)); T(x + w / 2, y + 50, "ÉLECTRICITÉ RURALE", 46, cr, g=1); T(x + w / 2, y + 150, "Relevé du 2 novembre 1989", 32, (50, 48, 46)); T(x + w / 2, y + 640, "DERNIER RAPPEL", 60, (150, 40, 34), g=2)
-    for i in range(9):
-        Y = y + 220 + i * 42; d.line((x + 40, Y + 30, x + w - 40, Y + 30), fill=(150, 144, 128), width=2); d.rectangle((x + 50, Y + 8, x + 50 + r.randint(120, 300), Y + 18), fill=(110, 106, 98)); d.rectangle((x + w - 150, Y + 8, x + w - 60, Y + 18), fill=(110, 106, 98))
-    T(x + w / 2, y + 740, "coupure le 30 novembre", 34, (50, 48, 46)); d.rectangle((x + 60, y + 800, x + w - 60, y + 850), outline=(110, 106, 98), width=3)
-    x, y, w, h = P["avis"]; d.rectangle((x, y, x + w, y + h), fill=(196, 176, 122)); T(x + w / 2, y + 90, "AVIS", 100, (40, 36, 34), g=4); T(x + w / 2, y + 190, "aux habitants", 48, (40, 36, 34), g=1); T(x + w / 2, y + 300, "L'eau sera coupée", 46, (40, 36, 34), g=1); T(x + w / 2, y + 362, "deux jours sur trois", 46, (40, 36, 34), g=1); T(x + w / 2, y + 470, "Faites des réserves.", 40, (40, 36, 34)); T(x + w / 2, y + 590, "Ne sortez pas", 54, (120, 34, 28), g=2); T(x + w / 2, y + 656, "le bétail la nuit.", 54, (120, 34, 28), g=2); T(x + w / 2, y + 790, "novembre 1989", 34, (40, 36, 34)); d.ellipse((x + w - 220, y + 730, x + w - 80, y + 870), outline=(86, 60, 110), width=6); d.ellipse((x + w - 200, y + 750, x + w - 100, y + 850), outline=(86, 60, 110), width=3)
-    x, y, w, h = P["carte"]; g = np.linspace(0, 1, h)[:, None, None]; ciel = (rgb(120, 150, 170) * (1 - g) + rgb(206, 186, 150) * g); im.paste(Image.fromarray((np.broadcast_to(ciel, (h, w, 3)) * 255).astype("uint8")), (x, y)); d.polygon([(x, y + 270), (x + 130, y + 170), (x + 240, y + 236), (x + 360, y + 130), (x + 470, y + 226), (x + w, y + 180), (x + w, y + h), (x, y + h)], fill=(96, 104, 112)); d.rectangle((x, y + 320, x + w, y + h), fill=(70, 96, 112))
-    for i in range(9):
-        a = x + 30 + i * 68; b = y + 320 - r.randint(24, 70); d.rectangle((a, b, a + 56, y + 326), fill=r.choice(((204, 192, 166), (188, 160, 128), (212, 206, 190)))); d.rectangle((a + 12, b + 14, a + 22, b + 28), fill=(70, 70, 74))
-    T(x + w / 2, y + 46, "Souvenir de Marseille", 40, (240, 232, 210), g=1)
-    x, y, w, h = P["carte_dos"]; d.rectangle((x, y, x + w, y + h), fill=(208, 202, 182)); d.line((x + w / 2 + 30, y + 30, x + w / 2 + 30, y + h - 30), fill=(120, 116, 104), width=3); d.rectangle((x + w - 120, y + 26, x + w - 26, y + 140), fill=(70, 100, 90))
-    for i in range(7):
-        main_(x + 26, y + 60 + i * 50, 270, 4)
-    for i in range(3):
-        main_(x + w / 2 + 54, y + 220 + i * 56, 200, 4)
-    c = np.asarray(im, np.float32) / 255; a, b, f = champ(n, 15711, 2.0, 5), champ(n, 15712, 1.7, 14), spectral(n, 15713, .9, 80); c = c * (1 + f * .02)[..., None]; c = mix(c, rgb(150, 130, 92), .10 + smooth(a, .5, .95) * .25); c = mix(c, rgb(66, 58, 42), smooth(b, .76, .93) * .32); au = np.exp(-((champ(n, 15714, 2.4, 3) - .60) / .010) ** 2); c = mix(c, rgb(122, 96, 60), au * .45); u, v = grid(n); X, Y = u * n, v * n; email = np.zeros((n, n), np.float32)
-    for k in ("numero", "plaque"):                                             # enamel and pressed tin: chips, rust
-        x, y, w, h = P[k]; m = ((X > x) & (X < x + w) & (Y > y) & (Y < y + h)).astype(np.float32); b_ = np.minimum(np.minimum(X - x, x + w - X), np.minimum(Y - y, y + h - Y)); ch = m * smooth(champ(n, 15715, 1.9, 14, 200) + np.exp(-np.clip(b_, 0, 999) / 16) * .22, .80, .82); c = mix(c, mix(rgb(70, 42, 28), rgb(120, 70, 38), b), ch); co = m * smooth(champ(n, 15716, 1.6, 20, None, (1, .05)), .74, .92); c = mix(c, rgb(120, 78, 46), co * .4); email = np.maximum(email, m * (1 - ch))
-    save("papiers_facade", c, f * .00002 + (a - .5) * .0004 * (1 - email) + email * .0002, .64 + a * .15 - email * .42, size=1.0, ao_k=.2)
-
-
 if __name__ == "__main__":
     noms = sys.argv[1:] or NOMS
     with ProcessPoolExecutor(3) as ex:

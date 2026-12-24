@@ -169,6 +169,35 @@ def texte(s, taille, ep, mat, M):
     o = make("texte", [v.co for v in me.vertices], [tuple(p.vertices) for p in me.polygons], mat); boxuv(o); o.data.transform(M); return o
 
 
+def lettrage(s, h, ep, mat, M, gras=None, largeur=None, **o):
+    """Raised lettering in our own letters (arabe.py, lettres.py), lying in XY, centred on the middle of its capitals. h: height of the alif or of the capitals; largeur: longest line allowed."""
+    from PIL import Image, ImageDraw
+    from skimage import measure
+    import numpy as np, arabe
+    from imprimerie import Encre, Etiquette
+    ar = any("\u0600" <= c <= "\u06ff" for c in s); q = 46 if len(s) > 3 else 64; e = Etiquette(len(s) * q * 1.5 + 4 * q, q * 3, k=2); k = e.encre((0, 0, 0)); X, Y = e.w / 2, q * 2
+    (k.ar if ar else k.fr)(s, X, Y, q, gras or (.70 if ar else .17), **o); u = h / q; L = k.long * u; u *= min(1, largeur / L) if largeur else 1
+    m = np.pad(np.asarray(k.im, np.float32) / 255, 2); C = [c for c in (measure.approximate_polygon(c, (.55 if ar else .4) * (1 if h > .012 else 1.7 if h > .007 else 2.6 if h > .0045 else 4.2))[:-1] for c in measure.find_contours(m, .5)) if len(c) > 2]; P = [[(((b - 2) / 2 - X) * u, -((a - 2) / 2 - Y + q / 2) * u) for a, b in c] for c in C]
+    c = bpy.data.curves.new("l", "CURVE"); c.dimensions, c.fill_mode, c.extrude = "2D", "FRONT", ep
+    for p in P:
+        sp = c.splines.new("POLY"); sp.points.add(len(p) - 1); sp.use_cyclic_u = True
+        for z, (x, y) in zip(sp.points, p):
+            z.co = (x, y, 0, 1)
+    t = bpy.data.objects.new("l", c); bpy.context.scene.collection.objects.link(t); me = bpy.data.meshes.new_from_object(t.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(t); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if sum(f.normal.z * f.calc_area() for f in bm.faces if abs(f.normal.z) > .9) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    bm.to_mesh(me); bm.free(); r = make("texte", [v.co for v in me.vertices], [tuple(f.vertices) for f in me.polygons], mat); boxuv(r); r.data.transform(M); return r
+
+
+def calque(region, l, h, f, mat="pochoirs", n=1024, nu=20, nv=10):
+    """Print laid on a curved thing: grid of l x h metres, f(x, z) -> point just above the surface, UVs on the region (x, y, w, h) of an n pixel sheet, cut out by the alpha."""
+    x0, y0, w, k = region; V, UV = [], []
+    for j in range(nv + 1):
+        for i in range(nu + 1):
+            a, b = i / nu, j / nv; V.append(f((a - .5) * l, (b - .5) * h)); UV.append(((x0 + a * w) / n, 1 - (y0 + (1 - b) * k) / n))
+    return make("calque", V, [(j * (nu + 1) + i, j * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i) for j in range(nv) for i in range(nu)], mat, True, UV)
+
+
 def plaque(contours, ep, biseau, mat, name="plaque"):
     """Flat plate cut out of closed outlines (holes included), bevelled on both faces; lies in XY, centred on z = 0."""
     c = bpy.data.curves.new("p", "CURVE"); c.dimensions, c.fill_mode, c.extrude, c.bevel_depth, c.bevel_resolution, c.offset = "2D", "BOTH", ep / 2 - biseau, biseau, 2, -biseau

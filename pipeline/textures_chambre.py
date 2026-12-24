@@ -245,16 +245,9 @@ def cahier_nna():
             T([(.40 + d, .705), (.52 + d, .795)], .010)
         T([(.19, .90), (.23, .845), (.27, .90), (.31, .845), (.35, .90), (.39, .845), (.43, .90), (.47, .845), (.51, .90), (.55, .845), (.59, .90), (.63, .845), (.67, .90), (.71, .845), (.75, .90)], .006); T([(.17, .915), (.77, .915)], .005)
         T(cer(.83, .20, .040, 30), .006); T(cer(.83, .20, .024, 24), .004)
-    g1, g2 = enc(metier), enc(moulin); im = Image.new("L", (m, m), 0); d = ImageDraw.Draw(im); d.rounded_rectangle((m * .20, m * .16, m * .80, m * .36), 18, outline=255, width=6)
-    for k in (.23, .28, .33):
-        d.line((m * .26, m * k, m * .74, m * k), fill=150, width=3)
-    et = np.asarray(im, np.float32) / 255; dans = ((x > .20) & (x < .80) & (y > .16) & (y < .36)).astype(np.float32); t = couv[:m, :m]; t = mix(t, rgb(196, 182, 148), dans * .9); t = mix(t, rgb(36, 40, 44), et * .8); F = __import__("PIL.ImageFont", fromlist=["x"]).load_default(74); im = Image.new("L", (m, m), 0); ImageDraw.Draw(im).text((m // 2, int(m * .56)), "CAHIER", font=F, anchor="mm", fill=255, stroke_width=1, stroke_fill=255); t = mix(t, rgb(24, 34, 38), np.asarray(im, np.float32) / 255 * .85); us = smooth(np.maximum(np.abs(x - .5), np.abs(y - .5)) + (b[:m, :m] - .5) * .06, .455, .50); t = mix(t, rgb(170, 160, 136), us * .7); C[:m, :m] = t
-    t = couv[:m, m:]; im = Image.new("L", (m, m), 0); d = ImageDraw.Draw(im); d.rectangle((m * .12, m * .10, m * .88, m * .90), outline=255, width=4); q = __import__("PIL.ImageFont", fromlist=["x"]).load_default(25)
-    for i in range(12):                                                        # multiplication tables, as on every notebook then
-        cx, cy = i % 3, i // 3
-        for j in range(1, 11):
-            d.text((m * (.16 + cx * .245), m * (.125 + cy * .193 + j * .0162)), "%d x %d = %d" % (i + 1, j, (i + 1) * j), font=__import__("PIL.ImageFont", fromlist=["x"]).load_default(17), fill=235)
-    t = mix(t, rgb(26, 36, 40), np.asarray(im, np.float32) / 255 * .75); C[:m, m:] = mix(t, rgb(170, 160, 136), us * .7)
+    g1, g2 = enc(metier), enc(moulin); import imprimes as I; us = smooth(np.maximum(np.abs(x - .5), np.abs(y - .5)) + (b[:m, :m] - .5) * .06, .455, .50)
+    for q, dos in ((0, False), (1, True)):                                      # covers, printed in one ink (imprimes.py)
+        k, et = I.c_cahier(m, m, dos); t = couv[:m, q * m:(q + 1) * m]; t = mix(t, rgb(196, 182, 148) * (.92 + .1 * b[:m, :m, None]), et * .92); k = k * (1 - .45 * smooth(b[m:, :m], .62, .8)); t = mix(t, rgb(24, 34, 38), k * .84); C[:m, q * m:(q + 1) * m] = mix(t, rgb(170, 160, 136), us * .7)
     for q, g in ((0, g1), (1, g2)):
         t = pap[m:, q * m:(q + 1) * m]; t = mix(t, rgb(118, 128, 158), lg * .7); t = mix(t, rgb(150, 70, 66), np.exp(-((x - (.88 if q == 0 else .12)) / .0014) ** 2) * .5); t = mix(t, rgb(40, 28, 24), np.clip(g, 0, 1) * (.72 + .28 * b[:m, :m])); do = b[m:, q * m:(q + 1) * m]; t = mix(t, rgb(136, 98, 52), smooth(do, .74, .84) * .35 + smooth(np.maximum(np.abs(x - .5), np.abs(y - .5)), .42, .5) * .35); C[m:, q * m:(q + 1) * m] = t
     save("cahier_nna", C, f * .00003, .80, size=.50, ao_k=.2)
@@ -360,64 +353,6 @@ def tole_noire():
 
 
 PAPIERS = {"cadran": (0, 0, 640, 640), "serenol": (660, 0, 640, 300), "coraline": (660, 320, 640, 300), "jasmin": (1320, 0, 360, 480), "fleur": (1320, 500, 500, 400), "avion": (0, 660, 900, 600), "avion_dos": (920, 920, 900, 600), "henne": (0, 1280, 520, 700), "ordonnance": (540, 1540, 380, 500), "kraft": (1000, 1560, 1000, 460), "or": (1700, 0, 340, 480)}      # x, y, w, h in the 2048 px sheet, y down
-
-
-@mat(1.0, "nouvelle matière : papiers, étiquettes et cadran (planche)", 2048, True)
-def papiers_chambre():
-    """Sheet of small printed things: dial of the alarm clock, medicine boxes, labels, airmail envelopes, henna packet, prescription. Every brand is invented."""
-    n = 2048; from PIL import ImageFont; F = lambda k: ImageFont.load_default(k); im = Image.new("RGB", (n, n), (176, 156, 118)); d = ImageDraw.Draw(im); r = random.Random(13301); BASE = {"é": ("e", 1), "É": ("E", 1), "î": ("i", 0), "à": ("a", -1)}
-    def T(x, y, t, k, col, a="mm", g=0):
-        """The built-in font has no accents: they are drawn by hand over the plain letters."""
-        nu = "".join(BASE.get(c, (c,))[0] for c in t); f = F(k); d.text((x, y), nu, font=f, anchor=a, fill=col, stroke_width=g, stroke_fill=col); l = d.textlength(nu, font=f); x0 = x - (l / 2 if a[0] == "m" else l if a[0] == "r" else 0)
-        for i, c in enumerate(t):
-            if c in BASE:
-                b, sens = BASE[c]; cx_ = x0 + d.textlength(nu[:i], font=f) + d.textlength(b, font=f) / 2; h = k * (.44 if b.isupper() else .34); e = max(2, int(k * .075) + g); q = k * .11
-                d.line([(cx_ - q, y - h - q * .8), (cx_, y - h - q * 2.0), (cx_ + q, y - h - q * .8)] if sens == 0 else [(cx_ - q * .6 * sens, y - h - q * .3), (cx_ + q * .9 * sens, y - h - q * 1.7)], fill=col, width=e, joint="curve")
-    x, y, w, h = PAPIERS["cadran"]; cx, cy = x + w / 2, y + h / 2; d.rectangle((x, y, x + w, y + h), fill=(196, 184, 152)); d.ellipse((cx - 300, cy - 300, cx + 300, cy + 300), fill=(208, 197, 166)); nr, lum = (30, 27, 24), (150, 164, 112)
-    for i in range(60):
-        a = i * math.pi / 30; r0 = 262 if i % 5 else 246; d.line((cx + r0 * math.sin(a), cy - r0 * math.cos(a), cx + 280 * math.sin(a), cy - 280 * math.cos(a)), fill=nr, width=4 if i % 5 else 11)
-    for i in range(1, 13):
-        a = i * math.pi / 6; T(cx + 200 * math.sin(a), cy - 200 * math.cos(a), str(i), 66, nr, g=1); q = 292; d.ellipse((cx + q * math.sin(a) - 7, cy - q * math.cos(a) - 7, cx + q * math.sin(a) + 7, cy - q * math.cos(a) + 7), fill=lum)
-    d.ellipse((cx - 283, cy - 283, cx + 283, cy + 283), outline=nr, width=3); T(cx, cy - 92, "AZUR", 34, nr); T(cx, cy + 92, "2 RUBIS", 20, nr)
-    x, y, w, h = PAPIERS["serenol"]; d.rectangle((x, y, x + w, y + h), fill=(212, 204, 184)); d.rectangle((x, y, x + 150, y + h), fill=(46, 88, 108)); d.rectangle((x + 150, y + h - 46, x + w, y + h), fill=(46, 88, 108)); T(x + 390, y + 96, "SÉRÉNOL", 82, (30, 56, 72), g=2); T(x + 390, y + 168, "comprimés sécables", 32, (60, 60, 58)); T(x + 390, y + 214, "boîte de 30", 26, (60, 60, 58)); d.ellipse((x + 40, y + 114, x + 112, y + 186), outline=(212, 204, 184), width=7); d.line((x + 40, y + 150, x + 112, y + 150), fill=(212, 204, 184), width=7)
-    x, y, w, h = PAPIERS["coraline"]; d.rectangle((x, y, x + w, y + h), fill=(208, 194, 162)); d.rectangle((x, y + 40, x + w, y + 66), fill=(142, 48, 38)); d.rectangle((x, y + h - 66, x + w, y + h - 40), fill=(142, 48, 38)); T(x + w / 2, y + 126, "CORALINE", 84, (112, 34, 28), g=2); T(x + w / 2, y + 194, "gouttes pour le coeur", 32, (70, 52, 42))
-    x, y, w, h = PAPIERS["jasmin"]; d.rectangle((x, y, x + w, y + h), fill=(34, 48, 40)); d.rectangle((x + 16, y + 16, x + w - 16, y + h - 16), outline=(186, 152, 78), width=5); T(x + w / 2, y + 296, "Jasmin", 78, (196, 164, 92)); T(x + w / 2, y + 366, "de nuit", 48, (196, 164, 92)); T(x + w / 2, y + 426, "EXTRAIT", 24, (196, 164, 92))
-    for k in range(5):
-        a = k * 2 * math.pi / 5 - math.pi / 2; px, py = x + w / 2 + 56 * math.cos(a), y + 142 + 56 * math.sin(a); d.ellipse((px - 34, py - 34, px + 34, py + 34), fill=(206, 198, 170), outline=(34, 48, 40), width=4)
-    d.ellipse((x + w / 2 - 18, y + 124, x + w / 2 + 18, y + 160), fill=(186, 152, 78))
-    x, y, w, h = PAPIERS["fleur"]; d.rectangle((x, y, x + w, y + h), fill=(204, 188, 150)); d.rounded_rectangle((x + 14, y + 14, x + w - 14, y + h - 14), 24, outline=(48, 82, 62), width=6); T(x + w / 2, y + 92, "EAU DE", 40, (48, 82, 62)); T(x + w / 2, y + 160, "FLEUR", 84, (168, 92, 34), g=2); T(x + w / 2, y + 240, "D'ORANGER", 62, (168, 92, 34), g=1); T(x + w / 2, y + 324, "distillée à la main", 30, (60, 56, 48))
-    x, y, w, h = PAPIERS["avion"]; d.rectangle((x, y, x + w, y + h), fill=(196, 194, 180))
-    for q in ("avion", "avion_dos"):                                           # striped edge of an airmail envelope
-        x, y, w, h = PAPIERS[q]; d.rectangle((x, y, x + w, y + h), fill=(196, 194, 180)); L = [(x + k, y, 1, 0) for k in range(0, w, 44)] + [(x + k, y + h - 20, 1, 0) for k in range(0, w, 44)]
-        for i, (a, b, _, _) in enumerate(L):
-            d.polygon([(a, b), (min(a + 22, x + w), b), (min(a + 12, x + w), b + 20), (max(a - 10, x), b + 20)], fill=((52, 74, 122), (148, 48, 42))[i % 2])
-        for i, k in enumerate(range(20, h - 20, 44)):
-            for a in (x, x + w - 20):
-                d.polygon([(a, y + k + 10), (a + 20, y + k), (a + 20, y + k + 22), (a, y + k + 32)], fill=((52, 74, 122), (148, 48, 42))[i % 2])
-    x, y, w, h = PAPIERS["avion"]; encre = (42, 46, 84); T(x + 150, y + 80, "PAR AVION", 36, (52, 74, 122), g=1); d.rectangle((x + w - 190, y + 46, x + w - 60, y + 210), fill=(168, 120, 92)); d.rectangle((x + w - 180, y + 56, x + w - 70, y + 200), fill=(96, 118, 104)); d.polygon([(x + w - 176, y + 196), (x + w - 130, y + 104), (x + w - 74, y + 196)], fill=(192, 176, 136)); T(x + w - 125, y + 82, "1,40", 24, (214, 204, 176))
-    for q in (62, 74):
-        d.ellipse((x + w - 262 - q, y + 150 - q, x + w - 262 + q, y + 150 + q), outline=(48, 44, 44), width=4)
-    for k in range(4):
-        d.line([(x + w - 190 + t * 6, y + 118 + k * 20 + 6 * math.sin(t * .5)) for t in range(24)], fill=(48, 44, 44), width=4)
-    def cursive(x0, y0, l, k):                                                 # an address nobody can read any more: loops, no words
-        p = []; t = 0; mots = []
-        while t < l:
-            m = r.uniform(60, 150); hs = [r.choice((.5, .5, .5, 1.2, -.7)) for _ in range(int(m / 13))]; mots.append([(x0 + t + i * 13 + dx, y0 - k * q) for i, z in enumerate(hs) for dx, q in ((0, 0), (5, z * 1.0), (9, z * .5), (12, 0))]); t += m + 26
-        for q in mots:
-            d.line(q, fill=encre, width=5, joint="curve")
-    for i, l in enumerate((420, 360, 440, 300)):
-        cursive(x + 250, y + 300 + i * 72, l, 30)
-    x, y, w, h = PAPIERS["avion_dos"]; d.line([(x + 20, y + 20), (x + w / 2, y + h * .56), (x + w - 20, y + 20)], fill=(150, 146, 130), width=5); d.line([(x + 24, y + 26), (x + w / 2, y + h * .57), (x + w - 24, y + 26)], fill=(216, 212, 198), width=3); cursive(x + 210, y + 470, 440, 24)
-    x, y, w, h = PAPIERS["henne"]; d.rectangle((x, y, x + w, y + h), fill=(166, 144, 96)); d.rectangle((x + 22, y + 22, x + w - 22, y + h - 22), outline=(70, 84, 46), width=8); T(x + w / 2, y + 150, "HENNÉ", 120, (76, 92, 44), g=3); T(x + w / 2, y + 560, "feuilles pilées", 44, (104, 60, 30)); T(x + w / 2, y + 624, "100 g", 40, (104, 60, 30)); px, py = x + w / 2, y + 380
-    d.ellipse((px - 66, py - 40, px + 66, py + 96), fill=(118, 58, 28))        # an open hand
-    for a, l in ((-.42, 116), (-.14, 138), (.12, 136), (.38, 116), (1.12, 104)):
-        qx, qy = px + 34 * math.sin(a) * 1.4, py + 10; d.line((qx, qy, qx + l * math.sin(a), qy - l * math.cos(a)), fill=(118, 58, 28), width=30); d.ellipse((qx + l * math.sin(a) - 15, qy - l * math.cos(a) - 15, qx + l * math.sin(a) + 15, qy - l * math.cos(a) + 15), fill=(118, 58, 28))
-    x, y, w, h = PAPIERS["ordonnance"]; d.rectangle((x, y, x + w, y + h), fill=(208, 202, 184)); T(x + 26, y + 40, "DISPENSAIRE", 26, (40, 50, 80), "lm", 1); T(x + 26, y + 70, "médecine générale", 17, (40, 50, 80), "lm"); d.line((x + 20, y + 94, x + w - 20, y + 94), fill=(40, 50, 80), width=2); T(x + w - 24, y + 122, "le 12/11/89", 20, encre, "rm")
-    for i, l in enumerate((150, 230, 190, 60, 210, 150)):
-        cursive(x + 40, y + 190 + i * 42, l, 16)
-    d.ellipse((x + 210, y + 400, x + 330, y + 470), outline=(86, 62, 118), width=4); x, y, w, h = PAPIERS["kraft"]; d.rectangle((x, y, x + w, y + h), fill=(150, 118, 76)); x, y, w, h = PAPIERS["or"]; d.rectangle((x, y, x + w, y + h), fill=(150, 116, 52))
-    c = np.asarray(im, np.float32) / 255
-    a, b, f = champ(n, 13302, 2.0, 5), champ(n, 13303, 1.7, 14), spectral(n, 13304, .9, 80); c = c * (1 + f * .02)[..., None]; c = mix(c, rgb(150, 118, 70), .16 + smooth(a, .5, .95) * .25); c = mix(c, rgb(84, 62, 38), smooth(b, .74, .92) * .30); save("papiers_chambre", c, f * .00002, .62 + a * .15, size=1.0, ao_k=.1)
 
 
 if __name__ == "__main__":

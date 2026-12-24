@@ -119,17 +119,17 @@ def television():
     for z, r, h, cran, nom in K:                                               # printed marks round each knob
         if nom == "canaux":
             for i in range(1, 13):
-                a = PI / 2 - i * PI / 6; c.append(texte(str(i), .0066, .00012, "noir", Tr(-.2555 + .0315 * math.cos(a), face, z + .0305 * math.sin(a)) @ AXE_Y))
+                a = PI / 2 - i * PI / 6; c.append(lettrage(str(i), .0048, .00012, "noir", Tr(-.2555 + .0315 * math.cos(a), face, z + .0305 * math.sin(a)) @ AXE_Y))
         else:
             for i in range(9):
                 a = -PI / 4 + i * 1.5 * PI / 8; c += poser([box((.0006 + .0004 * (i % 4 == 0), .0026 + .0012 * (i % 4 == 0), .0002), (0, .0168, 0), "noir", bev=0)], M=Tr(-.2555, face, z) @ AXE_Y @ Rz(a - PI / 2))
-        t = dict(volume="SON", lumiere="LUMIÈRE").get(nom)
+        t = dict(volume="الصوت", lumiere="الإضاءة").get(nom)
         if t:
-            c.append(texte(t, .0046, .00012, "noir", Tr(-.2790 if len(t) < 4 else -.2210, face, z - .0125) @ AXE_Y))
+            c += [lettrage(t, .0048, .00012, "noir", Tr(-.2255, face, z - .0125) @ AXE_Y, .66), lettrage(dict(volume="SON", lumiere="LUM")[nom], .0030, .00012, "noir", Tr(-.2830, face, z - .0125) @ AXE_Y, .17)]
         P.append(Piece("television_bouton_" + nom, poser(bouton_tv(r, h, cran), M=TV @ Tr(-.2555, face, z) @ AXE_Y), "ouvrant", tuple(TV @ Vector((-.2555, face, z))), (-1, 0, 0), 330 if nom == "canaux" else 270, masse=.02, son="plastique", note="se tourne ; 12 crans de 30 degres" if nom == "canaux" else "se tourne"))
-    z = .802 - .545; c += poser([plaque([rrect(.030, .016, .003, 3), rrect(.0246, .0106, .0015, 3)], .0016, .0004, "plastique_noir")], M=Tr(-.2555, face - .0006, z) @ AXE_Y); c.append(texte("MARCHE", .0046, .00012, "noir", Tr(-.2555, face, z + .0128) @ AXE_Y))
+    z = .802 - .545; c += poser([plaque([rrect(.030, .016, .003, 3), rrect(.0246, .0106, .0015, 3)], .0016, .0004, "plastique_noir")], M=Tr(-.2555, face - .0006, z) @ AXE_Y); c += [lettrage("تشغيل", .0050, .00012, "noir", Tr(-.2440, face, z + .0128) @ AXE_Y, .66), lettrage("MARCHE", .0030, .00012, "noir", Tr(-.2700, face, z + .0128) @ AXE_Y, .17)]
     P.append(Piece("television_marche", poser([box((.0240, .0100, .0100), (0, 0, .0020), "bakelite_rouge", bev=.0012, seg=3)], M=TV @ Tr(-.2555, face, z) @ AXE_Y), "ouvrant", tuple(TV @ Vector((-.2555, face, z))), (1, 0, 0), .004, False, .005, "plastique", "bouton marche-arret : s'enfonce de 4 mm", contact=("television",)))
-    c += poser([plaque([rrect(.058, .0125, .002, 3)], .0014, .0004, "alu_brosse")], M=Tr(XE + .200, .0112, ZC - .2200) @ AXE_Y); c.append(texte("TAFAT 56", .0092, .0003, "noir", Tr(XE + .200, .0104, ZC - .2200) @ AXE_Y))
+    c += poser([plaque([rrect(.058, .0125, .002, 3)], .0014, .0004, "alu_brosse")], M=Tr(XE + .200, .0112, ZC - .2200) @ AXE_Y); c += [lettrage("تافات", .0068, .0003, "noir", Tr(XE + .2145, .0104, ZC - .2196) @ AXE_Y, .74), lettrage("TAFAT 56", .0050, .0003, "noir", Tr(XE + .1870, .0104, ZC - .2200) @ AXE_Y, .19, .026)]
     for x in (-.27, .27):
         for y in (.035, .215):
             c.append(tour(arrondi([(0, 0), (.013, 0), (.015, .0125), (0, .0125)], .002, 2), "caoutchouc", 20, (x, y, 0)))
@@ -623,7 +623,7 @@ def horloge():
     for i, t in enumerate(rom):
         a = -i * PI / 6; o.append(texte(t, .0250, .0001, "noir", Rz(a) @ Tr(0, .1075, f + .0001)))
     o += [w for i in range(60) for w in poser([box((.0026 if i % 5 == 0 else .0009, .0080, .0002), (0, .1283, f + .0001), "noir", bev=0)], M=Rz(-i * PI / 30))]
-    o.append(texte("HORLOGERIE DE LA GARE", .0068, .0001, "noir", Tr(0, -.0640, f + .0001))); o.append(texte("ALGER", .0068, .0001, "noir", Tr(0, -.0740, f + .0001)))
+    o += [lettrage("الجزائر", .0130, .0001, "noir", Tr(0, .0560, f + .0001), .72, plume=50), lettrage("ALGER", .0046, .0001, "noir", Tr(0, .0390, f + .0001), .17)]
     for s in (-1, 1):
         o += poser([tour(arrondi([(.0062, 0), (.0062, .0010), (.0040, .0014), (.0034, 0)], .0004, 1), "laiton", 20), box((.0036, .0036, .0004), (0, 0, .0002), "noir", bev=0)], (s * .045, -.040, f))
     o.append(tour([(.0026, f - .001), (.0026, f + .0115), (.0014, f + .0125), (0, f + .0125)], "laiton", 14)); P = [Piece("horloge", poser(o, M=M), masse=2.8, son="bois creux", note="arrêtée à 11 h 06")]

@@ -311,12 +311,12 @@ def telephone():
     M = Matrix.Translation((0, yc, zc)) @ Matrix.Rotation(pente, 4, "X"); k = []
     k.append(tour(arrondi([(.0490, -.0045), (.0490, .0006), (.0, .0006)], [0, .0006, 0], 2), "email_jauni", 64, name="plaque"))
     trous = [(math.cos(a) * .0345, math.sin(a) * .0345) for a in [math.radians(62 + 29.5 * i) for i in range(10)]]
-    k += poser([plaque([rond(0, 0, .0445, 72)] + [rond(a, b, .0068, 22) for a, b in trous], .0026, .0008, "bakelite", "roue")], (0, 0, .0030))
+    k += poser([plaque([rond(0, 0, .0445, 60)] + [rond(a, b, .0068, 17) for a, b in trous], .0026, .0008, "bakelite", "roue")], (0, 0, .0030))
     k.append(tour(arrondi([(.0205, .0040), (.0205, .0060), (0, .0060)], [0, .0012, 0], 3), "bakelite", 48, name="moyeu"))
     k.append(tour(arrondi([(.0165, .0060), (.0165, .0068), (0, .0068)], [0, .0003, 0], 2), "email_jauni", 32, name="etiquette"))
     for (a, b), c in zip(trous, "1234567890"):
-        k.append(texte(c, .0082, .0003, "noir", Matrix.Translation((a, b, .0008))))
-    k.append(texte("PTT", .0060, .0002, "noir", Matrix.Translation((0, 0, .0070))))
+        k.append(lettrage(c, .0060, .0003, "noir", Matrix.Translation((a, b, .0008)), .19))
+    k += [lettrage("البريد والمواصلات", .0034, .0002, "noir", Matrix.Translation((0, .0050, .0070)), .66, .0262), lettrage("P.T.T.", .0042, .0002, "noir", Matrix.Translation((0, -.0030, .0070)), .18), lettrage("024 17", .0024, .0002, "noir", Matrix.Translation((0, -.0100, .0070)))]
     k.append(tube(spline([(.0485, -.004, .0005), (.0480, -.004, .0065), (.0400, -.0045, .0078), (.0325, -.0050, .0066)], 5), [.0022] * 10 + [.0019] * 5 + [.0014], "laiton", 8))
     poser(k, M=M)
     return o + k
@@ -590,7 +590,7 @@ def compteur():
     o.append(box((.064, .0165, .002), (-.012, ym + .038, zf + .001), "noir", bev=.0004))
     for i, c in enumerate("024173"):
         o += [box((.0088, .0135, .0012), (-.0385 + i * .0106, ym + .038, zf + .0022), "bakelite" if i < 5 else "cuir_use", bev=.0003), texte(c, .0125, .0002, "email_jauni", Matrix.Translation((-.0385 + i * .0106, ym + .038, zf + .0030)))]
-    o += [texte("kWh", .0100, .0002, "noir", Matrix.Translation((.036, ym + .038, zf + .0007))), texte("220 V   15 A   50 Hz", .0062, .0002, "noir", Matrix.Translation((0, ym + .022, zf + .0007)))]
+    o += [lettrage("KWH", .0062, .0002, "noir", Matrix.Translation((.036, ym + .038, zf + .0007)), .17), lettrage("220 V  15 A  50 HZ", .0040, .0002, "noir", Matrix.Translation((-.020, ym + .0215, zf + .0007)), .16), lettrage("عداد كهربائي", .0056, .0002, "noir", Matrix.Translation((.034, ym + .0215, zf + .0007)), .66, .034), lettrage("كهروغاز", .0074, .0002, "email_bleu" if 0 else "noir", Matrix.Translation((-.026, ym + .0525, zf + .0007)), .78), lettrage("KAHROGAZ", .0042, .0002, "noir", Matrix.Translation((.024, ym + .0520, zf + .0007)), .20)]
     o += [box((.070, .0075, .001), (0, ym + .008, zf + .0006), "noir", bev=0), tour(arrondi([(.034, -.0006), (.034, .0006), (0, .0006)], .0003, 1), "laiton", 48, (0, ym + .008, zf - .0310), (PI / 2, 0, 0))]
     o += [box((.150, .030, .050), (0, ym - .118, .042), "bakelite", bev=.005, seg=3)]
     for s in (-1, 1):

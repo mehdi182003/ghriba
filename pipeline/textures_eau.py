@@ -187,43 +187,6 @@ def colonne(d, x, y, w, h, corps, col, r, texte_=None, inter=1.32):
     return yy
 
 
-@mat(.82, "nouvelle matière : journal du 15 novembre 1989 (posé une fois, double page de 82 x 57 cm, dans le bas de l'image)", 2048, True)
-def journal_1989():
-    """Double page of an invented local paper, dated Wednesday 15 November 1989: the Wall has just opened, the olives are being picked, and a death notice."""
-    n = 2048; H = int(n * 57 / 82); im = Image.new("L", (n, H), 0); d = ImageDraw.Draw(im); r = random.Random(14221); E = 255; m = n // 2; T = lambda *a, **k: texte(d, *a, **k)
-    x0, x1 = m + 44, n - 44; w = x1 - x0; T((x0 + x1) / 2, 96, "LA VOIX DES CRÊTES", 92, E, g=2); d.line((x0, 150, x1, 150), fill=E, width=3); T(x0, 170, "Mercredi 15 novembre 1989", 22, E, "lm"); T((x0 + x1) / 2, 170, "Journal du soir", 22, E); T(x1, 170, "1,50 DA", 22, E, "rm"); d.line((x0, 188, x1, 188), fill=E, width=3)
-    T((x0 + x1) / 2, 244, "BERLIN : LE MUR EST OUVERT", 66, E, g=2); T((x0 + x1) / 2, 300, "Des milliers de personnes l'ont franchi depuis jeudi", 30, E); cw = (w - 3 * 22) // 4; X = [x0 + i * (cw + 22) for i in range(4)]
-    a, b = X[1], X[2] + cw; d.rectangle((a, 336, b, 640), fill=150)             # the picture: a crowd standing on a wall, at night
-    for i in range(420):
-        q, y = r.uniform(a, b), r.gauss(420, 26); k = r.uniform(5, 9); g = r.randint(20, 210); d.ellipse((q - k, max(338, y - k), q + k, y + k), fill=g); d.rectangle((q - k * 1.3, y + k, q + k * 1.3, y + 44), fill=min(255, g + 40))
-    d.rectangle((a, 336, b, 384), fill=235); d.rectangle((a, 470, b, 640), fill=60)
-    for i in range(1, 8):
-        d.line((a + (b - a) * i / 8, 470, a + (b - a) * i / 8, 640), fill=130, width=4)
-    for i in range(16):
-        q = r.uniform(a + 20, b - 60); d.line([(q + t * 7, 560 + 26 * math.sin(t * 1.3 + i)) for t in range(9)], fill=r.choice((20, 200)), width=6)
-    T((a + b) / 2, 660, "La foule devant la porte de Brandebourg.", 17, E)
-    for i in (0, 3):
-        colonne(d, X[i], 336, cw, 380, 17, E, r)
-    d.line((x0, 730, x1, 730), fill=E, width=2); T(x0, 772, "Olives : la cueillette a commencé", 46, E, "lm", g=1); colonne(d, X[0], 812, cw, 270, 17, E, r); colonne(d, X[1], 812, cw, 270, 17, E, r); d.line((X[2] - 11, 812, X[2] - 11, 1084), fill=E, width=2)
-    T(X[2], 834, "Neige attendue", 38, E, "lm", g=1); T(X[2], 872, "au-dessus de 1 200 mètres", 25, E, "lm"); colonne(d, X[2], 900, w - (X[2] - x0), 180, 17, E, r); d.rectangle((x0, 1104, x1, H - 36), outline=E, width=4); T((x0 + x1) / 2, 1160, "MOULIN DU VILLAGE", 58, E, g=2); T((x0 + x1) / 2, 1222, "ouvert jour et nuit pendant la récolte", 30, E); T((x0 + x1) / 2, 1290, "Apportez vos sacs. On presse devant vous.", 28, E); T((x0 + x1) / 2, 1346, "On ne rend pas la pulpe.", 22, E)
-    x0, x1 = 44, m - 44; w = x1 - x0; cw = (w - 3 * 22) // 4; X = [x0 + i * (cw + 22) for i in range(4)]; T(x0, 56, "8", 34, E, "lm", g=1); T(x1, 56, "PETITES ANNONCES - CARNET", 26, E, "rm"); d.line((x0, 82, x1, 82), fill=E, width=3)
-    y = 104; AV = [("DÉCÈS", "La famille a la douleur de faire part du décès de sa mère et grand-mère TASSADIT. La veillée se tient à la maison. On est prié de ne pas y laisser de miroir découvert."), ("CONDOLÉANCES", "Les femmes du village, très touchées, présentent à la famille leurs condoléances et l'assurent de leur silence."), ("PERDU", "Chien de garde, collier de fer. Rapporter même le collier.")]
-    for t, q in AV:
-        d.rectangle((X[0], y, X[1] + cw, y + 12), fill=E); T((X[0] + X[1] + cw) / 2, y + 44, t, 32, E, g=1); f = colonne(d, X[0] + 10, y + 74, X[1] + cw - X[0] - 20, 330, 25, E, r, q); y = f + 26
-    colonne(d, X[0], y, cw, H - 40 - y, 17, E, r); colonne(d, X[1], y, cw, H - 40 - y, 17, E, r); d.line((X[2] - 11, 100, X[2] - 11, H - 40), fill=E, width=2); y = 104
-    for t in ("À VENDRE", "OFFRES D'EMPLOI", "À LOUER", "DIVERS", "HORAIRES DES CARS"):
-        T(X[2], y + 18, t, 26, E, "lm", g=1); d.line((X[2], y + 40, x1, y + 40), fill=E, width=2); hh = r.randint(150, 200); colonne(d, X[2], y + 52, cw, hh, 17, E, r); colonne(d, X[3], y + 52, cw, hh, 17, E, r); y += hh + 66
-    gx, gy, gc = X[2], y + 10, 36                                              # crossword, half filled
-    for j in range(8):
-        for i in range(12):
-            q = (gx + i * gc, gy + j * gc, gx + (i + 1) * gc, gy + (j + 1) * gc)
-            if q[3] < H - 30:
-                d.rectangle(q, fill=E if r.random() < .16 else 0, outline=E, width=2)
-    enc = np.zeros((n, n), np.float32); enc[n - H:] = np.asarray(im, np.float32) / 255; u, v = grid(n); hors = 1 - smooth(v, 1 - H / n - .001, 1 - H / n); a, b, f = champ(n, 14222, 2.2, 2), champ(n, 14223, 1.8, 6), spectral(n, 14224, 1.0, 60, 700); dos = np.roll(enc[:, ::-1], 9, 0); pap = mix(rgb(176, 160, 122), rgb(150, 126, 84), a) * (1 + f * .018)[..., None]; c = pap * (1 - .10 * blur(dos, 1.5))[..., None]; c = mix(c, rgb(38, 35, 32), enc * (.80 + .15 * b))
-    pli = np.exp(-np.abs(u - .5) / .0012) + np.exp(-np.abs(v - (1 - H / n / 2)) / .0012); c = mix(c, rgb(120, 98, 62), np.clip(pli, 0, 1) * .45); t = champ(n, 14225, 2.4, 2, 24) + (b - .5) * .06; an = smooth(t, .60, .72) * (1 - smooth(t, .72, .732)); c = mix(c, rgb(108, 74, 38), an * .55); c = mix(c, c * rgb(214, 190, 150), smooth(t, .72, .9) * .6); c = mix(c, rgb(150, 128, 88), hors)
-    save("journal_1989", c, f * .00002 + (b - .5) * .0010 - np.clip(pli, 0, 1) * .0004, .82, size=.82, ao_k=.3)
-
-
 # ------------------------------------------------------------------ marks and labels
 @mat(.60, "nouvelle matière : griffures sur la porte, côté intérieur (découpées par l'alpha, posées une fois)", 1024, True)
 def griffures():
@@ -243,27 +206,6 @@ def griffures():
 
 
 PAPIERS_E = {"lessive": (0, 0, 460, 640), "lessive_cote": (460, 0, 160, 640), "javel": (640, 0, 420, 420), "dentifrice": (1080, 0, 720, 200), "poudre": (1080, 220, 400, 400), "ghassoul": (1500, 220, 400, 400), "savon": (640, 440, 420, 220), "kraft": (0, 680, 400, 400), "allumettes": (420, 700, 300, 200)}
-
-
-@mat(1.0, "nouvelle matière : étiquettes et emballages de la salle d'eau (planche)", 2048, True)
-def papiers_eau():
-    """Packets and labels of the washroom. Every brand is invented."""
-    n = 2048; im = Image.new("RGB", (n, n), (150, 118, 76)); d = ImageDraw.Draw(im); T = lambda *a, **k: texte(d, *a, **k); P = PAPIERS_E
-    x, y, w, h = P["lessive"]; d.rectangle((x, y, x + w, y + h), fill=(44, 84, 128)); cx, cy = x + w / 2, y + 250
-    d.polygon([(cx + (210 if i % 2 else 150) * math.cos(i * math.pi / 16), cy + (210 if i % 2 else 150) * .8 * math.sin(i * math.pi / 16)) for i in range(32)], fill=(206, 172, 62)); d.ellipse((cx - 146, cy - 112, cx + 146, cy + 112), fill=(206, 200, 184)); T(cx, cy - 10, "NEIGEOL", 66, (150, 40, 34), g=3); T(cx, cy + 46, "lave tout seul", 26, (44, 84, 128)); T(cx, y + 60, "NOUVEAU", 34, (206, 200, 184), g=1); T(cx, y + 510, "poudre à laver", 40, (206, 200, 184), g=1); T(cx, y + 575, "poids net 500 g", 26, (206, 200, 184))
-    for i in range(6):
-        d.ellipse((x + 40 + i * 70, y + 440 + (i % 2) * 20, x + 66 + i * 70, y + 466 + (i % 2) * 20), outline=(206, 200, 184), width=4)
-    x, y, w, h = P["lessive_cote"]; d.rectangle((x, y, x + w, y + h), fill=(38, 74, 114)); T(x + w / 2, y + 70, "NEIGEOL", 30, (206, 200, 184), g=1)
-    for i in range(22):
-        d.line((x + 18, y + 120 + i * 22, x + w - 18 - (i * 37) % 50, y + 120 + i * 22), fill=(170, 176, 176), width=4)
-    x, y, w, h = P["javel"]; d.rectangle((x, y, x + w, y + h), fill=(204, 198, 170)); d.rectangle((x, y, x + w, y + 86), fill=(34, 92, 70)); d.rectangle((x, y + h - 60, x + w, y + h), fill=(168, 44, 34)); T(x + w / 2, y + 44, "CLAIRVAL", 58, (204, 198, 170), g=2); T(x + w / 2, y + 160, "EAU DE", 40, (34, 92, 70), g=1); T(x + w / 2, y + 226, "JAVEL", 88, (34, 92, 70), g=3); T(x + w / 2, y + 306, "12 degrés", 34, (60, 58, 50)); T(x + w / 2, y + h - 30, "NE PAS AVALER", 34, (204, 198, 170), g=1)
-    x, y, w, h = P["dentifrice"]; d.rectangle((x, y, x + w, y + h), fill=(200, 196, 180)); d.rectangle((x, y + 130, x + w, y + 160), fill=(158, 40, 40)); d.rectangle((x, y + 166, x + w, y + 176), fill=(40, 70, 110)); T(x + 300, y + 70, "PERLINE", 92, (158, 40, 40), g=3); T(x + 600, y + 70, "au fluor", 34, (40, 70, 110))
-    x, y, w, h = P["poudre"]; d.rectangle((x, y, x + w, y + h), fill=(176, 120, 116)); d.ellipse((x + 20, y + 20, x + w - 20, y + h - 20), outline=(214, 200, 176), width=10); T(x + w / 2, y + 150, "Poudre", 60, (214, 200, 176), g=1); T(x + w / 2, y + 220, "de riz", 60, (214, 200, 176), g=1); T(x + w / 2, y + 296, "ROSE ANCIENNE", 24, (214, 200, 176))
-    x, y, w, h = P["ghassoul"]; d.rectangle((x, y, x + w, y + h), fill=(170, 146, 108)); d.rectangle((x + 18, y + 18, x + w - 18, y + h - 18), outline=(92, 60, 36), width=7); T(x + w / 2, y + 90, "GHASSOUL", 58, (92, 60, 36), g=2); T(x + w / 2, y + 150, "terre à laver les cheveux", 28, (92, 60, 36)); T(x + w / 2, y + 340, "250 g", 34, (92, 60, 36))
-    for i in range(5):
-        a, b = x + 80 + i * 60, y + 245; d.polygon([(a, b - 48), (a + 26, b), (a, b + 48), (a - 26, b)], outline=(92, 60, 36), width=6); d.ellipse((a - 7, b - 7, a + 7, b + 7), fill=(150, 54, 34))
-    x, y, w, h = P["savon"]; d.rectangle((x, y, x + w, y + h), fill=(158, 150, 96)); T(x + w / 2, y + 74, "SAVON PUR", 50, (92, 92, 48), g=2); T(x + w / 2, y + 140, "72 pour cent d'huile", 28, (92, 92, 48)); x, y, w, h = P["allumettes"]; d.rectangle((x, y, x + w, y + h), fill=(178, 52, 36)); d.ellipse((x + 90, y + 30, x + 210, y + 150), fill=(206, 172, 62)); T(x + w / 2, y + 178, "LE SOLEIL", 30, (206, 196, 170), g=1)
-    c = np.asarray(im, np.float32) / 255; a, b, f = champ(n, 14261, 2.0, 5), champ(n, 14262, 1.7, 14), spectral(n, 14263, .9, 80); c = c * (1 + f * .02)[..., None]; c = mix(c, rgb(150, 128, 88), .16 + smooth(a, .5, .95) * .28); c = mix(c, rgb(66, 58, 40), smooth(b, .72, .92) * .35); fro = smooth(champ(n, 14264, 1.2, 40), .80, .92); c = mix(c, rgb(186, 174, 146), fro * .5); save("papiers_eau", c, f * .00002 + (a - .5) * .0004, .60 + a * .15, size=1.0, ao_k=.2)
 
 
 if __name__ == "__main__":

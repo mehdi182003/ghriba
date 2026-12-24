@@ -346,67 +346,9 @@ def branche(d, x, y, l, ang, coul, n=7, k=1.0, fruits=None):
             ox, oy = bx - s2 * 22 * k * s * -1, by + c2 * 22 * k * s * -1; d.ellipse((ox - 11 * k, oy - 15 * k, ox + 11 * k, oy + 15 * k), fill=fruits)
 
 
-@mat(1.0, "nouvelle matière : boîtes en fer, bidon d'huile, allumettes (planche d'étiquettes)", 2048, True)
-def boites_fer():
-    """Lithographed tins of the seventies, invented labels: base colour, bands, lettering, then rust, dents and rubbed corners on top."""
-    n = 2048; im = Image.new("RGB", (n, n), (120, 110, 90)); d = ImageDraw.Draw(im); R = lambda k: BOITES[k]
-    def txt(t, x, y, h, col, gras=.14, et=.86, esp=.24):
-        m = Image.new("L", (n, n)); tracer(m, t, x, y, h, gras, esp, True, et); im.paste(Image.new("RGB", (n, n), col), (0, 0), m)
-    def cadre_(x, y, w, h, col, e=6):
-        d.rectangle((x, y, x + w, y + h), outline=col, width=e)
-    x, y, w, h = R("cafe"); d.rectangle((x, y, x + w, y + h), fill=(74, 26, 20)); [d.rectangle((x, y + a, x + w, y + b), fill=(196, 150, 72)) for a, b in ((18, 30), (42, 48), (h - 48, h - 42), (h - 30, h - 18))]
-    for q in (256, 768):
-        d.ellipse((x + q - 205, y + 90, x + q + 205, y + h - 90), fill=(206, 176, 116)); d.ellipse((x + q - 190, y + 102, x + q + 190, y + h - 102), outline=(74, 26, 20), width=5); txt("CAFÉ", x + q, y + 268, 92, (74, 26, 20)); txt("MOULU FIN", x + q, y + 330, 30, (74, 26, 20)); txt("250 G", x + q, y + 382, 24, (74, 26, 20))
-    x, y, w, h = R("sucre"); d.rectangle((x, y, x + w, y + h), fill=(196, 186, 154)); [d.polygon([(x + i * 64, y), (x + i * 64 + 32, y + 44), (x + i * 64 + 64, y)], fill=(36, 62, 104)) for i in range(16)]; [d.polygon([(x + i * 64, y + h), (x + i * 64 + 32, y + h - 44), (x + i * 64 + 64, y + h)], fill=(36, 62, 104)) for i in range(16)]
-    for q in (256, 768):
-        txt("SUCRE", x + q, y + 280, 96, (36, 62, 104)); d.rectangle((x + q - 150, y + 318, x + q + 150, y + 324), fill=(150, 40, 30)); txt("EN MORCEAUX", x + q, y + 372, 30, (150, 40, 30))
-    x, y, w, h = R("the"); d.rectangle((x, y, x + w, y + h), fill=(28, 66, 48)); [d.rectangle((x, y + a, x + w, y + b), fill=(188, 150, 70)) for a, b in ((22, 34), (h - 34, h - 22))]
-    for q in (256, 768):
-        cadre_(x + q - 200, y + 80, 400, h - 160, (188, 150, 70)); txt("THÉ VERT", x + q, y + 250, 66, (206, 184, 120)); branche(d, x + q - 110, y + 340, 220, 0, (188, 150, 70)); txt("FEUILLES ROULÉES", x + q, y + 402, 22, (206, 184, 120))
-    x, y, w, h = R("huile"); d.rectangle((x, y, x + w, y + h), fill=(176, 142, 52)); d.rectangle((x, y + 20, x + w, y + 60), fill=(44, 62, 34)); d.rectangle((x, y + h - 60, x + w, y + h - 20), fill=(44, 62, 34))
-    for q in (256, 768):
-        d.rectangle((x + q - 212, y + 120, x + q + 212, y + h - 120), fill=(202, 182, 116)); cadre_(x + q - 212, y + 120, 424, h - 240, (44, 62, 34), 8); txt("HUILE", x + q, y + 300, 112, (44, 62, 34)); txt("D'OLIVE", x + q, y + 420, 82, (44, 62, 34)); branche(d, x + q - 150, y + 560, 300, -.10, (60, 82, 40), 9, 1.5, (44, 32, 44)); txt("MOULIN DU VILLAGE", x + q, y + 720, 34, (120, 40, 26)); txt("5 LITRES", x + q, y + 810, 46, (44, 62, 34)); txt("PREMIÈRE PRESSION", x + q, y + 868, 24, (44, 62, 34))
-    x, y, w, h = R("sel"); d.rectangle((x, y, x + w, y + h), fill=(178, 172, 152)); d.rectangle((x, y + 130, x + w, y + 264), fill=(30, 74, 116)); [txt("SEL FIN", x + q, y + 236, 80, (206, 200, 180)) for q in (256, 768)]; [txt("1 KG", x + q, y + 330, 36, (30, 74, 116)) for q in (256, 768)]; [txt("DES CHOTTS", x + q, y + 92, 34, (30, 74, 116)) for q in (256, 768)]
-    x, y, w, h = R("allumettes"); d.rectangle((x, y, x + w, y + h), fill=(172, 44, 28)); d.rectangle((x + 24, y + 24, x + w - 24, y + 236), fill=(204, 176, 98)); txt("ALLUMETTES", x + w / 2, y + 104, 50, (56, 24, 18)); txt("DE SÛRETÉ", x + w / 2, y + 152, 26, (56, 24, 18)); d.polygon([(x + 320 + a, y + 222 + b) for a, b in ((-16, 0), (-26, -22), (-8, -56), (2, -34), (14, -52), (24, -20), (14, 0))], fill=(172, 44, 28)); d.rectangle((x, y + 264, x + w, y + 374), fill=(46, 28, 24))
-    x, y, w, h = R("levure"); d.rectangle((x, y, x + w, y + h), fill=(196, 178, 128)); cadre_(x + 20, y + 20, w - 40, h - 40, (150, 50, 32)); txt("LEVURE", x + w / 2, y + 180, 58, (150, 50, 32)); txt("11 G", x + w / 2, y + 260, 36, (60, 40, 30))
-    x, y, w, h = R("semoule"); d.rectangle((x, y, x + w, y + h), fill=(186, 172, 136)); [d.rectangle((x, y + a, x + w, y + a + 14), fill=(120, 42, 28)) for a in (40, h - 54)]; txt("SEMOULE", x + w / 2, y + 230, 110, (120, 42, 28)); txt("DE BLÉ DUR - GROSSE", x + w / 2, y + 310, 40, (60, 60, 44)); txt("25 KG", x + w / 2, y + 410, 64, (60, 60, 44))
-    x, y, w, h = R("couvercle"); d.rectangle((x, y, x + w, y + h), fill=(150, 146, 134))
-    c = np.asarray(im, np.float32) / 255; c = c * .92; a = champ(n, 11701, 2.3, 2); c = mix(c, c * rgb(230, 204, 150), a * .8); g_ = spectral(n, 11702, 1.0, 100); sc = scratches(n, 11703, thr=2.0); nu, rim = ecailles(n, 11704, .10, taille=1.0); ro = champ(n, 11707, 1.2, 50); c = mix(c, rgb(140, 136, 128), np.clip(sc * .7, 0, 1) * .6); c = mix(c, mix(rgb(112, 58, 28), rgb(62, 36, 24), ro), nu * .9); gr = smooth(champ(n, 11708, 1.9, 5), .55, .95); c = mix(c, rgb(84, 62, 32), gr * .38)
-    lab = np.zeros((n, n), np.float32); x, y, w, h = R("semoule"); lab[y:y + h, x:x + w] = 1; x, y, w, h = R("levure"); lab[y:y + h, x:x + w] = 1; x, y, w, h = R("allumettes"); lab[y:y + h, x:x + w] = 1                      # paper and sacking, not tin
-    c = np.where((lab * nu > .3)[..., None], (np.asarray(im, np.float32) / 255 * rgb(210, 186, 140)), c); save("boites_fer", c, g_ * .00001 - sc * .00004 - nu * (1 - lab) * .00010, .30 + gr * .24 + nu * .3 + lab * .4, np.clip(sc * .5, 0, 1) * (1 - lab) * (1 - nu), size=1.0, ao_k=.3)
-
-
 def main_levee(d, pts, w, col, r, amp):
     """Biro line: slightly shaky polyline."""
     P = [(x + r.normal(0, amp), y + r.normal(0, amp)) for x, y in pts]; d.line(P, fill=col, width=w, joint="curve")
-
-
-@mat(.40, "nouvelle matière : calendrier de novembre 1989 (posé une fois)", 2048, True)
-def calendrier_1989():
-    """Page of November 1989, 27 x 40 cm in the left of the sheet. The week starts on Saturday, Friday is the day of rest, as in Algeria then. The evenings are crossed out until the 17th; the 21st is ringed."""
-    n = 2048; k = n / .40; W, H = int(.27 * k), n; im = Image.new("RGB", (n, n), (196, 184, 152)); d = ImageDraw.Draw(im); noir, rouge, bleu, vert = (40, 36, 34), (150, 36, 26), (38, 52, 104), (56, 78, 44)
-    def txt(t, x, y, h, col, gras=.14, et=.9, esp=.24, cen=True):
-        m = Image.new("L", (n, n)); tracer(m, t, x, y, h, gras, esp, cen, et); im.paste(Image.new("RGB", (n, n), col), (0, 0), m)
-    r = np.random.default_rng(8); d.rectangle((60, 70, W - 60, 830), fill=(206, 178, 116))                      # the picture: hills, terraces, an olive tree, two flat inks
-    for j, (y0, a, col) in enumerate(((430, 90, (186, 146, 86)), (520, 70, (150, 122, 70)), (620, 60, (104, 100, 58)))):
-        xs = np.linspace(60, W - 60, 60); d.polygon([(60, 830)] + [(x, y0 + a * math.sin(x * .0042 + j * 1.9) + a * .4 * math.sin(x * .011 + j)) for x in xs] + [(W - 60, 830)], fill=col)
-    d.ellipse((W * .68, 150, W * .68 + 150, 300), fill=(190, 92, 44)); tx, ty = W * .33, 700; d.polygon([(tx - 34, ty + 60), (tx - 16, ty - 60), (tx - 60, ty - 190), (tx - 34, ty - 196), (tx + 2, ty - 100), (tx + 40, ty - 210), (tx + 62, ty - 200), (tx + 26, ty - 50), (tx + 42, ty + 60)], fill=(62, 42, 30))
-    for _ in range(1000):
-        a, q = r.uniform(0, 6.28), math.sqrt(r.random()); x, y = tx + math.cos(a) * q * 210, ty - 270 + math.sin(a) * q * 125; an = r.uniform(0, 3.14); l = 20; d.polygon([(x - math.cos(an) * l, y - math.sin(an) * l), (x - math.sin(an) * 5, y + math.cos(an) * 5), (x + math.cos(an) * l, y + math.sin(an) * l), (x + math.sin(an) * 5, y - math.cos(an) * 5)], fill=[(70, 86, 50), (92, 104, 62), (52, 66, 42)][r.integers(3)])
-    d.rectangle((60, 70, W - 60, 830), outline=vert, width=8); txt("NOVEMBRE", W * .40, 1000, 104, rouge, .16); txt("1989", W * .82, 1000, 104, noir, .16)
-    X = lambda i: 60 + (W - 120) * (i + .5) / 7; Y = lambda j: 1235 + j * 128
-    for i, t in enumerate(("SAM", "DIM", "LUN", "MAR", "MER", "JEU", "VEN")):
-        txt(t, X(i), 1092, 34, rouge if i == 6 else noir)
-    d.rectangle((60, 1112, W - 60, 1117), fill=noir); dim = lambda q: ((q + 3) % 7, (q + 3) // 7)                                      # the 1st was a Wednesday
-    for q in range(1, 31):
-        i, j = dim(q); txt(str(q), X(i), Y(j), 74, rouge if i == 6 or q == 1 else noir, .15)
-    txt("1 : FÊTE NATIONALE", 66, 1890, 26, rouge, cen=False); txt("MOULIN À HUILE DU VILLAGE", W / 2, 1980, 40, vert)
-    enc = Image.new("L", (n, n)); e = ImageDraw.Draw(enc)
-    for q in range(1, 18):
-        i, j = dim(q); x, y = X(i), Y(j) - 36; a = r.uniform(.85, 1.15); main_levee(e, [(x - 58 * a, y - 46), (x + r.normal(0, 4), y), (x + 56, y + 50 * a)], 8, 235, r, 2.5); main_levee(e, [(x + 54, y - 50 * a), (x, y + r.normal(0, 4)), (x - 56 * a, y + 48)], 8, 235, r, 2.5)
-    i, j = dim(21); x, y = X(i), Y(j) - 36; [main_levee(e, [(x + (80 + 5 * t) * math.cos(t), y + (62 + 3 * t) * math.sin(t)) for t in np.linspace(p, p + 6.9, 40)], 9, 255, r, .8) for p in (.4, 1.5)]
-    c = np.asarray(im, np.float32) / 255; c = c * (1 - .10 * champ(n, 11722, .8, 60) * (c.mean(2) < .55))[..., None]; m = np.asarray(enc, np.float32) / 255; c = mix(c, rgb(*bleu), m * (.72 + .25 * champ(n, 11723, 1.2, 40))); a = champ(n, 11721, 2.4, 1); c = mix(c, c * rgb(236, 208, 150), .35 + a * .6); ta = champ(n, 11724, 2.6, 2); an = np.exp(-((ta - .70) / .010) ** 2) * .7 + smooth(ta, .70, .78) * .25; c = mix(c, rgb(120, 78, 36), an * .55); g = np.clip(spectral(n, 11725, .6, 160) - 3.0, 0, 1); c = mix(c, rgb(70, 50, 30), g * .7)
-    f = spectral(n, 11726, 1.2, 80); on = spectral(n, 11727, 2.8, 2, 14); save("calendrier_1989", c * (1 + f * .012)[..., None], f * .000012 + on * .00035 - m * .00006, .80 - an * .15, size=.40, ao_k=.3)
 
 
 if __name__ == "__main__":

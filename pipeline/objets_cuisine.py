@@ -522,7 +522,7 @@ def refrigerateur():
     hxp = -W / 2 + .052                                                        # latch: chrome lever in its cup, on the left
     q.append(solide(lambda x, y, z: scut(rbox(x, y, z, (hxp, -.0150, .830), (.0250, .0110, .095), .010), rbox(x, y, z, (hxp + .006, -.030, .830), (.0150, .0160, .070), .008), .003), (hxp - .026, -.028, .73), (hxp + .026, -.002, .93), .0026, "chrome", 1100, "poignee"))
     q += [tube(spline([(hxp + .002, -.018, .765), (hxp, -.034, .785), (hxp, -.038, .830), (hxp, -.036, .885), (hxp + .001, -.026, .905)], 6), [.0052 + .0020 * math.sin(PI * i / 24) for i in range(25)], "chrome", 12, flat=1.6)]
-    q += [texte("Polaire", .052, .0012, "chrome", Tr(.115, -.0085, 1.130) @ AXE_Y)]; q.append(box((.150, .0022, .0026), (.115, -.0085, 1.098), "chrome", bev=.0006))
+    q += [lettrage("جرجرة", .0400, .0012, "chrome", Tr(.115, -.0085, 1.136) @ AXE_Y, .60, .150), lettrage("DJURDJURA", .0110, .0012, "chrome", Tr(.115, -.0085, 1.082) @ AXE_Y, .18, .144)]; q.append(box((.150, .0022, .0026), (.115, -.0085, 1.098), "chrome", bev=.0006))
     for z in (.24, 1.19):
         q.append(tour(arrondi([(0, -.014), (.0075, -.013), (.0075, .013), (0, .014)], .002, 2), "chrome", 14, (hx, hy, z)))
     a = FRI @ Vector((hx, hy, .7)); P.append(Piece("refrigerateur_porte", poser(q, M=FRI), "ouvrant", tuple(a), (0, 0, 1), 92, masse=11, son="tôle émaillée", note="joint collé : bruit de ventouse à l'ouverture", montre=.75, contact=("refrigerateur",)))
@@ -671,7 +671,7 @@ def tableau_fusibles():
         for s in (-1, 1):
             o += [box((.0028, .0065, .0070), (x + t * .0068, fy + s * .0200, .0145), "laiton", bev=.0005) for t in (-1, 1)]; o += vis((x, fy + s * .0350, .0180), (0, 0, 1), .0030, "laiton", i + s)
     zz = -.205; o.append(tour(arrondi([(.0150, 0), (.0150, .010), (.0110, .014), (.0110, .018)], .002, 2), "bakelite", 20, (0, zz, 0))); o.append(tour(arrondi([(.0100, .016), (.0100, .022), (.0060, .029), (0, .031)], .003, 3), "email_vert", 18, (0, zz, 0)))                                          # pilot light
-    o += poser([box((.070, .016, .0010), (0, 0, 0), "email_jauni", bev=.0003), texte("220 V", .011, .0002, "bakelite", Tr(0, 0, .0006))], (.120, zz, .0008)); o += poser([box((.070, .016, .0010), (0, 0, 0), "email_jauni", bev=.0003), texte("CUISINE", .010, .0002, "bakelite", Tr(0, 0, .0006))], (.108, fy + .060, .0008)) + poser([box((.070, .016, .0010), (0, 0, 0), "email_jauni", bev=.0003), texte("POMPE", .010, .0002, "bakelite", Tr(0, 0, .0006))], (-.108, fy + .060, .0008)) + poser([box((.070, .016, .0010), (0, 0, 0), "email_jauni", bev=.0003), texte("CHAMBRES", .010, .0002, "bakelite", Tr(0, 0, .0006))], (0, fy + .060, .0008))
+    o += poser([box((.070, .016, .0010), (0, 0, 0), "email_jauni", bev=.0003), lettrage("220 V", .0074, .0002, "bakelite", Tr(0, 0, .0006))], (.120, zz, .0008)); o += poser([box((.070, .016, .0010), (0, 0, 0), "email_jauni", bev=.0003), lettrage("المطبخ", .0062, .0002, "bakelite", Tr(.017, .0006, .0006), .66, .030), lettrage("CUISINE", .0044, .0002, "bakelite", Tr(-.017, 0, .0006), .17, .031)], (.108, fy + .060, .0008)) + poser([box((.070, .016, .0010), (0, 0, 0), "email_jauni", bev=.0003), lettrage("المضخة", .0062, .0002, "bakelite", Tr(.017, .0006, .0006), .66, .030), lettrage("POMPE", .0044, .0002, "bakelite", Tr(-.017, 0, .0006), .17, .031)], (-.108, fy + .060, .0008)) + poser([box((.070, .016, .0010), (0, 0, 0), "email_jauni", bev=.0003), lettrage("الغرف", .0062, .0002, "bakelite", Tr(.017, .0006, .0006), .66, .030), lettrage("CHAMBRES", .0044, .0002, "bakelite", Tr(-.017, 0, .0006), .17, .031)], (0, fy + .060, .0008))
     w = lambda *p: o.append(tube(coude(p, .010, 4), .0030, "caoutchouc", 7))
     for s in (-1, 1):
         w((s * .022, yk + .063, .018), (s * .022, yk + .090, .006), (s * .022, H_ / 2 + .020, .006), (s * .012, H_ / 2 + .10, -.012), (s * .006, KH - zc - .02, -.018)); w((s * .022, yk - .066, .018), (s * .022, .055, .005), (s * .022, .046, .005), (s * .16, .046, .005), (s * .16, .010, .005))
@@ -732,10 +732,8 @@ def corps_gaz(m="tole_gaz"):
         for i in range(n + 1):
             a = a0 + (a1 - a0) * i / n; V += [(r_ * math.cos(a), r_ * math.sin(a), .452), (r_ * math.cos(a), r_ * math.sin(a), .590)]
         q = make("collerette", V, [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(n)], m, True); boxuv(q); k = q.modifiers.new("s", "SOLIDIFY"); k.thickness, k.offset = .0035, 0; apply(q); o += [lisser(q, 40), tube([(r_ * math.cos(a), r_ * math.sin(a), .590) for a in np.linspace(a0, a1, n + 1)], .0055, m, 8)]
-    q = texte("BUTANE", .046, .0006, "email_blanc", Matrix.Identity(4))         # painted on: wrapped round the shell
-    for v in q.data.vertices:
-        a = -PI / 2 - .35 + v.co.x / .150; r_ = .1500 + v.co.z; v.co = (r_ * math.cos(a), r_ * math.sin(a), .262 + v.co.y)
-    o.append(q)
+    from imprimes import POCHOIRS
+    o.append(calque(POCHOIRS["butane"], .240, .131, lambda x, z: (.1508 * math.cos(-PI / 2 - .35 + x / .150), .1508 * math.sin(-PI / 2 - .35 + x / .150), .268 + z)))      # stencilled
     o += [tour(arrondi([(.0170, .488), (.0170, .512), (.0120, .516), (.0120, .540), (0, .540)], .002, 2), "laiton", 18), tube([(0, 0, .520), (0, -.034, .520)], .0095, "laiton", 14)]
     return o
 

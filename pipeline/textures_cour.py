@@ -252,18 +252,6 @@ def empreintes_boue():
     gt = smooth(champ(n, 12673, 1.0, 30), .90, .915) * (1 - blur(al, 40)) * .0; save("empreintes_boue", C, H * .0016 + f * .0006 * al + g * .0003, .42 + g * .25, size=.34, ao_k=.4, alpha=np.maximum(al, gt))
 
 
-@mat(.66, "nouvelle matière : sac de ciment en papier kraft (imprimé, mouillé, séché)", 1024)
-def sac_papier():
-    """Kraft paper of a cement bag, printed in blue, soaked and dried a hundred times. The print sits in the middle of the sheet."""
-    n = 1024; a, b, f = champ(n, 12681, 2.3, 2), champ(n, 12682, 1.7, 7), spectral(n, 12683, 1.0, 60); c = mix(rgb(158, 142, 114), rgb(122, 108, 86), a) * (1 + f * .035)[..., None]; pli = np.zeros((n, n), np.float32)
-    for k in range(4):                                                         # creases
-        q = spectral(n, 12684 + k, 1.9, 2, 40); pli = np.maximum(pli, np.exp(-(np.abs(q) / .055) ** 1.4) * smooth(champ(n, 12690 + k, 2.0, 3), .35, .75))
-    im = Image.new("L", (n, n), 0); d = ImageDraw.Draw(im); F = lambda k: __import__("PIL.ImageFont", fromlist=["x"]).load_default(k)
-    d.rectangle((90, 356, n - 90, 372), fill=255); d.rectangle((90, 652, n - 90, 668), fill=255); d.text((n // 2, 460), "CIMENT", font=F(170), anchor="mm", fill=255, stroke_width=4, stroke_fill=255); d.text((n // 2, 594), "PORTLAND ARTIFICIEL  -  50 KG", font=F(46), anchor="mm", fill=255, stroke_width=1, stroke_fill=255)
-    t = blur(np.asarray(im, np.float32) / 255, .8) * (1 - smooth(b, .58, .72) * .75) * (1 - pli * .8); c = mix(c, rgb(62, 78, 102), t * .72); c = mix(c, rgb(184, 172, 148), pli * .45); w = smooth(b, .60, .85); c = mix(c, rgb(96, 88, 76), w * .5); g = smooth(champ(n, 12695, 1.5, 12), .62, .85); c = mix(c, rgb(150, 148, 142), g * .45)
-    save("sac_papier", c, pli * .0016 + f * .00004 + a * .0010, .86, size=.66, ao_k=.5)
-
-
 @mat(1.6, "nouvelle matière : eau de pluie dans la boue (flaque)", 1024)
 def eau_flaque():
     """Rain water settled in a hollow: brown, clear enough to guess the mud, a skin of dust gathered in a few places, no wind."""
