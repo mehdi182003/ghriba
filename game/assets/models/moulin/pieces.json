@@ -1,0 +1,571 @@
+{
+ "bacs_moulin": {
+  "objet": "bacs_moulin",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "cavités comprises : ne pas laisser le sol les boucher",
+  "montre": 0.0
+ },
+ "bassin_moulin": {
+  "objet": "bassin_moulin",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "bec de sortie tourné vers le pressoir",
+  "montre": 0.0
+ },
+ "cadre_porte_moulin": {
+  "objet": "porte_moulin",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "corde_vis": {
+  "objet": "vis_moulin",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "corde",
+  "note": "à refaire en câble dans Unreal : elle suit la vis quand l'axe tourne",
+  "montre": 0.0
+ },
+ "facade_moulin_est": {
+  "objet": "facade_moulin_est",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "facade_moulin_fond": {
+  "objet": "facade_moulin_fond",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "facade_moulin_ouest": {
+  "objet": "facade_moulin_ouest",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "facade_moulin_porte": {
+  "objet": "facade_moulin_porte",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "anneau pour attacher le mulet, à droite de la porte",
+  "montre": 0.0
+ },
+ "huile_bac_1": {
+  "objet": "bacs_moulin",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "huile",
+  "note": "vieille huile",
+  "montre": 0.0
+ },
+ "huile_bac_2": {
+  "objet": "bacs_moulin",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "huile",
+  "note": "",
+  "montre": 0.0
+ },
+ "huile_moulin": {
+  "objet": "huile_moulin",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "huile",
+  "note": "masquée au départ ; remplace jus_moulin. On y remplit la jarre à huile des lampes",
+  "montre": 0.0
+ },
+ "jus_moulin": {
+  "objet": "jus_moulin",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "eau",
+  "note": "masqué au départ ; paraît quand on presse. Faire défiler la matière le long du filet",
+  "montre": 0.0
+ },
+ "moulin_aire": {
+  "objet": "moulin_aire",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "à raccorder au terrain du village sur trois côtés",
+  "montre": 0.0
+ },
+ "moulin_axe": {
+  "objet": "meule_moulin",
+  "genre": "ouvrant",
+  "origine": [
+   4.15,
+   2.9,
+   0.0
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": -360,
+  "unite": "degres",
+  "masse": 95,
+  "son": "bois",
+  "note": "tourne dans les deux sens, sans limite ; course négative = sens des aiguilles vu de dessus = la corde se déroule et la vis descend. Le collier de cuir est resté attaché",
+  "montre": 0.0
+ },
+ "moulin_charpente": {
+  "objet": "moulin_charpente",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "la poutre du milieu porte le haut de l'axe de la meule",
+  "montre": 0.0
+ },
+ "moulin_meule": {
+  "objet": "meule_moulin",
+  "genre": "ouvrant",
+  "origine": [
+   4.6383,
+   2.5514,
+   1.053
+  ],
+  "axe": [
+   0.8138784566625339,
+   -0.5810351605373051,
+   0
+  ],
+  "course": 360,
+  "unite": "degres",
+  "masse": 950,
+  "son": "pierre",
+  "note": "enfant de moulin_axe ; roule autour de la flèche : 0,97 tour par tour de piste (0,60 m de l'axe, rayon 0,62 m)",
+  "montre": 0.0
+ },
+ "moulin_mur_fond": {
+  "objet": "moulin_mur_fond",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "deux fentes d'aération, traversantes",
+  "montre": 0.0
+ },
+ "moulin_mur_porte": {
+  "objet": "moulin_mur_porte",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "face intérieure ; les battants et leur cadre sont dans porte_moulin",
+  "montre": 0.0
+ },
+ "moulin_pignon_est": {
+  "objet": "moulin_pignon_est",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "petite fenêtre sans vitre, au-dessus du pressoir",
+  "montre": 0.0
+ },
+ "moulin_pignon_ouest": {
+  "objet": "moulin_pignon_ouest",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "",
+  "montre": 0.0
+ },
+ "moulin_sol": {
+  "objet": "moulin_sol",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "piste creusée autour du bassin comprise ; seuil de la porte compris",
+  "montre": 0.0
+ },
+ "moulin_toit_arriere": {
+  "objet": "moulin_toit_arriere",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "roseaux",
+  "note": "côté montagne",
+  "montre": 0.0
+ },
+ "moulin_toit_avant": {
+  "objet": "moulin_toit_avant",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "roseaux",
+  "note": "côté porte ; le grand trou laisse passer la lune, qui tombe sur la meule",
+  "montre": 0.0
+ },
+ "moulin_tuiles": {
+  "objet": "moulin_tuiles",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre cuite",
+  "note": "peau extérieure du toit, au-dessus des roseaux",
+  "montre": 0.0
+ },
+ "mouton_pressoir": {
+  "objet": "pressoir",
+  "genre": "ouvrant",
+  "origine": [
+   8.55,
+   2.9,
+   1.0
+  ],
+  "axe": [
+   0,
+   0,
+   -1
+  ],
+  "course": 0.14,
+  "unite": "metres",
+  "masse": 40,
+  "son": "bois",
+  "note": "descend avec la vis et écrase la pile de scourtins",
+  "montre": 0.0
+ },
+ "pate_bassin": {
+  "objet": "pate_bassin",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "pâte d'olive sèche ; à remplacer par une pâte mouillée quand la meule a tourné",
+  "montre": 0.0
+ },
+ "porte_moulin_d": {
+  "objet": "porte_moulin",
+  "genre": "ouvrant",
+  "origine": [
+   2.488,
+   -0.421,
+   0.012
+  ],
+  "axe": [
+   0,
+   0,
+   -1
+  ],
+  "course": 96,
+  "unite": "degres",
+  "masse": 33,
+  "son": "bois",
+  "note": "s'ouvre vers l'intérieur, après l'autre",
+  "montre": 0.0
+ },
+ "porte_moulin_g": {
+  "objet": "porte_moulin",
+  "genre": "ouvrant",
+  "origine": [
+   1.112,
+   -0.421,
+   0.012
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 96,
+  "unite": "degres",
+  "masse": 34,
+  "son": "bois",
+  "note": "s'ouvre vers l'intérieur ; serrure pour cle_moulin (chambre)",
+  "montre": 0.0
+ },
+ "poulie_moulin": {
+  "objet": "vis_moulin",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "pressoir": {
+  "objet": "pressoir",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "le trou de la traverse attend la vis (vis_moulin)",
+  "montre": 0.0
+ },
+ "scourtin_cheveux": {
+  "objet": "scourtins_pressoir",
+  "genre": "libre",
+  "origine": [
+   8.5416,
+   2.8984,
+   0.7087
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.6,
+  "son": "corde",
+  "note": "tressé en cheveux de femmes ; on ne le voit qu'en défaisant la pile",
+  "montre": 0.0
+ },
+ "scourtins_bas": {
+  "objet": "scourtins_pressoir",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "corde",
+  "note": "sept scourtins pleins de pâte",
+  "montre": 0.0
+ },
+ "scourtins_haut": {
+  "objet": "scourtins_pressoir",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "corde",
+  "note": "descend et s'écrase avec mouton_pressoir",
+  "montre": 0.0
+ },
+ "vis_moulin": {
+  "objet": "vis_moulin",
+  "genre": "libre",
+  "origine": [
+   6.72,
+   2.9,
+   3.66
+  ],
+  "rotation": [
+   180,
+   0,
+   0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 24,
+  "son": "bois",
+  "note": "vis du pressoir, pendue la tête en haut. Sa place une fois trouvée : origine à (8.55, 2.90, 1.12), rotation 0, dans le pressoir ; elle descend de 4,6 cm par tour",
+  "montre": 0.0
+ }
+}
