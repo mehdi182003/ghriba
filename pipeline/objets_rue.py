@@ -28,7 +28,11 @@ def bloc(t, g, plat=.6, tris=90):
         for c, q in C:
             d = np.maximum(d, q - np.sqrt((X - c.x) ** 2 + (Y - c.y) ** 2 + (Z - c.z) ** 2))
         return t * (.80 * d + .060 * bruit(x + g * t, y, z, 2.0 / t) + .022 * bruit(x, y + g * t, z, 6.5 / t))
-    m = t * 1.45; q = solide(f, (-m, -m, -m), (m, m, m), t * (.125 if tris < 130 else .085), "rocher", tris, "bloc"); boxuv(q, SIZE["rocher"], (r.random(), r.random())); q["uv"] = 1; return q
+    m = t * 1.45; q = solide(f, (-m, -m, -m), (m, m, m), t * (.125 if tris < 130 else .085), "rocher", tris, "bloc"); me = q.data
+    from scipy.spatial import ConvexHull; me.calc_loop_triangles(); co = np.array([v.co for v in me.vertices]); ft = np.array([f.vertices for f in me.loop_triangles]); vol = abs(np.einsum("ij,ij->i", co[ft[:, 0]], np.cross(co[ft[:, 1]], co[ft[:, 2]])).sum()) / 6
+    if len(me.vertices) - len(me.edges) + len(me.polygons) != 2 or vol < .83 * ConvexHull(co).volume:      # a chip went right through or left a thin blade: another stone
+        bpy.data.objects.remove(q); return bloc(t, g + 1000, plat, tris)
+    boxuv(q, SIZE["rocher"], (r.random(), r.random())); q["uv"] = 1; return q
 
 
 def rampe(t):
@@ -135,35 +139,81 @@ def mur_jardin():
     M = Matrix(((1, 0, 0, XA0), (0, 0, -1, YJ), (0, 1, 0, ZM), (0, 0, 0, 1))); return [Piece("mur_jardin", murette(M, FXW - .01 - XA0, lambda s: .82 + .10 * math.sin(s * .9) - ZM, 76, 6500), son="pierre", note="muret du jardin, contre le salon")]
 
 
+def coulee(x, y):
+    """Thickness of what came down from the bank to the north: a tongue across the lane, thick where it starts, spread and hollowed by the rain where it stops."""
+    x, y = np.asarray(x, float), np.asarray(y, float); b = np.broadcast_arrays(x, y); x, y = b; s = np.clip((y - MR) / (YJ - MR), 0, 1); xc = -12.10 + .30 * np.sin(y * .8 + .6) + .20 * bz(b, .5, 91); w = 1.05 + .45 * (1 - s) + .30 * bz(b, .8, 92)
+    h = (.36 + .72 * s ** 1.3) * np.exp(-np.abs((x - xc) / w) ** 2.3) * (1 + .38 * bz(b, 1.3, 93) + .16 * bz(b, 3.4, 94)) + .030 * bz(b, 7, 95) * np.exp(-((x - xc) / w) ** 2); return h - .035 * np.abs(np.sin((x - xc) * 4.2 + 2.2 * bz(b, .9, 96))) ** 6 * s
+
+
 @objet((XA0 - .8, MR - .3, -1.0), (-9.2, YJ + .2, 1.5), (-7.4, -1.8, 1.5), (-12.0, -1.9, .0), (-7.0, -.4, 2.8), angle=52, expo=.4)
 def eboulis_rue():
-    """The road to the village, cut: a rock slide has brought down the wall and an old telegraph pole with it."""
-    r = random.Random(731); o = []; P = []
-    for i in range(150):
-        x, y = -12.0 + r.gauss(0, .75), r.uniform(MR + .25, YJ - .25); t = min(.44, max(.05, r.lognormvariate(-1.9, .62))); d = math.exp(-((x + 12.0) / .85) ** 2)
-        if not (XA0 + t < x < -9.5) or t * 1.0 > min(y - MR - .1, YJ - .1 - y):
+    """The road to the village, cut: the bank has slid across the lane with its blocks and its bushes, and brought down an old telegraph pole."""
+    r = random.Random(731); o = []; P = []; h_ = lambda x, y: float(sol(x, y)) + max(0, float(coulee(x, y)) - .03)
+    o.append(nappe("coulee", lambda x, y: sol(x, y) + coulee(x, y) - .03, lignes(XA0, -9.3, .11, []), lignes(MR - .02, YJ - .02, .11, []), "rue_terre", lambda x, y: float(coulee(x, y)) > .018, 3400))
+    for i in range(230):
+        y = r.uniform(MR + .10, YJ - .12); c = -12.10 + .30 * math.sin(y * .8 + .6); u = r.gauss(0, 1); x = c + u * (.62 if r.random() < .75 else 1.05); t = min(.42, max(.045, r.lognormvariate(-2.05 + .16 * abs(u), .66)))
+        if not (XA0 + t < x < -9.45) or t * 1.02 > min(y - MR - .02, YJ - .02 - y):
             continue
         P.append((t, x, y))
     P.sort(reverse=True); H = []
-    for i, (t, x, y) in enumerate(P):                                          # big ones first, the others settle on them
-        z = float(sol(x, y)); lit = [h + math.sqrt(max(0, (T + t * .7) ** 2 - (math.hypot(x - a, y - b)) ** 2)) * .72 for T, a, b, h in H if math.hypot(x - a, y - b) < T + t * .7]; zc = max([z + t * .28] + [v for v in lit if v < z + 1.05]); H.append((t * .85, x, y, zc)); q = bloc(t, 7300 + i, .7, 90 + int(540 * min(1, t / .35))); o += poser([q], M=Tr(x, y, zc) @ Rz(r.uniform(0, 6.28)) @ Rx(r.uniform(-.5, .5)))
-    a, b = Vector((-10.35, -5.55, float(sol(-10.35, -5.55)) + .10)), Vector((-12.55, 1.75, .78)); o.append(rondin(a, b, .100, .078, 9, "poteau_bois", 26, 14, .15, 0)); return [Piece("eboulis_rue", o, son="pierre", note="ferme la rue côté village : on ne repart pas par là")]
+    for i, (t, x, y) in enumerate(P):                                          # big ones first, sunk in the earth; the others lie between them
+        if any(math.hypot(x - a, y - b) < (T + t) * (1.0 if t > .10 else .85) for T, a, b in H):
+            continue
+        k = min(1, max(0, ((x + 10.35) * -2.2 + (y + 5.55) * 7.3) / 58.13)); d = math.hypot(x + 10.35 + 2.2 * k, y + 5.55 - 7.3 * k)
+        if d < t * .92 + .11 or (abs(k - .52) < .035 + t / 8 and d < t + .52):   # the pole and its cross-arm lie here
+            continue
+        H.append((t, x, y)); q = bloc(t, 7300 + i, .62, 60 + int(400 * min(1, t / .35))); a, b = h_(x + t * .7, y) - h_(x - t * .7, y), h_(x, y + t * .7) - h_(x, y - t * .7); pente = Vector((0, 0, 1)).rotation_difference(Vector((-a, -b, 1.4 * t)).normalized()).to_matrix().to_4x4(); o += poser([q], M=Tr(x, y, h_(x, y) + t * r.uniform(-.06, .30)) @ pente @ Rz(r.uniform(0, 6.28)) @ Rx(r.uniform(-.28, .28)))
+    pi = o; o = []; a, b = Vector((-10.35, -5.55, h_(-10.35, -5.55) + .085)), Vector((-12.55, 1.75, h_(-12.55, 1.75) + .16)); o.append(rondin(a, b, .100, .078, 9, "poteau_bois", 26, 14, .22, 0, (False, True))); t = (b - a).normalized(); u = t.cross(Vector((0, 0, 1))).normalized(); v = u.cross(t); w0 = Vector(a)
+    for k in range(17):                                                        # snapped at the foot: long splinters, torn along the grain
+        g, d = k * 2.399, .092 * math.sqrt((k + .5) / 17); q = w0 + (u * math.cos(g) + v * math.sin(g)) * d; l = r.uniform(.08, .30) * (1.35 - d / .13); n_ = (u * math.cos(g) + v * math.sin(g)); e = t.cross(n_); h = r.uniform(.018, .034); P_ = [q + t * .05 + n_ * h * .6, q + t * .05 - n_ * h * .6 + e * h, q + t * .05 - n_ * h * .6 - e * h, q - t * l + n_ * r.uniform(-.02, .03) + e * r.uniform(-.02, .02)]; c = sum(P_, Vector()) / 4
+        F_ = [f if (P_[f[1]] - P_[f[0]]).cross(P_[f[2]] - P_[f[0]]).dot(sum((P_[i] for i in f), Vector()) / 3 - c) > 0 else f[::-1] for f in ((0, 1, 3), (1, 2, 3), (2, 0, 3))]; z_ = SIZE["bois_vieux"]; o.append(make("echarde", [tuple(i) for i in P_], F_, "bois_vieux", False, [((i - q).dot(e) / z_ + k * .13, (i - q).dot(t) / z_ + k * .37) for i in P_])); o[-1]["uv"] = 1
+    g = math.radians(28); tr = (u * math.cos(g) + v * math.sin(g)).normalized(); up = tr.cross(t).normalized()
+    if up.dot(Vector((1, 0, .55))) < 0:                                        # on the side one sees
+        tr, up = -tr, -up
+    c = a.lerp(b, .52) + up * .125; M = Matrix((tr, t, up)).transposed().to_4x4(); M.translation = c; q = box((1.15, .085, .075), (0, 0, 0), "bois_gris", bev=.006); po, fe = "porcelaine", "fer_rouille"; H_ = [q]
+    for i, x in enumerate((-.50, -.06, .44)):                                  # cross-arm, two insulators left out of three, their wires snapped
+        H_.append(tube([(x, .02, 0), (x, .075, 0), (x, .12 if i != 1 else .15, .012 * (i == 1))], .009, fe, 8))
+        if i != 1:
+            H_ += poser([tour(arrondi([(0, .10), (.020, .10), (.030, .085), (.022, .070), (.034, .055), (.026, .040), (.040, .022), (.040, .006), (.030, 0), (.012, .006), (0, .006)], [0, .006, .006, .004, .006, .004, .008, .006, .004, 0, 0], 2), po, 14)], M=Tr(x, .10, 0) @ Rx(-math.pi / 2))
+    o += poser(H_, M=M)
+    for i, (x, s_) in enumerate(((-.50, -1), (.44, 1))):
+        p0 = M @ Vector((x, .155, 0)); L = [p0 + Vector((math.cos(k * .9 + i), math.sin(k * .9 + i), 0)) * .036 for k in range(4)]; q = L[-1]; cap = math.atan2(-.5 + i * .9, 1.0 if i else -.4)
+        for k in range(30):                                                    # springs back in loose curls, then lies on the ground
+            cap += .42 * math.sin(k * .55 + i) + (.55 if 12 < k < 20 else 0); q = q + Vector((math.cos(cap), math.sin(cap), 0)) * .075; sol_ = float(sol(q.x, q.y)) + .012; q.z = max(sol_ + .05 * abs(math.sin(k * .8)) * (k < 26), q.z - .055); L.append(q.copy())
+        o.append(tube(L, .0042, "caoutchouc", 5))
+    return [Piece("eboulis_rue", pi, son="pierre", note="ferme la rue côté village : on ne repart pas par là"), Piece("poteau_tombe", o, son="bois", note="poteau du téléphone arraché par l'éboulement : traverse, deux isolateurs sur trois, fils cassés", contact=("eboulis_rue",))]
 
 
-@objet((15.4, MR - .1, -.95), (17.2, YT + .15, 1.45), (12.4, -4.6, 1.5), (16.3, -3.3, .30), (12.8, -1.6, 2.6), angle=52, expo=.4)
+@objet((15.1, MR - .1, -.95), (17.2, YT + .20, 1.45), (13.7, -4.9, 1.35), (16.3, -3.15, .40), (13.9, -1.9, 2.3), angle=52, expo=.4)
 def barriere_rue():
-    """Fence of poles across the lane, two strands of barbed wire, a rag on it."""
+    """The lane closed the way a field is: poles cut in the hedge, half their bark gone, bound to the posts with wire, thorn branches stuffed underneath; two strands of barbed wire, a rag on it."""
+    from rustique import ligature, perche
     r = random.Random(741); o = []; x = 16.3; Y = [MR + .28, -4.45, -2.75, YT - .28]
     for i, y in enumerate(Y):
-        z = float(sol(x, y)); o.append(rondin((x + r.uniform(-.04, .04), y, z - .35), (x + r.uniform(-.09, .09), y + r.uniform(-.05, .05), z + 1.28), .062, .054, 20 + i, "bois_gris", 12, 10, .3, 1))
-    for h in (.42, .88):
+        z = float(sol(x, y)); a, b = Vector((x + r.uniform(-.04, .04), y, z - .35)), Vector((x + r.uniform(-.10, .10), y + r.uniform(-.06, .06), z + r.uniform(1.24, 1.40))); o += perche(a, b, .060, .047, 820 + i, coude=1.1, noeuds=4, moignons=1, pas=.09, seg=12)
+        for h in (.36, .82):
+            t = (z + h - a.z) / (b.z - a.z); c = a.lerp(b, t); o.append(ligature(c - Vector((.030, 0, 0)), b - a, (.088, .066), 3, .0021, "fer_rouille", 60 + i, .020, 7))
+    for h in (.36, .82):
+        for i, (a, b) in enumerate(zip(Y, Y[1:])):
+            za, zb = float(sol(x, a)) + h + r.uniform(-.06, .06), float(sol(x, b)) + h + r.uniform(-.06, .06); s_ = 1 if (i + (h > .5)) % 2 else -1; pa, pb = Vector((x - .100, a - .24, za)), Vector((x - .096, b + .24, zb)); pa, pb = (pa, pb) if s_ > 0 else (pb, pa); o += perche(pa, pb, .043, .026, 840 + i * 2 + (h > .5), coude=1.5, noeuds=5, moignons=2, pas=.10, seg=10)
+    def epine(p, d, L, e, n):                                                  # dry thorn branch: kinks at every bud, spines, two orders of twigs
+        P = [p]; k = max(3, int(L / .10)); v = d.normalized()
+        for _ in range(k):
+            v = (v + Vector((r.gauss(0, .22), r.gauss(0, .22), r.gauss(0, .20) - .03))).normalized(); q = P[-1] + v * L / k; q.z = max(q.z, float(sol(q.x, q.y)) + e); P.append(q)
+        o.append(tube(P, [e * (1 - .72 * i / k) for i in range(k + 1)], "ecorce_ancienne", 5 if e > .004 else 3))
+        for i in range(1, k + 1):
+            c = P[i]; t = (P[i] - P[i - 1]).normalized(); w = t.cross(Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1)))).normalized()
+            if n and r.random() < .75:
+                epine(c, t * .55 + w, L * r.uniform(.28, .48), e * .52, n - 1)
+            elif r.random() < .8:
+                o.append(tube([c, c + (w + t * .3) * r.uniform(.016, .030)], [.0014, .0002], "bois_gris", 3))
+    for i in range(9):
+        y = MR + .45 + (YT - MR - .9) * (i + r.uniform(.2, .8)) / 9; s_ = r.choice((-1, 1)); xb = x + r.uniform(-.34, -.16); epine(Vector((xb, y, float(sol(xb, y)) + r.uniform(.02, .16))), Vector((r.uniform(-.16, .20), s_, r.uniform(.05, .45))), r.uniform(.8, 1.2), .0085, 1)
+    for h in (.60, 1.14):                                                      # barbed wire: two strands twisted, a barb of two turns every 13 cm
         for a, b in zip(Y, Y[1:]):
-            za, zb = float(sol(x, a)) + h + r.uniform(-.05, .05), float(sol(x, b)) + h + r.uniform(-.05, .05); o.append(rondin((x - .10, a - .16, za), (x - .10, b + .16, zb), .040, .034, int(40 + a * 3 + h * 10), "bois_gris", 14, 8, .5, 1))
-    for h in (.66, 1.14):                                                      # barbed wire
-        for a, b in zip(Y, Y[1:]):
-            za, zb = float(sol(x, a)) + h, float(sol(x, b)) + h; n = 12; o.append(tube([(x - .066 + .010 * math.sin(k * 2.1), a + (b - a) * k / n, za + (zb - za) * k / n - .05 * math.sin(PI * k / n)) for k in range(n + 1)], .0019, "fer_rouille", 5))
+            za, zb = float(sol(x, a)) + h, float(sol(x, b)) + h; n = 12; o.append(tube([(x - .066 + .010 * math.sin(k * 2.1), a + (b - a) * k / n, za + (zb - za) * k / n - .05 * math.sin(PI * k / n)) for k in range(n + 1)], .0019, "fer_rouille", 4))
             for k in range(1, int((b - a) / .13)):
-                s = k * .13 / (b - a); p = Vector((x - .066, a + (b - a) * s, za + (zb - za) * s - .05 * math.sin(PI * s))); d = Vector((r.uniform(-1, 1), .35, r.uniform(-1, 1))).normalized() * .016; o.append(tube([p - d, p + d], .0013, "fer_rouille", 4))
+                s = k * .13 / (b - a); p = Vector((x - .066, a + (b - a) * s, za + (zb - za) * s - .05 * math.sin(PI * s))); d = Vector((r.uniform(-1, 1), .35, r.uniform(-1, 1))).normalized() * .016; o.append(tube([p - d, p + d], .0013, "fer_rouille", 3))
     y = -3.55; z = float(sol(x, y)) + 1.14 - .05; nu, nv = 9, 12; V = [(x - .066 + .014 * math.sin(v * .9 + u * 1.7) * min(1, v / 3), y + (u / nu - .5) * .20 * (1 - .25 * v / nv) + .012 * math.sin(v * .8), z + .004 - v / nv * (.34 + .05 * math.sin(u * 2.3))) for v in range(nv + 1) for u in range(nu + 1)]; T = SIZE["linceul"]; q = make("chiffon", V, [(v * (nu + 1) + u, v * (nu + 1) + u + 1, (v + 1) * (nu + 1) + u + 1, (v + 1) * (nu + 1) + u) for v in range(nv) for u in range(nu)], "linceul", True, [(p[1] / T, p[2] / T) for p in V]); mo = q.modifiers.new("e", "SOLIDIFY"); mo.thickness, mo.offset = .0016, 0; apply(q); o.append(lisser(q, 80))
     return [Piece("barriere_rue", o, son="bois", note="ferme la rue de l'autre côté")]
 
@@ -330,7 +380,7 @@ def cailloux_rue():
         t = min(.17, max(.022, r.lognormvariate(-3.0, .55))); t = t if k < .72 else min(t, .05)
         if math.hypot(x - OL[0], y - OL[1]) < .95 or math.hypot(x - PO[0], y - PO[1]) < .3 or (abs(x - VX) < 2.4 and abs(y - VY) < 1.0) or (1.9 < x < 4.7 and y > -1.0 and y < 0):
             continue
-        q = bloc(t, 7700 + i, .6, 80 + int(900 * t)); q.data.transform(Rz(r.uniform(0, 6.28)) @ Rx(r.uniform(-.3, .3))); lo = min(v.co.z for v in q.data.vertices); q.data.transform(Tr(x, y, float(sol(x, y)) - lo - t * .35)); poser([q]); o.append(q)
+        q = bloc(t, 7700 + i, .6, 56 + int(820 * t)); q.data.transform(Rz(r.uniform(0, 6.28)) @ Rx(r.uniform(-.3, .3))); lo = min(v.co.z for v in q.data.vertices); q.data.transform(Tr(x, y, float(sol(x, y)) - lo - t * .35)); poser([q]); o.append(q)
     return [Piece("cailloux_rue", o, son="pierre", note="pierres tombées des murets ; sans collision sous 5 cm")]
 
 

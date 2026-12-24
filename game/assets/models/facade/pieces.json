@@ -819,6 +819,22 @@
   "note": "poteau, lampadaire, fils jusqu'à la façade et aux deux poteaux suivants",
   "montre": 0.0
  },
+ "poteau_tombe": {
+  "objet": "eboulis_rue",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "poteau du téléphone arraché par l'éboulement : traverse, deux isolateurs sur trois, fils cassés",
+  "montre": 0.0
+ },
  "rue_sol": {
   "objet": "rue_sol",
   "genre": "fixe",

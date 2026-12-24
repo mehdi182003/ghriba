@@ -129,7 +129,7 @@ BUDGET = dict(television=44000, banquette_fond=31000, banquette_fenetre=22000, r
               vaisselle_buffet=25000, rideau_perles=17000, pain_table=14500, provisions=14500, refrigerateur=15500, tableau_fusibles=14500,
               figuier=63500, linge=32000, puits=19000, figuier_barbarie=16500,
               patere=36000, robes_armoire=25000, armoire=26500, couverture_lit=15000, commode=16500, drap_glace=11000, lit_fer=15000, sommier=12500, chaise_chambre=14500, plafonnier_chambre=12500,
-              olivier=41000, eboulis_rue=28000, treille=29500, mur_ruelle=17500, muret_rue_est=15500, muret_rue_ouest=14500, rue_sol=15000, cailloux_rue=8000, chaises_veillee=14000, poteau_rue=12000, mur_jardin=8500, mur_talus=8500,
+              olivier=38500, treille=29500, mur_ruelle=17500, muret_rue_est=15500, muret_rue_ouest=14500, rue_sol=15000, cailloux_rue=8000, chaises_veillee=14000, poteau_rue=12000, mur_jardin=8500, mur_talus=8500,
               facade_mur_rue=12000, banc_pierre=8000, facade_mur_ouest=9000, facade_pignon=7500)
 
 
