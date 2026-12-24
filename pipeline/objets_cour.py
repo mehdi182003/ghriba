@@ -6,7 +6,7 @@ Vertices in house space (metres, Z up); parts that open or can be taken are expo
 West: outside of the corridor. South: outside of the kitchen and of the washroom. North: front of the old house, then the enclosure. East: enclosure and gate.
 """
 from rustique import *
-import textures_cour, textures_cuisine, textures_sous_sol
+import textures_cour, textures_cuisine, textures_sous_sol, textures_vegetal
 import formes
 import objets_cuisine, objets_axxam
 from objets_cuisine import tour, tube, coude, PORTE_J, FEN
@@ -61,7 +61,7 @@ def sol(x, y):
 @objet((CX0 - .06, CY0 + .60, -.36), (CX1 + .06, CY1 + .08, .02), (6.7, 5.2, 1.6), (3.4, 8.6, -.15), (2.2, 5.3, 2.6), angle=62)
 def cour_sol():
     X, Y = lignes(CX0 - .05, CX1 + .05, .062), lignes(CY0 + .62, CY1 + .06, .062)
-    o = [nappe("terre", sol, X, Y, "cour_terre", lambda x, y: math.hypot(x - PUITS[0], y - PUITS[1]) > .50, 13000)]; r = random.Random(5)
+    o = [nappe("terre", sol, X, Y, "cour_terre", lambda x, y: math.hypot(x - PUITS[0], y - PUITS[1]) > .50, 10000)]; r = random.Random(5)
     for i in range(46):                                                        # stones proud of the ground, kicked aside from the path
         x, y = r.uniform(CX0 + .1, CX1 - .1), r.uniform(CY0 + 1.0, CY1 - .1); t = r.uniform(.012, .034) * (1.5 if r.random() < .15 else 1)
         if math.hypot(x - PUITS[0], y - PUITS[1]) < .80:
@@ -126,7 +126,7 @@ def cour_mur_sud():
 @objet((CX0 - .05, CY1 - .18, CZ - .06), (XA + .06, CY1 + .32, 2.50), (4.6, 7.2, 1.35), (2.5, CY1, 1.05), (4.3, 9.0, 2.7), angle=56, fond=("cour_sol",))
 def cour_mur_axxam():
     """The front of the old house: rubble bedded in earth, bulging, leaning back; two flat stones left as steps for the roof."""
-    L = XA + .02 - CX0 + .02; o = mur_nu("mur", M_A, [(0, -.04), (L, -.04), (L, 2.605), (0, 2.605)], .30, 15000, "moellons_cour", .050, 8, .030); r = random.Random(4)
+    L = XA + .02 - CX0 + .02; o = mur_nu("mur", M_A, [(0, -.04), (L, -.04), (L, 2.605), (0, 2.605)], .30, 11500, "moellons_cour", .050, 8, .030); r = random.Random(4)
     for x, z in ((2.55, .62), (2.95, 1.10), (2.62, 1.58)):
         a, b = .11, .055; o.append(solide(lambda X, Y, Z, x=x, z=z: rbox(X, Y, Z, (x, CY1 - .01, z), (a + .02 * np.sin(Y * 30), .13, b * .55), .016) + .012 * bruit(X + x, Y, Z, 9) + .003 * bruit(X, Y, Z, 40), (x - .2, CY1 - .20, z - .1), (x + .2, CY1 + .16, z + .1), .010, "pierre_meule", 420, "marche"))
     return [Piece("cour_mur_axxam", o, son="pierre", note="face extérieure du mur d'entrée de l'axxam ; trois pierres saillantes servent d'échelons")]
@@ -209,9 +209,9 @@ def fers_attente():
             l = H_ * r.uniform(.86, 1.06); dx, dy = r.uniform(-.05, .05), r.uniform(-.05, .05); P = [(x + a * .078, y + b * .078, z + h - .03), (x + a * .078 + dx * .2, y + b * .078 + dy * .2, z + l * .5), (x + a * .078 + dx, y + b * .078 + dy, z + l)]
             if r.random() < .3:                                                # one was bent over to be out of the way
                 P[-1] = (P[1][0] + a * .10, P[1][1] + b * .10, z + l * .78); P.append((P[1][0] + a * .22, P[1][1] + b * .22, z + l * .70))
-            o.append(tube(spline(P, 4), .0062, "fer_rouille", 6))
+            o.append(tube(spline(P, 3), .0062, "fer_rouille", 5))
         for k in range(r.choice((1, 2, 3))):
-            zz = z + h + .07 + k * .15 + r.uniform(-.02, .02); d = .086; ti = r.uniform(-.04, .04); o.append(tube([(x - d, y - d, zz), (x + d, y - d, zz + ti), (x + d, y + d, zz + ti * .5), (x - d, y + d, zz - ti), (x - d, y - d + .004, zz + .004)], .0034, "fer_rouille", 5))
+            zz = z + h + .07 + k * .15 + r.uniform(-.02, .02); d = .086; ti = r.uniform(-.04, .04); o.append(tube([(x - d, y - d, zz), (x + d, y - d, zz + ti), (x + d, y + d, zz + ti * .5), (x - d, y + d, zz - ti), (x - d, y - d + .004, zz + .004)], .0034, "fer_rouille", 4))
     return [Piece("fers_attente", o, son="métal", note="fers en attente d'un étage jamais construit")]
 
 
@@ -220,7 +220,7 @@ def toit_tuiles():
     """Front slope of the old house: round tiles laid dry, held down by stones, some slipped; the ridge bedded in mortar."""
     r = random.Random(33); o = []; ya, yb = 10.86, 15.02; pente = lambda y: 2.45 + (y - 11.6) * math.tan(math.radians(25)) if y < 11.6 else toit(y); za = toit(11.6) - .7 * (toit(15.05) - toit(11.6)) / (15.05 - 11.6); g = (toit(15.05) - toit(11.6)) / 3.45; Z = lambda y: toit(11.6) + (y - 11.6) * g + .318
     L = math.hypot(yb - ya, Z(yb) - Z(ya)); ey, ez = (yb - ya) / L, (Z(yb) - Z(ya)) / L; P = lambda x, s, d: (x, ya + ey * s - ez * d, Z(ya) + ez * s + ey * d); pas, exp_ = .222, .335; x0, x1 = -4.62, 3.70; nx = int((x1 - x0) / pas); V, F_, uv = [], [], []; T = SIZE["tuile_canal"]
-    def tuile(cx, s0, dos, a, dx, d, fin):
+    def tuile(cx, s0, dos, a, dx, d, fin, rang):
         """A tapered half pipe .45 long. dos: laid as a cover."""
         n = 6 if fin else 4; k0 = len(V); du, dv = r.random(), r.random()
         for ep in (0, -.013):
@@ -228,16 +228,16 @@ def toit_tuiles():
                 for i in range(n + 1):
                     t = PI * i / n; rr = R_ + ep; u, w = math.cos(t) * rr, math.sin(t) * rr * (.86 if dos else -.62) + (.030 if dos else .052); x = cx + u + dx * (s / .44 - .5) * 2; V.append(P(x + a * 0, s0 + s, w + h + d - .05))
         m = n + 1
-        for q, A in ((0, 0), (1, 2 * m)):
+        for q, A in ((0, 0), (1, 2 * m))[:1 if rang else 2]:                   # under the higher rows nobody looks
             for i in range(n):
                 f = (k0 + A + i, k0 + A + i + 1, k0 + A + m + i + 1, k0 + A + m + i); f = f if (q == 0) == dos else f[::-1]; F_.append(f); uv.append([(((j - k0) % m) / n * .27 / T + du, (((j - k0 - A) // m) * .44) / T + dv) for j in f])
         for i in range(n):                                                     # the lower end, which shows
             f = (k0 + i, k0 + 2 * m + i, k0 + 2 * m + i + 1, k0 + i + 1); f = f if dos else f[::-1]; F_.append(f); uv.append([(((j - k0) % m) / n * .27 / T + du, (.02 if j - k0 >= m else 0) + dv) for j in f])
     for i in range(nx + 1):
         for j in range(int(L / exp_)):
-            cx = x0 + .11 + i * pas; s = j * exp_; vu = cx > .4; tuile(cx, s + r.uniform(-.012, .012), False, 0, r.uniform(-.004, .004), 0, vu)
+            cx = x0 + .11 + i * pas; s = j * exp_; vu = cx > .4; tuile(cx, s + r.uniform(-.012, .012), False, 0, r.uniform(-.004, .004), 0, vu, j)
             if i < nx and not (vu and r.random() < .022):
-                gl = r.choice((-.06, -.10)) if vu and r.random() < .05 else 0; tuile(cx + pas / 2 + r.uniform(-.005, .005), s + gl + r.uniform(-.018, .018), True, 0, r.uniform(-.010, .010), .012 + r.uniform(-.003, .005), vu)
+                gl = r.choice((-.06, -.10)) if vu and r.random() < .05 else 0; tuile(cx + pas / 2 + r.uniform(-.005, .005), s + gl + r.uniform(-.018, .018), True, 0, r.uniform(-.010, .010), .012 + r.uniform(-.003, .005), vu, j)
     o.append(lisser(maille("tuiles", V, F_, ["tuile_canal"], [0] * len(F_), uv), 60))
     b = [P(x, s, -.075) for x, s in ((x0, -.02), (x1, -.02), (x1, L), (x0, L))]; o.append(make("voliges", b, [(3, 2, 1, 0)], "bois_gris")); o.append(make("voliges", [(x, y, z + .02) for x, y, z in b], [(0, 1, 2, 3)], "bois_gris"))     # boards under the eaves
     for i in range(int((x1 - x0) / .46)):                                      # rafter ends over the wall

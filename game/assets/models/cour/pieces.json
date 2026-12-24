@@ -296,7 +296,7 @@
   "unite": null,
   "masse": null,
   "son": "chaîne",
-  "note": "tendue vers la maison ; physique de chaîne possible",
+  "note": "nouée au figuier, tendue vers la maison ; physique de chaîne possible",
   "montre": 0.0
  },
  "chaine_portail": {
@@ -479,8 +479,8 @@
   "objet": "linge",
   "genre": "libre",
   "origine": [
-   3.5121,
-   5.6527,
+   3.512,
+   5.6528,
    1.2717
   ],
   "axe": null,
@@ -496,7 +496,7 @@
   "genre": "libre",
   "origine": [
    5.6504,
-   5.8715,
+   5.8714,
    1.2944
   ],
   "axe": null,
@@ -600,7 +600,7 @@
   "unite": null,
   "masse": null,
   "son": "bois",
-  "note": "nu en novembre ; branches au-dessus du mur et du toit",
+  "note": "le grand figuier : tronc et grosses branches ; il passe au-dessus des murs et des toits",
   "montre": 0.0
  },
  "figuier_barbarie": {
@@ -632,7 +632,23 @@
   "unite": null,
   "masse": null,
   "son": "feuillage",
-  "note": "dernières feuilles ; à faire trembler au vent (sommets) ; deux faces, découpe par l'alpha",
+  "note": "feuilles de novembre ; à faire trembler au vent (sommets) ; deux faces, découpe par l'alpha",
+  "montre": 0.0
+ },
+ "figuier_rameaux": {
+  "objet": "figuier",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "branches fines ; à faire bouger à peine au vent",
   "montre": 0.0
  },
  "fil_linge": {
@@ -783,7 +799,7 @@
   "objet": "jerrycans",
   "genre": "libre",
   "origine": [
-   1.796,
+   1.7961,
    9.698,
    0.0851
   ],

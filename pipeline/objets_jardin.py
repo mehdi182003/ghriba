@@ -11,7 +11,7 @@ import objets_cour as oc_
 
 AVANT = set(ATELIER)
 lieu("cour")
-WOOD.update({"bois_gris", "ecorce_figuier", "ecorce_olivier"})
+WOOD.update({"bois_gris", "ecorce_figuier", "ecorce_vieux_figuier", "ecorce_olivier"})
 PX, PY = PUITS
 
 
@@ -45,14 +45,14 @@ AX = 1.36                                                      # axis of the win
 @objet((PX - .80, PY - .72, -4.05), (PX + .80, PY + .72, 1.66), (5.05, 6.55, 1.50), (PX, PY, .62), (5.0, 8.9, 2.3), angle=52, expo=.4, fond=("cour_sol", "cour_mur_ouest"))
 def puits():
     """Rubble kerb with a cement rim, grooved by a century of ropes; two posts; a shaft that goes down into the dark."""
-    o = [enroule(.590, -.24, ZM - .055, "moellons_cour", 3, 5200, .028, c=(PX, PY)), enroule(.450, -3.95, ZM - .06, "moellons_cour", 8, 5600, .060, True, .03, c=(PX, PY), k=1.2)]
+    o = [enroule(.590, -.24, ZM - .055, "moellons_cour", 3, 5200, .028, c=(PX, PY)), enroule(.450, -3.95, ZM - .06, "moellons_cour", 8, 4200, .060, True, .03, c=(PX, PY), k=1.2)]
     G = [(r_, w, d) for r_, w, d in ((-1.45, .014, .020), (-1.60, .011, .013), (-1.30, .012, .016), (1.62, .013, .015))]
     def rim(x, y, z):
         X, Y = x - PX, y - PY; r = np.sqrt(X * X + Y * Y); a = np.arctan2(Y, X); d = np.sqrt(np.maximum(np.abs(r - .528) - .088, 0) ** 2 + np.maximum(np.abs(z - (ZM - .045)) - .028, 0) ** 2) - .020; d = d + .006 * bruit(x, y, z, 7) + .0014 * bruit(x, y, z, 36)
         for g, w, p in G:                                                      # grooves cut by the rope on the inner lip
             t = ((a - g + PI) % (2 * PI) - PI) * .47; d = scut(d, np.sqrt(t * t + ((z - ZM - .004) * .8 + (r - .44) * .55) ** 2) - w - p * .4, .006)
         e = np.sqrt((X - .40) ** 2 + (Y - .46) ** 2 + (z - ZM - .01) ** 2) - .085 + .012 * bruit(x, y, z, 30); return scut(d, e, .003)      # a bite out of the edge
-    o.append(solide(rim, (PX - .66, PY - .66, ZM - .11), (PX + .66, PY + .66, ZM + .02), .0125, "ciment_use", 5200, "margelle"))
+    o.append(solide(rim, (PX - .66, PY - .66, ZM - .11), (PX + .66, PY + .66, ZM + .02), .0125, "ciment_use", 3800, "margelle"))
     for s in (-1, 1):                                                          # posts bedded in the kerb, forked at the top
         x = PX + s * .555; q = solide(lambda X, Y, Z: scut(rbox(X, Y, Z, (x + .012 * np.sin(Z * 2.3 + s), PY, .92), (.040, .048, .60), .008) + .0024 * bruit(X * 2.2, Y * 2.2, Z * .35, 22) + .0016 * bruit(X * 6, Y * 6, Z * .5, 18), np.sqrt((Y - PY) ** 2 + (np.maximum(AX - Z, 0) * 1.0 - 0 * Z + np.minimum(0, AX - Z) * .0) ** 2) - .0205, .003), (x - .075, PY - .075, .30), (x + .075, PY + .075, 1.54), .0085, "bois_gris", 1500, "poteau"); boxuv(q); o.append(q)
         o.append(tube([(x - .043, PY - .049, AX + .055), (x + .043, PY - .049, AX + .055), (x + .046, PY, AX + .060), (x + .043, PY + .049, AX + .055), (x - .043, PY + .049, AX + .055), (x - .046, PY, AX + .060), (x - .043, PY - .049, AX + .055)], .0024, "fer_rouille", 5))          # wire that keeps the axle in
@@ -82,7 +82,7 @@ def seau_puits():
     M = Tr(XB, YB, ZB); H_ = .215; g = "caoutchouc"
     def f(x, y, z):
         r = np.sqrt(x * x + y * y); a = np.arctan2(y, x); R_ = .108 + .105 * np.clip(z / H_, 0, 1) * .36 + .0035 * np.sin(2 * a + 1) * z / H_; h = H_ + .006 * np.sin(2 * a + .4); d = np.maximum(np.abs(r - R_ + .0045) - .0045, z - h); fond = np.maximum(np.abs(z - .012) - .0055, r - R_ + .002); d = sunion(d, fond, .004); d = d - .0018 * np.clip(np.sin(a * 26 + z * 60) * 2, 0, 1) * (z > .03) * (z < .175) * (r > R_ - .003); return np.maximum(d, -z)
-    o = [solide(f, (-.165, -.165, 0), (.165, .165, H_ + .01), .0032, g, 5200, "seau")]
+    o = [solide(f, (-.165, -.165, 0), (.165, .165, H_ + .01), .0032, g, 3400, "seau")]
     for i in range(16):                                                        # seam sewn with wire
         z = .025 + i * .011; R_ = .108 + .0378 * z / H_ + .0025; a = -.7 + (.045 if i % 2 else -.045); b = -.7 + (-.045 if i % 2 else .045); o.append(tube([(R_ * math.cos(a), R_ * math.sin(a), z), ((R_ + .002) * math.cos(-.7), (R_ + .002) * math.sin(-.7), z + .005), (R_ * math.cos(b), R_ * math.sin(b), z + .011)], .0011, "fer_rouille", 5))
     A = [Vector((math.cos(t) * .147, 0, H_ - .022 + max(0, math.sin(t)) ** .8 * .118)) for t in np.linspace(0, PI, 17)]; e = [tube([(.128, 0, H_ - .045), (.152, 0, H_ - .040)] + A + [(-.152, 0, H_ - .040), (-.128, 0, H_ - .045)], .0030, "fer_rouille", 7)]
@@ -118,7 +118,7 @@ def lavoir():
         t = np.clip((y - y0 - .06) / (y1 - y0 - .12), 0, 1); pl = h - .055 - .150 * (1 - t) - .012 * np.exp(-((x - 4.10) / .16) ** 2); us = 1 - .55 * np.exp(-((x - 4.10) / .15) ** 2 - ((t - .55) / .3) ** 2); pl = pl + .0085 * us * np.sin((y - y0) * 2 * PI / .034) * (np.abs(x - (xm + x1) / 2) < .285) * (t > .22) * (t < .96)
         b = np.maximum(rbox(x, y, z, ((xm + x1) / 2 - .005, (y0 + y1) / 2 + .01, h + .1), ((x1 - xm) / 2 - .050, (y1 - y0) / 2 - .060, .35), .030), (pl - z) * .85); d = scut(scut(d, a, .012), b, .012); d = scut(d, cyl(x, y, z, (3.36, 4.08, h - .24), .019, .08, .001), .003); d = scut(d, cyl(x, y, z, (xm + .02, y0 + .10, h - .135), .016, .08, .001, 0), .003)
         return d + .0022 * bruit(x, y, z, 9) + .0008 * bruit(x, y, z, 45)
-    o = [solide(f, (x0, y0, h - .32), (x1, y1, h + .01), .0105, "ciment_use", 9500, "bac")]
+    o = [solide(f, (x0, y0, h - .32), (x1, y1, h + .01), .0105, "ciment_use", 6500, "bac")]
     for x, g in ((x0 + .13, 1), (x1 - .13, 2)):                                # two piers of hollow blocks
         for i in range(2):
             z = -.065 + i * .200; o.append(solide(lambda X, Y, Z: scut(rbox(X, Y, Z, (x + .004 * (-1) ** i, y0 + .26, z + .1), (.075, .235 + .01 * i, .0965), .006) + .0020 * bruit(X, Y, Z, 30 + g) + .0010 * bruit(X, Y, Z, 80), rbox(X, Y, Z, (x, y0 + .26 + .5, z + .1), (.040, .30, .060), .008), .003), (x - .09, y0, z - .002), (x + .09, y0 + .52, z + .20), .011, "beton_coffre", 520, "parpaing"))
@@ -147,7 +147,7 @@ def four_pain():
     def dome(x, y, z):
         X, Y, Zz = x - FX, y - FY, z - ZF; r = np.sqrt(X * X + Y * Y + (np.maximum(Zz, 0) * 1.12) ** 2 + (np.minimum(Zz, 0) * .2) ** 2); w = .018 * bruit(x, y, z, 3.2) + .007 * bruit(x, y, z, 9) + .0022 * bruit(x, y, z, 30); d = np.maximum(r - .600 + w, -.05 - Zz); banc = np.maximum(np.sqrt(X * X + Y * Y) - .672 + w * .9, np.abs(Zz + .012 + .012 * bruit(x, y, z, 6)) - .040); d = sunion(d, banc, .03); cav = np.maximum(np.sqrt(X * X + Y * Y + (np.maximum(Zz, 0) * 1.20) ** 2) - .490, .030 - Zz)
         m = np.maximum(np.maximum(np.sqrt(Y * Y + (np.maximum(Zz - .17, 0)) ** 2) - .165, X + .10), .030 - Zz); lev = np.sqrt((np.sqrt(Y * Y + np.maximum(Zz - .17, 0) ** 2) - .195) ** 2 + ((X + .545 + .10 * np.maximum(Zz, 0)) * .9) ** 2) - .040; lev = np.maximum(lev, -Zz); d = sunion(d, lev, .035); return scut(scut(d, cav, .02), m, .015)
-    q = solide(dome, (FX - .74, FY - .74, ZF - .08), (FX + .74, FY + .74, ZF + .60), .0165, "four_dome", 11000, "dome"); me = q.data; uv = me.uv_layers.new(name="UVMap").data; q["uv"] = 1
+    q = solide(dome, (FX - .74, FY - .74, ZF - .08), (FX + .74, FY + .74, ZF + .60), .0165, "four_dome", 7600, "dome"); me = q.data; uv = me.uv_layers.new(name="UVMap").data; q["uv"] = 1
     for l in me.loops:                                                         # unrolled from the top, the mouth to the left
         c = me.vertices[l.vertex_index].co - Vector((FX, FY, ZF)); r_ = math.hypot(c.x, c.y); s_ = .60 * math.atan2(r_, max(c.z, 0) * 1.12) + max(0, -c.z) + max(0, r_ - .60); a = math.atan2(c.y, c.x); uv[l.index].uv = (.5 + s_ * math.cos(a) / 2, .5 + s_ * math.sin(a) / 2)
     def noirci(c, n):
@@ -188,68 +188,101 @@ class Feuillage:
         o = maille(nom, s.V, s.F, [s.mat], [0] * len(s.F), [[s.U[i] for i in f] for f in s.F]); return lisser(o, 80)
 
 
-@objet((2.4, 8.2, -.45), (7.4, 12.1, 4.55), (4.1, 5.1, 1.55), (4.75, 10.1, 1.75), (2.4, 6.4, 3.4), angle=54, expo=.4, fond=("cour_sol", "cour_mur_nord", "cour_mur_axxam", "cour_mur_est"))
+def _interdit_figuier(p, m=0.0):
+    """Where no wood may go: over the heads in the yard, in the walls, in the roofs, in the water tank."""
+    x, y, z = p; m = m + .06
+    if math.hypot(x - AR[0], y - AR[1]) < .95 and z < 2.4 and y < 10.95:
+        return False
+    if x < 1.45 or y < 4.05:
+        return z < 3.32 + m or (.20 < x < 1.25 and 8.45 < y < 9.5 and z < 4.45 + m)
+    if y > 10.65 and x < 3.98:
+        return z < 2.72 + max(0, y - 10.8) * 1.04 + m
+    if y > 10.92:
+        return z < 2.62 + m
+    if x > 7.02:
+        return z < 2.92 + m
+    return z < 2.24 + m
+
+
+def arbre_figuier():
+    """The big fig tree: a short trunk wide as a barrel, five limbs that snake out over the well, the yard, the lane and the roofs, hundreds of branches ending in blunt twigs. Returns the grown tree."""
+    from arbres import Arbre
+    A = Arbre(1977); r = random.Random(1977); x0, y0 = AR; z0 = float(sol(*AR))
+    T_ = A.membre([(x0, y0, z0 - .35), (x0 + .02, y0 - .01, z0 + .20), (x0 - .04, y0 - .06, z0 + .75), (x0 - .02, y0 - .14, z0 + 1.28)], .335, .270, pas=.10, tors=.010); M = {}
+    def m(nom, parent, pts, r0, r1, **k):
+        q = A.membre([tuple(A.P[parent])] + pts, r0, r1, parent, **k); M[nom] = q; return q
+    n = len(T_)
+    m("puits", T_[-3], [(4.22, 9.62, 1.62), (3.62, 9.12, 2.12), (3.02, 8.62, 2.34), (2.52, 7.86, 2.50), (2.26, 6.98, 2.92), (1.92, 6.30, 3.60)], .185, .050)
+    m("cour", T_[-1], [(4.84, 9.46, 1.72), (4.92, 8.72, 2.26), (4.70, 7.90, 2.44), (4.86, 7.02, 2.58), (5.16, 6.22, 3.02), (5.02, 5.52, 3.72)], .195, .048)
+    m("portail", T_[-2], [(5.24, 9.76, 1.56), (5.86, 9.34, 2.16), (6.48, 9.06, 2.58), (7.24, 8.62, 2.92), (7.96, 8.46, 3.20), (8.62, 7.96, 3.86)], .170, .048)
+    m("mur", T_[-4], [(4.92, 10.44, 1.66), (5.12, 10.80, 2.42), (5.46, 11.32, 3.10), (5.60, 11.96, 3.72), (6.10, 12.42, 4.52)], .140, .042)
+    m("toit", T_[-1], [(4.36, 10.02, 1.86), (3.84, 10.10, 2.62), (3.26, 10.02, 3.24), (2.50, 10.16, 3.66), (1.84, 9.72, 4.30), (1.52, 9.30, 5.00)], .165, .044)
+    m("tete", T_[-1], [(4.74, 9.86, 1.96), (4.92, 9.54, 2.86), (4.66, 9.20, 3.70), (4.82, 8.96, 4.66), (4.58, 8.80, 5.60)], .175, .042)
+    m("tige", T_[2], [(4.98, 9.86, .42), (5.22, 9.58, .92), (5.30, 9.40, 1.62), (5.62, 9.52, 2.44), (5.72, 9.86, 3.24), (6.08, 10.06, 4.10)], .150, .038)      # second stem, as old as the first
+    for i in range(8):                                                         # suckers at the foot
+        a = r.choice((2.5, 3.3, 5.0, 5.9)) + r.gauss(0, .22); q = r.uniform(.47, .62); h = r.uniform(.4, 1.5); w = r.uniform(-.9, .9); u = Vector((math.cos(a), math.sin(a), 0)); b = Vector((x0, y0, z0)); m("rejet%d" % i, T_[2], [tuple(b + u * q + Vector((0, 0, .02))), tuple(b + u * (q + .10 + .05 * h) + Vector((0, 0, h * .45))), tuple(b + u * (q + .12 + .10 * h) + Vector((-u.y, u.x, 0)) * w * .25 + Vector((0, 0, h)))], .0125 + .003 * h, .0068, pas=.14)
+    s = M["puits"]; m("puits2", s[len(s) // 2], [(2.98, 7.82, 2.86), (3.22, 7.12, 3.44), (3.00, 6.42, 4.20)], .092, .036); s = M["cour"]; m("cour2", s[len(s) // 2 - 1], [(5.32, 7.92, 2.74), (5.98, 7.36, 3.06), (6.42, 6.62, 3.66), (6.98, 6.20, 4.40)], .098, .036); s = M["portail"]; m("portail2", s[len(s) // 2 - 2], [(6.32, 9.70, 2.84), (6.86, 10.28, 3.36), (7.48, 10.76, 4.12)], .088, .034); s = M["tete"]; m("tete2", s[len(s) // 3 + 1], [(5.40, 9.56, 3.52), (5.96, 9.20, 4.30), (6.24, 8.90, 5.16)], .092, .034); m("tete3", s[len(s) // 2], [(4.10, 8.80, 4.10), (3.62, 8.34, 4.72), (3.40, 7.98, 5.40)], .086, .034); s = M["toit"]; m("toit2", s[len(s) // 2], [(3.20, 10.62, 3.86), (3.00, 11.22, 4.52), (3.22, 11.72, 5.24)], .078, .032)
+    pts = []; g = A.g; C_, R_ = np.array((4.70, 8.95, 3.55)), np.array((4.15, 4.35, 3.10))
+    while len(pts) < 3000:                                                     # the crown: a flattened dome with bays in it, denser towards its skin
+        q = g.uniform(-1, 1, 3); l = np.linalg.norm(q)
+        if q[2] < -.42 or l < .28 or g.random() > .28 + .72 * l:
+            continue
+        a = math.atan2(q[1], q[0]); u = q / max(l, 1e-6); bord = .90 + .085 * math.sin(3 * a + 1.1) + .06 * math.sin(5 * a + 4 * u[2] + .4) + .05 * math.sin(9 * a + 6 * u[2]); p = C_ + q * R_
+        if l < bord and not _interdit_figuier(p, .10):
+            pts.append(p)
+    A.coloniser(pts, pas=.105, di=1.25, dk=.165, monte=.10, inertie=.70, hasard=.15, interdit=_interdit_figuier, tours=170, depuis=n)
+    A.girth(.0060, 2.30); A.adoucir(2, n); return A
+
+
+@objet((-.2, 4.0, -.80), (9.6, 14.0, 7.2), (1.75, 4.55, 1.62), (4.75, 9.4, 2.6), (.6, 1.2, 3.6), angle=66, expo=.4, fond=("cour_sol", "cour_mur_nord", "cour_mur_axxam", "cour_mur_est", "toit_tuiles"))
 def figuier():
-    """Old fig tree in November: a short grey trunk, limbs spread like a candlestick with their tips turned up, bare but for a few leaves."""
-    r = random.Random(77); C = []; T = []; F_ = Feuillage(); B = Vector((AR[0], AR[1], float(sol(*AR)) - .10)); o = []
-    def pousse(p, d, L, r0, r1, n, monte, tors):
-        """A limb: wanders, turns up towards the light."""
-        P, Rr = [Vector(p)], [r0]; d = Vector(d).normalized()
-        for i in range(n):
-            k = (i + 1) / n; d = (d + Vector((r.gauss(0, tors), r.gauss(0, tors), r.gauss(0, tors * .7) + monte * k))).normalized(); q = P[-1] + d * L / n
-            if q.y > 10.55 and q.x < 3.9:                                      # keeps clear of the tiles
-                d.y -= .35; q = P[-1] + d.normalized() * L / n
-            if q.y > 11.9 or q.x > 7.1 or q.x < 2.7 or q.y < 8.5:
-                d = (d + Vector((AR[0] - q.x, AR[1] - q.y, .5)) * .5).normalized(); q = P[-1] + d * L / n
-            P.append(q); Rr.append(r0 + (r1 - r0) * k ** .8)
-        return P, Rr
-    tr, rt = pousse(B, (.10, -.12, 1), .80, .150, .118, 5, .0, .06); C.append((tr, rt)); tete = tr[-1]
-    M1 = []
-    for i, (a, el, L, q) in enumerate(((-2.75, .62, 1.55, .088), (-1.35, .55, 1.45, .080), (.10, .60, 1.65, .090), (1.55, .95, 1.35, .078), (2.75, 1.05, 1.15, .070))):
-        d = (math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el)); P, Rr = pousse(tete - Vector((0, 0, .06 + .03 * (i % 3))), d, L, q, q * .52, 7, .16, .10); C.append((P, Rr)); M1.append((P, Rr))
-    M2 = []
-    for P, Rr in M1:                                                           # second forks, still in one piece with the trunk
-        for k, sg in ((4, 1), (6, -1), (7, 1), (7, -1)):
-            d = (P[k] - P[k - 1]).normalized(); c = Vector((-d.y, d.x, 0)).normalized() * sg; e = (d * .75 + c * r.uniform(.55, .95) + Vector((0, 0, r.uniform(-.05, .35)))).normalized(); L = r.uniform(.62, 1.05); q = Rr[k] * r.uniform(.60, .78); Q, Qr = pousse(P[k] - d * .02, e, L, q, max(.0105, q * .42), 6, .22, .12); M2.append((Q, Qr))
-    seg = [(P[i], P[i + 1], Rr[i], Rr[i + 1]) for P, Rr in C for i in range(len(P) - 1)] + [(Q[i], Q[i + 1], Qr[i], Qr[i + 1]) for Q, Qr in M2 for i in range(2)]
-    for a in (.4, 1.9, 3.3, 4.6, 5.6):                                         # roots showing at the foot
-        e = Vector((math.cos(a), math.sin(a), 0)); seg.append((B + Vector((0, 0, .20)), B + e * r.uniform(.26, .38) + Vector((0, 0, .03)), .085, .030))
-    A_ = np.array([[*a, *b, ra, rb] for a, b, ra, rb in seg], np.float32)
-    def tronc(x, y, z):
-        x, y, z = np.broadcast_arrays(x, y, z); s_ = x.shape; X = np.stack([x.ravel(), y.ravel(), z.ravel()], 1).astype(np.float32); d = np.full(len(X), 9.0, np.float32); k = .030
-        for g in A_:
-            a, b = g[:3], g[3:6]; m = np.linalg.norm(b - a) / 2 + .35; w = np.nonzero((np.abs(X - (a + b) / 2) < m).all(1))[0]
-            if len(w) == 0:
+    """The great fig tree of the yard, older than the walls. November: half its leaves are down."""
+    A = arbre_figuier(); r = random.Random(77); x0, y0 = AR; z0 = float(sol(*AR)); mat = "ecorce_vieux_figuier"; rac = []; ang = [.35, 1.25, 2.35, 3.15, 3.95, 4.65, 5.45]
+    for i, (a, L, rr) in enumerate(((.55, .55, .10), (2.35, .60, .11), (2.95, 1.25, .15), (3.75, .80, .10), (4.35, 1.45, .16), (5.35, 1.05, .12), (6.05, .85, .13))):      # roots: shoulders of the trunk that sink into the earth
+        def racine(p, a, L, rr, h0, n=6):
+            for k in range(n):
+                t = (k + 1) / n; a += r.gauss(0, .16); q = Vector((p[0] + math.cos(a) * L / n, p[1] + math.sin(a) * L / n, 0)); q.z = float(sol(q.x, q.y)) + h0 * (1 - t) ** 2.2 - rr * (.10 + .75 * t); r0, r1 = rr * (1 - .60 * (t - 1 / n)), rr * (1 - .60 * t); rac.append((tuple(p), tuple(q), r0, r1)); p = q
+                if k == 2 and L > .9:
+                    F2.append((p.copy(), a + r.choice((-.7, .7)), L * .55, r1 * .72))
+        F2 = []; racine(Vector((x0 + math.cos(a) * .20, y0 + math.sin(a) * .20, z0 + .30 + .5 * rr)), a, L, rr, .24)
+        for q in list(F2):
+            racine(*q, .0, 5)
+    P_ = np.array(A.P); noeuds = []
+    for k in r.sample([i for i in range(8, len(A.P)) if A.R[i] > .060], 54):   # scars of lost branches
+        d = A.P[k] - A.P[A.pa[k]]; d = d / np.linalg.norm(d); u = np.cross(d, A.g.normal(0, 1, 3)); u = u / np.linalg.norm(u); noeuds.append((A.P[k] + u * A.R[k] * .96, min(.105, A.R[k] * r.uniform(.34, .72))))
+    def relief(x, y, z, rr):
+        """Muscles that run up the trunk, bumps, folds of old skin across the limbs."""
+        k = np.clip(rr / .20, .05, 1.3); g = np.clip((rr - .10) / .16, 0, 1); pli = bruit(x * .8 + 3, y * .8, z * 3.4, 6.5, 3); return g * .034 * bruit(x, y, z * .22, 4.2, 2) + k * (.022 * bruit(x, y, z * .8, 4.6) + .013 * bruit(x, y, z, 11, 1)) + np.clip(rr / .08, .1, 1) * (.0040 * bruit(x, y, z, 30, 2) - .0075 * np.clip(1 - np.abs(pli) * 5.5, 0, 1) ** 2 * np.clip(bruit(x, y, z, 3.1, 1) + .35, 0, 1))
+    bois = A.bois(mat, .0165, .0125, 28000, relief, noeuds, rac); ram = A.rameaux(mat, .0165, ((.022, 6), (.012, 4), (0, 3)), .17)
+    feu = Feuillage("feuilles_figue"); B = A.bouts(); Z = Vector((0, 0, 1)); n = 0
+    for b in B:                                                                # leaves in tufts at the tips, some bare
+        if r.random() < .60:
+            continue
+        ch = [b]
+        while len(ch) < 4 and A.pa[ch[-1]] >= 0:
+            ch.append(A.pa[ch[-1]])
+        a0 = r.uniform(0, 6.28); vieux = r.random()
+        for j in range(r.choice((2, 3, 4, 4, 5, 6, 7))):
+            q = ch[min(j // 2, len(ch) - 1)]; p = Vector(A.P[q]); d = Vector(A.P[ch[0]] - A.P[ch[min(2, len(ch) - 1)]]).normalized(); a = a0 + j * 2.4; u = d.cross(Z if abs(d.z) < .95 else Vector((1, 0, 0))).normalized(); w = d.cross(u); cote = u * math.cos(a) + w * math.sin(a); fane = min(1, max(0, vieux * .7 + r.gauss(.15, .22))); e = (cote * (1 - .45 * fane) + d * .35 * (1 - fane) + Vector((0, 0, -.25 - .95 * fane))).normalized(); x = e.cross(Z * (1 - .5 * fane) + cote * .5 + Vector((r.gauss(0, .25), r.gauss(0, .25), 0))).normalized(); z = x.cross(e); M = Matrix((x, e, z)).transposed().to_4x4(); M.translation = p + cote * A.R[q] * .7
+            if (p + e * .27).z < float(sol(p.x, p.y)) + .02:
                 continue
-            e = b - a; t = np.clip((X[w] - a) @ e / (e @ e), 0, 1); q = np.linalg.norm(X[w] - a - t[:, None] * e, axis=1) - (g[6] + (g[7] - g[6]) * t); h = np.clip(.5 + .5 * (d[w] - q) / k, 0, 1); d[w] = d[w] * (1 - h) + q * h - k * h * (1 - h)
-        d = d.reshape(s_); return d + .0050 * bruit(x, y, z, 7) + .0018 * bruit(x * 1.0, y * 1.0, z * 2.6, 17)
-    lo = np.minimum(A_[:, :3], A_[:, 3:6]).min(0) - .12; hi = np.maximum(A_[:, :3], A_[:, 3:6]).max(0) + .12; t_ = solide(tronc, lo, hi, .0165, "ecorce_figuier", 15000, "tronc"); boxuv(t_); o.append(t_); bouts = []
-    for Q, Qr in M2:
-        o.append(tube(spline(Q[1:], 2), [Qr[1] + (Qr[-1] - Qr[1]) * i / (2 * (len(Q) - 2)) for i in range(2 * (len(Q) - 2) + 1)], "ecorce_figuier", 7, wob=.10)); bouts.append((Q[-1], (Q[-1] - Q[-2]).normalized(), Qr[-1]))
-        for k in (2, 3, 4, 5, 6):                                              # twigs, blunt, a bud at the end
-            for _ in range(2 if k > 3 else 1):
-                d = (Q[k] - Q[k - 1]).normalized(); a = r.uniform(0, 6.28); u = d.cross(Vector((0, 0, 1))).normalized(); w = d.cross(u); e = (d * .65 + (u * math.cos(a) + w * math.sin(a)) * .8 + Vector((0, 0, .45))).normalized(); q = min(Qr[k] * .8, r.uniform(.0062, .0088)); L = r.uniform(.14, .46); G, Gr = pousse(Q[k], e, L, q, q * .72, 4, .22, .10); o.append(tube(G, Gr[:-1] + [q * .85], "ecorce_figuier", 5)); bouts.append((G[-1], (G[-1] - G[-2]).normalized(), q))
-    for p, d, q in bouts:                                                      # pointed bud
-        o.append(tour([(0, 0), (q * 1.0, 0), (q * .95, q * 1.2), (0, q * 3.6)], "ecorce_figuier", 5)); poser([o[-1]], M=Matrix.Translation(p - d * q * .3) @ d.to_track_quat("Z", "Y").to_matrix().to_4x4())
-    r.shuffle(bouts); feu = Feuillage()
-    for p, d, q in bouts[:46]:                                                 # the last leaves, hanging by their stalk
-        a = r.uniform(0, 6.28); e = Vector((math.cos(a) * .55, math.sin(a) * .55, -r.uniform(.5, 1.1))).normalized(); z = Vector((math.cos(a), math.sin(a), .6)); y = e; x = y.cross(z).normalized(); z = x.cross(y); M = Matrix((x, y, z)).transposed().to_4x4(); M.translation = p - d * r.uniform(0, .05); feu.feuille(M, r.choice((0, 0, 1, 1, 3)), r.uniform(.17, .27), r.uniform(-.1, .35), r.uniform(.05, .35))
-    return [Piece("figuier", o, son="bois", note="nu en novembre ; branches au-dessus du mur et du toit"), Piece("figuier_feuilles", [feu.objet()], son="feuillage", note="dernières feuilles ; à faire trembler au vent (sommets) ; deux faces, découpe par l'alpha")]
+            c = 0 if fane < .34 else 1 if fane < .60 else 2 if fane < .86 else 3; feu.feuille(M, c, r.choice((.16, .20, .24, .27, .30)) * r.uniform(.92, 1.08), .05 + .30 * fane + r.uniform(-.05, .15), r.uniform(.06, .20) + .30 * fane * r.random()); n += 1
+    print("figuier :", len(bois.data.polygons), len(ram.data.polygons), len(A.P), "noeuds,", len(B), "bouts,", n, "feuilles"); return [Piece("figuier", [bois], son="bois", note="le grand figuier : tronc et grosses branches ; il passe au-dessus des murs et des toits"), Piece("figuier_rameaux", [ram], son="bois", note="branches fines ; à faire bouger à peine au vent"), Piece("figuier_feuilles", [feu.objet()], son="feuillage", note="feuilles de novembre ; à faire trembler au vent (sommets) ; deux faces, découpe par l'alpha")]
 
 
 @objet((CX0, CY0 + .3, -.30), (CX1, CY1 + .06, .12), (4.4, 8.0, .75), (4.5, 9.35, -.12), (3.2, 8.6, 1.5), angle=48, expo=.5, fond=("cour_sol", "cour_mur_nord", "figuier"))
 def feuilles_mortes():
     """Fallen leaves, thick under the tree, blown against the walls and into the corners."""
-    r = random.Random(91); f = Feuillage()
-    for i in range(230):
+    r = random.Random(91); f = Feuillage("feuilles_figue")
+    for i in range(620):
         k = r.random()
         if k < .62:
-            x, y = AR[0] + r.gauss(-.25, .95), AR[1] + r.gauss(-.35, .75)
+            x, y = AR[0] + r.gauss(-.25, 1.25), AR[1] + r.gauss(-.75, 1.15)
         elif k < .82:
             x, y = r.uniform(CX0 + .1, CX1 - .1), CY1 - .10 - abs(r.gauss(0, .12))
         else:
             x, y = r.uniform(CX0 + .1, CX1 - .1), r.uniform(CY0 + 1.1, CY1 - .3)
-        if not (CX0 + .08 < x < CX1 - .08 and CY0 + 1.08 < y < CY1 - .08) or math.hypot(x - PX, y - PY) < .74 or math.hypot(x - AR[0], y - AR[1]) < .17 or math.hypot(x - FX, y - FY) < .75:
+        if not (CX0 + .08 < x < CX1 - .08 and CY0 + 1.08 < y < CY1 - .08) or math.hypot(x - PX, y - PY) < .74 or math.hypot(x - AR[0], y - AR[1]) < .42 or math.hypot(x - FX, y - FY) < .75:
             continue
         t = r.uniform(.13, .25); e = .02; n = Vector((float(sol(x - e, y) - sol(x + e, y)) / (2 * e), float(sol(x, y - e) - sol(x, y + e)) / (2 * e), 1)).normalized(); q = n.to_track_quat("Z", "Y").to_matrix().to_4x4(); dos = r.random() < .4; pl = r.uniform(.05, .28) * (-1 if not dos else 1); M = Tr(x, y, float(sol(x, y)) + .006 + (abs(pl) * t * .10 if pl > 0 else 0) + (.004 + r.random() * .012)) @ q @ Rz(r.uniform(0, 6.28)) @ (Rx(PI) if dos else Matrix.Identity(4)) @ Rx(r.uniform(-.06, .06)) @ Tr(0, -t * .5, 0); f.feuille(M, r.choice((1, 1, 2, 2, 2, 3, 0)), t, pl, r.uniform(-.05, .30) * (-1 if dos else 1))
     return [Piece("feuilles_mortes", [f.objet()], son="feuilles", note="bruit de pas différent dessus ; deux faces, découpe par l'alpha")]
@@ -262,7 +295,7 @@ def figuier_barbarie():
     r = random.Random(63); o = []; P_ = []; prof = [(0, .055), (.10, .15), (.25, .30), (.45, .44), (.62, .50), (.78, .47), (.90, .35), (.97, .18), (1, 0)]
     def raq(M, L, l, e):
         """One pad: egg-shaped outline, thick at the base."""
-        V, G = [], []; n = 14; m = len(prof)
+        V, G = [], []; n = 10; m = len(prof)
         for t, w in prof:
             for i in range(n):
                 a = 2 * PI * i / n; ep = e * (1 - .55 * t) * math.sqrt(max(.0, min(1, w * 2.6))) * (1 if t < 1 else 0); x = math.cos(a) * w * l; V.append((x + .02 * L * math.sin(t * 5 + L * 40), math.copysign(abs(math.sin(a)) ** .8, math.sin(a)) * ep + .10 * L * (t - .5) ** 2 * math.sin(L * 91), t * L))
@@ -328,7 +361,7 @@ def linge():
     pr = fil(.47); pied = Vector((pr.x + .22, pr.y + .42, float(sol(pr.x + .22, pr.y + .42)) - .03)); h = pr - pied; g = [rondin(pied, pr - h.normalized() * .06, .021, .015, 5, "bois_gris", 12, 7, .9, 3)] + [tube(spline([pr - h.normalized() * .085, pr - h.normalized() * .02 + Vector((sx * .022, 0, 0)), pr + Vector((sx * .034, 0, .045))], 3), [.012, .011, .010, .009, .008, .007, .006], "bois_gris", 6) for sx in (-1, 1)]
     P = [Piece("fil_linge", w, son="métal", note="fil de fer tendu entre deux murs"), Piece("perche_linge", g, "libre", masse=1.4, son="bois", note="perche fourchue qui soutient le fil")]
     p1, p2, p3 = (.305, .375, .445), (.655, .735, .815), (.527, .598); q = []
-    P.append(Piece("drap_linge_1", [etendu(.290, .458, 1.62, .13, 3, "drap_lave", 4300, p1)], "libre", masse=.9, son="tissu", note="à simuler (tissu, vent faible) ; tenu par trois pinces")); P.append(Piece("drap_linge_2", [etendu(.640, .830, 1.48, .30, 8, "drap_lave", 4300, p2)], "libre", masse=.9, son="tissu", note="à simuler (tissu, vent faible)"))
+    P.append(Piece("drap_linge_1", [etendu(.290, .458, 1.62, .13, 3, "drap_lave", 2700, p1)], "libre", masse=.9, son="tissu", note="à simuler (tissu, vent faible) ; tenu par trois pinces")); P.append(Piece("drap_linge_2", [etendu(.640, .830, 1.48, .30, 8, "drap_lave", 2700, p2)], "libre", masse=.9, son="tissu", note="à simuler (tissu, vent faible)"))
     for s in p1 + p2 + p3 + (.12, .165, .905):
         q += pince(s)
     P.append(Piece("pinces_linge", q, son="bois", note="pinces en bois"))
@@ -343,7 +376,7 @@ def linge():
         ro.data.flip_normals()
     tenu = {k for k, v in enumerate(V) if k < 2 * nt and abs(abs((Vector(v) - c).dot(d)) - ha) < .016}; bas = [(len(rows) - 2) * nt + i for i in range(nt)] ; haut_ = [(len(rows) - 4) * nt + i for i in range(nt)]
     corps = loft([[tuple(c + d * math.cos(t) * a * .90 + n * math.sin(t) * b * .55 - Vector((0, 0, h - .012))) for t in np.linspace(0, 2 * PI, 25)[:-1]] for h, a, b in rows[4:-1]], "noir", (True, True))      # nobody inside; only what keeps the skirt from closing up
-    ro = tissu(ro, [corps], lambda k: k in tenu, 34, masse=.30, pli=.35, amorti=2.5, tris=5200, ep=.0020, auto=True, raide=22, suivre=(bas, haut_)); bpy.data.objects.remove(corps); galons = [list(q) for q in TRACES]; D = [ro]; ax = c - Vector((0, 0, 1.2))
+    ro = tissu(ro, [corps], lambda k: k in tenu, 34, masse=.30, pli=.35, amorti=2.5, tris=3900, ep=.0020, auto=True, raide=22, suivre=(bas, haut_)); bpy.data.objects.remove(corps); galons = [list(q) for q in TRACES]; D = [ro]; ax = c - Vector((0, 0, 1.2))
     for q in galons:                                                           # two rows of red braid above the hem
         L_ = [Vector(p) for p in q]; m_ = sum(L_, Vector()) / len(L_); L_ = [p + Vector(((p - m_).x, (p - m_).y, 0)).normalized() * .0020 for p in L_]; D.append(tube([tuple(p) for p in L_ + [L_[0]]], .0040, "laine_rouge", 5))
     for sx in (-1, 1):                                                         # sleeves, falling straight down against the skirt
@@ -392,7 +425,7 @@ def pompe_cour():
         for s in (-1, 1):
             d = sunion(d, rbox(x, y, z, (xv - .006, yc + s * .062, za - .102), (.022, .030, .0095), .004), .006); d = sunion(d, capsule(x, y, z, (xv - .006, yc + s * .050, za - .050), (xv - .006, yc + s * .062, za - .100), .012, .011), .010)
         return d + .0007 * bruit(x, y, z, 70)
-    q.append(solide(volute, (xv - .060, yc - .125, za - .113), (xv + .085, yc + .125, za + .145), .0040, f, 5200, "volute"))
+    q.append(solide(volute, (xv - .060, yc - .125, za - .113), (xv + .085, yc + .125, za + .145), .0040, f, 3400, "volute"))
     for s in (-1, 1):
         q += [box((.150, .030, .010), (x0 + .175, yc + s * .062, ZP + .006), m, bev=.0015), box((.140, .006, .050), (x0 + .175, yc + s * .052, ZP + .034), m, (s * .35, 0, 0), .001)]; q += poser([tour([(0, 0), (.0085, 0), (.0085, .006), (0, .006)], "fer_rouille", 6), tour([(0, 0), (.0042, 0), (.0042, .014), (0, .014)], "fer_rouille", 8)], M=Tr(xv - .006, yc + s * .070, za - .0925))
     q += [box((.086, .062, .036), (x0 + .175, yc, za + .092), m, bev=.004, seg=2), box((.090, .066, .004), (x0 + .175, yc, za + .112), m, bev=.0012), box((.046, .0008, .028), (x0 + .175, yc - .0772, za + .004), "alu", bev=.0002)] + [v for sx in (-1, 1) for sy in (-1, 1) for v in vis((x0 + .175 + sx * .037, yc + sy * .026, za + .1138), (0, 0, 1), .0028, "zinc_galva", .5)]
@@ -644,7 +677,7 @@ def olives(P, graine, k=1.0):
     """Olives at the given places, each one a small low solid."""
     r = random.Random(graine); o = []
     for p in P:
-        q = tour([(0, -.0112), (.0062, -.0082), (.0082, 0), (.0058, .0085), (0, .0112)], "olive_noire", 6); boxuv(q); lisser(q, 80); q.data.transform(Tr(p) @ Rz(r.uniform(0, 6)) @ Rx(r.uniform(.8, 2.2)) @ Matrix.Scale(k * r.uniform(.85, 1.12), 4)); o.append(q)
+        q = tour([(0, -.0112), (.0062, -.0082), (.0082, 0), (.0058, .0085), (0, .0112)], "olive_noire", 5); boxuv(q); lisser(q, 80); q.data.transform(Tr(p) @ Rz(r.uniform(0, 6)) @ Rx(r.uniform(.8, 2.2)) @ Matrix.Scale(k * r.uniform(.85, 1.12), 4)); o.append(q)
     return o
 
 
@@ -683,7 +716,7 @@ def bidon(graine):
     f = lambda x, y, z: rbox(x, y, z, (0, 0, .225), (.172, .0815, .205), .036)
     def g(x, y, z):
         d = f(x, y, z); s = np.minimum(np.abs((z - .235) - x * 1.02), np.abs((z - .235) + x * 1.02)) * .70; k = np.clip(1 - (s - .010) / .012, 0, 1) * (np.maximum(np.abs(x) / .138, np.abs(z - .235) / .148) < 1); return d + .0055 * k * k * (3 - 2 * k) + .0012 * bruit(x + graine, y, z, 13) + .010 * np.exp(-((x - .08) ** 2 + (z - .12) ** 2) / .0022) * (y < 0) * (graine % 2)
-    m = "tole_verte"; o = [solide(g, (-.175, -.085, .018), (.175, .085, .432), .0062, m, 2400, "bidon"), tube([(-.137, 0, .0225), (-.05, 0, .0195), (.05, 0, .0195), (.137, 0, .0225)], .004, m, 6)]
+    m = "tole_verte"; o = [solide(g, (-.175, -.085, .018), (.175, .085, .432), .0062, m, 1500, "bidon"), tube([(-.137, 0, .0225), (-.05, 0, .0195), (.05, 0, .0195), (.137, 0, .0225)], .004, m, 6)]
     for y in (-.050, 0, .050):
         o.append(tube(spline([(-.092, y, .428), (-.088, y, .462), (-.062, y, .472), (.034, y, .472), (.058, y, .462), (.062, y, .428)], 4), .0078, m, 8))
     o += [tour(arrondi([(.026, 0), (.027, .030), (.031, .032), (.031, .046), (0, .050)], .003, 2), m, 18, (.118, 0, .424), (0, .42, 0)), box((.012, .046, .008), (.150, 0, .470), "fer_rouille", (0, .42, 0), .001)]; return o
@@ -793,13 +826,25 @@ def arbre():
     o = charger("cour", ("figuier",))[0]; b = BVHTree.FromPolygons([tuple(v.co) for v in o.data.vertices], [tuple(q.vertices) for q in o.data.polygons]); bpy.data.objects.remove(o); return b
 
 
-@objet((2.75, 8.75, -.30), (5.15, 10.55, .16), (2.38, 9.62, .50), (3.45, 9.30, -.06), (2.9, 10.6, 1.8), angle=46, expo=.5, fond=("cour_sol", "figuier", "cour_mur_nord", "cour_mur_est", "cour_mur_axxam"))
+@objet((2.75, 8.75, -.30), (5.30, 10.70, .62), (2.40, 8.70, .95), (3.95, 9.66, .16), (2.2, 10.0, 1.9), angle=52, expo=.5, fond=("cour_sol", "figuier", "cour_mur_nord", "cour_mur_est", "cour_mur_axxam"))
 def chaine_chien():
     """Dog chain fastened to the fig tree, pulled out to its full length towards the house. At the end the collar, still buckled."""
-    r = random.Random(3); z = lambda x, y: float(sol(x, y)); c = Vector((AR[0], AR[1], z(*AR) + .16)); B_ = arbre(); tour_ = []
-    for a in np.linspace(-.6, 2 * PI - .75, 27):                               # it lies on the bark
-        h = c.z + .045 * math.sin(a + 2.3); d = Vector((math.cos(a), math.sin(a), 0)); q = B_.ray_cast(Vector((c.x, c.y, h)) + d * .6, -d, .6)[0]; tour_.append(tuple(q + d * .010))
-    ch = [(tour_[-1][0] - .02, tour_[-1][1] - .06, c.z - .05), (4.62, 9.78, z(4.62, 9.78) + .012)] + [(x, y, z(x, y) + .008) for x, y in ((4.48, 9.70), (4.30, 9.74), (4.12, 9.62), (3.92, 9.58), (3.72, 9.44), (3.50, 9.40), (3.30, 9.28), (3.16, 9.22))]; o = maillons(tour_, .0040, .040) + maillons(spline(ch, 4), .0040, .040); P = [Piece("chaine_chien", o, son="chaîne", note="tendue vers la maison ; physique de chaîne possible")]
+    B_ = arbre(); c = Vector((AR[0], AR[1], float(sol(*AR)) + .60)); T_ = []
+    def z(x, y):
+        """Ground, or the root lying across the way."""
+        q = B_.ray_cast(Vector((x, y, c.z - .25)), Vector((0, 0, -1)), 1.0)[0]; h = float(sol(x, y)); return max(h, q.z) if q else h
+    for a in np.linspace(0, 2 * PI, 91)[:-1]:                                  # pulled tight round the trunk: it bridges the hollows
+        h = c.z + .05 * math.sin(a + 2.3); d = Vector((math.cos(a), math.sin(a), 0)); q = B_.ray_cast(Vector((c.x, c.y, h)) + d * .85, -d, .85)[0]
+        if q:
+            T_.append((q.x + d.x * .010, q.y + d.y * .010))
+    H_ = []
+    for p in sorted(T_) + sorted(T_)[::-1]:                                    # convex outline
+        while len(H_) > 1 and (H_[-1][0] - H_[-2][0]) * (p[1] - H_[-2][1]) - (H_[-1][1] - H_[-2][1]) * (p[0] - H_[-2][0]) <= 0:
+            H_.pop()
+        H_.append(p)
+    zt = lambda x, y: c.z + .05 * math.sin(math.atan2(y - c.y, x - c.x) + 2.3); i0 = min(range(len(H_) - 1), key=lambda i: math.hypot(H_[i][0] - 3.9, H_[i][1] - 9.62)); H_ = H_[:-1]; H_ = H_[i0:] + H_[:i0 + 1]; tour_ = [(x, y, zt(x, y)) for x, y in H_]; e = Vector(tour_[-1]); u = Vector((3.86 - e.x, 9.60 - e.y, 0)).normalized()
+    ch = [tuple(e + u * .012 - Vector((0, 0, .02))), tuple(e + u * .05 - Vector((0, 0, .20))), tuple(e + u * .11 - Vector((0, 0, .40)))]; k = e + u * .20; ch += [(k.x, k.y, z(k.x, k.y) + .010)]; f = [(3.86, 9.66), (3.74, 9.44), (3.50, 9.40), (3.30, 9.28), (3.16, 9.22)]; f = [(k.x + (f[0][0] - k.x) * t, k.y + (f[0][1] - k.y) * t + .04 * math.sin(t * 6)) for t in (.3, .65)] + f; ch += [(x, y, z(x, y) + .009) for x, y in f]
+    o = maillons(tour_, .0046, .052) + maillons(spline(ch, 4), .0046, .052); P = [Piece("chaine_chien", o, son="chaîne", note="nouée au figuier, tendue vers la maison ; physique de chaîne possible")]
     x, y = 3.085, 9.165; h = z(x, y); a0 = np.linspace(0, 2 * PI, 27); anneau = [(.066 * math.cos(a) * (1 + .10 * math.cos(2 * a)), .066 * math.sin(a), 0) for a in a0]; V, U = [], []; T = SIZE["cuir_use"]; pro = [(-.0016, -.0125), (.0016, -.0125), (.0021, 0), (.0016, .0125), (-.0016, .0125), (-.0021, 0)]
     A = [[tuple(Vector(p) * (1 + e / .066) + Vector((0, 0, t + .0135))) for e, t in pro] for p in anneau[:-1]]; q = [loft(A + [A[0]], "cuir_use", deg=50)]; q += [box((.004, .034, .003), (.0745, 0, .0290), "chrome", bev=.0008), box((.004, .034, .003), (.0745, 0, -.0020 + .0135 * .0 + .0005), "chrome", bev=.0008), box((.0035, .003, .031), (.0750, .0165, .0135), "chrome", bev=.0008), box((.0035, .003, .031), (.0750, -.0165, .0135), "chrome", bev=.0008), tube([(.0765, -.016, .0135), (.0780, .006, .0135)], .0014, "chrome", 6), tube([(-.079 - .011 * math.sin(t), .0, .0135 + .011 * math.cos(t)) for t in np.linspace(0, 2 * PI, 15)], .0018, "chrome", 6, cap=False)]
     for i in range(8):
