@@ -1,6 +1,6 @@
 # Lieux du jeu
 
-Le **sous-sol**, puis la **cuisine et la cour**, sont accordés par Mehdi (23 décembre 2026) : les plans ci-dessous sont ceux qui sont modélisés. La **chambre de Nna Tassadit**, la **salle d'eau** et la **façade avec sa rue** sont modélisées aussi : la maison est complète. Les **autres lieux** sont des propositions : rien n'est modélisé avant l'accord de Mehdi, qui écrit le scénario.
+Le **sous-sol**, puis la **cuisine et la cour**, sont accordés par Mehdi (23 décembre 2026) : les plans ci-dessous sont ceux qui sont modélisés. La **chambre de Nna Tassadit**, la **salle d'eau** et la **façade avec sa rue** sont modélisées aussi : la maison est complète. Le **moulin à huile** et la **source** sont accordés à leur tour (24 décembre 2026) et en cours. Les **autres lieux** sont des propositions : rien n'est modélisé avant l'accord de Mehdi, qui écrit le scénario.
 
 L'histoire se passe en **novembre 1989** : tous les objets sont de cette époque ou plus anciens.
 
@@ -356,6 +356,137 @@ Ce qu'on voit de la rue, par-dessus les murs de la cour et par les fenêtres : u
 
 Règles proposées : on retient son souffle avec une touche, pas plus de dix secondes ; elle ne fouille jamais deux fois de suite le même endroit ; une cachette déjà utilisée trois fois finit par être ouverte. Dans les contes, Teryel reconnaît les gens à l'odeur : porter la gandoura de la grand-mère (armoire de la chambre) pourrait lui faire perdre la trace. Tout cela est inventé, sauf l'odorat de l'ogresse.
 
+## Le moulin à huile (en cours)
+
+Accordé par Mehdi. Le moulin du village, à dix minutes à pied sous la maison. On y a pressé les olives jusqu'à la fin des années 1970 ; ensuite le village est allé au moulin à moteur de la vallée. En novembre 1989, c'est la saison des olives, et quelqu'un a recommencé à s'en servir.
+
+La figure du lieu est **Settut**, la vieille qui ment toujours. On ne la voit pas : on l'entend, et on trouve où elle dort.
+
+**Repère propre au moulin**, en mètres : x le long de la salle, y vers le fond, z vers le haut. Sol à z = 0, origine à l'angle intérieur entre le mur de la porte et le pignon ouest. Il se place dans Unreal où l'on veut, d'un seul bloc.
+
+```
+ vue de dessus (intérieur 9,6 x 5,8 m)
+
+ y = 5,8 +--------------------------------------------------+
+         | cases    \  piste du mulet  /        jarres foyer |
+         | à olives   .-----------.             à huile      |
+         | (3)       /  bassin     \            (nord)       |
+         |          (   et meule    )===== flèche   PRESSOIR |
+         |           \             /        bacs             |
+         | harnais    '-----------'         établi, mesures  |
+ y = 0   +-----[ porte ]------------------------------------+
+         0    1,1   2,5     4,15          7,0            9,6   x
+              aire du moulin : tas de grignons, vieille meule, abreuvoir
+```
+
+| Zone | Où | Ce qu'on y voit |
+|---|---|---|
+| Aire | y de -6 à -0,6 | sol noirci, tas de grignons, vieille meule usée contre le mur, abreuvoir, muret |
+| Meule | centre (4,15 ; 2,95), piste jusqu'à 2,6 m de rayon | bassin de pierre, meule debout de 1,24 m, axe vertical, flèche pour le mulet |
+| Pressoir | x = 8,55 | deux montants, traverse taraudée, table de pierre à rigole, pile de scourtins. **La vis manque** |
+| Bacs | x 7,0 à 7,9 | deux bacs de décantation : l'huile monte, l'eau noire reste dessous |
+| Jarres, foyer | mur du fond et angle nord-est | grandes jarres à huile, chaudron pour l'eau chaude |
+| Cases à olives | pignon ouest | une case par famille, avec sa marque. La troisième n'a pas d'olives : Settut y dort |
+| Toit | faîte à 4,50 m | tuiles sur roseaux ; un trou laisse tomber la lune sur la meule |
+
+### Passage du joueur
+
+Rayon du joueur : 30 cm. Porte de 1,40 m. On fait le tour complet de la meule par la piste (1,2 m de large). Entre la piste et le pressoir, 0,9 m. Pousser la flèche se fait à pied, en marchant sur la piste.
+
+### Ce qu'on y joue (proposition)
+
+1. La clé du moulin vient du miroir de la chambre. Le cahier de Nna Tassadit montre une meule et une flèche barrée.
+2. La vis du pressoir pend sous le toit, hors d'atteinte, au bout d'une corde. Cette corde passe par une poulie et s'enroule autour de l'axe de la meule.
+3. Une voix de vieille femme, tout près, aide le joueur. Elle dit de quel côté pousser. **Elle ment.** Dans son sens, la corde s'enroule, la vis remonte et cogne la poutre : le bruit porte loin dans la nuit. Dans l'autre sens, la corde se déroule et la vis descend.
+4. Les traces le disent aussi : les sabots du mulet tournent dans un sens, et des pieds nus sont revenus par-dessus, dans l'autre.
+5. On remonte la vis, on presse la dernière pile de scourtins. Il coule d'abord un jus rouge sombre, puis l'huile. **Cette huile sert aux lampes de la source.**
+6. En défaisant la pile, on trouve un scourtin qui n'est pas en alfa : il est tressé en cheveux de femmes, comme les ballots du garde-manger.
+
+### Le son
+
+Pierre qui roule sur les noyaux, bois qui grince à chaque tour au même endroit, goutte dans le bac. Settut parle toujours **dans le dos** du joueur, plus près à chaque tour. Quand on la contrarie, elle se tait ; c'est ce silence qui doit faire peur.
+
+### Pour Unreal
+
+- `moulin_axe` tourne autour de z, dans les deux sens, sans limite. `moulin_meule` est son enfant : elle roule autour de la flèche, d'un tour pour 0,62 m de rayon.
+- `vis_moulin` se livre suspendue. Sa note donne sa place dans le pressoir.
+- `huile_moulin` et `jus_moulin` sont masqués au départ.
+- Tout le reste comme pour la maison : mêmes règles, `pieces.json`, matières par leur nom.
+
+### Tradition et invention
+
+| Élément | Source |
+|---|---|
+| Meules tournées par des mulets, pâte en couches dans des sacs ronds d'alfa ou de jonc empilés autour d'une « aiguille », décantation d'un jour et demi à deux jours, eaux noires (margines) à part, grignons brûlés | Vérifié dans un reportage sur un moulin de Lakhdaria (algerie360.com, 2016) |
+| Presses en bois à vis, scourtins, tissu pour ramasser l'huile sur l'eau | Vérifié pour le nord du Maroc (Revue d'ethnoécologie, 2017) ; le dessin exact du pressoir kabyle est reconstitué de mémoire, à vérifier par quelqu'un qui en a connu un |
+| Settut, la vieille des contes, qui noue l'énigme avec le héros | Contes kabyles, vérifié dans l'article cité pour la source |
+| Settut ment toujours, conseils à inverser, corde sur l'axe, scourtin de cheveux | **Inventé** pour le jeu |
+
+## La source, *tala* (en cours)
+
+Accordée par Mehdi. La fontaine du village, en contrebas, là où descend la brèche du mur de la rue (x ≈ -5,9). C'était l'endroit des femmes : les hommes n'y passaient qu'au petit matin, pour leurs ablutions. Le mur du sentier cache la fontaine à qui vient du village, et il cache aussi le village à celle qui est à la fontaine.
+
+La figure du lieu est **la mariée de la source**. Quelques jours avant ses noces, la mariée allait déposer une offrande à la source. Celle-là n'est pas remontée.
+
+**Repère propre à la source**, en mètres : x vers la droite, y vers la roche, z vers le haut. Parvis à z = 0, origine au milieu du parvis, au pied des arcs. Il fait nuit ; la lune vient du même côté qu'à la maison.
+
+```
+ vue de dessus
+
+ y = 6    ////////// roche ///////[ fente : passage ]////////
+ y = 4,2  +------------------------------------------+
+          |  voûte     bassin 1 (l'œil de la source)  |
+          |  niches    bassin 2 (deux becs)    niches |
+ y = 0    +====[ arc ]=====(pilier)=====[ arc ]=======+
+          |  banc     bassin 3 (cruches)        banc  |
+          |            parvis de dalles               |
+          |  lavoir : bassin 4, dalles à frotter      |
+ y = -5   +-------------------------+    rigole       |
+            escalier du sentier     |  bassin 5 (abreuvoir)
+            derrière le mur écran   +-----------------+
+         x = -3,6                 0                  3,6
+```
+
+| Bassin | Où | Ce qu'il a de particulier |
+|---|---|---|
+| 1. L'œil | au fond de la voûte, sous la roche | l'eau sort de la pierre ; la fente du passage est au-dessus |
+| 2. Les becs | devant l'œil | deux becs de pierre, on y remplit les cruches |
+| 3. Les cruches | entre les arcs et le parvis | margelle creusée par les cruches |
+| 4. Le lavoir | parvis, à gauche | grandes dalles inclinées, le voile flotte ici |
+| 5. L'abreuvoir | plus bas, à droite | long, étroit, pour les bêtes |
+
+### Passage du joueur
+
+Escalier de 1,1 m entre le mur écran et le talus. Arcs de 1,9 m. Sous la voûte, on circule autour des bassins par 0,8 m au moins. Le passage du fond ne s'ouvre qu'à la fin.
+
+### Ce qu'on y joue (proposition)
+
+1. La mariée approche **quand un bassin ne reflète plus aucune lumière**. On ne la voit d'abord que dans l'eau.
+2. Neuf niches et rebords peuvent recevoir une lampe ; on en a quatre, plus l'huile du moulin. Chaque lampe ne se reflète que dans certains bassins, selon où elle est posée et où l'on se tient. C'est une énigme de regard : il faut aller voir dans l'eau, pas compter.
+3. Les becs gouttent : chaque goutte trouble le reflet une seconde. La torche éclaire, mais elle ne compte pas : dès qu'on la tourne ailleurs, le bassin est noir.
+4. Quand les cinq bassins gardent un reflet, l'eau du bassin 1 baisse et découvre le passage. Il suit l'eau dans la roche ; il peut rejoindre la mare de la caverne, sous la maison.
+5. À trouver : le petit pot plein de fèves de l'offrande, le voile dans le lavoir, la bague au fond du bassin 3, et la **seconde moitié du bracelet** dans le bassin de l'œil.
+
+### Le son
+
+L'eau couvre tout : on n'entend plus les bracelets de Teryel. La peur vient de là. Quand un bassin s'éteint, son filet d'eau s'arrête.
+
+### Pour Unreal
+
+- Une nappe d'eau par bassin (`eau_source_1` à `eau_source_5`), à plat, à part, pour les reflets. Lumen suffit de près ; un plan de réflexion se garde pour le bassin qu'on regarde.
+- `eau_source_1` descend de 40 cm à la fin de l'énigme.
+- Les places de lampe sont dans `pieces.json` sous le nom `place_lampe_1` à `place_lampe_9`.
+
+### Tradition et invention
+
+| Élément | Source |
+|---|---|
+| Fontaine des femmes, souvent hors du village, sentier raide ; hommes au petit matin pour les ablutions ; amendes si l'on salit l'eau | Vérifié : N. Belmessaoud-Boukhalfa, WIT Press, 2011 |
+| La mariée y dépose une offrande (*waâda*), puis un petit pot rempli de fèves, signe de fécondité | Même article |
+| Dans les contes, l'eau est le bord entre les mondes, et la rencontre avec Settut s'y fait souvent | Même article |
+| Voûte, arcs, niches, nombre de bassins | Reconstitué d'après l'allure générale des fontaines de village ; à comparer avec celle que Mehdi ou sa famille connaît |
+| La mariée qui n'est pas remontée, la règle des reflets, le passage vers la caverne | **Inventé** pour le jeu |
+
 ## Autres lieux proposés
 
 Classés dans l'ordre où je les ferais. Chacun ajoute **une règle** au jeu, sonore ou lumineuse, comme la porte et les bracelets. La colonne « Travail » compare au salon (71 fichiers).
@@ -364,8 +495,8 @@ Classés dans l'ordre où je les ferais. Chacun ajoute **une règle** au jeu, so
 |---|---|---|---|---|---|
 | 1 | **Cour et cuisine** de la maison (**fait**, voir plus haut) : figuier, puits, four à pain, cuisine de 1980 | Aucun monstre : c'est le refuge, où l'on revient entre deux lieux | Remettre l'eau et le courant : fusible en porcelaine, pompe du puits, bouteille de gaz | Fusible, manivelle, huile, allumettes | 1 salon |
 | 2 | **Chambre de Nna Tassadit** (**faite**, voir plus haut), condamnée depuis l'enterrement | **Le miroir** : le découvrir montre la pièce telle qu'elle est vraiment, mais elle te voit aussi | La chambre n'est pas rangée pareil dans le miroir. Remettre les objets à leur place réelle ouvre l'armoire | Cahier de la grand-mère, photo datée, clé du moulin | 1 salon |
-| 3 | **Moulin à huile** du village : meule, pressoir à vis, jarres | **Settut**, la vieille qui ment toujours. Ses conseils s'inversent | Faire tourner la meule en suivant l'inverse de ce qu'elle dit | Huile pour les lampes, vis du pressoir | 1,5 salon |
-| 4 | **La source** (*tala*) : bassins, voûte, lavoir, nuit | **La mariée de la source**. Elle n'approche que si l'eau ne reflète aucune lumière | Placer des lampes pour que chaque bassin garde un reflet jusqu'au passage | Voile, bague, seconde moitié du bracelet | 1,5 salon |
+| 3 | **Moulin à huile** du village (**en cours**, voir plus haut) : meule, pressoir à vis, jarres | **Settut**, la vieille qui ment toujours. Ses conseils s'inversent | Faire tourner la meule en suivant l'inverse de ce qu'elle dit | Huile pour les lampes, vis du pressoir | 1,5 salon |
+| 4 | **La source** (*tala*) (**en cours**, voir plus haut) : bassins, voûte, lavoir, nuit | **La mariée de la source**. Elle n'approche que si l'eau ne reflète aucune lumière | Placer des lampes pour que chaque bassin garde un reflet jusqu'au passage | Voile, bague, seconde moitié du bracelet | 1,5 salon |
 | 5 | **École abandonnée**, fermée en cours d'année | **Bou Berrak**, qui pèse sur les dormeurs. Quand il est là, ne plus bouger ni respirer | Reconstituer la dernière leçon au tableau pour savoir quel enfant manquait | Registre d'appel, cloche, chaussure d'enfant | 2 salons |
 | 6 | **Forêt de l'Akfadou** et fin du jeu : cèdres, brouillard, entrée de la grotte | **Teryel** chez elle. Toutes les règles à la fois | Reconnaître la vraie voix parmi trois, bracelets compris | (fin) | 3 salons |
 
