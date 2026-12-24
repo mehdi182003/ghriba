@@ -19,6 +19,10 @@ def mat(*a, **k):
     return deco
 
 
+def champ_s(n, seed, b=2.0, lo=2, hi=None, st=(1, 1)):
+    return norm01(spectral(n, seed, b, lo, hi, st))
+
+
 def coups(n, seed, nb, pas, lon, taille):
     """Marks of a pick, in patches where the arm kept the same angle. Returns (height 0..1, crushed bottom of each stroke 0..1, random per patch)."""
     rg = np.random.default_rng(seed); pts = rg.random((nb, 2)); u, v = grid(n); w1, w2 = spectral(n, seed + 1, 2.4, 3) * .006, spectral(n, seed + 2, 2.4, 3) * .006; q = np.stack([((u + w1) % 1).ravel(), ((v + w2) % 1).ravel()], 1); _, i = cKDTree(pts, boxsize=(1, 1)).query(np.minimum(q, 1 - 1e-6), workers=2); i = i.reshape(n, n); d = (np.stack([u, v], -1) - pts[i] + .5) % 1 - .5
@@ -129,6 +133,29 @@ def orge_moisie_bord():
     """Barley scattered round the heaps."""
     T = [(128, 92, 52), (152, 118, 72), (110, 78, 44), (62, 46, 31), (124, 120, 104)]
     _bord("orge_moisie_bord", 1024, 8200, lambda g: (g.uniform(.0066, .0090), g.uniform(.0026, .0034), T[g.choice(5, p=(.36, .26, .2, .12, .06))]), .30, .004, .84)
+
+
+@mat(.20, "nouvelle matière : vannerie en spirale (colombins d'alfa cousus, V suit les colombins : 12 par carreau)", 1024)
+def vannerie_spirale():
+    """Coiled basket: bundles of esparto sewn side by side, every stitch its own straw, a band of dyed zigzags, stitches gone, mould in the hollows."""
+    n = 1024; u, v = grid(n); w = spectral(n, 16801, 2.2, 3, 40); cv = (v + w * .0012) * 12; ci = np.floor(cv).astype(int); f = cv - ci; ci = ci % 12; r1 = np.random.default_rng(16802); R = r1.random((12, 40, 4)).astype(np.float32); s_ = (u + spectral(n, 16803, 1.6, 4, 60) * .0009) * 40 + .95 * (f - .5) + .5 * (ci % 2); si = np.floor(s_).astype(int); g = s_ - si; si = si % 40; r = R[ci, si]; large = .80 + .22 * r[..., 1]
+    bomb = np.sqrt(np.clip(1 - (2 * f - 1) ** 2, 0, 1)); q = np.clip(1 - np.abs(2 * g - 1) / large, 0, 1); brin = smooth(q, .0, .26) * (r[..., 2] > .035); fib = spectral(n, 16804, .9, 50, None, (.18, 1)); ame = spectral(n, 16805, .9, 40, None, (1, .10))
+    T = np.array([(176, 148, 98), (150, 122, 76), (194, 168, 116), (130, 104, 64), (162, 138, 96)], np.float32); k = np.minimum((r[..., 0] * 5).astype(int), 4); P = np.stack([np.asarray(rgb(*t), np.float32) for t in T]); c = P[k] * (.90 + .20 * r[..., 3])[..., None]
+    z = np.abs(((si + 2 * ci) % 10) - 5); z2 = np.abs(((si - 2 * ci) % 10) - 5); haut_ = (ci >= 4) & (ci <= 8); rouge = haut_ & (ci != 6) & ((z < 1.5) | (z2 < 1.5)); noir = haut_ & (ci == 6) & (((si // 2) % 2) == 0); use = smooth(champ_s(n, 16806, 1.8, 6), .60, .92); c = mix(c, np.asarray(rgb(112, 44, 30)) * (.75 + .5 * r[..., 3])[..., None], (rouge * (.92 - .55 * use))); c = mix(c, np.asarray(rgb(50, 38, 31)) * (.8 + .5 * r[..., 3])[..., None], noir * (.92 - .50 * use))
+    c = c * (1 + fib * .10)[..., None]; fond = mix(rgb(104, 84, 54), rgb(66, 52, 34), norm01(ame)); c = mix(fond, c, brin); c = c * (.40 + .60 * smooth(bomb, .05, .62))[..., None] * (.62 + .38 * smooth(q, 0, .4))[..., None]; m_ = smooth(champ_s(n, 16807, 2.0, 4), .60, .84); c = mix(c, c * .55 + np.asarray(rgb(58, 62, 48)) * .25, m_ * .75)
+    save("vannerie_spirale", c, bomb * .0046 + brin * np.sqrt(np.clip(q, 0, 1)) * .0010 + fib * .00012 * brin + ame * .0002 * (1 - brin), .86 + m_ * .08, size=.20, ao_k=.8)
+
+
+@mat(2.0, "nouvelle matière : cendre d'un grand foyer (non répétée, centrée sur le feu ; la couleur rejoint celle du sol de la caverne au bord)", 2048)
+def cendre_foyer():
+    """One hearth, seen whole: white where the last logs fell to dust, then grey, then trodden into the mud. Drifts, bare feet dragged through it, crumbs of charcoal."""
+    n = 2048; u, v = grid(n); x, y = (u - .5) * 2, (.5 - v) * 2; a = np.arctan2(y, x); w1, w2, w3, g_ = champ_s(n, 16821, 2.4, 2) - .5, champ_s(n, 16822, 1.9, 8) - .5, champ_s(n, 16823, 1.5, 40) - .5, spectral(n, 16824, .9, 160); r = np.hypot(x, y) + w1 * .34 + w2 * .16 + w3 * .05
+    blanc = 1 - smooth(r + w2 * .25, .10, .42); gris = 1 - smooth(r, .40, .74); bout = 1 - smooth(r, .55, .86); sol_ = mix(rgb(82, 68, 51), rgb(64, 53, 39), w2 + .5); c = mix(sol_, rgb(92, 84, 73), bout * (.55 + .5 * (w3 + .5))); c = mix(c, mix(rgb(112, 106, 97), rgb(88, 82, 74), w2 + .5), gris * .88); c = mix(c, mix(rgb(172, 167, 158), rgb(138, 132, 123), w3 + .5), blanc * .85)
+    tr = np.zeros((n, n), np.float32); rg = np.random.default_rng(16825)
+    for _ in range(26):                                                        # things dragged through: fingers, a log, a foot
+        t0, r0, L, dr = rg.uniform(0, 6.28), rg.uniform(.30, .62), rg.uniform(.12, .34), rg.uniform(-.9, .9); px, py = r0 * math.cos(t0), r0 * math.sin(t0); an = t0 + math.pi / 2 + dr; e = rg.uniform(.006, .020); p, q = (x - px) * math.cos(an) + (y - py) * math.sin(an), -(x - px) * math.sin(an) + (y - py) * math.cos(an); tr = np.maximum(tr, np.exp(-((q + p * p * .9) / e) ** 2) * np.clip(1 - (p / L) ** 4, 0, 1))
+    c = mix(c, rgb(74, 66, 56), tr * gris * .6); d, i = voronoi(n, 7000, 16826, 1, wobble=.0015); R = np.random.default_rng(16827).random((7000, 3)).astype(np.float32)[i]; pr = np.clip(1.15 - r * 1.25, 0, 1) * .34; t = .0007 + .0052 * R[..., 1] ** 5; ch = (R[..., 0] < pr) * (1 - smooth(d[..., 0], t * .6, t)); c = mix(c, rgb(24, 22, 21) * (1 + .5 * (R[..., 2:3] - .5)), ch * .94)
+    os_ = (R[..., 0] > .991) * (1 - smooth(d[..., 0], .0016, .0030)) * (r < .8); c = mix(c, rgb(186, 172, 146), os_ * .85); c = c * (1 + g_ * .06)[..., None]; save("cendre_foyer", c, (w2 * .010 + w3 * .0045) * bout + g_ * .0003 - tr * .0055 * gris + ch * .0030 + os_ * .0016, .95 - ch * .15, size=2.0, ao_k=.9)
 
 
 @mat(.40, "bord des cendres (découpé)", 1024, True)

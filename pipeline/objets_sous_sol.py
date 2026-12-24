@@ -679,29 +679,50 @@ def grain_silos():
     return [Piece("grain_1", [grain_dans(SILOS[0], ZB - 1.18, 1)], note="orge noircie, au fond du silo fermé", son="grain"), Piece("grain_2", [grain_dans(SILOS[2], ZB - .92, 2)], son="grain"), Piece("grain_renverse", t, son="grain", note="tas renversé d'un panier")]
 
 
-def panier(r, h, graine, ecrase=0.0, tris=2600):
-    """Coiled basket of esparto grass."""
-    n = int(h / .0165); pr = [(.0, .010), (r * .55, .010)]
-    for i in range(n):
-        t = i / (n - 1); q = r * (.78 + .26 * math.sin(t * 2.2 + .2)); z = .008 + t * h; pr += [(q + .0015, z - .0062), (q + .0082, z), (q + .0015, z + .0062)]
-    q = r * (.78 + .26 * math.sin(2.4)); pr += [(q - .004, h + .016), (q - .012, h + .006)]
-    for i in range(n - 1, -1, -2):
-        t = i / (n - 1); q = r * (.78 + .26 * math.sin(t * 2.2 + .2)); pr.append((q - .0125, .010 + t * h))
-    pr += [(0, .020)]; o = lathe(pr, "corde_alfa", 30, name="panier", wob=.016, seed=graine); s = SIZE["corde_alfa"]; me = o.data; lay = me.uv_layers.active or me.uv_layers.new(name="UVMap")
-    for p in me.polygons:
-        ref = math.atan2(p.center.y, p.center.x)
-        for li in p.loop_indices:
-            v = me.vertices[me.loops[li].vertex_index].co; a = math.atan2(v.y, v.x) if math.hypot(v.x, v.y) > 1e-5 else ref; a += 2 * PI * round((ref - a) / (2 * PI)); lay.data[li].uv = ((v.z + math.hypot(v.x, v.y) * .6) / .017 * .30, a * r / s)
-    for v in me.vertices:
-        t = v.co.z / h; v.co.x *= 1 + .06 * math.sin(graine) ; v.co.z *= 1 - ecrase * (.5 + .5 * math.sin(math.atan2(v.co.y, v.co.x) + graine)); v.co.x += ecrase * .10 * t
-    me.update(); o["uv"] = 1; an = [tube([(c * r * 1.02, -.07, h * (.93 - ecrase * .4)), (c * r * 1.10, -.05, h * 1.12), (c * r * 1.06, 0, h * 1.24), (c * r * 1.10, .05, h * 1.12), (c * r * 1.02, .07, h * (.93 - ecrase * .4))], .0085, "corde_alfa", 6) for c in (-1, 1)] if not ecrase else []; return [o] + an
+def panier(r, h, graine, ecrase=0.0):
+    """Coiled basket of esparto, coil on coil: each one turns with its own number of stitches, the joints of the texture lie in the grooves. ecrase: how far its side has given way."""
+    from maconnerie import maille
+    e = .0150; g = random.Random(graine); mat_ = "vannerie_spirale"; ns = 40; nb = int(r * .74 / e); nh = int((h - .006) / (e * .97)); C = [(e * (k + .5), .0072, 0) for k in range(nb)]; dv = g.randrange(12); V, F_, UV = [], [], []; du = g.random()
+    prof = lambda t: r * (.76 + .27 * math.sin(t * 2.15 + .22)); A = [(k * e, .0, k * e, .0145) for k in range(nb + 1)]
+    rings = [(k * e, .0005, (k + 1) * e, .0005, (0, -1)) for k in range(nb)]                                   # bottom, flat
+    P = [(prof(k / nh) if k else nb * e, .0005 + (h * k / nh)) for k in range(nh + 1)]
+    for k in range(nh):
+        (r0, z0), (r1, z1) = P[k], P[k + 1]; n_ = Vector((z1 - z0, -(r1 - r0))).normalized(); rings.append((r0, z0, r1, z1, (n_.x, n_.y)))
+    def deforme(q, a, z):
+        t = max(0, z / h); w = 1 + .030 * math.sin(2 * a + graine) * t + .016 * math.sin(3 * a + graine * 2.3) * t + .006 * math.sin(9 * a + z * 40 + graine); zz = z + .007 * t * t * math.sin(2 * a + graine * 1.7) + .0012 * math.sin(5 * a + z * 90)
+        x, y = q * w * math.cos(a), q * w * math.sin(a)
+        if ecrase:                                                             # one side folds in, the rim follows
+            k = ecrase * t ** 1.2 * max(0, math.cos(a - graine)) ** 1.5; x, y = x * (1 - k), y * (1 - k); zz -= k * h * .45
+        return (x, y, zz)
+    def bande(L, v0, k, inv=False):                                            # L: rings of (radius, z, v)
+        m = max(6, round(2 * PI * max(.004, (L[0][0] + L[-1][0]) / 2) / .0050)); b = len(V)
+        for q, z, _ in L:
+            V.extend(deforme(max(q, .0004), 2 * PI * i / ns, z) for i in range(ns))
+        for j_ in range(len(L) - 1):
+            for i in range(ns):
+                f = [b + j_ * ns + i, b + j_ * ns + (i + 1) % ns, b + (j_ + 1) * ns + (i + 1) % ns, b + (j_ + 1) * ns + i]; t = [(u_ * m / ns / 40 + du * k, (v0 + L[jj][2]) / 12) for u_, jj in ((i, j_), (i + 1, j_), (i + 1, j_ + 1), (i, j_ + 1))]
+                F_.append(f[::-1] if inv else f); UV.append(t[::-1] if inv else t)
+    for k, (r0, z0, r1, z1, n_) in enumerate(rings):
+        b = .0056 * g.uniform(.86, 1.12); bande([(r0, z0, 0), ((r0 * .78 + r1 * .22) + n_[0] * b * .80, z0 * .78 + z1 * .22 + n_[1] * b * .80 * (k >= nb), .22), ((r0 * .22 + r1 * .78) + n_[0] * b * .80, z0 * .22 + z1 * .78 + n_[1] * b * .80 * (k >= nb), .78), (r1, z1, 1)] if k >= nb - 1 else [(r0, z0, 0), (r1, z1, 1)], dv + k, k)
+    rh, zh = P[-1]; ep = .0125; T_ = [(rh - ep / 2 + math.cos(t) * .0088, zh + .0035 + math.sin(t) * .0078, i / 6) for i, t in enumerate(np.linspace(-.5, PI + .5, 7))]; bande(T_, dv + len(rings), 91)                # rim, a thicker coil
+    I = [(max(.0004, q - ep), max(z, .0140), 0) for q, z in P[1:]][::-1] + [(nb * e * .92, .0140, 0)]
+    for k in range(0, len(I) - 1):
+        bande([(I[k][0], I[k][1], 1), (I[k + 1][0], I[k + 1][1], 0)], dv + len(rings) - 1 - k, k + 7)
+    for k in range(nb):
+        q0, q1 = nb * e * .92 * (1 - k / nb), nb * e * .92 * (1 - (k + 1) / nb); bande([(q0, .0140, 1), (q1, .0140, 0)], dv + nb - k, k + 31)
+    o = maille("panier", V, F_, [mat_], [0] * len(F_), UV); o["uv"] = 1; o = souder(o, 1.5e-4); lisser(o, 75); an = []
+    if not ecrase:
+        for s_ in (0, PI):
+            H_ = [Vector(deforme(rh + .004, s_ + a, h * .90)) for a in (-.36, .36)]; p0, p1 = H_; c = (p0 + p1) / 2; d = Vector((c.x, c.y, 0)).normalized(); an.append(tube(spline([p0 - Vector((0, 0, .030)) + d * .001, p0 + d * .006 + Vector((0, 0, .014)), c + d * .034 + Vector((0, 0, .062 if s_ else .030)), p1 + d * .006 + Vector((0, 0, .014)), p1 - Vector((0, 0, .030)) + d * .001], 5), .0072, "corde_alfa", 7))
+            an += [ligature(p + d * .004, (0, 0, 1), .0085, 3, .0017, "corde_alfa", 5 + k, 0, 7) for k, p in enumerate(H_)]
+    return [o] + an
 
 
 @objet((-6.6, 20.9, -7.6), (1.4, 27.8, -1.7), (-1.75, 24.35, -3.25), (-.45, 23.35, -4.2), (-2.0, 23.9, -2.9), angle=62, expo=.0, fond=("grain_renverse",))
 def paniers():
     g = lambda x, y: sol(x, y, ZB + .7); a, b, c = (-.62, 22.88), (-1.10, 22.55), (-.86, 23.52)
-    pl = disque_z(0, 0, .165, .175, "orge_moisie", 24); [setattr(v.co, "z", v.co.z + .035 * max(0, 1 - math.hypot(v.co.x, v.co.y) / .16)) for v in pl.data.vertices]
-    return [Piece("panier_1", poser(panier(.215, .25, 1) + [pl], M=Tr(*a, g(*a) - .004) @ Rz(.6)), "libre", masse=6, son="végétal", note="plein d'orge"), Piece("panier_2", poser(panier(.175, .20, 2), M=Tr(*b, g(*b) - .004) @ Rz(2.1)), "libre", masse=.7, son="végétal"), Piece("panier_3", poser(panier(.20, .24, 3, .30), M=Tr(c[0], c[1], g(*c) + .165) @ Rz(.25) @ Ry(1.72)), "libre", masse=.7, son="végétal", note="renversé, à moitié écrasé")]
+    pl = disque_z(0, 0, .196, .175, "orge_moisie", 24); [setattr(v.co, "z", v.co.z + .042 * max(0, 1 - math.hypot(v.co.x, v.co.y) / .19)) for v in pl.data.vertices]
+    return [Piece("panier_1", poser(panier(.215, .25, 1) + [pl], M=Tr(*a, g(*a) - .004) @ Rz(.6)), "libre", masse=6, son="végétal", note="plein d'orge"), Piece("panier_2", poser(panier(.175, .20, 2), M=Tr(*b, g(*b) - .004) @ Rz(2.1)), "libre", masse=.7, son="végétal"), Piece("panier_3", poser(panier(.20, .24, 3, .34), M=Tr(c[0], c[1], g(*c) + .165) @ Rz(.25) @ Ry(1.72)), "libre", masse=.7, son="végétal", note="renversé, à moitié écrasé")]
 
 
 @objet((-6.6, 20.9, -7.6), (1.4, 27.8, -1.7), (-3.45, 24.55, -3.15), (-5.0, 23.65, -4.0), (-3.3, 24.9, -2.7), angle=66, expo=.0)
@@ -835,7 +856,10 @@ def foyer_ogresse():
     zf = gE(CX, CY); r = random.Random(8); o = []
     for k in range(3):
         a = k * 2 * PI / 3 + .4; x, y = CX + math.cos(a) * .36, CY + math.sin(a) * .36; z = gE(x, y); h = zf + .285 - z; g = solide(lambda X, Y, Z: rbox(X, Y, Z, (0, 0, h * .5 - .03), (.125, .105, h * .5 + .03), .05) + .022 * bruit(X + k, Y, Z, 8) + .006 * bruit(X, Y + k, Z, 26, 1), (-.17, -.15, -.08), (.17, .15, h + .03), .0115, "moellons", 420, "pierre"); boxuv(g); o += poser([g], M=Tr(x, y, z) @ Rz(a))
-    X = np.linspace(-.78, .78, 30); e = lambda a, b: .055 * np.exp(-(np.hypot(a - CX, b - CY) / .46) ** 4) + .010 * np.exp(-(np.hypot(a - CX, b - CY) / .74) ** 5) + (.010 * bruit(a, b, a * 0, 9) + .005 * bruit(a, b, a * 0, 26, 1)) * np.exp(-(np.hypot(a - CX, b - CY) / .55) ** 4); o.extend(monceau(CX, CY, .95, e, "cendre_fine", -8.7, .007)); f = lambda a, b: np.array([[gE(p, q) for p, q in zip(l, m)] for l, m in zip(a, b)]) + e(a, b)
+    X = np.linspace(-.78, .78, 30); e = lambda a, b: .055 * np.exp(-(np.hypot(a - CX, b - CY) / .46) ** 4) + .010 * np.exp(-(np.hypot(a - CX, b - CY) / .74) ** 5) + (.010 * bruit(a, b, a * 0, 9) + .005 * bruit(a, b, a * 0, 26, 1)) * np.exp(-(np.hypot(a - CX, b - CY) / .55) ** 4); t_ = nappe("cendre", lambda a, b: np.array([[gE(p, q) for p, q in zip(l, m)] for l, m in zip(a, b)]) + e(a, b) + .007 - .030 * np.clip((np.hypot(a - CX, b - CY) - .80) / .14, 0, 1) ** 2, np.linspace(-.94, .94, 48) + CX, np.linspace(-.94, .94, 48) + CY, "cendre_foyer", lambda a, b: math.hypot(a - CX, b - CY) < .93)
+    for lp in t_.data.loops:                                                   # the sheet is the hearth itself
+        v = t_.data.vertices[lp.vertex_index].co; t_.data.uv_layers.active.data[lp.index].uv = (.5 + (v.x - CX) / 2, .5 + (v.y - CY) / 2)
+    t_["uv"] = 1; o.append(t_); f = lambda a, b: np.array([[gE(p, q) for p, q in zip(l, m)] for l, m in zip(a, b)]) + e(a, b)
     for k in range(6):
         a = k * 1.05 + .9 + r.uniform(-.15, .15); l0, l1 = r.uniform(.05, .14), r.uniform(.55, .92); p, q = [(CX + math.cos(a + d) * l, CY + math.sin(a + d) * l) for l, d in ((l0, 0), (l1, .08))]; o.append(rondin((*p, gE(*p) + .105), (*q, gE(*q) + .052), .034, .045, k + 40, "charbon_bois", 7, 8, .5, 1))
     b = nappe("braises", lambda a, b_: f(a, b_) + .020 + .018 * bruit(a, b_, a * 0 + 4, 22), X[9:21] + CX, X[9:21] + CY, "braise_vive", lambda a, b_: math.hypot(a - CX, b_ - CY) < .22); return [Piece("foyer_ogresse", o, **PIERRE), Piece("braises_ogresse", [b], son="braise", note="à rendre lumineuse : le feu n'est pas éteint")]
