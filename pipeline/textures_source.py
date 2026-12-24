@@ -49,8 +49,8 @@ def chaux_humide(s, n=2048):
 
 
 @mat(2.0, "nouvelle matière : murs de la source, de 0 à 2 m (V = hauteur), chaux humide verdie au pied ; image deux fois plus large que haute : 4 m sur 2 m", 2048)
-def mur_source():
-    n = 2048; A, B = chaux_humide(17000), chaux_humide(17100); u, v = grid(n); w = (champ(n, 17190, 2.0, 5) - .5) * .5; k = smooth(np.minimum(u, 1 - u) + w * .06, .015, .060); f = lambda a, b: k[..., None] * b + (1 - k[..., None]) * a if a.ndim == 3 else k * b + (1 - k) * a; F_ = [np.concatenate([a, f(a, b)], 1) for a, b in zip(A, B)]; save("mur_source", F_[0], assagir(F_[1].astype(np.float32), 2.0), F_[2], size=4.0, ao_k=.9)
+def chaux_source():
+    n = 2048; A, B = chaux_humide(17000), chaux_humide(17100); u, v = grid(n); w = (champ(n, 17190, 2.0, 5) - .5) * .5; k = smooth(np.minimum(u, 1 - u) + w * .06, .015, .060); f = lambda a, b: k[..., None] * b + (1 - k[..., None]) * a if a.ndim == 3 else k * b + (1 - k) * a; F_ = [np.concatenate([a, f(a, b)], 1) for a, b in zip(A, B)]; save("chaux_source", F_[0], assagir(F_[1].astype(np.float32), 2.0), F_[2], size=4.0, ao_k=.9)
 
 
 @mat(2.0, "nouvelle matière : enduit de la voûte, gouttes, dépôts de calcaire, suie des lampes", 2048)
@@ -89,8 +89,8 @@ def dalle_source():
 def roche_source():
     """The bedrock behind the vault: the same limestone as the cave below, in the open air: moss on every ledge, algae where it streams."""
     c, h, ro = capture(tss.roche_caverne, tss); c, h, ro = (q[:, ::-1].copy() for q in (c, h, ro)); n = 2048; s = 17500; a, b, f = champ(n, s, 2.3, 1), champ(n, s + 1, 1.7, 7), champ(n, s + 2, 1.0, 90); gris = (c @ np.array([.3, .59, .11], np.float32))[..., None]; c = gris * rgb(228, 226, 214)[None, None] * 1.12 * .75 + c * .30; hb = blur(h, 3); res = norm01(np.clip(np.roll(hb, -10, 0) - np.roll(hb, 10, 0), -.004, .004)); haut = norm01(hb - blur(h, 40))
-    lic = smooth(champ(n, s + 3, 1.6, 10), .66, .76) * smooth(haut, .4, .7); c = mix(c, rgb(176, 176, 150), lic * .45); ve = vert(n, s + 4, .30 + .30 * a); c = mix(c, mix(VERT, NOIRV, b), ve * .55); gm = champ(n, s + 5, 2.4, 2, 40); m = smooth(res * .22 + gm * .62 + champ(n, s + 8, 1.6, 9) * .24 + (f - .5) * .16, .60, .74); mc = mix(mix(rgb(92, 100, 48), rgb(50, 58, 30), f), rgb(116, 104, 58), smooth(champ(n, s + 9, 1.8, 6), .58, .80) * .7) * (.55 + .65 * smooth(gm, .40, .85))[..., None]; c = mix(c, mc, m * .92); h = h + blur(m, 3) * (.010 + .0045 * champ(n, s + 6, 1.1, 60)); eau = smooth(champ(n, s + 7, 2.2, 1, None, (1, .35)) + (b - .5) * .25, .46, .74) * (1 - m * .8)
-    releve("roche_source", h); save("roche_source", c * (1 - .28 * eau)[..., None], assagir(h.astype(np.float32), 2.5), np.clip(np.maximum(ro, .62) * (1 - eau * .70) + m * .12, .10, .96), size=2.5, ao_k=.9)
+    lic = smooth(champ(n, s + 3, 1.6, 10), .66, .76) * smooth(haut, .4, .7); c = mix(c, rgb(176, 176, 150), lic * .45); ve = vert(n, s + 4, .30 + .30 * a); c = mix(c, mix(VERT, NOIRV, b), ve * .55); gm = champ(n, s + 5, 2.4, 2, 40); m = smooth(res * .22 + gm * .62 + champ(n, s + 8, 1.6, 9) * .24 + (f - .5) * .16, .66, .80); mc = mix(mix(rgb(80, 86, 46), rgb(44, 50, 28), f), rgb(100, 90, 54), smooth(champ(n, s + 9, 1.8, 6), .58, .80) * .7) * (.55 + .65 * smooth(gm, .40, .85))[..., None]; c = mix(c, mc, m * .92); h = h + blur(m, 3) * (.010 + .0045 * champ(n, s + 6, 1.1, 60)); eau = smooth(champ(n, s + 7, 2.2, 1, None, (1, .35)) + (b - .5) * .25, .46, .74) * (1 - m * .8)
+    releve("roche_source", h); save("roche_source", c * (1 - .28 * eau)[..., None], assagir(h.astype(np.float32), 2.5), np.clip(np.maximum(ro, .66) * (1 - eau * .58) + m * .12, .24, .96), size=2.5, ao_k=.9)
 
 
 @mat(.40, "nouvelle matière : coussins de mousse", 1024)

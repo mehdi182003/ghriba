@@ -1,0 +1,194 @@
+{
+ "abreuvoir_source": {
+  "objet": "abreuvoir_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "bord usé par les bêtes",
+  "montre": 0.0
+ },
+ "bassin_becs": {
+  "objet": "bassin_becs",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "margelle à 0,44 m ; trop-plein à droite, vers la rigole",
+  "montre": 0.0
+ },
+ "bassin_cruches": {
+  "objet": "bassin_cruches",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "margelle à 0,46 m, creusée par les cruches ; la bague est au fond",
+  "montre": 0.0
+ },
+ "bassin_oeil": {
+  "objet": "bassin_oeil",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "margelle à 1,02 m ; fond à 0,06 m",
+  "montre": 0.0
+ },
+ "boyau_source": {
+  "objet": "boyau_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "amorce du passage vers la caverne ; à continuer dans Unreal",
+  "montre": 0.0
+ },
+ "lavoir_source": {
+  "objet": "lavoir_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "dalles à frotter côté parvis ; le voile flotte dans ce bassin",
+  "montre": 0.0
+ },
+ "roche_oeil": {
+  "objet": "roche_oeil",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "l'ouverture (1,25 m sur 0,80 m) est à moitié noyée ; elle se découvre quand l'eau du bassin 1 baisse, et l'on y passe à genoux",
+  "montre": 0.0
+ },
+ "source_facade": {
+  "objet": "source_facade",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "année gravée sur la clé de l'arc de gauche",
+  "montre": 0.0
+ },
+ "source_murs": {
+  "objet": "source_murs",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "quatre niches pour les lampes",
+  "montre": 0.0
+ },
+ "source_sol": {
+  "objet": "source_sol",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "dalles du parvis et du dessous de la voûte, avec leurs deux rigoles ; mouillé partout",
+  "montre": 0.0
+ },
+ "source_tympan": {
+  "objet": "source_tympan",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "enduit à la chaux au-dessus des arcs, devant et derrière",
+  "montre": 0.0
+ },
+ "source_voute": {
+  "objet": "source_voute",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "voûte basse ; il en tombe une goutte de temps en temps",
+  "montre": 0.0
+ }
+}
