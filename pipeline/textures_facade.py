@@ -73,23 +73,6 @@ def versant():
     save("versant", c * .80, h * .25, .95, size=9.0, ao_k=1.0)
 
 
-def relief_montagne(n=2048):
-    """Height field of the ridge, 0..1, x along the ridge, y from the valley (0) to behind it (1): crags, gullies, snow fields."""
-    from scipy.ndimage import map_coordinates
-    y, x = np.mgrid[0:n, 0:n].astype(np.float32) / n; y = 1 - y; rng = np.random.default_rng(15301); crete = .62 + .05 * np.sin(x * 9.0 + .7) + .10 * (norm01(spectral(n, 15302, 2.0, 2, 60))[0] - .5); b = np.clip(1 - np.abs(y - .72) / np.where(y < .72, .70, .28), 0, 1); w = spectral(n, 15303, 2.2, 2, 40) * .035; rd = np.zeros((n, n), np.float32); am = .5
-    for k, f in enumerate((5, 11, 23, 47, 97)):                                # ridged noise
-        q = norm01(spectral(n, 15310 + k, 2.6, f * .6, f * 1.8, (1, .7))); rd += am * (1 - np.abs(q * 2 - 1)) ** 1.6; am *= .52
-    rd = rd / rd.max(); h = b ** 1.25 * (crete * .82 + .30 * (rd - .45)) + .05 * rd * smooth(y, 0, .2); return np.clip(h, 0, 1).astype(np.float32), rd
-
-
-@mat(2.0, "nouvelle matière : crête enneigée du Djurdjura, au fond (posée une fois)", 2048, True)
-def montagne():
-    """Limestone ridge with the first snow of November: held in the gullies, blown off the crags; forest at the foot."""
-    n = 2048; h, rd = relief_montagne(n); gy, gx = np.gradient(blur(h, 4.5) * n * .42); pente = np.hypot(gx, gy); a, b, g_ = champ(n, 15321, 2.2, 3), champ(n, 15322, 1.6, 14), spectral(n, 15323, .8, 140)
-    c = mix(rgb(104, 102, 100), rgb(76, 72, 70), b) * (1 + g_ * .10)[..., None]; bas = 1 - smooth(h + (a - .5) * .12, .20, .36); c = mix(c, mix(rgb(44, 50, 34), rgb(66, 62, 44), b), bas); ne = smooth(h + (a - .5) * .16 + (b - .5) * .08, .34, .44) * (1 - smooth(pente / np.percentile(pente[(h > .34)], 70), .85, 1.25) * .90); c = mix(c, mix(rgb(206, 208, 212), rgb(182, 188, 200), a), ne)
-    save("montagne", c, h * .06, .92 - ne * .25, size=2.0, ao_k=.6)
-
-
 # ------------------------------------------------------------------ plants
 @mat(.44, "nouvelle matière : rameaux d'olivier (découpés par l'alpha, deux faces ; planche 2 x 2)", 2048, True)
 def feuilles_olivier():
@@ -123,33 +106,6 @@ def feuilles_olivier():
         tige((-.02, .02, 0, .03)[k], .0, (.05, -.1, .1, -.05)[k], .84, .012, 0); im = im.resize((m, m), Image.LANCZOS); a = np.asarray(im, np.float32) / 255; oy, ox = (k // 2) * m, (k % 2) * m; al = a[..., 3]
         rgb_ = a[..., :3]; flou = np.stack([blur(rgb_[..., j] * al, 6) for j in range(3)], -1) / np.maximum(blur(al, 6), .02)[..., None]; C[oy:oy + m, ox:ox + m] = np.where((al > .5)[..., None], rgb_, np.clip(flou, 0, 1)); A_[oy:oy + m, ox:ox + m] = al; H[oy:oy + m, ox:ox + m] = np.asarray(hz.resize((m, m), Image.LANCZOS), np.float32) / 255
     a, g_ = champ(n, 15411, 1.7, 12), spectral(n, 15412, .9, 90); C = C * (.80 + .34 * a + g_ * .05)[..., None]; save("feuilles_olivier", C, H * .0016 + a * .0002, .58 + a * .12, size=.44, ao_k=.3, alpha=smooth(A_, .35, .65))
-
-
-@mat(9.0, "nouvelle matière : oliviers vus de loin (découpés par l'alpha, deux faces ; planche 2 x 2)", 1024, True)
-def oliviers_loin():
-    """Four whole trees for the far slopes: twisted trunk, crown of small tufts lit from above."""
-    n = 1024; ss = 2; m = n // 2; M = m * ss; r = random.Random(15501); C = np.zeros((n, n, 3), np.float32); A_ = np.zeros((n, n), np.float32)
-    for k in range(4):
-        im = Image.new("RGBA", (M, M), (62, 68, 48, 0)); d = ImageDraw.Draw(im); q = lambda x, y: ((x + .5) * M, (1 - y) * M); br = []
-        def branche(x, y, a, L, w, niv):
-            for i in range(8):
-                a += r.gauss(0, .16); X, Y = x + math.sin(a) * L / 8, y + math.cos(a) * L / 8; d.line([q(x, y), q(X, Y)], fill=(70, 62, 50, 255), width=max(2, int(w * (1 - .06 * i) * M))); x, y = X, Y
-            if niv < 2:
-                for s in (-1, 0, 1)[:3 if niv == 0 else 2]:
-                    branche(x, y, a * .5 + s * r.uniform(.45, .85), L * r.uniform(.62, .85), w * .55, niv + 1)
-            else:
-                br.append((x, y))
-        for b in range(1 + (k % 2)):
-            branche((b - .5 * (k % 2)) * .07, 0, r.uniform(-.25, .25), .26, .050, 0)
-        T = []
-        for x, y in br + [(r.gauss(0, .16), .62 + r.gauss(0, .10)) for _ in range(12)]:
-            T += [(x + r.gauss(0, .055), y + .03 + r.gauss(0, .045)) for _ in range(9)]
-        T.sort(key=lambda p: p[1])
-        for x, y in T:                                                         # tufts of strokes, dark below, pale above
-            for _ in range(46):
-                X, Y = x + r.gauss(0, .026), y + r.gauss(0, .019); l = r.uniform(.010, .022); a = r.uniform(-1.3, 1.3); t = .55 + .75 * min(1, max(0, (Y - y + .035) / .07)) + r.uniform(-.12, .12); d.line([q(X, Y), q(X + math.sin(a) * l, Y + math.cos(a) * l)], fill=tuple(int(v * t) for v in (88, 96, 70)) + (255,), width=3)
-        im = im.resize((m, m), Image.LANCZOS); a = np.asarray(im, np.float32) / 255; oy, ox = (k // 2) * m, (k % 2) * m; C[oy:oy + m, ox:ox + m] = a[..., :3]; A_[oy:oy + m, ox:ox + m] = a[..., 3]
-    g_ = spectral(n, 15511, .9, 60); save("oliviers_loin", C * (1 + g_ * .06)[..., None], g_ * .001, .9, size=9.0, ao_k=.2, alpha=smooth(A_, .35, .65))
 
 
 # ------------------------------------------------------------------ cloth, wood, papers

@@ -28,7 +28,7 @@ CLAIR = dict(verre_the=((.86, .93, .88), .06), verre_vitre=((.80, .86, .84), .12
 FLAT.update({k: (c, r, 0) for k, (c, r) in CLAIR.items()}); FLAT.update(the=((.030, .011, .004), .10, 0), dorure=((.62, .42, .16), .30, 1), meche=((.020, .017, .015), .95, 0))
 
 
-DECOUPES = ("toison_poil", "paille_brins", "cheveux_meches", "feuilles_figuier", "grillage_poule", "herbes_seches", "plumes_poule", "empreintes_boue", "dentelle", "toile_araignee", "mains_glace", "griffures", "cheveux_trempes", "feuilles_olivier", "oliviers_loin", "feuilles_figue", "plantes_sauvages", "lierre", "arbres_loin", "feuilles_vigne", "coulures_facade")                              # cut out by the alpha of their colour, seen from both sides
+DECOUPES = ("toison_poil", "paille_brins", "cheveux_meches", "grillage_poule", "herbes_seches", "plumes_poule", "empreintes_boue", "dentelle", "toile_araignee", "mains_glace", "griffures", "cheveux_trempes", "feuilles_olivier", "oliviers_loin", "feuilles_figue", "plantes_sauvages", "lierre", "arbres_loin", "feuilles_vigne", "coulures_facade")                              # cut out by the alpha of their colour, seen from both sides
 
 
 LUMINEUX = {"ciel_nuit": .36, "fond_montagnes": .36, "lune": 2.2}               # painted sky and far country: they give their own light, by how much

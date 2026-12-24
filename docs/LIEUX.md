@@ -311,8 +311,9 @@ Mesuré avec un rayon de 30 cm : la rue, le coin du salon et la ruelle se rejoig
 
 ### Pour Unreal
 
-- `terrain_loin`, `montagne_fond`, `village_loin`, `oliviers_versant` sont du décor : sans collision ni ombre portée, noyés dans la brume (sur les images de contrôle, elle commence à se voir vers 1 500 m).
-- Les cinq fenêtres éclairées du village sont en matière `ampoule`. En éteindre une de temps en temps ne coûte rien.
+- Le lointain est dans `dehors/`, commun à la rue, à la cour et à toutes les fenêtres : voir « Le dehors » ci-dessous.
+- `coulures_facade` est un voile translucide à 2 mm des murs (ou un Decal). Sans lui, la façade paraît neuve.
+- La treille laisse 2,1 m de passage au-dessus du banc et de la porte. Ses feuilles, le lierre, les ronces et les orties sont des cartes découpées, sans collision, à faire bouger au vent.
 - Les murets, l'éboulis, l'olivier et la voiture sont les plus lourds : essayer Nanite dessus. Les feuilles, l'herbe et les arbres lointains sont des cartes découpées.
 - `bache_voiture` est une pièce à part, à simuler au vent. `cordes_bache` est à cacher si on la retire.
 - Lampadaire : la lumière part de `lampadaire_ampoule`, orangée, vers le bas.
@@ -326,6 +327,25 @@ Mesuré avec un rayon de 30 cm : la rue, le coin du salon et la ruelle se rejoig
 | Coupures d'eau de la fin des années 80 | Situation réelle. Le texte de l'affiche est **inventé** |
 | Nom du village, adresses, noms de marques et de services | **Inventés** |
 | Chaise tournée vers le mur, téléphone à la ligne coupée | **Invention** |
+
+## Le dehors : le Djurdjura, la vallée, le ciel (fait)
+
+Ce qu'on voit de la rue, par-dessus les murs de la cour et par les fenêtres : une nuit de novembre 1989, la lune à l'est, la neige sur la crête, une mer de brume dans la vallée, deux villages perchés avec peu de fenêtres allumées, le tube vert d'un minaret. Images : `media/lieux/rue_*.png`.
+
+| Pièce (`dehors/`) | Rôle | Matière dans Unreal |
+|---|---|---|
+| `ciel_nuit` | dôme de 860 m : dégradé, étoiles, nuages éclairés par la lune | Unlit, albedo ÷ 3 dans l'émission |
+| `lune` | disque de la lune, deux fois sa taille réelle | Unlit, découpée par l'alpha |
+| `fond_montagnes` | bande de 360° à 420 m : montagnes, vallée, villages, brume | Unlit, translucide ou Masked par l'alpha, albedo ÷ 3 |
+| `versant` | la vraie pente, jusqu'à 127 m de la porte | éclairée normalement, sans collision |
+| `arbres_versant` | oliviers, chênes, frênes, lentisques | Masked, deux faces |
+
+- Ces trois pièces lumineuses : ni ombre, ni collision, ni Lumen (« Affect Dynamic Indirect Lighting » décoché), pas de Distance Field.
+- La lumière directionnelle doit venir de la lune : direction vers la lune (4,45 ; -1,27 ; 3,38) dans les axes de Blender, soit 36° de haut, à l'est. C'est déjà celle du couloir et de la cour.
+- Le brouillard est peint dans l'image. Ajouter seulement un brouillard volumétrique léger près du sol (Exponential Height Fog, densité 0,01 à 0,02) et le couper avant 300 m, sinon la montagne disparaît.
+- `ciel_nuit` et `fond_montagnes` font 8192 pixels de large : les compresser en BC7, sans mipmaps pour le ciel, et régler le Virtual Texture Streaming si la mémoire manque.
+- **Idée de jeu** : les lumières des villages s'éteignent une à une au fil de la nuit. Il suffit de poser un petit cache noir devant la bande. À la fin, plus aucune.
+- Le relief est inventé, dans l'esprit du Djurdjura vu du nord. Aucune donnée réelle n'a servi.
 
 ## Autres lieux proposés
 

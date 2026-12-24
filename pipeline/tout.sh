@@ -35,8 +35,13 @@ python pipeline/textures_eau.py               # materials of the washroom
 python pipeline/objets_eau.py --image         # its walls, floor, ceiling, louvred window
 python pipeline/objets_bain.py --image        # bath, water heater, washbasin, curtain, hair
 python pipeline/textures_facade.py            # materials of the front and of the lane
+python pipeline/textures_vegetal.py           # bark, leaves, wild plants, trees of the slope
 python pipeline/objets_facade.py --image      # front, steps, letter box, bench, chairs of the wake
-python pipeline/objets_rue.py --image         # lane, dry-stone walls, olive tree, car, hills and mountain
+python pipeline/objets_rue.py --image         # lane, dry-stone walls, olive tree, car, ivy, vine
+python pipeline/paysage.py relief             # the country round the house: relief, then the picture, about ten minutes
+python pipeline/paysage.py rendu
+python pipeline/paysage.py ciel compose lune
+python pipeline/objets_dehors.py --image      # slope, trees, mountains, sky, moon
 python pipeline/robe.py                   # cloth simulation, cached in build/
 python pipeline/cheveux.py
 python pipeline/teryel.py peindre

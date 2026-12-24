@@ -11,7 +11,7 @@ import objets_cour as oc_
 
 AVANT = set(ATELIER)
 lieu("cour")
-WOOD.update({"bois_gris", "ecorce_figuier", "ecorce_vieux_figuier", "ecorce_olivier"})
+WOOD.update({"bois_gris", "ecorce_vieux_figuier", "ecorce_olivier"})
 PX, PY = PUITS
 
 
@@ -173,7 +173,7 @@ AR = (4.72, 10.12)                                             # foot of the tre
 
 class Feuillage:
     """Leaves cut out by their alpha, gathered in one mesh: a bent sheet of 2 x 2 for each."""
-    def __init__(s, mat="feuilles_figuier"):
+    def __init__(s, mat="feuilles_figue"):
         s.V, s.F, s.U, s.mat = [], [], [], mat
 
     def feuille(s, M, cellule, t, plie=.2, creux=.15, n=2):

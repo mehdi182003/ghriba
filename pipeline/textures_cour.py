@@ -88,14 +88,6 @@ def cour_dalle():
 
 
 # ------------------------------------------------------------------ plants
-@mat(.80, "nouvelle matière : écorce de figuier (V le long de la branche)", 1024)
-def ecorce_figuier():
-    """Smooth ash-grey bark: pale lenticels in rows, wrinkles where the limbs bend, scars of old leaves, green algae."""
-    n = 1024; u, v = grid(n); a, g_ = champ(n, 12201, 2.2, 2), spectral(n, 12202, 1.0, 60); ri = spectral(n, 12203, 1.6, 6, 120, (.10, 1)); d, i = voronoi(n, 1500, 12204, 1); r = np.random.default_rng(12205).random((1500, 2)).astype(np.float32)[i]; le = (r[..., 0] > .35) * (1 - smooth(d[..., 0], .0022, .0050)); c = mix(rgb(142, 136, 122), rgb(108, 102, 90), a) * (1 + ri * .06 + g_ * .04)[..., None]; c = mix(c, rgb(168, 156, 132), le * .55)
-    an = (1 - smooth(np.abs(((v * 4 + spectral(n, 12206, 2.6, 2, 20) * .30) % 1) - .5), .004, .018)) * smooth(champ(n, 12207, 1.8, 5), .56, .70); c = mix(c, rgb(78, 70, 60), an * .7); al = smooth(champ(n, 12208, 1.8, 4), .60, .86); c = mix(c, rgb(98, 106, 68), al * .45); li = smooth(champ(n, 12209, 1.6, 12), .84, .92); c = mix(c, rgb(172, 170, 150), li * .6); f = cracks(n, 60, 12210, .0014, .01, .5); c = mix(c, rgb(66, 56, 46), f * .7)
-    save("ecorce_figuier", c, ri * .0006 + le * .0009 - an * .0014 - f * .0016 + g_ * .0001 + li * .0003, .80 + a * .06, size=.80, ao_k=.8)
-
-
 @mat(.50, "nouvelle matière : écorce d'olivier (bois de chauffage)", 1024)
 def ecorce_olivier():
     """Deeply furrowed bark, plates and grey lichen."""
@@ -103,23 +95,6 @@ def ecorce_olivier():
 
 
 FEUILLES = [(0, 0, 1), (1, 0, 1), (0, 1, 1), (1, 1, 1)]        # cells of the sheet: column, row from the top, width
-
-
-@mat(.60, "nouvelle matière : feuilles de figuier (découpées par l'alpha, deux faces ; planche 2 x 2)", 2048, True)
-def feuilles_figuier():
-    """Four fig leaves, one per quarter: yellowing, half brown, brown and curled, torn. Petiole at the bottom of each cell. Five lobes, veins, spots."""
-    n = 2048; m = n // 2; C = np.zeros((n, n, 3), np.float32); A_ = np.zeros((n, n), np.float32); H = np.zeros((n, n), np.float32)
-    for k, (cx, cy, _) in enumerate(FEUILLES):
-        rng = np.random.default_rng(12241 + k); y, x = np.mgrid[0:m, 0:m].astype(np.float32); x = (x + .5) / m - .5; y = 1 - (y + .5) / m - .30; wx = blur(spectral(m, 12250 + k, 2.4, 2, 12), 9) * .011; wy = blur(spectral(m, 12260 + k, 2.4, 2, 12), 9) * .011; x, y = x + wx, y + wy; an, r = np.arctan2(x, y), np.hypot(x, y)      # base of the blade at the origin, tip up
-        lobes = [(0, .60, .22), (.80, .47, .23), (-.80, .46, .23), (1.62, .30, .24), (-1.62, .29, .24)]; d = np.full((m, m), -1.0, np.float32); ve = np.zeros((m, m), np.float32)
-        for q, (a, l, w) in enumerate(lobes):
-            a = a + rng.uniform(-.06, .06); l = l * rng.uniform(.93, 1.05); s, c = math.sin(a), math.cos(a); t = (x * s + y * c) / l; o = (x * c - y * s) / l; la = w * np.sqrt(np.clip(np.sin(np.pi * np.clip(t, 0, 1) ** .72), 0, 1)) * (1 + .045 * np.sin(t * 34 + q) + .02 * np.sin(t * 71 + q * 2)) + .03 * (t < .1); d = np.maximum(d, (la - np.abs(o)) * (t > -.06) * l - 9 * (t < -.06) - 9 * (t > 1)); ve = np.maximum(ve, (np.abs(o * l) < .0045 * (1.25 - t)) * (t > 0) * (t < .97))
-            for j in range(1, 8):                                              # side veins
-                tj = .10 + j * .115; e = (np.abs(o) - (t - tj) * .95); ve = np.maximum(ve, (np.abs(e * l) < .0022) * (t > tj) * (np.abs(o) < la * .96) * .6)
-        d = np.maximum(d, .115 - np.hypot(x, y - .055)); lame = smooth(d, 0, .004); pet = (np.abs(x + .02 * np.sin(y * 9)) < .0075 + .004 * (y < -.24)) * (y < .02) * (y > -.27); fi, ta, bo = champ(m, 12270 + k, 1.6, 10), champ(m, 12280 + k, 2.0, 5), np.exp(-np.clip(d, 0, 1) / .035)
-        base = (rgb(178, 146, 52), rgb(156, 120, 48), rgb(110, 74, 42), rgb(142, 122, 58))[k]; autre = (rgb(126, 128, 56), rgb(98, 66, 36), rgb(74, 50, 32), rgb(84, 58, 36))[k]; c = mix(np.broadcast_to(base, (m, m, 3)), autre, smooth(blur(ta, 3) + bo * (.5 if k else .2), .45, .85)); c = c * (.86 + .24 * fi)[..., None]; c = mix(c, rgb(66, 42, 26), smooth(blur(champ(m, 12290 + k, 1.4, 16), 1.5) + bo * .22, .80, .86) * .85); c = mix(c, base * 1.25 + .03, ve * .50); c = mix(c, rgb(140, 116, 66), pet * (1 - lame))
-        tr = smooth(blur(champ(m, 12300 + k, 1.9, 6), 3), .84 - .10 * (k == 3), .85 - .10 * (k == 3)); al = np.maximum(lame * (1 - tr), pet); ox, oy = cx * m, cy * m; C[oy:oy + m, ox:ox + m] = c; A_[oy:oy + m, ox:ox + m] = al; H[oy:oy + m, ox:ox + m] = ve * .0010 + fi * .0004
-    save("feuilles_figuier", C, H, .66, size=.60, ao_k=.4, alpha=A_)
 
 
 @mat(.50, "nouvelle matière : raquette de figuier de Barbarie", 1024)
