@@ -105,21 +105,28 @@ class Effondre(Scene):
 
 class Plafond(Scene):
     """The hair first."""
-    clip, pos, angle, expo, yaw = "descend_plafond", (0, 5.55, 0), 66, .75, 180
+    clip, pos, angle, expo, yaw = "descend_plafond", (0, 5.55, 0), 66, .75, 0
     def decor(s):
         couloir(.05, ciel=2.2, sauf=("chaise",))
     def camera(s, t, D):
-        k = ss(t, 1.0, 2.8); return A((.03, 4.42 - .16 * ss(t, 3.0, 3.4), 1.62 + .006 * math.sin(t * 1.7))), A((0, 5.6, 1.42 + .55 * k * (1 - .75 * ss(t, 2.8, 4.2))))
-    torche = 95
+        """Something creaks overhead; the torch climbs, finds the hair, then the face comes down to yours."""
+        if not hasattr(s, "v"):
+            s.v = A((0, 6.4, 1.35))
+        k = ss(t, .9, 2.2); but = A((0, 6.4, 1.35)) * (1 - k) + (D["tete"] + A((0, .02, -.06 + .10 * ss(t, 3, 4)))) * k; r = ss(t, 2.3, 2.7); return A((.03, 4.30 - .22 * r, 1.60 - .07 * r + .006 * math.sin(t * 1.7) + .004 * math.sin(t * 11) * r)), but
+    torche = 52
     son = (("presence_boucle", 0, .28, 0, 0, None), ("maison_craque_6", .2, .4, .2, .6, 3000), ("os_craque_6", 1.0, .5, 0, .4, 6000), ("rale_3", 2.8, .6, 0, .2, 7000), ("os_craque_4", 4.6, .5, 0, .2, None), ("souffle_4", 5.0, .5, 0, .1, None))
     pas = (9, 9, 9, 9)
 
 
 class Dessous(Scene):
     """Under the bed."""
-    clip, angle, expo = "sous_lit", 78, 1.4
+    clip, pos, angle, expo, f = "sous_lit", (-4.22, 9.72, 0), 80, 1.7, 3.2
     def decor(s):
-        chambre_()
+        chambre_(); nappe_lumiere("sous", (-3.2, 10.2, 1.7), (-4.2, 9.3, .1), (.55, .70, 1), 34, .8, .5); spot("oeil_sous", (-3.98, 8.34, .27), (-4.2, 9.15, .17), (.62, .76, 1), 7, 34, .02, 1)
+    def camera(s, t, D):
+        """Flat on your stomach, breathing in the dust; you crawl back when the hand comes."""
+        r = ss(t, 4.95, 5.15); return A((-4.18 + .004 * math.sin(t * 1.3), 8.46 - .13 * r, .135 + .004 * math.sin(t * 1.9) + .006 * math.sin(t * 13) * r)), A((-4.20, 9.35, .17)) * (1 - ss(t, 1.8, 3.0)) + (D["tete"] + A((0, 0, .01))) * ss(t, 1.8, 3.0)
+    foyer = staticmethod(lambda t, D, o: float(np.linalg.norm(D["tete"] - o)))
     son = (("presence_boucle", 0, .2, 0, 0, None), ("cachette_boucle", 0, .4, 0, 0, None), ("souffle_1", 2.6, .5, 0, .2, None), ("main_sol_2", .95, .6, .2, .2, None), ("main_sol_4", 1.4, .6, -.2, .2, None), ("griffes_mur_2", 5.0, .7, 0, .1, None))
     pas = (9, 9, 9, 9)
 

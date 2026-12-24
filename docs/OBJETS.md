@@ -140,8 +140,6 @@ Fichiers `game/assets/textures/<nom>_{albedo,normal,orm}.webp`, relief OpenGL (i
 | `semoule_grain` | nouvelle matière : semoule en grain | 1024 | 0,2 m |
 | `smen` | nouvelle matière : smen (beurre salé) | 512 | 0,3 m |
 | `pain_rassis` | nouvelle matière : pain rassis | 1024 | 0,24 m |
-| `boites_fer` | nouvelle matière : boîtes en fer, bidon d'huile, allumettes (planche d'étiquettes) | 2048 | posée une fois, UV de 0 à 1 |
-| `calendrier_1989` | nouvelle matière : calendrier de novembre 1989 (posé une fois) | 2048 | posée une fois, UV de 0 à 1 |
 | `cour_crepi` | nouvelle matière : crépi des murs de la cour, plus de 1,25 m au-dessus du sol | 2048 | 2 m |
 | `cour_crepi_bas` | nouvelle matière : crépi des murs de la cour, de 0 à 1,25 m (V = hauteur) | 2048 | 2 m |
 | `cour_parpaing` | nouvelle matière : parpaings nus (mur de clôture) | 2048 | 2 m |
@@ -165,7 +163,6 @@ Fichiers `game/assets/textures/<nom>_{albedo,normal,orm}.webp`, relief OpenGL (i
 | `plumes_poule` | nouvelle matière : plumes de poule (découpées par l'alpha, deux faces ; planche 2 x 2) | 1024 | posée une fois, UV de 0 à 1 |
 | `bois_bleu` | nouvelle matière : bois peint en bleu, écaillé (porte de la salle d'eau) | 1024 | 0,8 m |
 | `empreintes_boue` | nouvelle matière : empreintes de pieds nus dans la boue (découpées par l'alpha ; gauche et droite) | 1024 | posée une fois, UV de 0 à 1 |
-| `sac_papier` | nouvelle matière : sac de ciment en papier kraft (imprimé, mouillé, séché) | 1024 | 0,66 m |
 | `eau_flaque` | nouvelle matière : eau de pluie dans la boue (flaque) | 1024 | 1,6 m |
 | `chambre_haut` | nouvelle matière : haut des murs de la chambre, à partir de 1 m (motif au rouleau) | 2048 | 2 m |
 | `chambre_bas` | nouvelle matière : bas des murs de la chambre, de 0 à 1 m (V = hauteur) | 2048 | 2 m |
@@ -187,7 +184,6 @@ Fichiers `game/assets/textures/<nom>_{albedo,normal,orm}.webp`, relief OpenGL (i
 | `fouta_rayee` | nouvelle matière : fouta rayée (tissu de hanches kabyle) | 1024 | 0,8 m |
 | `email_brun` | nouvelle matière : émail brun (poêle à mazout) | 1024 | 0,6 m |
 | `tole_noire` | nouvelle matière : tôle noire (tuyau de poêle) | 1024 | 0,5 m |
-| `papiers_chambre` | nouvelle matière : papiers, étiquettes et cadran (planche) | 2048 | posée une fois, UV de 0 à 1 |
 | `faience_eau` | nouvelle matière : faïence céladon de 15 cm, douze carreaux ; la dernière rangée est vert bouteille (frise) | 2048 | 0,6 m |
 | `eau_haut` | nouvelle matière : haut des murs de la salle d'eau, de 1,50 à 2,85 m | 2048 | 2 m |
 | `eau_plafond` | nouvelle matière : plafond de la salle d'eau | 2048 | 2 m |
@@ -201,9 +197,7 @@ Fichiers `game/assets/textures/<nom>_{albedo,normal,orm}.webp`, relief OpenGL (i
 | `resine_rose` | nouvelle matière : résine rose (dentier) | 512 | 0,1 m |
 | `cheveux_mouilles` | nouvelle matière : cheveux noirs mouillés, en mèches (V le long de la mèche) | 512 | 0,2 m |
 | `cheveux_trempes` | nouvelle matière : mèches noires trempées (découpe alpha), d'après cheveux_meches | 1024 | 1 m |
-| `journal_1989` | nouvelle matière : journal du 15 novembre 1989 (posé une fois, double page de 82 x 57 cm, dans le bas de l'image) | 2048 | posée une fois, UV de 0 à 1 |
 | `griffures` | nouvelle matière : griffures sur la porte, côté intérieur (découpées par l'alpha, posées une fois) | 1024 | posée une fois, UV de 0 à 1 |
-| `papiers_eau` | nouvelle matière : étiquettes et emballages de la salle d'eau (planche) | 2048 | posée une fois, UV de 0 à 1 |
 | `facade_chaux` | nouvelle matière : façade blanchie à la chaux, plus de 1,25 m au-dessus de la rue | 2048 | 2 m |
 | `facade_bleu` | nouvelle matière : bas de la façade, soubassement bleu, de 0 à 1,25 m (V = hauteur) | 2048 | 2 m |
 | `pierre_seche` | nouvelle matière : murets de pierre sèche, au bord de la rue | 2048 | 2 m |
@@ -214,7 +208,6 @@ Fichiers `game/assets/textures/<nom>_{albedo,normal,orm}.webp`, relief OpenGL (i
 | `rocher` | nouvelle matière : roche nue, calcaire et schiste (blocs éboulés, pierres isolées, dessus des murets) | 2048 | 1 m |
 | `ecorce_ancienne` | nouvelle matière : écorce d'un olivier très vieux (V le long du tronc) | 2048 | 1 m |
 | `poteau_bois` | nouvelle matière : poteau de bois créosoté (V le long du poteau) | 1024 | 1,2 m |
-| `papiers_facade` | nouvelle matière : plaques et papiers de la façade (planche) | 2048 | posée une fois, UV de 0 à 1 |
 | `feuilles_figue` | nouvelle matière : feuilles du grand figuier (découpées par l'alpha, deux faces ; planche 2 x 2) | 2048 | posée une fois, UV de 0 à 1 |
 | `ecorce_vieux_figuier` | nouvelle matière : écorce du grand figuier (V le long de la branche) | 2048 | 1,2 m |
 | `plantes_sauvages` | nouvelle matière : plantes sauvages (touffe d'herbe, orties, ronce, fenouil sec ; découpées par l'alpha, deux faces ; planche 2 x 2) | 2048 | posée une fois, UV de 0 à 1 |
@@ -222,6 +215,14 @@ Fichiers `game/assets/textures/<nom>_{albedo,normal,orm}.webp`, relief OpenGL (i
 | `feuilles_vigne` | nouvelle matière : feuilles de vigne en novembre et grappe oubliée (découpées par l'alpha, deux faces ; planche 2 x 2) | 2048 | posée une fois, UV de 0 à 1 |
 | `coulures_facade` | nouvelle matière : coulures de pluie, humidité, salpêtre, fissures (voile sur les façades ; à poser en Decal ou en matière translucide) | 2048 | posée une fois, UV de 0 à 1 |
 | `arbres_loin` | nouvelle matière : arbres du versant (olivier, chêne vert, frêne, lentisque), photographiés sur de vrais arbres modélisés ; découpés par l'alpha, deux faces ; planche 2 x 2 | 2048 | posée une fois, UV de 0 à 1 |
+| `boites_fer` | nouvelle matière : boîtes en fer, bidon d'huile, allumettes (planche d'étiquettes) | 2048 | posée une fois, UV de 0 à 1 |
+| `papiers_eau` | nouvelle matière : étiquettes et emballages de la salle d'eau (planche) | 2048 | posée une fois, UV de 0 à 1 |
+| `calendrier_1989` | nouvelle matière : calendrier de novembre 1989 (posé une fois) | 2048 | posée une fois, UV de 0 à 1 |
+| `sac_papier` | nouvelle matière : sac de ciment en papier kraft (imprimé, mouillé, séché) | 1024 | 0,66 m |
+| `journal_1989` | nouvelle matière : journal du 15 novembre 1989 (posé une fois, double page de 82 x 57 cm, dans le bas de l'image) | 2048 | posée une fois, UV de 0 à 1 |
+| `papiers_facade` | nouvelle matière : plaques et papiers de la façade (planche) | 2048 | posée une fois, UV de 0 à 1 |
+| `papiers_chambre` | nouvelle matière : papiers, étiquettes et cadran (planche) | 2048 | posée une fois, UV de 0 à 1 |
+| `pochoirs` | nouvelle matière : encres et peintures au pochoir, découpées par l'alpha (sac de semoule, bouteille de gaz) | 1024 | posée une fois, UV de 0 à 1 |
 
 Matières du couloir réutilisées : `bakelite`, `cuir_brut`, `cuir_use`, `drap`, `email_jauni`, `fer_rouille`, `laiton`, `paille`, `plastique_gris_use`.
 
@@ -231,6 +232,7 @@ Matières unies, sans texture : `ampoule`, `ecran`, `mur_c`, `verre`.
 
 Réglages particuliers :
 
+- `pochoirs` : encre et peinture au pochoir, découpées par l'alpha (Masked), posées à 1 mm du support ; le relief du support doit se voir au travers, donc mieux en Decal si possible.
 - `coulures_facade` : voile translucide ou Decal : l'alpha est progressif, ne pas le seuiller ; se raccorde de gauche à droite.
 - `feuilles_vigne` : découpée par l'alpha (Masked), deux faces ; un peu de lumière passe au travers.
 - `plantes_sauvages` : découpée par l'alpha (Masked), deux faces.
@@ -293,7 +295,7 @@ Vraies textures pour les matières unies du couloir. Les fichiers du couloir ne 
 
 ## Salon
 
-`game/assets/models/salon/` : 71 fichiers, 397 370 triangles. Limites et origines en mètres, axes de Blender, repère de la maison, comme `couloir.glb` : le salon va de x = -5,35 à -1,15, de y = 3,0 à 7,6, plafond à 2,85 m.
+`game/assets/models/salon/` : 71 fichiers, 399 071 triangles. Limites et origines en mètres, axes de Blender, repère de la maison, comme `couloir.glb` : le salon va de x = -5,35 à -1,15, de y = 3,0 à 7,6, plafond à 2,85 m.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
@@ -330,7 +332,7 @@ Vraies textures pour les matières unies du couloir. Les fichiers du couloir ne 
 | `volet_salon_g` | ouvrant | -5.500 4.745 1.550 | -5.51 4.74 1.00 | -5.46 5.30 2.10 | 3020 | tourne autour de +z, de 0 à 95° | 6 kg | bois | bois_peint, fer_rouille |
 | `fil_ampoule_salon` | fixe | 0 0 0 | -3.34 3.72 2.45 | -1.16 5.34 2.85 | 13112 | — | — | porcelaine | bakelite, email_jauni, laiton, noir_use |
 | `gravats_salon` | fixe | 0 0 0 | -2.40 4.92 0.00 | -1.38 5.72 0.04 | 1865 | — | 1,5 kg | gravier | platre_casse |
-| `horloge` | fixe | 0 0 0 | -4.76 3.00 1.79 | -4.44 3.04 2.11 | 6798 | — | 2,8 kg | bois creux | email_jauni, laiton, noir_use, noyer_verni |
+| `horloge` | fixe | 0 0 0 | -4.76 3.00 1.79 | -4.44 3.04 2.11 | 6687 | — | 2,8 kg | bois creux | email_jauni, laiton, noir_use, noyer_verni |
 | `horloge_aiguille_heures` | ouvrant | -4.600 3.031 1.950 | -4.61 3.03 1.93 | -4.56 3.03 2.02 | 624 | tourne autour de -y, de 0 à 360° | 0,01 kg | métal léger | acier_bleui |
 | `horloge_aiguille_minutes` | ouvrant | -4.600 3.031 1.950 | -4.67 3.03 1.93 | -4.59 3.03 2.04 | 624 | tourne autour de -y, de 0 à 360° | 0,01 kg | métal léger | acier_bleui |
 | `horloge_verre` | ouvrant | -4.451 3.039 1.950 | -4.75 3.03 1.80 | -4.45 3.05 2.10 | 3648 | tourne autour de +z, de 0 à -110° | 0,4 kg | verre | laiton, verre_vitre |
@@ -352,7 +354,7 @@ Vraies textures pour les matières unies du couloir. Les fichiers du couloir ne 
 | `salon_sol` | fixe | 0 0 0 | -5.35 3.00 -0.16 | -1.15 7.60 0.00 | 1950 | — | — | carrelage | granito_salon, platre_casse |
 | `table_basse` | libre | -3.400 5.600 0.160 | -3.82 5.18 0.01 | -2.98 6.02 0.32 | 12150 | — | 11 kg | bois plein | laiton, noyer_use, noyer_verni, os_vieux |
 | `tapis` | fixe | 0 0 0 | -4.35 4.54 0.00 | -2.45 6.61 0.08 | 15440 | — | 6 kg | tissu | coton, tapis_salon |
-| `television` | fixe | 0 0 0 | -1.75 6.22 0.55 | -1.32 6.88 1.04 | 25679 | — | 22 kg | bois creux et verre | alu_brosse, caoutchouc, chrome, ecran, fer_rouille, noir_use, plastique_noir, teck |
+| `television` | fixe | 0 0 0 | -1.75 6.22 0.55 | -1.32 6.88 1.04 | 27491 | — | 22 kg | bois creux et verre | alu_brosse, caoutchouc, chrome, ecran, fer_rouille, noir_use, plastique_noir, teck |
 | `television_napperon` | fixe | 0 0 0 | -1.75 6.38 0.99 | -1.50 6.68 1.04 | 13616 | — | 0,03 kg | tissu | coton |
 | `television_antenne` | libre | -1.630 6.520 1.044 | -1.68 6.30 0.87 | -1.41 6.88 1.50 | 7060 | — | 0,35 kg | metal leger | alu, chrome, plastique_noir |
 | `television_bouton_canaux` | ouvrant | -1.732 6.806 0.945 | -1.76 6.78 0.92 | -1.73 6.83 0.97 | 1444 | tourne autour de -x, de 0 à 330° | 0,02 kg | plastique | chrome, email_jauni, plastique_noir |
@@ -584,7 +586,7 @@ Notes :
 
 ## Cuisine
 
-`game/assets/models/cuisine/` : 178 fichiers, 394 549 triangles (sans les pièces de rechange : 1800). Limites et origines en mètres, axes de Blender, repère de la maison, à droite du couloir : x de 1,26 à 4,56, y de 0 à 3,60, sol à z = 0, plafond à 2,85 m.
+`game/assets/models/cuisine/` : 178 fichiers, 406 704 triangles (sans les pièces de rechange : 1800). Limites et origines en mètres, axes de Blender, repère de la maison, à droite du couloir : x de 1,26 à 4,56, y de 0 à 3,60, sol à z = 0, plafond à 2,85 m.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
@@ -616,7 +618,7 @@ Notes :
 | `battant_cuisine_d` | ouvrant | 3.904 3.740 1.688 | 3.45 3.73 1.24 | 3.91 3.77 2.13 | 1523 | tourne autour de +z, de 0 à 92° | 4 kg | bois | bois_creme, carton, fer_rouille, verre_vitre |
 | `battant_cuisine_g` | ouvrant | 2.997 3.740 1.688 | 2.99 3.69 1.24 | 3.48 3.77 2.13 | 1572 | tourne autour de +z, de 0 à -92° | 4 kg | bois | bois_creme, fer_rouille, verre_vitre |
 | `oignons` | fixe | 0 0 0 | 4.21 1.52 0.01 | 4.48 1.86 0.23 | 7640 | — | 2 kg | légumes | oignon, pousse_verte |
-| `sac_semoule` | fixe | 0 0 0 | 4.11 0.81 0.00 | 4.51 1.21 0.52 | 7566 | — | 18 kg | sac de grain | bakelite_rouge, jute, semoule_grain |
+| `sac_semoule` | fixe | 0 0 0 | 4.11 0.81 0.00 | 4.51 1.21 0.52 | 5938 | — | 18 kg | sac de grain | jute, pochoirs, semoule_grain |
 | `bidon_huile` | libre | 4.420 1.345 0.164 | 4.35 1.26 0.00 | 4.49 1.43 0.33 | 540 | — | 3,2 kg | fer-blanc plein | boites_fer, zinc_galva |
 | `bidon_huile_bouchon` | libre | 4.448 1.309 0.309 | 4.43 1.29 0.30 | 4.47 1.33 0.32 | 182 | — | 0,01 kg | plastique | bakelite_rouge |
 | `cageot` | libre | 4.360 1.690 0.100 | 4.21 1.48 0.00 | 4.51 1.90 0.20 | 1284 | — | 0,8 kg | bois léger | bois_blanc, fer_rouille |
@@ -633,7 +635,7 @@ Notes :
 | `bouilloire_anse` | ouvrant | 4.134 2.577 0.984 | 4.09 2.50 0.98 | 4.22 2.64 1.05 | 454 | tourne autour de (0.60 0.80 0.00), de 0 à -54° | 0,05 kg | métal | acier_bleui, teck |
 | `bouilloire_couvercle` | libre | 4.134 2.577 0.997 | 4.09 2.53 0.98 | 4.18 2.62 1.01 | 881 | — | 0,08 kg | tôle émaillée | bakelite, email_bleu |
 | `detendeur_gaz` | fixe | 0 0 0 | 2.81 2.51 0.28 | 4.57 3.57 0.62 | 2666 | — | — | métal | alu_cuisine, chrome, laiton, tuyau_orange |
-| `bouteille_gaz` | libre | 2.845 3.330 0.000 | 2.69 3.18 0.00 | 3.00 3.48 0.60 | 5111 | — | 14 kg | métal creux | email_blanc, laiton, tole_gaz |
+| `bouteille_gaz` | libre | 2.845 3.330 0.000 | 2.69 3.18 0.00 | 3.00 3.48 0.60 | 5183 | — | 14 kg | métal creux | laiton, pochoirs, tole_gaz |
 | `bouteille_gaz_robinet` | ouvrant | 2.845 3.330 0.546 | 2.82 3.31 0.54 | 2.87 3.35 0.55 | 635 | tourne autour de +z, de 0 à 300° | 0,05 kg | plastique | bakelite |
 | `buffet_cuisine` | fixe | 0 0 0 | 1.69 0.01 0.00 | 3.01 0.44 1.86 | 1504 | — | 44 kg | bois creux | alu_brosse, bois_blanc, formica_creme, noyer_verni |
 | `buffet_cuisine_porte_d` | ouvrant | 1.708 0.414 0.390 | 1.71 0.40 0.11 | 2.35 0.45 0.67 | 356 | tourne autour de +z, de 0 à 95° | 2,8 kg | bois | alu_brosse, formica_jaune |
@@ -683,7 +685,7 @@ Notes :
 | `cuisiniere_grille_d` | libre | 4.252 2.580 0.852 | 4.00 2.46 0.84 | 4.50 2.70 0.87 | 756 | — | 1,1 kg | fonte | fonte_grasse |
 | `cuisiniere_grille_g` | libre | 4.252 2.850 0.852 | 4.00 2.73 0.84 | 4.50 2.97 0.87 | 756 | — | 1,1 kg | fonte | fonte_grasse |
 | `cuisiniere_tiroir` | ouvrant | 3.962 2.715 0.132 | 3.94 2.44 0.05 | 4.42 2.99 0.22 | 928 | glisse le long de -x, de 0 à 36 cm | 2,5 kg | tôle | chrome, email_blanc, fer_rouille |
-| `tableau_fusibles` | fixe | 0 0 0 | 1.26 0.23 1.39 | 1.32 0.63 2.83 | 10744 | — | 3 kg | bois | bakelite, caoutchouc, cuivre, email_jauni, email_vert, laiton, noir_use, noyer_verni, porcelaine |
+| `tableau_fusibles` | fixe | 0 0 0 | 1.26 0.23 1.39 | 1.32 0.63 2.83 | 11995 | — | 3 kg | bois | bakelite, caoutchouc, cuivre, email_jauni, email_vert, laiton, noir_use, noyer_verni, porcelaine |
 | `disjoncteur` | ouvrant | 1.311 0.430 1.782 | 1.30 0.40 1.77 | 1.44 0.46 1.83 | 454 | tourne autour de +y, de 0 à -62° | 0,2 kg | métal | bakelite, cuivre |
 | `fusible_chambres` | libre | 1.312 0.430 1.615 | 1.29 0.41 1.59 | 1.34 0.45 1.64 | 1296 | — | 0,06 kg | porcelaine | alu, laiton, porcelaine |
 | `fusible_pompe` | libre | 1.312 0.322 1.615 | 1.29 0.31 1.59 | 1.34 0.34 1.64 | 1296 | — | 0,06 kg | porcelaine | alu, laiton, porcelaine |
@@ -733,7 +735,7 @@ Notes :
 | `interrupteur_cuisine_touche` | ouvrant | 1.267 0.900 1.250 | 1.26 0.89 1.23 | 1.28 0.91 1.27 | 188 | tourne autour de +y, de 0 à -16° | 0,01 kg | plastique | email_jauni |
 | `lampe_petrole` | libre | 2.680 0.201 0.974 | 2.62 0.14 0.88 | 2.74 0.26 1.07 | 3172 | — | 0,7 kg | verre | laiton, meche_brulee, verre_vert |
 | `lampe_petrole_verre` | libre | 2.680 0.201 1.126 | 2.64 0.16 1.04 | 2.72 0.24 1.21 | 1558 | — | 0,12 kg | verre | verre_lampe |
-| `moulin_cafe` | libre | 2.200 0.226 0.966 | 2.12 0.14 0.88 | 2.28 0.31 1.05 | 1794 | — | 0,9 kg | bois | fer_rouille, laiton, teck |
+| `moulin_cafe` | libre | 2.200 0.226 0.966 | 2.12 0.14 0.88 | 2.28 0.31 1.05 | 4130 | — | 0,9 kg | bois | fer_rouille, laiton, teck |
 | `moulin_cafe_manivelle` | ouvrant | 2.200 0.226 1.053 | 2.19 0.16 1.05 | 2.30 0.23 1.11 | 494 | tourne autour de +z, de 0 à 360° | 0,1 kg | fer | fer_rouille, teck |
 | `moulin_cafe_tiroir` | ouvrant | 2.200 0.226 0.914 | 2.14 0.17 0.89 | 2.25 0.30 0.94 | 1752 | glisse le long de (-0.30 0.96 0.00), de 0 à 8 cm | 0,1 kg | bois | laiton, teck |
 | `nappe_ciree` | fixe | 0 0 0 | 2.59 1.06 0.63 | 3.32 2.17 0.76 | 5998 | — | 0,5 kg | toile cirée | toile_ciree |
@@ -742,7 +744,7 @@ Notes :
 | `paillasse` | fixe | 0 0 0 | 2.49 3.01 0.00 | 4.55 3.61 1.15 | 16359 | — | — | ciment | ciment_use, cuisine_bas, faience, fer_rouille, granito_coule, laiton, noir_use, plastique_gris_use, platre_casse, zinc_galva |
 | `robinet_evier` | ouvrant | 3.360 3.512 1.151 | 3.33 3.48 1.15 | 3.39 3.54 1.17 | 495 | tourne autour de +z, de 0 à 270° | 0,1 kg | métal | laiton |
 | `porte_cuisine` | ouvrant | 1.266 1.915 1.040 | 1.16 1.08 0.01 | 1.32 1.92 2.05 | 8720 | tourne autour de +z, de 0 à 100° | 19 kg | bois | bois_creme, laiton, noir_use, verre_martele |
-| `radio_cuisine` | libre | 4.472 1.140 1.445 | 4.42 1.00 1.36 | 4.52 1.28 1.53 | 10794 | — | 1,1 kg | bois creux | alu_brosse, bakelite, caoutchouc, chrome, dorure_usee, email_jauni, noyer_verni, plastique_noir, plastique_rouge |
+| `radio_cuisine` | libre | 4.472 1.140 1.445 | 4.42 1.00 1.36 | 4.52 1.28 1.53 | 19416 | — | 1,1 kg | bois creux | alu_brosse, bakelite, caoutchouc, chrome, dorure_usee, email_jauni, noyer_verni, plastique_noir, plastique_rouge |
 | `radio_cuisine_antenne` | ouvrant | 4.477 1.255 1.531 | 4.47 1.25 1.53 | 4.48 1.33 1.67 | 108 | tourne autour de (0.99 0.16 0.00), de 0 à 60° | 0,02 kg | métal | chrome |
 | `radio_cuisine_bouton_stations` | ouvrant | 4.458 1.036 1.418 | 4.44 1.02 1.40 | 4.46 1.05 1.44 | 429 | tourne autour de (-0.99 -0.16 0.00), de 0 à -270° | 0,01 kg | plastique | alu_brosse, plastique_noir, plastique_rouge |
 | `radio_cuisine_bouton_volume` | ouvrant | 4.450 1.084 1.418 | 4.44 1.06 1.40 | 4.45 1.10 1.44 | 429 | tourne autour de (-0.99 -0.16 0.00), de 0 à -270° | 0,01 kg | plastique | alu_brosse, plastique_noir, plastique_rouge |
@@ -751,7 +753,7 @@ Notes :
 | `refrigerateur_clayette_1` | libre | 4.210 0.365 0.470 | 4.04 0.13 0.47 | 4.38 0.60 0.47 | 460 | — | 0,5 kg | fil d'acier | chrome |
 | `refrigerateur_clayette_2` | libre | 4.210 0.365 0.660 | 4.04 0.13 0.66 | 4.38 0.60 0.66 | 460 | — | 0,5 kg | fil d'acier | chrome |
 | `refrigerateur_clayette_3` | libre | 4.210 0.365 0.860 | 4.04 0.13 0.86 | 4.38 0.60 0.86 | 460 | — | 0,5 kg | fil d'acier | chrome |
-| `refrigerateur_porte` | ouvrant | 3.978 0.091 0.700 | 3.88 0.08 0.11 | 4.05 0.65 1.30 | 8222 | tourne autour de +z, de 0 à 92° | 11 kg | tôle émaillée | caoutchouc, chrome, email_blanc, plastique_creme |
+| `refrigerateur_porte` | ouvrant | 3.978 0.091 0.700 | 3.88 0.08 0.11 | 4.05 0.65 1.30 | 9724 | tourne autour de +z, de 0 à 92° | 11 kg | tôle émaillée | caoutchouc, chrome, email_blanc, plastique_creme |
 | `refrigerateur_volet` | ouvrant | 4.052 0.365 1.201 | 4.04 0.16 1.06 | 4.05 0.57 1.20 | 216 | tourne autour de -y, de 0 à -85° | 0,3 kg | aluminium | alu_brosse, bakelite |
 | `tringles_paillasse` | fixe | 0 0 0 | 2.58 3.05 0.74 | 3.84 3.06 0.75 | 408 | — | — | métal | fer_rouille |
 | `rideau_paillasse_c` | ouvrant | 3.075 3.056 0.745 | 3.07 3.03 0.06 | 3.44 3.09 0.76 | 1956 | glisse le long de +x, de 0 à -18 cm | 0,15 kg | tissu | vichy_rouge |
@@ -895,6 +897,24 @@ Notes :
 - `table_cuisine_tiroir` : petit tiroir de la table.
 - `tabouret` : pour atteindre le tableau de fusibles ou le haut du buffet.
 - `torchon` : à simuler comme un tissu fixé au clou, ou à laisser fixe.
+
+## Cachettes
+
+`game/assets/models/cachettes/` : 4 fichiers, 60 589 triangles. Limites et origines en mètres, axes de Blender, repère de la maison : placard à lattes du couloir, contre le mur de droite, juste après la fenêtre.
+
+| Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
+|---|---|---|---|---|---|---|---|---|---|
+| `placard_lattes` | fixe | 0 0 0 | 0.39 7.27 0.00 | 0.95 8.44 2.03 | 36008 | — | 46 kg | bois creux | bois_fume, bois_peint |
+| `placard_crochet` | ouvrant | 0.473 7.797 1.016 | 0.47 7.79 1.01 | 0.48 7.91 1.02 | 234 | tourne autour de +x, de 0 à 95° | 0,02 kg | metal | fer_rouille |
+| `placard_porte_d` | ouvrant | 0.423 7.386 1.000 | 0.41 7.38 0.09 | 0.48 7.84 1.91 | 13041 | tourne autour de +z, de 0 à 100° | 6 kg | bois | bois_fume, bois_peint, fer_rouille |
+| `placard_porte_g` | ouvrant | 0.423 8.325 1.000 | 0.42 7.87 0.09 | 0.48 8.33 1.91 | 11306 | tourne autour de +z, de 0 à -100° | 6 kg | bois | bois_fume, bois_peint, fer_rouille |
+
+Notes :
+
+- `placard_lattes` : cachette du couloir : 40 cm de profondeur utiles, l'oeil a 1,50 m derriere la cinquieme fente ; matieres deja livrees.
+- `placard_crochet` : crochet interieur : le joueur le ferme derriere lui ; il ne tient pas si elle tire.
+- `placard_porte_d` : s'ouvre vers le couloir ; lattes a 11,5 cm, fentes de 34 mm.
+- `placard_porte_g` : s'ouvre vers le couloir ; lattes a 11,5 cm, fentes de 34 mm.
 
 ## Cour
 
@@ -1309,7 +1329,7 @@ Notes :
 
 ## Salle d'eau
 
-`game/assets/models/salle_eau/` : 62 fichiers, 184 267 triangles (sans les pièces de rechange : 9696). Limites et origines en mètres, axes de Blender, repère de la maison, au fond de la cour à droite : x de 4,76 à 7,05, y de 1,55 à 3,60, sol à z = 0 en pente vers la grille, plafond à 2,80 m.
+`game/assets/models/salle_eau/` : 62 fichiers, 190 758 triangles (sans les pièces de rechange : 9696). Limites et origines en mètres, axes de Blender, repère de la maison, au fond de la cour à droite : x de 4,76 à 7,05, y de 1,55 à 3,60, sol à z = 0 en pente vers la grille, plafond à 2,80 m.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
@@ -1328,9 +1348,9 @@ Notes :
 | `caillebotis` | libre | 6.498 2.625 0.010 | 6.18 2.43 -0.01 | 6.81 2.82 0.03 | 5292 | — | 3,2 kg | bois | bois_gris, fer_rouille |
 | `sabot_bain_d` | libre | 6.613 2.637 0.068 | 6.57 2.52 0.03 | 6.66 2.75 0.11 | 1876 | — | 0,3 kg | bois | bois_vieux, caoutchouc, laiton |
 | `sabot_bain_g` | libre | 6.507 2.613 0.068 | 6.46 2.50 0.03 | 6.55 2.73 0.11 | 1876 | — | 0,3 kg | bois | bois_vieux, caoutchouc, laiton |
-| `chasse_eau` | fixe | 0 0 0 | 4.75 3.01 0.16 | 4.96 3.44 2.29 | 4487 | — | 17 kg | fonte | email_blanc, fer_rouille, fonte_grasse, laiton, zinc_galva |
+| `chasse_eau` | fixe | 0 0 0 | 4.75 3.01 0.16 | 4.96 3.44 2.29 | 7628 | — | 17 kg | fonte | email_blanc, fer_rouille, fonte_grasse, laiton, zinc_galva |
 | `tirette_chasse` | ouvrant | 4.864 3.060 2.255 | 4.85 3.04 1.16 | 4.88 3.08 2.26 | 5600 | glisse le long de -z, de 0 à 5.5 cm | 0,15 kg | métal | fer_rouille, laiton, porcelaine |
-| `chauffe_bain` | fixe | 0 0 0 | 4.80 1.56 0.00 | 5.66 1.99 2.85 | 18808 | — | 48 kg | cuivre | caoutchouc, cendre_fine, charbon_bois, cuivre_bain, email_jauni, fonte_grasse, laiton, noir_use, os_vieux, tole_noire |
+| `chauffe_bain` | fixe | 0 0 0 | 4.80 1.56 0.00 | 5.66 1.99 2.85 | 22158 | — | 48 kg | cuivre | caoutchouc, cendre_fine, charbon_bois, cuivre_bain, email_jauni, fonte_grasse, laiton, noir_use, os_vieux, tole_noire |
 | `chauffe_bain_porte` | ouvrant | 4.999 1.993 0.250 | 4.99 1.89 0.18 | 5.17 2.00 0.32 | 1068 | tourne autour de +z, de 0 à 112° | 1,3 kg | fonte | fonte_grasse |
 | `robinet_bain_chaud` | ouvrant | 5.465 1.869 0.800 | 5.43 1.86 0.77 | 5.50 1.88 0.83 | 461 | tourne autour de -y, de 0 à 220° | 0,1 kg | métal | email_blanc, laiton |
 | `robinet_bain_froid` | ouvrant | 5.465 2.001 0.800 | 5.43 1.99 0.77 | 5.50 2.01 0.83 | 461 | tourne autour de +y, de 0 à 220° | 0,1 kg | métal | email_blanc, laiton |
@@ -1421,7 +1441,7 @@ Notes :
 
 ## Façade et rue
 
-`game/assets/models/facade/` : 58 fichiers, 393 085 triangles. Limites et origines en mètres, axes de Blender, repère de la maison : façade en y = -0,24, rue de x = -13,2 à 18,6 et de y = -6,2 à -0,24, vers z = -0,40 ; ruelle du portail à droite, jusqu'à y = 13,4.
+`game/assets/models/facade/` : 58 fichiers, 420 169 triangles. Limites et origines en mètres, axes de Blender, repère de la maison : façade en y = -0,24, rue de x = -13,2 à 18,6 et de y = -6,2 à -0,24, vers z = -0,40 ; ruelle du portail à droite, jusqu'à y = 13,4.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
@@ -1480,7 +1500,7 @@ Notes :
 | `pot_fleurs_2` | libre | -1.049 -0.802 -0.212 | -1.17 -0.93 -0.42 | -0.93 -0.68 0.00 | 1590 | — | 3,5 kg | tôle | bois_gris, cour_terre, fer_rouille, herbes_seches |
 | `rue_sol` | fixe | 0 0 0 | -13.20 -6.32 -0.62 | 18.60 13.55 -0.10 | 22000 | — | — | boue | rue_terre |
 | `terrain_proche` | fixe | 0 0 0 | -24.00 -17.00 -4.28 | 30.00 27.00 6.60 | 9000 | — | — | terre | cour_terre |
-| `treille` | fixe | 0 0 0 | -1.92 -2.64 -0.82 | 5.47 -0.19 2.64 | 4938 | — | — | bois | bois_gris, fer_rouille |
+| `treille` | fixe | 0 0 0 | -1.93 -2.67 -0.84 | 5.48 -0.17 2.65 | 32022 | — | — | bois | bois_coupe, bois_gris, ecorce_ancienne, fer_rouille |
 | `vigne` | fixe | 0 0 0 | -1.96 -2.70 -0.58 | 5.45 -0.37 2.85 | 11254 | — | — | bois | ecorce_ancienne |
 | `vigne_feuilles` | fixe | 0 0 0 | -2.05 -3.76 -0.44 | 5.76 -0.15 2.82 | 2480 | — | — | feuillage | feuilles_vigne |
 
@@ -1777,3 +1797,5 @@ L'ancienne (`teryel.glb`) reste en place. Même squelette (52 os), même pose de
 - Cheveux : trois Grooms, une matière Hair par couleur, tous attachés à l'os de la tête. Les fichiers n'ont pas d'attribut `groom_width` : régler l'épaisseur dans l'asset (racine 0,08 mm, pointe 0,03 mm), sinon Unreal peut prendre 1 cm par cheveu.
 - Vérifier à l'import qu'Unreal ne découpe pas le corps en plusieurs Skeletal Mesh.
 - 278 000 triangles, c'est beaucoup pour 4 Go : activer Nanite pour les Skeletal Mesh, ou laisser Unreal fabriquer des niveaux de détail.
+
+**Une troisième version est livrée (`teryel_v3.glb`, 40 mouvements, robe simulée) : c'est elle qu'il faut utiliser. Voir `docs/TERYEL.md`.**

@@ -36,12 +36,14 @@ python pipeline/objets_eau.py --image         # its walls, floor, ceiling, louvr
 python pipeline/objets_bain.py --image        # bath, water heater, washbasin, curtain, hair
 python pipeline/textures_facade.py            # materials of the front and of the lane
 python pipeline/textures_vegetal.py           # bark, leaves, wild plants, trees of the slope
+python pipeline/imprimes.py                   # everything printed: tins, papers, newspaper, stencils
 python pipeline/objets_facade.py --image      # front, steps, letter box, bench, chairs of the wake
 python pipeline/objets_rue.py --image         # lane, dry-stone walls, olive tree, car, ivy, vine
 python pipeline/paysage.py relief             # the country round the house: relief, then the picture, about ten minutes
 python pipeline/paysage.py rendu
 python pipeline/paysage.py ciel compose lune
 python pipeline/objets_dehors.py --image      # slope, trees, mountains, sky, moon
+python pipeline/objets_cachettes.py --image   # slatted cupboard of the corridor
 python pipeline/robe.py                   # cloth simulation, cached in build/
 python pipeline/cheveux.py
 python pipeline/teryel.py peindre
@@ -49,6 +51,15 @@ python pipeline/unreal.py
 for s in robe_v2 robe_peinte parure peau_v2 extremites cheveux_v2; do python pipeline/$s.py; done      # second Teryel, next to the first
 python pipeline/teryel_v2.py
 python pipeline/teryel_v2.py export
+python pipeline/membres.py                     # third Teryel: whole legs and arms
+python pipeline/drape.py modele                # her dress simulated on the forty movements, then carried by extra bones; about an hour
+python pipeline/drape.py simuler tout
+python pipeline/drape.py os
+python pipeline/drape.py tours tout
+python pipeline/teryel_v3.py
+python pipeline/teryel_v3.py export
+python pipeline/fiche_teryel.py                # docs/TERYEL.md
+python pipeline/sons_teryel.py                 # her voice, the house, the chase
 python pipeline/fiche.py                       # docs/OBJETS.md, written from the delivered files
 python pipeline/export.py
 unset OMP_NUM_THREADS

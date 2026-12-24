@@ -347,6 +347,15 @@ Ce qu'on voit de la rue, par-dessus les murs de la cour et par les fenêtres : u
 - **Idée de jeu** : les lumières des villages s'éteignent une à une au fil de la nuit. Il suffit de poser un petit cache noir devant la bande. À la fin, plus aucune.
 - Le relief est inventé, dans l'esprit du Djurdjura vu du nord. Aucune donnée réelle n'a servi.
 
+## Se cacher (fait : placard et lit)
+
+| Cachette | Où | Ce qu'on voit | Mouvement de Teryel |
+|---|---|---|---|
+| Placard à lattes | couloir, mur de droite, juste après la fenêtre (`game/assets/models/cachettes/`) | le couloir par des fentes de 34 mm, l'œil à 1,50 m | `passe_cachette`, puis `ouvre_armoire` si on bouge |
+| Sous le lit | chambre, côté tête | des pieds nus, puis son visage au ras du sol | `sous_lit` |
+
+Règles proposées : on retient son souffle avec une touche, pas plus de dix secondes ; elle ne fouille jamais deux fois de suite le même endroit ; une cachette déjà utilisée trois fois finit par être ouverte. Dans les contes, Teryel reconnaît les gens à l'odeur : porter la gandoura de la grand-mère (armoire de la chambre) pourrait lui faire perdre la trace. Tout cela est inventé, sauf l'odorat de l'ogresse.
+
 ## Autres lieux proposés
 
 Classés dans l'ordre où je les ferais. Chacun ajoute **une règle** au jeu, sonore ou lumineuse, comme la porte et les bracelets. La colonne « Travail » compare au salon (71 fichiers).

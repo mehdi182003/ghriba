@@ -4,7 +4,7 @@ usage: fiche.py
 """
 import json, os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import textures_sous_sol, textures_cuisine, textures_cour, textures_chambre, textures_eau, textures_facade, textures_vegetal                      # they register their materials
+import textures_sous_sol, textures_cuisine, textures_cour, textures_chambre, textures_eau, textures_facade, textures_vegetal, imprimes                      # they register their materials
 from textures_maison import TAILLE_M, REMPLACE_M
 from textures_objets import TAILLE
 
@@ -12,6 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIEUX = (("salon", "Salon", "repère de la maison, comme `couloir.glb` : le salon va de x = -5,35 à -1,15, de y = 3,0 à 7,6, plafond à 2,85 m"),
          ("axxam", "Axxam", "repère de la maison : x de -4,3 à 3,2, y de 11,6 à 18,5, sol à z = -0,16"),
          ("cuisine", "Cuisine", "repère de la maison, à droite du couloir : x de 1,26 à 4,56, y de 0 à 3,60, sol à z = 0, plafond à 2,85 m"),
+         ("cachettes", "Cachettes", "repère de la maison : placard à lattes du couloir, contre le mur de droite, juste après la fenêtre"),
          ("cour", "Cour", "repère de la maison : x de 1,27 à 7,25, y de 3,90 à 11,08, sol vers z = -0,15 ; à ciel ouvert"),
          ("chambre", "Chambre de Nna Tassadit", "repère de la maison, à gauche du couloir : x de -5,35 à -1,15, y de 7,80 à 10,85, sol à z = 0, plafond à 2,85 m"),
          ("salle_eau", "Salle d'eau", "repère de la maison, au fond de la cour à droite : x de 4,76 à 7,05, y de 1,55 à 3,60, sol à z = 0 en pente vers la grille, plafond à 2,80 m"),
@@ -21,7 +22,7 @@ LIEUX = (("salon", "Salon", "repère de la maison, comme `couloir.glb` : le salo
          ("sous_sol", "Sous-sol", "repère de la maison, sous l'étable de l'axxam"))
 ZONES = (("escalier, silos et galerie", lambda y, z: y < 28.9 and z > -5.9 or y < 19.5), ("ossuaire", lambda y, z: y >= 28.9 and z > -5.9), ("descente et garde-manger", lambda y, z: z <= -5.9))
 AUSSI = (("noir", "noir_use"), ("fil", "coton_file"), ("miroir", "miroir_pique"), ("verre", "vitre_sale"), ("ampoule", "ampoule_poudree"), ("ampoule_morte", "ampoule_poudree"), ("dorure", "dorure_usee"), ("meche", "meche_brulee"))
-SPECIAL = {"coulures_facade": "voile translucide ou Decal : l'alpha est progressif, ne pas le seuiller ; se raccorde de gauche à droite", "feuilles_vigne": "découpée par l'alpha (Masked), deux faces ; un peu de lumière passe au travers", "plantes_sauvages": "découpée par l'alpha (Masked), deux faces", "lierre": "découpée par l'alpha (Masked), deux faces", "arbres_loin": "découpée par l'alpha (Masked), deux faces ; ombre déjà peinte dans le feuillage", "griffures": "transparente par l'alpha, posée à 1 mm de la porte ; peut devenir un Decal", "cheveux_trempes": "découpée par l'alpha (Masked), deux faces ; rugosité basse, ils sont mouillés", "toile_bain": "deux faces ; laisse passer la lumière : une ombre peut s'y dessiner", "feuilles_olivier": "découpée par l'alpha (Masked), deux faces ; dessous des feuilles argenté ; vent par les sommets", 
+SPECIAL = {"pochoirs": "encre et peinture au pochoir, découpées par l'alpha (Masked), posées à 1 mm du support ; le relief du support doit se voir au travers, donc mieux en Decal si possible", "coulures_facade": "voile translucide ou Decal : l'alpha est progressif, ne pas le seuiller ; se raccorde de gauche à droite", "feuilles_vigne": "découpée par l'alpha (Masked), deux faces ; un peu de lumière passe au travers", "plantes_sauvages": "découpée par l'alpha (Masked), deux faces", "lierre": "découpée par l'alpha (Masked), deux faces", "arbres_loin": "découpée par l'alpha (Masked), deux faces ; ombre déjà peinte dans le feuillage", "griffures": "transparente par l'alpha, posée à 1 mm de la porte ; peut devenir un Decal", "cheveux_trempes": "découpée par l'alpha (Masked), deux faces ; rugosité basse, ils sont mouillés", "toile_bain": "deux faces ; laisse passer la lumière : une ombre peut s'y dessiner", "feuilles_olivier": "découpée par l'alpha (Masked), deux faces ; dessous des feuilles argenté ; vent par les sommets", 
            "facade_bleu": "V est la hauteur au-dessus du pied du mur : ne pas décaler, la limite du bleu est peinte à 1,10 m", "ecorce_ancienne": "V suit le tronc et les branches", "papiers_facade": "planche : plaques, enveloppes, affiche ; la nommer dans les réglages sans compression forte",
            "dentelle": "découpée par l'alpha (Masked), deux faces ; laisse passer un peu de lumière", "toile_araignee": "alpha (Translucent ou Masked), deux faces, sans collision", "mains_glace": "alpha (Translucent), à faire apparaître en fondu sur la glace", "glace_armoire": "miroir : métal 1 et rugosité presque nulle au milieu, tain mort sur les bords ; voir docs/LIEUX.md pour le reflet", "eau_flaque": "eau : transparence, reflet, rides légères", "drap_lave": "deux faces ; laisse passer un peu de lumière", "robe_fete": "deux faces", "amendil": "deux faces", "grillage_poule": "découpée par l'alpha (Masked), deux faces", "herbes_seches": "découpée par l'alpha (Masked), deux faces ; vent léger possible", "plumes_poule": "découpée par l'alpha (Masked), deux faces",
            "empreintes_boue": "empreintes de pieds nus : découpée par l'alpha, posée à 2 mm du sol ; mieux en Decal", "raquette": "peau de cactus : un peu de Subsurface aide", "four_dome": "dessin unique, déroulé depuis le sommet du four", "robe_fleurie": "tissu fin : cocher Two Sided", "drap_lave": "tissu fin : cocher Two Sided ; laisse deviner une lumière placée derrière",
@@ -105,7 +106,7 @@ def main():
     t += ["Vraies textures pour les matières unies du couloir. Les fichiers du couloir ne changent pas : il suffit de donner à la matière de gauche les textures de droite.", "", "| Nom dans le `.glb` | Textures à lui donner |", "|---|---|"] + ["| `%s` | `%s` |" % q for q in AUSSI] + [""]
     if "ecran" in tout:
         t += ["`ecran` garde des UV de 0 à 1 : le jeu y affiche la neige.", ""]
-    corps += teryel()
+    corps += teryel() + ["**Une troisième version est livrée (`teryel_v3.glb`, 40 mouvements, robe simulée) : c'est elle qu'il faut utiliser. Voir `docs/TERYEL.md`.**", ""]
     with open(os.path.join(ROOT, "docs/OBJETS.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(t + corps).rstrip() + "\n")
     print("docs/OBJETS.md :", sum(1 for c in corps if c.startswith("| `")), "pieces ;", len(neuf), "matieres nouvelles ; unies :", " ".join(unis))
