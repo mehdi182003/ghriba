@@ -231,7 +231,8 @@ def coulures_facade():
     ht = .22 + .75 * big + .16 * a + .05 * f; hum = smooth(ht - z, -.05, .30) * (.45 + .55 * a) * .62; sel = np.exp(-((z - ht) / .045) ** 2) * smooth(b, .35, .75) * .55; mousse = smooth(ht * .55 - z, -.05, .30) * smooth(a * .6 + b * .5, .50, .75) * .75; boue = np.zeros((n, n), np.float32); im = Image.new("L", (n * 2, n * 2), 0); d = ImageDraw.Draw(im)
     for _ in range(2600):                                                      # splashes of mud
         u, v = r.random(), -.42 + abs(r.gauss(0, .24)); q = r.uniform(.4, 1) * .0016 * math.exp(-max(0, v)) * r.choice((1, 1, 1, 2.2)); X, Y = u * 2 * n, (1 - (v + .45) / 4.4) * 2 * n; q *= 2 * n; [d.ellipse((X + e - q, Y - q * 1.2, X + e + q, Y + q * 1.3), fill=r.randint(120, 235)) for e in (-2 * n, 0, 2 * n)]
-    boue = np.asarray(im.resize((n, n), Image.LANCZOS), np.float32) / 255 * .8; boue = np.maximum(boue, smooth(-.18 + .26 * a - z, -.05, .10) * .75); im = Image.new("L", (n * 2, n * 2), 0); d = ImageDraw.Draw(im)
+    boue = np.asarray(im.resize((n, n), Image.LANCZOS), np.float32) / 255; w_ = [champ(n, 16611 + k, 1.2, 60, 700) - .5 for k in (0, 1)]; yy, xx = np.mgrid[0:n, 0:n]; dx, dy = ((q * 26).astype(int) for q in w_); boue = boue[np.clip(yy + dy, 0, n - 1), (xx + dx) % n]      # no drop of mud is round
+    gr = champ(n, 16613, .9, 90); go = np.maximum.reduce([np.roll(boue, k, 0) * (1 - k / 26) for k in range(0, 26, 2)]) * smooth(fx2, .52, .70); gr2 = champ(n, 16614, 1.4, 25); pied = smooth(-.16 + .30 * a + .16 * (gr - .5) - z, -.05, .16); trou_ = smooth(gr * .62 + gr2 * .38, .40, .56); boue = np.clip(np.maximum(boue * (.45 + .5 * gr), go * .5) + pied * (.16 + .50 * trou_), 0, .72); im = Image.new("L", (n * 2, n * 2), 0); d = ImageDraw.Draw(im)
     def fissure(u, v, an, L, w, niv=0):
         P = [(u, v)]; k = int(L / .035); an0 = an
         for i in range(k):
@@ -246,7 +247,8 @@ def coulures_facade():
     fi = np.asarray(im.resize((n, n), Image.LANCZOS), np.float32) / 255; bf = blur(fi, 5); coul = [(eau, rgb(62, 55, 46)), (hum, rgb(74, 76, 62)), (mousse, rgb(46, 58, 34)), (sel, rgb(206, 200, 186)), (boue, rgb(84, 64, 46)), (np.clip(bf * 1.6, 0, .35), rgb(70, 60, 50)), (np.clip(fi * 1.2, 0, 1), rgb(26, 22, 19))]; al = np.zeros((n, n), np.float32); C = np.zeros((n, n, 3), np.float32)
     for q, c in coul:                                                          # each layer laid over the last
         q = np.clip(q, 0, 1); na = q + al * (1 - q); C = np.where((na > 1e-4)[..., None], (c * q[..., None] + C * (al * (1 - q))[..., None]) / np.maximum(na, 1e-4)[..., None], C); al = na
-    C = C * (.86 + .20 * b + .04 * f)[..., None]; save("coulures_facade", np.clip(C, 0, 1), -fi * .004 + boue * .001, .9 - .25 * hum, size=8.8, ao_k=.2, alpha=np.clip(al, 0, .97))
+    sec = smooth(gr2 * .5 + gr * .5, .44, .62) * smooth(boue, .12, .5); C = mix(C, rgb(128, 106, 78), sec * .62)                # the mud dries pale where it is thin
+    C = C * (.86 + .20 * b + .04 * f)[..., None] * (1 - boue * .35 * (1 - gr) * 1.6)[..., None]; save("coulures_facade", np.clip(C, 0, 1), -fi * .004 + boue * (.0012 + .0030 * gr) + hum * .0008 * gr, .9 - .25 * hum, size=8.8, ao_k=.2, alpha=np.clip(al, 0, .97))
 
 
 # ------------------------------------------------------------------ trees of the slope, photographed from trees grown for it

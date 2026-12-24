@@ -533,7 +533,7 @@ def coulures_facade():
         def mur(i, j):                                                         # i, j in eighths of a cell: the point of the veil there, or None over an opening
             if (i, j) not in M:
                 s_, z = min(max(L * i / nx / fin, .004), L - .004), h0 + (h1 - h0) * j / nz / fin; p = Vector((*p0, 0)) + u * s_ + Vector((0, 0, z)); q, no, _, _ = B.ray_cast(p + n * .30, -n, .6)
-                M[i, j] = q + n * .0024 if q is not None and abs((q - p) @ n) < .034 and no @ n > .60 else None; UV[i, j] = ((dec + s_) / T, (z + .45) / T)
+                M[i, j] = q + n * .0024 if q is not None and abs((q - p) @ n) < .0135 and no @ n > .60 else None; UV[i, j] = ((dec + s_) / T, (z + .45) / T)
             return M[i, j]
         def coin(i, j):
             if (i, j) not in G:
@@ -541,6 +541,29 @@ def coulures_facade():
                 if q is not None:
                     G[i, j] = len(V); V.append(tuple(q)); U.append(UV[i, j])
             return G[i, j]
+        def limite(a, b):                                                      # where the wall ends between a, on it, and b, off it
+            c = (a, b)
+            if c not in G:
+                p, q = Vector(a), Vector(b); g = None
+                for _ in range(7):
+                    m = (p + q) / 2; w = mur(m.x, m.y); p, q, g = (m, q, w) if w is not None else (p, m, g)
+                if g is None:
+                    G[c] = coin(*a)
+                else:
+                    G[c] = len(V); V.append(tuple(g)); U.append(UV[p.x, p.y])
+            return G[c]
+        def rogne(i, j):                                                       # a cell half over a hole: cut along the broken edge
+            for T_ in (((i, j), (i + 1, j), (i + 1, j + 1)), ((i, j), (i + 1, j + 1), (i, j + 1))):
+                f = []
+                for a, b in zip(T_, T_[1:] + T_[:1]):
+                    A, B_ = coin(*a), coin(*b)
+                    if A is not None:
+                        f.append(A)
+                    if (A is None) != (B_ is None):
+                        f.append(limite(a, b) if A is not None else limite(b, a))
+                f = [q for q, w in zip(f, f[1:] + f[:1]) if q != w]
+                if len(f) > 2 and len(set(f)) == len(f):
+                    F_.append(tuple(f))
         def carreau(i, j, k):                                                  # finer where something interrupts the wall
             c = [coin(a, b) for a, b in ((i, j), (i + k, j), (i + k, j + k), (i, j + k))]; plat = all(q is not None for q in c)
             if plat and k > 1:                                                     # the wall must not swell through the veil
@@ -548,12 +571,14 @@ def coulures_facade():
                 for a in range(0, k + 1, max(1, k // 4)):
                     for b in range(0, k + 1, max(1, k // 4)):
                         m = mur(i + a, j + b); f, g = a / k, b / k
-                        if m is None or abs((m - (A * (1 - f) + B_ * f) * (1 - g) - (D_ * (1 - f) + C_ * f) * g) @ n) > .0018:
+                        if m is None or abs((m - (A * (1 - f) + B_ * f) * (1 - g) - (D_ * (1 - f) + C_ * f) * g) @ n) > .0021:
                             plat = False
             if plat:
                 F_.append(tuple(c))
             elif k > 1:
                 [carreau(i + a, j + b, k // 2) for a in (0, k // 2) for b in (0, k // 2)]
+            else:
+                rogne(i, j)
         [carreau(i * fin, j * fin, fin) for i in range(nx) for j in range(nz)]
     o = maille("voile", V, F_, ["coulures_facade"], [0] * len(F_), [[U[i] for i in f] for f in F_]); lisser(o, 60)
     return [Piece("coulures_facade", [o], son="", note="voile translucide (ou Decal) à 2 mm des murs ; sans collision ni ombre")]
