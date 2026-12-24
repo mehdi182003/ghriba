@@ -21,7 +21,7 @@ Relevé le 24 décembre 2026 en comparant `docs/LIEUX.md` aux `pieces.json`. Les
 | Chambre | heure montrée par le réveil dans le miroir, à écrire dans `LIEUX.md` | première différence à corriger |
 | Sous-sol | pierre à jeter, corde à porter (`corde_silo` est déjà nouée) | énigme des silos et raccourci |
 | Sous-sol | un silo avec de l'eau : les silos 1 et 3 sont pleins de grain | l'éclaboussure annoncée n'a pas de cause |
-| Source | `place_lampe_1` à `_9`, `eau_source_1` à `_5`, pot de fèves, voile, bague, demi-bracelet, la mariée | en cours de modélisation |
+| Source | la mariée, au moins son reflet dans l'eau | les autres pièces sont livrées, `bracelet_moitie` compris |
 
 ## Points de jeu à trancher
 

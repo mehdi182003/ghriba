@@ -1,12 +1,13 @@
 """Corridor: Godot assets -> files Unreal can import well. Runs with a normal Python (numpy, scipy, Pillow).
 
-- couloir.glb is one 11 m mesh. Lumen needs walls, floor, ceiling and props as separate meshes, so it is
-  split here by connected parts, with each pivot at the foot of its piece.
+- couloir.glb (mock-up) is one 11 m mesh. Lumen needs walls, floor and ceiling as separate meshes, so it is
+  split here by connected parts, with each pivot at the foot of its piece. Its props are left out:
+- the 23 props come from models/couloir/, one file each, already in the frame of the corridor.
 - .webp textures become .png.
 
 Output goes to build/unreal/ (ignored by Git). usage: python unreal/scripts/prepare_couloir.py
 """
-import json, os, struct, sys
+import glob, json, os, struct, sys
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
@@ -124,7 +125,7 @@ def group(ps):
 def export(src, split, man):
     prims = read_glb(os.path.join(MODELS, src + ".glb"))
     ps = [q for pr in prims for q in parts(*pr)]
-    g = group(ps) if split else {src: ps}
+    g = group(ps) if split else {os.path.basename(src): ps}
     for n, qs in sorted(g.items()):
         lo, hi = np.min([q["lo"] for q in qs], 0), np.max([q["hi"] for q in qs], 0)
         pv = np.array([(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2], np.float32) if split else np.zeros(3, np.float32)
@@ -147,8 +148,15 @@ def png(n):
 if __name__ == "__main__":
     for d in ("mesh", "tex"):
         os.makedirs(os.path.join(OUT, d), exist_ok=True)
-    man = {}
-    export("couloir", True, man); export("porte_ancienne", False, man)
+    man, shell = {}, {"sol", "plafond", "mur_gauche", "mur_droit", "mur_entree", "mur_vieux", "plinthes", "cables", "gravats"}
+    export("couloir", True, man)
+    for n in set(man) - shell:                                                # props of the mock-up, replaced
+        os.remove(os.path.join(OUT, "mesh", n + ".glb")); del man[n]
+    assert set(man) == shell, "shell: %s" % sorted(set(man) ^ shell)
+    props = sorted(glob.glob(os.path.join(MODELS, "couloir", "*.glb")))
+    assert len(props) == 23, "%d props" % len(props)
+    for f in props:
+        export("couloir/" + os.path.basename(f)[:-4], False, man)
     json.dump(man, open(os.path.join(OUT, "couloir.json"), "w"), indent=1)
     for n, m in man.items():
         print("  %-28s %6d tri  %s" % (n, m["tris"], " ".join(m["mats"])))
