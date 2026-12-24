@@ -66,6 +66,26 @@ def sol(x, y):
 FLAQUES = ((2.45, -2.80, 1.15, .40, .042), (-4.2, -3.55, .85, .34, .040), (8.75, -.35, .42, .80, .042), (-1.55, -2.50, .60, .26, .034))      # middle, half axes, depth
 
 
+def flaque_rive(cx, cy, a, c, z, A, n, T, large=.25):
+    """A sheet of water and its bank. A: the ground as delivered. The water is cut where the mud really comes out of it; a band of wet mud follows that line, laid on the ground, and hides the cut."""
+    g = lambda x, y: (A.ray_cast(Vector((x, y, 3)), Vector((0, 0, -1)), 6)[0] or Vector((x, y, z + .01))).z
+    t = np.arange(n) * 2 * PI / n; R = []
+    for u in t:
+        d = (a * math.cos(u), c * math.sin(u)); e = .10
+        while e < 2.4 and g(cx + d[0] * e, cy + d[1] * e) < z + .001: e += .012
+        R.append(e)
+    R = np.minimum(R, .5 * (np.roll(R, 1) + np.roll(R, -1)) + .09)
+    for _ in range(3): R = .5 * R + .25 * (np.roll(R, 1) + np.roll(R, -1))
+    P = np.stack([cx + a * np.cos(t) * R, cy + c * np.sin(t) * R], 1); Q = np.roll(P, -1, 0) - np.roll(P, 1, 0); N = np.stack([Q[:, 1], -Q[:, 0]], 1); N /= np.linalg.norm(N, axis=1)[:, None]
+    for _ in range(3): N = N + np.roll(N, 1, 0) + np.roll(N, -1, 0); N /= np.linalg.norm(N, axis=1)[:, None]
+    W = P + N * .035; eau = make("eau", [(cx, cy, z)] + [(x, y, z) for x, y in W], [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)], "eau_flaque", True, [(x / T, y / T) for x, y in [(cx, cy), *W]])
+    L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.roll(P, -1, 0) - P, axis=1))]); L *= max(1, round(L[-1] / .90)) / L[-1]; rows = ((-.075, 0), (0, .23), (.085, .50), (large - .02, 1)); V, F_, U = [], [], []
+    for l, v in rows:
+        for i in range(n + 1):
+            x, y = P[i % n] + N[i % n] * l * (1 if l < 0 else .82 + .36 * noise.noise(Vector((i % n * .35, cx, l)))); V.append((x, y, max(z, *[g(x + dx, y + dy) for dx, dy in ((0, 0), (.03, 0), (-.03, 0), (0, .03), (0, -.03))]) + (.003 if l < 0 else .006 if l < .1 else .002))); U.append((L[i], v))
+    m = n + 1; F_ = [(j * m + i, (j + 1) * m + i, (j + 1) * m + i + 1, j * m + i + 1) for j in range(3) for i in range(n)]; return [eau, make("rive", V, F_, "boue_rive", True, U)]
+
+
 def niveau(cx, cy, p):
     """Level of the water of a puddle: a little under the ground round it."""
     return -.40 + .012 * cx + (.004 if cy > -.4 else 0) - .030 * max(0, (-3.2 - cy) / 3) - .030

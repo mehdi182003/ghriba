@@ -80,11 +80,10 @@ def rue_sol():
 
 @objet((-5.6, -4.6, -.60), (9.6, .8, -.25), (.6, -4.9, 1.2), (2.35, -2.78, -.42), (3.8, -.9, 1.6), angle=34, expo=.5)
 def flaques_rue():
-    o = []; T = SIZE["eau_flaque"]
-    for cx, cy, a, c, p in FLAQUES:                                            # the water stops where the mud comes out of it
-        z = niveau(cx, cy, p); n = 72; t = np.arange(n) * 2 * PI / n; q = np.linspace(.05, 2.3, 120)[:, None]; h = sol(cx + a * np.cos(t)[None] * q, cy + c * np.sin(t)[None] * q); k = np.where((h > z + .002).any(0), (h > z + .002).argmax(0), 119); b = q[k, 0] + .03; b = np.minimum(b, .5 * (np.roll(b, 1) + np.roll(b, -1)) + .10)
-        V = [(cx, cy, z)] + [(cx + a * math.cos(u) * e * m, cy + c * math.sin(u) * e * m, z) for m in (.55, 1) for u, e in zip(t, b)]; F_ = [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)] + [(1 + i, 1 + n + i, 1 + n + (i + 1) % n, 1 + (i + 1) % n) for i in range(n)]; o.append(make("eau", V, F_, "eau_flaque", True, [(x / T, y / T) for x, y, _ in V]))
-    return [Piece("flaques_rue", o, son="eau", note="surface de l'eau, sans collision ; reflète la lune et le lampadaire")]
+    o = []; T = SIZE["eau_flaque"]; A = murs_livres("rue_sol")[0]
+    for (cx, cy, a, c, p), n in zip(FLAQUES, (56, 44, 42, 34)):                # the water stops where the mud comes out of it
+        o += flaque_rive(cx, cy, a, c, niveau(cx, cy, p), A, n, T)
+    return [Piece("flaques_rue", o, son="eau", note="surface de l'eau et sa rive de boue, sans collision ; reflète la lune et le lampadaire")]
 
 
 @objet((-26, -18, -9), (32, 29, 9), (-6.5, -2.2, 2.9), (10, -12, -1.5), "lune", angle=74, expo=.6)

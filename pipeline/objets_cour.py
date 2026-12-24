@@ -70,11 +70,12 @@ def cour_sol():
     return [Piece("cour_sol", o, son="terre", note="trou de 50 cm de rayon sous la margelle du puits")]
 
 
-@objet((FL[0] - .75, FL[1] - .55, -.30), (FL[0] + .75, FL[1] + .55, -.10), (3.6, 4.9, .75), (FL[0], FL[1], -.18), (6.6, 6.6, 1.3), angle=40, fond=("cour_sol",))
+@objet((FL[0] - .95, FL[1] - .75, -.30), (FL[0] + .95, FL[1] + .75, -.10), (3.6, 4.9, .75), (FL[0], FL[1], -.18), (6.6, 6.6, 1.3), angle=40, fond=("cour_sol",))
 def flaque():
     """Rain water left in the hollow: a still sheet, the bank cuts its outline."""
-    n = 40; z = CZ - .036; P = [(FL[0] + .72 * math.cos(2 * PI * i / n), FL[1] + .50 * math.sin(2 * PI * i / n), z) for i in range(n)]; q = make("eau", P, [tuple(range(n))], "eau_flaque", False); boxuv(q)
-    return [Piece("flaque", [q], son="eau", note="plan d'eau immobile ; reflète le ciel ; à remplacer si possible par une matière d'eau")]
+    from objets_facade import flaque_rive
+    a = set(bpy.data.objects); A = arbre(charger("cour", ["cour_sol"])[0]); [bpy.data.objects.remove(o) for o in [o for o in bpy.data.objects if o not in a]]; q = flaque_rive(FL[0], FL[1], .30, .20, CZ - .036, A, 36, SIZE["eau_flaque"], .22)
+    return [Piece("flaque", q, son="eau", note="plan d'eau immobile et sa rive de boue ; reflète le ciel ; à remplacer si possible par une matière d'eau")]
 
 
 @objet((CX0 - .02, CY0 - .02, -.30), (CX1 + .02, CY0 + 1.12, 0), (1.9, 6.3, 1.2), (4.3, 4.35, -.06), (6.2, 6.4, 2.0), angle=60)

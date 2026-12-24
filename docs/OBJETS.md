@@ -168,6 +168,7 @@ Fichiers `game/assets/textures/<nom>_{albedo,normal,orm}.webp`, relief OpenGL (i
 | `bois_bleu` | nouvelle matière : bois peint en bleu, écaillé (porte de la salle d'eau) | 1024 | 0,8 m |
 | `empreintes_boue` | nouvelle matière : empreintes de pieds nus dans la boue (découpées par l'alpha ; gauche et droite) | 1024 | posée une fois, UV de 0 à 1 |
 | `eau_flaque` | nouvelle matière : eau de pluie dans la boue (flaque) | 1024 | 1,6 m |
+| `boue_rive` | nouvelle matière : boue mouillée au bord des flaques (bande découpée, V de l'eau vers la terre) | 1024 | posée une fois, UV de 0 à 1 |
 | `chambre_haut` | nouvelle matière : haut des murs de la chambre, à partir de 1 m (motif au rouleau) | 2048 | 2 m |
 | `chambre_bas` | nouvelle matière : bas des murs de la chambre, de 0 à 1 m (V = hauteur) | 2048 | 2 m |
 | `ciment_rouge` | nouvelle matière : ciment teinté rouge, ciré (sol de la chambre) | 2048 | 2,4 m |
@@ -250,6 +251,7 @@ Réglages particuliers :
 - `vase_mare` : dessin unique, posé sur la mare du sous-sol : ne pas répéter.
 - `eau_mare` : surface de la mare : à remplacer si possible par une matière d'eau (Single Layer Water), en gardant l'albedo pour l'écume.
 - `pochoirs` : encre et peinture au pochoir, découpées par l'alpha (Masked), posées à 1 mm du support ; le relief du support doit se voir au travers, donc mieux en Decal si possible.
+- `boue_rive` : bande de boue mouillée au bord des flaques, à 3 mm du sol : translucide ou Decal, alpha progressif ; se raccorde de gauche à droite.
 - `coulures_facade` : voile translucide ou Decal : l'alpha est progressif, ne pas le seuiller ; se raccorde de gauche à droite.
 - `feuilles_vigne` : découpée par l'alpha (Masked), modèle Two Sided Foliage : un peu de lumière passe au travers.
 - `plantes_sauvages` : découpée par l'alpha (Masked), modèle Two Sided Foliage.
@@ -776,7 +778,7 @@ Notes :
 | `rideau_paillasse_d` | ouvrant | 3.830 3.056 0.745 | 3.42 3.03 0.06 | 3.83 3.08 0.76 | 2276 | glisse le long de +x, de 0 à 18 cm | 0,15 kg | tissu | vichy_rouge |
 | `rideau_paillasse_g` | ouvrant | 2.600 3.056 0.745 | 2.60 3.03 0.06 | 2.76 3.09 0.76 | 1636 | glisse le long de +x, de 0 à -10 cm | 0,15 kg | tissu | vichy_rouge |
 | `rideau_perles` | fixe | 0 0 0 | 1.52 3.54 0.15 | 2.39 3.57 2.14 | 12109 | — | 1,2 kg | perles | plastique_creme, plastique_rouge, plastique_vert, teck |
-| `tringle_perles` | fixe | 0 0 0 | 1.50 3.55 2.13 | 2.40 3.60 2.17 | 390 | — | 0,5 kg | bois | fer_rouille, teck |
+| `tringle_perles` | fixe | 0 0 0 | 1.50 3.55 2.13 | 2.40 3.60 2.18 | 390 | — | 0,5 kg | bois | fer_rouille, teck |
 | `seau_evier` | libre | 3.340 3.345 0.129 | 3.21 3.21 0.00 | 3.47 3.48 0.26 | 1908 | — | 1,1 kg | zinc | zinc_galva |
 | `seau_evier_anse` | ouvrant | 3.340 3.345 0.231 | 3.20 3.28 0.23 | 3.46 3.48 0.26 | 248 | tourne autour de (0.88 0.48 0.00), de 0 à 78° | 0,1 kg | métal | zinc_galva |
 | `serpilliere` | libre | 3.397 3.264 0.132 | 3.31 3.19 0.00 | 3.49 3.34 0.26 | 6342 | — | 0,3 kg | tissu | coton |
@@ -934,7 +936,7 @@ Notes :
 
 ## Cour
 
-`game/assets/models/cour/` : 89 fichiers, 399 761 triangles. Limites et origines en mètres, axes de Blender, repère de la maison : x de 1,27 à 7,25, y de 3,90 à 11,08, sol vers z = -0,15 ; à ciel ouvert.
+`game/assets/models/cour/` : 89 fichiers, 399 975 triangles. Limites et origines en mètres, axes de Blender, repère de la maison : x de 1,27 à 7,25, y de 3,90 à 11,08, sol vers z = -0,15 ; à ciel ouvert.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
@@ -1008,7 +1010,7 @@ Notes :
 | `figuier_feuilles` | fixe | 0 0 0 | 0.80 4.64 -0.23 | 8.93 13.11 6.55 | 16688 | — | — | feuillage | feuilles_figue |
 | `figuier_rameaux` | fixe | 0 0 0 | 1.00 4.86 -0.32 | 8.84 12.95 6.44 | 23769 | — | — | bois | ecorce_vieux_figuier |
 | `figuier_barbarie` | fixe | 0 0 0 | 7.30 5.60 -0.35 | 8.35 8.49 3.19 | 15500 | — | — | plante | raquette |
-| `flaque` | fixe | 0 0 0 | 4.23 5.45 -0.19 | 5.67 6.45 -0.19 | 38 | — | — | eau | eau_flaque |
+| `flaque` | fixe | 0 0 0 | 4.14 5.36 -0.19 | 5.68 6.52 -0.16 | 252 | — | — | eau | boue_rive, eau_flaque |
 | `four_pain` | fixe | 0 0 0 | 5.58 6.68 -0.22 | 7.11 8.03 0.90 | 14476 | — | — | terre | cendre_fine, charbon_bois, four_dome, moellons_cour, pierre_meule, suie |
 | `porte_four` | libre | 5.703 6.973 0.012 | 5.61 6.79 -0.16 | 5.80 7.16 0.18 | 976 | — | 2,4 kg | métal | fer_rouille |
 | `herbes_cour` | fixe | 0 0 0 | 1.28 4.80 -0.23 | 7.24 11.08 0.37 | 2620 | — | — |  | plantes_sauvages |
@@ -1100,7 +1102,7 @@ Notes :
 - `figuier_feuilles` : feuilles de novembre ; à faire trembler au vent (sommets) ; deux faces, découpe par l'alpha.
 - `figuier_rameaux` : branches fines ; à faire bouger à peine au vent.
 - `figuier_barbarie` : dehors, contre le mur de clôture ; dépasse au-dessus des tessons, en contre-jour de la lune.
-- `flaque` : plan d'eau immobile ; reflète le ciel ; à remplacer si possible par une matière d'eau.
+- `flaque` : plan d'eau immobile et sa rive de boue ; reflète le ciel ; à remplacer si possible par une matière d'eau.
 - `four_pain` : creux : on peut y cacher un objet, au fond de la cendre.
 - `porte_four` : plaque de tôle qui ferme la bouche ; ici posée contre le four.
 - `herbes_cour` : touffes d'herbe et orties, cartes à deux faces ; sans collision ; vent léger possible.
@@ -1457,14 +1459,14 @@ Notes :
 
 ## Façade et rue
 
-`game/assets/models/facade/` : 59 fichiers, 398 745 triangles. Limites et origines en mètres, axes de Blender, repère de la maison : façade en y = -0,24, rue de x = -13,2 à 18,6 et de y = -6,2 à -0,24, vers z = -0,40 ; ruelle du portail à droite, jusqu'à y = 13,4.
+`game/assets/models/facade/` : 59 fichiers, 399 887 triangles. Limites et origines en mètres, axes de Blender, repère de la maison : façade en y = -0,24, rue de x = -13,2 à 18,6 et de y = -6,2 à -0,24, vers z = -0,40 ; ruelle du portail à droite, jusqu'à y = 13,4.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
 | `avis_mur` | fixe | 0 0 0 | 1.59 -0.29 1.22 | 1.91 -0.24 1.66 | 2940 | — | — | papier | papiers_facade |
 | `cordes_bache` | fixe | 0 0 0 | -9.67 -5.29 -0.23 | -7.46 -3.45 0.71 | 1336 | — | — |  | corde_alfa |
 | `voiture_bachee` | fixe | 0 0 0 | -10.38 -5.26 -0.50 | -5.92 -3.44 0.92 | 16088 | — | 1100 kg | tôle | bakelite_rouge, caoutchouc, chrome, email_blanc, fer_rouille, noir_use, papiers_facade, verre_vitre |
-| `bache_voiture` | libre | -8.193 -4.395 0.222 | -10.67 -5.50 -0.51 | -5.72 -3.29 0.95 | 17873 | — | 9 kg | toile | bache, laiton, noir_use |
+| `bache_voiture` | libre | -8.193 -4.395 0.222 | -10.67 -5.50 -0.50 | -5.72 -3.29 0.95 | 18648 | — | 9 kg | toile | bache, laiton, noir_use |
 | `banc_pierre` | fixe | 0 0 0 | 2.21 -0.72 -0.45 | 4.43 -0.23 0.06 | 7522 | — | — | pierre | pierre_meule |
 | `verre_cafe` | libre | 2.860 -0.440 0.086 | 2.83 -0.47 0.05 | 2.89 -0.41 0.12 | 477 | — | 0,11 kg | verre | noir_use, verre_vitre |
 | `barriere_rue` | fixe | 0 0 0 | 15.28 -6.18 -0.60 | 16.72 -0.47 1.20 | 14776 | — | — | bois | bois_coupe, bois_gris, ecorce_ancienne, fer_rouille, linceul |
@@ -1498,7 +1500,7 @@ Notes :
 | `fil_telephone_coupe` | fixe | 0 0 0 | -1.79 -5.67 -0.44 | -0.92 -4.61 3.76 | 569 | — | — | caoutchouc | caoutchouc, laiton |
 | `poteau_rue` | fixe | 0 0 0 | -34.12 -6.40 -1.65 | 37.19 -0.21 6.62 | 11118 | — | — | bois | bois_gris, caoutchouc, email_blanc, fer_rouille, porcelaine, poteau_bois, zinc_galva |
 | `lampadaire_ampoule` | libre | -1.895 -4.100 4.747 | -1.93 -4.13 4.68 | -1.86 -4.07 4.81 | 312 | — | 0,05 kg | verre | ampoule_poudree |
-| `flaques_rue` | fixe | 0 0 0 | -5.05 -3.86 -0.48 | 9.11 0.46 -0.32 | 864 | — | — | eau | eau_flaque |
+| `flaques_rue` | fixe | 0 0 0 | -5.19 -4.04 -0.48 | 9.30 0.59 -0.27 | 1232 | — | — | eau | boue_rive, eau_flaque |
 | `herbes_rue` | fixe | 0 0 0 | -13.67 -16.78 -4.14 | 21.44 17.69 3.55 | 5736 | — | — |  | plantes_sauvages |
 | `lierre_rue` | fixe | 0 0 0 | 5.50 -0.26 -0.26 | 11.51 12.46 2.86 | 4792 | — | — | bois | ecorce_ancienne |
 | `lierre_rue_feuilles` | fixe | 0 0 0 | 5.31 -0.54 -0.52 | 12.18 12.65 3.23 | 9114 | — | — | feuillage | lierre |
@@ -1517,7 +1519,7 @@ Notes :
 | `pot_fleurs_2` | libre | -1.049 -0.802 -0.212 | -1.17 -0.93 -0.42 | -0.93 -0.68 0.00 | 1590 | — | 3,5 kg | tôle | bois_gris, cour_terre, fer_rouille, herbes_seches |
 | `rue_sol` | fixe | 0 0 0 | -13.20 -6.32 -0.62 | 18.60 13.55 -0.10 | 15000 | — | — | boue | rue_terre |
 | `terrain_proche` | fixe | 0 0 0 | -24.00 -17.00 -4.28 | 30.00 27.00 6.60 | 9000 | — | — | terre | versant |
-| `treille` | fixe | 0 0 0 | -1.93 -2.67 -0.85 | 5.48 -0.17 2.65 | 19993 | — | — | bois | bois_coupe, bois_gris, ecorce_ancienne, fer_rouille |
+| `treille` | fixe | 0 0 0 | -1.93 -2.67 -0.85 | 5.48 -0.17 2.65 | 19992 | — | — | bois | bois_coupe, bois_gris, ecorce_ancienne, fer_rouille |
 | `vigne` | fixe | 0 0 0 | -1.96 -2.70 -0.58 | 5.45 -0.37 2.85 | 7025 | — | — | bois | ecorce_ancienne |
 | `vigne_feuilles` | fixe | 0 0 0 | -2.05 -3.76 -0.44 | 5.76 -0.15 2.82 | 2480 | — | — | feuillage | feuilles_vigne |
 
@@ -1560,7 +1562,7 @@ Notes :
 - `fil_telephone_coupe` : ligne du téléphone du couloir, coupée net : s'il sonne quand même….
 - `poteau_rue` : poteau, lampadaire, fils jusqu'à la façade et aux deux poteaux suivants.
 - `lampadaire_ampoule` : rendre la matière lumineuse quand la rue est éclairée ; grésille, puis s'éteint.
-- `flaques_rue` : surface de l'eau, sans collision ; reflète la lune et le lampadaire.
+- `flaques_rue` : surface de l'eau et sa rive de boue, sans collision ; reflète la lune et le lampadaire.
 - `herbes_rue` : touffes d'herbe, cartes à deux faces, sans collision ; vent.
 - `lierre_rue` : tiges du lierre, sans collision.
 - `lierre_rue_feuilles` : deux faces, découpe par l'alpha ; à peine bouger au vent.
@@ -1585,12 +1587,12 @@ Notes :
 
 ## Dehors
 
-`game/assets/models/dehors/` : 7 fichiers, 103 720 triangles. Limites et origines en mètres, axes de Blender, repère de la maison ; commun à la rue, à la cour et aux fenêtres : pente, arbres, montagnes, ciel.
+`game/assets/models/dehors/` : 7 fichiers, 114 448 triangles. Limites et origines en mètres, axes de Blender, repère de la maison ; commun à la rue, à la cour et aux fenêtres : pente, arbres, montagnes, ciel.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
 | `arbres_versant` | fixe | 0 0 0 | -121.99 -126.66 -49.38 | 124.68 118.17 52.83 | 18400 | — | — |  | arbres_loin |
-| `broussailles_versant` | fixe | 0 0 0 | -114.31 -121.63 -47.73 | 113.98 112.83 45.12 | 32254 | — | — |  | arbres_loin, rocher |
+| `broussailles_versant` | fixe | 0 0 0 | -114.31 -121.63 -47.73 | 113.98 112.83 45.12 | 42982 | — | — |  | arbres_loin, rocher |
 | `herbes_versant` | fixe | 0 0 0 | -58.67 -64.02 -21.74 | 62.14 53.80 14.74 | 34044 | — | — |  | plantes_sauvages |
 | `ciel_nuit` | fixe | 0 0 0 | -858.16 -863.66 -177.05 | 861.16 855.66 861.75 | 5760 | — | — |  | ciel_nuit |
 | `fond_montagnes` | fixe | 0 0 0 | -418.24 -423.74 -169.08 | 421.24 415.74 198.93 | 2880 | — | — |  | fond_montagnes |
@@ -1639,7 +1641,7 @@ Notes :
 | `ballot_4` | libre | -4.750 27.250 -7.229 | -5.02 27.09 -9.29 | -4.50 27.47 -7.15 | 3372 | — | 38 kg | tissu | corde_alfa, laine_ballot |
 | `ballot_5` | libre | -3.050 24.350 -7.102 | -3.25 24.13 -9.29 | -2.83 24.53 -7.02 | 4440 | — | 38 kg | tissu | corde_alfa, laine_ballot, os_ancien |
 | `ballot_6` | libre | -1.450 25.150 -7.066 | -1.63 24.97 -8.85 | -1.26 25.30 -6.99 | 3396 | — | 38 kg | tissu | corde_alfa, laine_ballot |
-| `billot` | fixe | 0 0 0 | -3.24 23.22 -10.25 | -2.67 23.81 -9.55 | 1086 | — | 60 kg | bois | bois_coupe, bois_fume, os_ancien |
+| `billot` | fixe | 0 0 0 | -3.25 23.22 -10.25 | -2.67 23.81 -9.55 | 1086 | — | 60 kg | bois | bois_coupe, bois_fume, os_ancien |
 | `couperet` | libre | -2.969 23.604 -9.658 | -3.11 23.43 -9.74 | -2.83 23.77 -9.58 | 578 | — | 1,1 kg | metal | bois_vieux, fer_rouille |
 | `bougie_ossuaire_1` | libre | 3.525 35.362 -5.657 | 3.50 35.33 -5.70 | 3.55 35.40 -5.62 | 5834 | — | 0,06 kg | cire | cire_use, meche_brulee |
 | `bougie_ossuaire_2` | libre | 3.436 35.463 -5.641 | 3.40 35.43 -5.70 | 3.47 35.50 -5.58 | 5834 | — | 0,06 kg | cire | cire_use, meche_brulee |
@@ -1661,7 +1663,7 @@ Notes :
 | `foyer_ogresse` | fixe | 0 0 0 | -4.89 24.41 -10.33 | -3.01 26.29 -9.92 | 5414 | — | — | pierre | cendre_foyer, charbon_bois, moellons |
 | `chaudron` | fixe | 0 0 0 | -4.50 24.83 -9.98 | -3.39 25.84 -9.35 | 4954 | — | 90 kg | metal | fer_rouille |
 | `chaudron_contenu` | fixe | 0 0 0 | -4.41 24.88 -9.68 | -3.48 25.80 -9.35 | 2302 | — | — | eau | crane_ancien, eau_noire, os_ancien |
-| `louche` | libre | -3.801 25.939 -9.361 | -3.91 25.67 -9.58 | -3.69 26.21 -9.14 | 126 | — | 1,2 kg | bois | bois_vieux |
+| `louche` | libre | -3.801 25.939 -9.360 | -3.91 25.67 -9.58 | -3.69 26.21 -9.14 | 126 | — | 1,2 kg | bois | bois_vieux |
 | `chaussure_enfant` | libre | 0.460 26.333 -10.110 | 0.37 26.26 -10.16 | 0.55 26.41 -10.08 | 15116 | — | 0,16 kg | caoutchouc | coton_file, gomme_blanche, laiton, linceul, toile_rouge |
 | `chaussures_1` | libre | 0.509 28.348 -10.156 | 0.36 28.23 -10.19 | 0.66 28.47 -10.12 | 6665 | — | 0,7 kg | cuir | cuir_brut, cuir_use, paille |
 | `chaussures_2` | libre | 0.531 28.015 -10.172 | 0.40 27.88 -10.21 | 0.66 28.15 -10.13 | 5000 | — | 0,7 kg | bois | bois_vieux, cuir_use, fer_rouille |
@@ -1681,8 +1683,8 @@ Notes :
 | `escalier_plafond` | fixe | 0 0 0 | -3.81 17.69 -2.84 | -2.36 22.52 -0.75 | 2569 | — | — | pierre | roche_taillee |
 | `escalier_sol` | fixe | 0 0 0 | -3.92 16.50 -4.33 | -2.28 21.82 -0.77 | 3686 | — | — | terre | roche_taillee |
 | `etai_1` | fixe | 0 0 0 | 1.39 24.46 -4.55 | 1.97 25.60 -3.31 | 540 | — | — | bois | bois_fume |
-| `etai_2` | fixe | 0 0 0 | 3.34 26.05 -4.95 | 4.29 27.09 -3.75 | 616 | — | — | bois | bois_fume |
-| `etai_3` | fixe | 0 0 0 | 4.68 28.56 -5.55 | 5.80 29.19 -4.48 | 540 | — | — | bois | bois_fume |
+| `etai_2` | fixe | 0 0 0 | 3.34 26.05 -4.95 | 4.28 27.10 -3.75 | 616 | — | — | bois | bois_fume |
+| `etai_3` | fixe | 0 0 0 | 4.68 28.56 -5.55 | 5.80 29.19 -4.47 | 540 | — | — | bois | bois_fume |
 | `lampe_galerie` | libre | 0.184 25.980 -3.337 | 0.13 25.93 -3.40 | 0.24 26.03 -3.27 | 1628 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
 | `galerie_parois` | fixe | 0 0 0 | 0.50 23.45 -6.40 | 6.42 32.36 -3.08 | 18471 | — | — | pierre | roche_taillee |
 | `galerie_plafond` | fixe | 0 0 0 | 0.38 23.48 -5.37 | 6.39 32.27 -2.94 | 11556 | — | — | pierre | roche_taillee |
@@ -1695,11 +1697,11 @@ Notes :
 | `grain_renverse` | fixe | 0 0 0 | -1.39 22.71 -4.45 | 0.32 24.21 -4.23 | 3406 | — | — | grain | orge_moisie, orge_moisie_bord |
 | `grain_effondre` | fixe | 0 0 0 | -3.47 24.84 -10.28 | -1.69 26.59 -9.98 | 3602 | — | — | grain | orge_moisie, orge_moisie_bord |
 | `refus_os` | fixe | 0 0 0 | -4.45 24.06 -10.28 | -1.76 26.59 -9.90 | 14132 | — | — | os | crane_ancien, os_ancien |
-| `jarre_ogresse_1` | libre | -5.237 24.750 -9.716 | -5.48 24.45 -10.14 | -5.00 25.05 -9.29 | 2248 | — | 13,95 kg | terre cuite | poterie_jarre |
-| `jarre_ogresse_2` | libre | -5.032 24.144 -9.745 | -5.35 23.83 -10.17 | -4.71 24.45 -9.31 | 2068 | — | 15,75 kg | terre cuite | terre_cuite |
-| `jarre_ogresse_3` | libre | -4.533 23.797 -9.762 | -4.73 23.56 -10.11 | -4.34 24.04 -9.42 | 2248 | — | 11,25 kg | terre cuite | poterie_jarre |
-| `jarre_silo_1` | libre | -5.049 24.306 -4.172 | -5.21 24.18 -4.40 | -4.89 24.44 -3.95 | 2248 | — | 4,1 kg | terre cuite | poterie_jarre |
-| `jarre_silo_2` | libre | -4.724 24.018 -4.289 | -4.83 23.89 -4.44 | -4.62 24.14 -4.14 | 2068 | — | 3 kg | terre cuite | terre_cuite |
+| `jarre_ogresse_1` | libre | -5.240 24.750 -9.718 | -5.48 24.45 -10.14 | -5.00 25.05 -9.29 | 2248 | — | 13,95 kg | terre cuite | poterie_jarre |
+| `jarre_ogresse_2` | libre | -5.032 24.140 -9.747 | -5.35 23.82 -10.18 | -4.71 24.46 -9.31 | 2068 | — | 15,75 kg | terre cuite | terre_cuite |
+| `jarre_ogresse_3` | libre | -4.537 23.797 -9.760 | -4.73 23.56 -10.11 | -4.34 24.04 -9.41 | 2248 | — | 11,25 kg | terre cuite | poterie_jarre |
+| `jarre_silo_1` | libre | -5.049 24.305 -4.173 | -5.21 24.18 -4.40 | -4.89 24.43 -3.95 | 2248 | — | 4,1 kg | terre cuite | poterie_jarre |
+| `jarre_silo_2` | libre | -4.725 24.018 -4.290 | -4.83 23.89 -4.44 | -4.62 24.14 -4.14 | 2068 | — | 3 kg | terre cuite | terre_cuite |
 | `lampe_silos` | libre | -4.981 22.271 -3.297 | -5.03 22.21 -3.36 | -4.93 22.33 -3.23 | 1628 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
 | `pic` | libre | -5.519 23.552 -3.901 | -5.68 23.30 -4.34 | -5.35 23.81 -3.47 | 844 | — | 2,8 kg | metal | bois_vieux, fer_rouille |
 | `main_courante` | fixe | 0 0 0 | -3.96 17.53 -3.76 | -3.29 21.72 -0.99 | 2744 | — | — | metal | corde_alfa, fer_rouille |
@@ -1724,13 +1726,13 @@ Notes :
 | `panier_1` | libre | -0.624 22.878 -4.233 | -0.86 22.65 -4.38 | -0.39 23.11 -4.08 | 8898 | — | 6 kg | végétal | corde_alfa, orge_moisie, vannerie_spirale |
 | `panier_2` | libre | -1.101 22.540 -4.235 | -1.28 22.34 -4.36 | -0.92 22.74 -4.11 | 7594 | — | 0,7 kg | végétal | corde_alfa, vannerie_spirale |
 | `panier_3` | libre | -0.732 23.555 -4.255 | -0.90 23.35 -4.46 | -0.56 23.76 -4.05 | 7193 | — | 0,7 kg | végétal | vannerie_spirale |
-| `poterie_tombe_1` | libre | 0.558 24.108 -4.406 | 0.48 24.03 -4.44 | 0.64 24.19 -4.38 | 900 | — | 0,4 kg | terre cuite | terre_cuite |
+| `poterie_tombe_1` | libre | 0.557 24.110 -4.406 | 0.48 24.03 -4.44 | 0.64 24.19 -4.37 | 900 | — | 0,4 kg | terre cuite | terre_cuite |
 | `poterie_tombe_2` | libre | 0.943 24.287 -4.363 | 0.89 24.21 -4.44 | 1.00 24.36 -4.29 | 1028 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
 | `poterie_tombe_3` | libre | 1.990 25.502 -4.434 | 1.91 25.43 -4.53 | 2.07 25.57 -4.33 | 1274 | — | 0,4 kg | terre cuite | poterie_kabyle |
-| `poterie_tombe_4` | libre | 4.571 28.316 -5.310 | 4.48 28.23 -5.34 | 4.66 28.40 -5.28 | 900 | — | 0,4 kg | terre cuite | terre_cuite |
-| `poterie_tombe_5` | libre | 4.642 28.503 -5.259 | 4.57 28.43 -5.36 | 4.72 28.57 -5.16 | 1274 | — | 0,4 kg | terre cuite | poterie_kabyle |
-| `poterie_tombe_6` | libre | 5.850 30.041 -5.532 | 5.77 29.98 -5.61 | 5.93 30.10 -5.46 | 1028 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
-| `poterie_tombe_7` | libre | 5.533 31.203 -5.580 | 5.46 31.13 -5.61 | 5.60 31.27 -5.55 | 900 | — | 0,4 kg | terre cuite | terre_cuite |
+| `poterie_tombe_4` | libre | 4.571 28.315 -5.309 | 4.48 28.23 -5.34 | 4.66 28.40 -5.28 | 900 | — | 0,4 kg | terre cuite | terre_cuite |
+| `poterie_tombe_5` | libre | 4.642 28.502 -5.259 | 4.57 28.43 -5.36 | 4.72 28.57 -5.16 | 1274 | — | 0,4 kg | terre cuite | poterie_kabyle |
+| `poterie_tombe_6` | libre | 5.850 30.041 -5.531 | 5.77 29.98 -5.60 | 5.93 30.10 -5.46 | 1028 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
+| `poterie_tombe_7` | libre | 5.535 31.203 -5.581 | 5.46 31.13 -5.61 | 5.61 31.27 -5.55 | 900 | — | 0,4 kg | terre cuite | terre_cuite |
 | `racines` | fixe | 0 0 0 | -3.86 18.29 -2.26 | -2.84 21.03 -0.89 | 4052 | — | — | bois | bois_vieux |
 | `silos_parois` | fixe | 0 0 0 | -5.88 21.51 -6.98 | 0.75 27.39 -2.11 | 34941 | — | — | pierre | roche_taillee |
 | `silos_plafond` | fixe | 0 0 0 | -5.83 21.60 -5.12 | 0.71 27.34 -1.89 | 21671 | — | — | pierre | roche_taillee |

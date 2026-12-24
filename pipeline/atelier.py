@@ -28,7 +28,7 @@ CLAIR = dict(verre_the=((.86, .93, .88), .06), verre_vitre=((.80, .86, .84), .12
 FLAT.update({k: (c, r, 0) for k, (c, r) in CLAIR.items()}); FLAT.update(the=((.030, .011, .004), .10, 0), dorure=((.62, .42, .16), .30, 1), meche=((.020, .017, .015), .95, 0))
 
 
-DECOUPES = ("pochoirs", "toison_poil", "toison_meche", "paille_brins", "cheveux_meches", "grillage_poule", "herbes_seches", "plumes_poule", "empreintes_boue", "dentelle", "toile_araignee", "mains_glace", "griffures", "cheveux_trempes", "feuilles_olivier", "oliviers_loin", "feuilles_figue", "plantes_sauvages", "lierre", "arbres_loin", "feuilles_vigne", "coulures_facade")                              # cut out by the alpha of their colour, seen from both sides
+DECOUPES = ("pochoirs", "toison_poil", "toison_meche", "paille_brins", "cheveux_meches", "grillage_poule", "herbes_seches", "plumes_poule", "empreintes_boue", "dentelle", "toile_araignee", "mains_glace", "griffures", "cheveux_trempes", "feuilles_olivier", "oliviers_loin", "feuilles_figue", "plantes_sauvages", "lierre", "arbres_loin", "feuilles_vigne", "coulures_facade", "boue_rive")                              # cut out by the alpha of their colour, seen from both sides
 
 FEUILLAGE = ("feuilles_olivier", "feuilles_figue", "plantes_sauvages", "lierre", "arbres_loin", "feuilles_vigne", "herbes_seches", "oliviers_loin")
 

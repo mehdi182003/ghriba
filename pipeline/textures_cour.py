@@ -274,6 +274,16 @@ def eau_flaque():
     save("eau_flaque", c, spectral(n, 12706, 2.8, 2, 12) * .00010 + br * .0004, .045 + po * .16 + br * .4, size=1.6, ao_k=0)
 
 
+@mat(.90, "nouvelle matière : boue mouillée au bord des flaques (bande découpée, V de l'eau vers la terre)", 1024, True)
+def boue_rive():
+    """The bank of a puddle: tongues of mud reach into the water, a line of scum and chaff, prints of small stones, then it dries in patches. V 0 over the water to 1 on dry ground, U runs along the bank."""
+    n = 1024; u, v = grid(n); v = 1 - v; st = (1, .36); a, b, d, e = champ(n, 12751, 2.4, 2, 9, st), champ(n, 12752, 1.9, 6, None, st), champ(n, 12753, 1.5, 26, None, st), champ(n, 12754, 1.0, 80, None, st); w = (a - .5) * .20 + (b - .5) * .16 + (d - .5) * .05
+    s = v + np.clip(w, -.10, .10) * (1 - smooth(v, .19, .30)); eau = smooth(s, .100, .128); q = v + (a - .5) * .55 + (b - .5) * .50 + (d - .5) * .30; sec = smooth(q, .34, .80); al = eau * (1 - smooth(q + (e - .5) * .22, .52, .90)); al = al * (1 - smooth(v, .88, .985)) * (1 - .55 * smooth(q, .30, .60))
+    m_ = champ(n, 12758, 3.0, 3, 14, st); H = m_ * .0016 + d * .0006 * smooth(q, .42, .70) + smooth(s, .09, .20) * .0014; c = mix(rgb(36, 28, 20), rgb(52, 41, 30), b * .6 + d * .4); c = c * (.86 + .22 * d + .08 * (e - .5))[..., None]; c = mix(c, rgb(82, 63, 44), sec * .85); lie = np.exp(-((s - .150 - (b - .5) * .03) / .010) ** 2) * smooth(d, .40, .62); lie2 = np.exp(-((q - .40) / .014) ** 2) * smooth(e, .45, .6) * .6; c = mix(c, rgb(128, 108, 78), np.clip(lie * .55 + lie2 * .35, 0, 1))
+    dv, iv = voronoi(n, 900, 12755, 2, wobble=.003); r = np.random.default_rng(12756).random((900, 3)).astype(np.float32)[iv]; g = (1 - smooth(dv[..., 0], .0035 + .005 * r[..., 1], .0050 + .006 * r[..., 1])) * (r[..., 0] < .16) * smooth(s, .13, .18); c = mix(c, mix(rgb(70, 60, 48), rgb(146, 132, 110), r[..., 2]), g * .85); H = H + g * .0028; br = np.clip(brins(n, 12757, 70, .020, .0011, .7), 0, 1) * smooth(s, .10, .15); c = mix(c, rgb(140, 112, 66), br * .8)
+    save("boue_rive", c, H + br * .0008, np.clip(.16 + .16 * smooth(b, .4, .7) + .58 * smooth(q, .24, .52) + .10 * (d - .5) * sec + g * .22 + br * .3 + lie * .4, .12, .92), size=.90, ao_k=.6, alpha=np.clip(al, 0, 1), etaler=.02)
+
+
 def blur3(c, s):
     return np.stack([blur(c[..., i].astype(np.float32), s) for i in range(3)], -1)
 

@@ -416,7 +416,7 @@
   "unite": null,
   "masse": null,
   "son": "eau",
-  "note": "surface de l'eau, sans collision ; reflète la lune et le lampadaire",
+  "note": "surface de l'eau et sa rive de boue, sans collision ; reflète la lune et le lampadaire",
   "montre": 0.0
  },
  "fut_eau": {
