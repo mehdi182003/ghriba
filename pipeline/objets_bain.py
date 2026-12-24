@@ -393,11 +393,25 @@ def cheveux_bonde():
         for i, q in enumerate(Q):
             s, a, b, c = lire(D, od, hd, *q); z = q[2] - zs(q[0], q[1]); k, m = max(0, 1 - max(0, s) / .016), max(0, 1 - max(0, z) / .016); N[i] = np.array((a, b, c)) * k + np.array((0, 0, 1)) * m; pr[i] = max(k, m)
         return N, pr
-    print("mèches posées : %.0f s" % (tm.time() - t0), len(C), "|", len(P), "points", flush=True); G = Chevelure(normale, 7)
+    print("mèches posées : %.0f s" % (tm.time() - t0), len(C), "|", len(P), "points", flush=True); G = Chevelure(normale, 7); LIGNES = []
     for a, b, rr, s in zip(deb, deb[1:], RR, SORTE):
         q = P[a:b]; k = np.clip((.07 - q[:, 2]) / .04, 0, 1)[:, None] * (np.hypot(q[:, 0] - gx, q[:, 1] - gy) > .05)[:, None]; k = lisse_(k * 1.0, 3); q = lisse_(q, 2) * (1 - k) + lisse_(q, 9) * k; q, t = fin(q, .006); n = len(q); u = t / t[-1]; eau = np.clip((q[:, 2] - .30) / .10, 0, 1) if s == 9 else 1; e = rr * np.interp(u, [0, .1, .5, .85, 1], [.7, 1, 1, .85 if s == 0 else .55, .45 if s == 0 else .06]) * (1 + .18 * np.sin(t * 23 + a)); k = q[:, 2] > .43
-        i0 = max(0, int(np.argmax(k)) - 14); G.boucle(q[:i0 + 2], e[:i0 + 2], 2, .0016); G.boucle(q[i0:], e[i0:], 7 if rr > .0030 else 5 if rr > .0022 else 4)
+        i0 = max(0, int(np.argmax(k)) - 14); G.boucle(q[:i0 + 2], e[:i0 + 2], 2, .0016); et_ = lisse_(np.clip((.045 - q[:, 2]) / .03, 0, 1) * np.clip((np.hypot(q[:, 0] - gx, q[:, 1] - gy) - .045) / .05, 0, 1), 4); G.boucle(q[i0:], e[i0:], 7 if rr > .0030 else 5 if rr > .0022 else 4, etale=et_[i0:]); LIGNES.append((CL[len(LIGNES)], s, q[i0:]))
     gouttes = [q for a, b, s, q in zip(deb, deb[1:], SORTE, [P[b - 1] for b in deb[1:]]) if s == 2 and q[2] > .05]
+    # fine hairs between the locks: a veil on the way down, a film on the tiles
+    def dehors(Q):
+        Q = Q.copy()
+        for i, q in enumerate(Q):
+            for _ in range(3):
+                d_, a, b, c = lire(D, od, hd, *q)
+                if d_ < .0012:
+                    q += np.array((a, b, c)) * (.0012 - d_)
+            q[2] = max(q[2], zs(q[0], q[1]) + .0011)
+        return lisse_(Q, 1)
+    for c in sorted(set(CL)):
+        G_ = [q for k, s, q in LIGNES if k == c and s != 2]
+        for k in range(int(len(G_) * 3.4) if len(G_) > 1 else 0):
+            a, b = r.sample(G_, 2); u0 = r.choice((0, 0, r.uniform(.05, .6))); G.voile(a, b, r.uniform(.006, .013), dehors, (u0, min(1, u0 + r.uniform(.22, .62))))
     # hairs alone: glued to the enamel by the water, lying in curls on the tiles
     def pose(x, y, z):
         for _ in range(3):

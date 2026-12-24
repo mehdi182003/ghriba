@@ -167,17 +167,17 @@ def moulin_tuiles():
     for cote, (ya, trou, fin) in enumerate(((-.86, TROU_AV, True), (MY + .86, TROU_AR, False))):
         yb = FM; Z = lambda y: toit_m(y) + .265; L = math.hypot(yb - ya, Z(yb) - Z(ya)); ey, ez = (yb - ya) / L, (Z(yb) - Z(ya)) / L; sy = 1 if yb > ya else -1; P = lambda x, s, d: (x, ya + ey * s - sy * ez * d, Z(ya) + ez * s + abs(ey) * d); V, F_, uv = [], [], []; nx = int((x1 - x0) / pas); ts = trou[1] + math.hypot(.06, .06 * ez / abs(ey))
         def tuile(cx, s0, dos, dx, d, rang):
-            n = 4 if fin and dos else 3; k0 = len(V); du, dv = r.random(), r.random(); m = n + 1; vu = rang == 0 or abs(cx - trou[0]) < trou[2] + .4 and abs(s0 + .2 - ts) < trou[3] + .5
+            n = 4 if fin and dos else 3; k0 = len(V); du, dv = r.random(), r.random(); m = n + 1; vu = rang == 0 or not x0 + .2 < cx < x1 - .2 or abs(cx - trou[0]) < trou[2] + .4 and abs(s0 + .2 - ts) < trou[3] + .5
             for ep in (0, -.013):
                 for s, R_, h in ((0, .094 if dos else .080, .012 if dos else .004), (.44, .078 if dos else .094, -.004)):
                     for i in range(m):
                         t = PI * i / n; rr = R_ + ep; V.append(P(cx + math.cos(t) * rr + dx * (s / .44 - .5) * 2, s0 + s, math.sin(t) * rr * (.86 if dos else -.62) + (.030 if dos else .052) + h + d - .05))
             for q, A in ((0, 0), (1, 2 * m))[:2 if vu else 1]:
                 for i in range(n):
-                    f = (k0 + A + i, k0 + A + i + 1, k0 + A + m + i + 1, k0 + A + m + i); f = f if ((q == 0) == dos) == (sy > 0) else f[::-1]; F_.append(f); uv.append([(((j - k0) % m) / n * .27 / T + du, (((j - k0 - A) // m) * .44) / T + dv) for j in f])
+                    f = (k0 + A + i, k0 + A + i + 1, k0 + A + m + i + 1, k0 + A + m + i); f = f if ((q == 0) == dos or not vu) != (sy > 0) else f[::-1]; F_.append(f); uv.append([(((j - k0) % m) / n * .27 / T + du, (((j - k0 - A) // m) * .44) / T + dv) for j in f])
             for b in (0, m) if vu else (0,):
                 for i in range(n):
-                    f = (k0 + b + i, k0 + b + 2 * m + i, k0 + b + 2 * m + i + 1, k0 + b + i + 1); f = f if (dos == (sy > 0)) == (b == 0) else f[::-1]; F_.append(f); uv.append([(((j - k0) % m) / n * .27 / T + du, (.02 if j - k0 >= 2 * m else 0) + dv) for j in f])
+                    f = (k0 + b + i, k0 + b + 2 * m + i, k0 + b + 2 * m + i + 1, k0 + b + i + 1); f = f if (dos == (sy > 0)) != (b == 0) else f[::-1]; F_.append(f); uv.append([(((j - k0) % m) / n * .27 / T + du, (.02 if j - k0 >= 2 * m else 0) + dv) for j in f])
         for i in range(nx + 1):
             for j in range(int(L / exp_) + 1):
                 cx = x0 + .11 + i * pas; s = j * exp_; h = lambda x, e: ((x - trou[0]) / (trou[2] + e)) ** 2 + ((s + .20 - ts) / (trou[3] + e)) ** 2 < 1

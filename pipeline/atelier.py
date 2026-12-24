@@ -160,11 +160,11 @@ def amincir(o, garde):
     me.normals_split_custom_set(n.astype(float).tolist()); return o
 
 
-ENDROIT_TEL_QUEL = ()                                         # props whose open sheets are left as they are
+ENDROIT_TEL_QUEL = ("mort_2", "mort_3", "puits", "toit_tuiles", "moulin_tuiles")    # open sheets already right, that the look from the camera would get wrong: the shaft is under the ground, one tile hides the next
 
 
-def orienter(nom, o, cam, n=2600):
-    """Every shell with its faces outwards, since the game shows one side only. Closed shell: by its volume. Open sheet: towards the place it is looked at from."""
+def orienter(nom, o, cam, cible=None, n=2600):
+    """Every shell with its faces outwards, since the game shows one side only. Closed shell: by its volume. Open sheet: towards the place it is looked at from; what is hidden from there, from the two sides."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
     me = o.data; me.calc_loop_triangles(); nt, np_ = len(me.loop_triangles), len(me.polygons); t, tp = np.empty(nt * 3, np.int32), np.empty(nt, np.int32); me.loop_triangles.foreach_get("vertices", t); me.loop_triangles.foreach_get("polygon_index", tp); t = t.reshape(-1, 3); co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3).astype(float); lisible = [not m or m.name.split(".")[0].lstrip("_") not in DECOUPES + EAUX for m in o.data.materials] or [True]
@@ -173,17 +173,21 @@ def orienter(nom, o, cam, n=2600):
     ouvert = np.zeros(nc, bool); ouvert[C[f[bon][nb[inv] != 2]]] = True; a, b, c = (co[t[:, i]] for i in range(3)); mil = np.zeros((nc, 3)); np.add.at(mil, C, (a + b + c) / 3); mil /= np.bincount(C, minlength=nc)[:, None]; q = mil[C]; vol = np.zeros(nc); np.add.at(vol, C, np.einsum("ij,ij->i", a - q, np.cross(b - q, c - q)) / 6); tourne = ~ouvert & (vol < -1e-12); vus, dos = np.zeros(nc), np.zeros(nc)
     if ouvert.any() and cam is not None and nom not in ENDROIT_TEL_QUEL:
         from mathutils.bvhtree import BVHTree
-        mi = np.array([lisible[min(i, len(lisible) - 1)] for i in range(max(1, len(lisible)))]); pm = np.empty(np_, np.int32); me.polygons.foreach_get("material_index", pm); T = BVHTree.FromPolygons([Vector(v) for v in co], t.tolist()); rg = np.random.default_rng(3); cand = np.nonzero(ouvert[C])[0]; M_ = (a + b + c) / 3; O = Vector(cam)
-        for i in rg.choice(cand, min(n, len(cand)), replace=False):
-            d = Vector(M_[i]) - O; l = d.length; d /= max(l, 1e-9); s = O.copy()
-            for _ in range(8):
-                h = T.ray_cast(s, d)
-                if h[0] is None:
-                    break
-                if not mi[min(pm[tp[h[2]]], len(mi) - 1)]:
-                    s = h[0] + d * 1e-4; continue
-                g = C[h[2]]; x = float(np.dot(np.cross(b[h[2]] - a[h[2]], c[h[2]] - a[h[2]]), d)); vus[g] += 1; dos[g] += x > 0; break
-        tourne |= ouvert & (dos > .6 * vus) & (dos >= 2)
+        mi = np.array([lisible[min(i, len(lisible) - 1)] for i in range(max(1, len(lisible)))]); pm = np.empty(np_, np.int32); me.polygons.foreach_get("material_index", pm); T = BVHTree.FromPolygons([Vector(v) for v in co], t.tolist()); rg = np.random.default_rng(3); cand = np.nonzero(ouvert[C])[0]; M_ = (a + b + c) / 3; n = max(n, 5 * int(ouvert.sum())); c0 = Vector(cam); b0 = Vector(cible or M_.mean(0)); fait = ~ouvert
+        for tour_ in (0, 1.1, -1.1):
+            e = c0 - b0; O = b0 + Vector((e.x * math.cos(tour_) - e.y * math.sin(tour_), e.x * math.sin(tour_) + e.y * math.cos(tour_), e.z)); cand = np.nonzero(~fait[C])[0]; vus[:], dos[:] = 0, 0
+            if not len(cand):
+                break
+            for i in rg.choice(cand, min(n, len(cand)), replace=False):
+                d = Vector(M_[i]) - O; l = d.length; d /= max(l, 1e-9); s = O.copy()
+                for _ in range(8):
+                    h = T.ray_cast(s, d)
+                    if h[0] is None:
+                        break
+                    if not mi[min(pm[tp[h[2]]], len(mi) - 1)]:
+                        s = h[0] + d * 1e-4; continue
+                    g = C[h[2]]; x = float(np.dot(np.cross(b[h[2]] - a[h[2]], c[h[2]] - a[h[2]]), d)); vus[g] += 1; dos[g] += x > 0; break
+            tourne |= ~fait & (dos > .6 * vus) & (dos >= 1); fait |= vus >= 1
     if not tourne.any():
         return o
     P_ = np.unique(tp[tourne[C]]); ln = np.empty(len(me.loops) * 3, np.float32); me.corner_normals.foreach_get("vector", ln); ln = ln.reshape(-1, 3); lv = np.empty(len(me.loops), np.int32); me.loops.foreach_get("vertex_index", lv); garde = {}
@@ -218,7 +222,7 @@ def fabriquer(nom, img, res, spp, dessus=None):
         p.objs = [join(p.objs, p.nom)]
     tenir_budget(nom, [p.objs[0] for p in P])
     for p in P:
-        orienter(nom, p.objs[0], q["cam"])
+        orienter(nom, p.objs[0], q["cam"], q["cible"])
     for p in P:
         o = p.objs[0]
         for i, m in enumerate(o.data.materials):

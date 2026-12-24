@@ -223,7 +223,7 @@ def toit_tuiles():
     L = math.hypot(yb - ya, Z(yb) - Z(ya)); ey, ez = (yb - ya) / L, (Z(yb) - Z(ya)) / L; P = lambda x, s, d: (x, ya + ey * s - ez * d, Z(ya) + ez * s + ey * d); pas, exp_ = .222, .335; x0, x1 = -4.62, 3.70; nx = int((x1 - x0) / pas); V, F_, uv = [], [], []; T = SIZE["tuile_canal"]
     def tuile(cx, s0, dos, a, dx, d, fin, rang):
         """A tapered half pipe .45 long. dos: laid as a cover."""
-        n = 6 if fin else 4; k0 = len(V); du, dv = r.random(), r.random()
+        n = 6 if fin else 4; k0 = len(V); du, dv = r.random(), r.random(); rang = rang and x0 + .2 < cx < x1 - .2
         for ep in (0, -.013):
             for s, R_, h in ((0, .094 if dos else .080, .012 if dos else .004), (.44, .078 if dos else .094, -.004)):
                 for i in range(n + 1):
@@ -231,16 +231,16 @@ def toit_tuiles():
         m = n + 1
         for q, A in ((0, 0), (1, 2 * m))[:1 if rang else 2]:                   # under the higher rows nobody looks
             for i in range(n):
-                f = (k0 + A + i, k0 + A + i + 1, k0 + A + m + i + 1, k0 + A + m + i); f = f if (q == 0) == dos else f[::-1]; F_.append(f); uv.append([(((j - k0) % m) / n * .27 / T + du, (((j - k0 - A) // m) * .44) / T + dv) for j in f])
+                f = (k0 + A + i, k0 + A + i + 1, k0 + A + m + i + 1, k0 + A + m + i); f = f[::-1] if (q == 0) == dos or rang and not dos else f; F_.append(f); uv.append([(((j - k0) % m) / n * .27 / T + du, (((j - k0 - A) // m) * .44) / T + dv) for j in f])
         for i in range(n):                                                     # the lower end, which shows
-            f = (k0 + i, k0 + 2 * m + i, k0 + 2 * m + i + 1, k0 + i + 1); f = f if dos else f[::-1]; F_.append(f); uv.append([(((j - k0) % m) / n * .27 / T + du, (.02 if j - k0 >= m else 0) + dv) for j in f])
+            f = (k0 + i, k0 + 2 * m + i, k0 + 2 * m + i + 1, k0 + i + 1); f = f[::-1] if dos else f; F_.append(f); uv.append([(((j - k0) % m) / n * .27 / T + du, (.02 if j - k0 >= m else 0) + dv) for j in f])
     for i in range(nx + 1):
         for j in range(int(L / exp_)):
             cx = x0 + .11 + i * pas; s = j * exp_; vu = cx > .4; tuile(cx, s + r.uniform(-.012, .012), False, 0, r.uniform(-.004, .004), 0, vu, j)
             if i < nx and not (vu and r.random() < .022):
                 gl = r.choice((-.06, -.10)) if vu and r.random() < .05 else 0; tuile(cx + pas / 2 + r.uniform(-.005, .005), s + gl + r.uniform(-.018, .018), True, 0, r.uniform(-.010, .010), .012 + r.uniform(-.003, .005), vu, j)
     o.append(lisser(maille("tuiles", V, F_, ["tuile_canal"], [0] * len(F_), uv), 60))
-    b = [P(x, s, -.075) for x, s in ((x0, -.02), (x1, -.02), (x1, L), (x0, L))]; o.append(make("voliges", b, [(3, 2, 1, 0)], "bois_gris")); o.append(make("voliges", [(x, y, z + .02) for x, y, z in b], [(0, 1, 2, 3)], "bois_gris"))     # boards under the eaves
+    b = [P(x, s, -.075) for x, s in ((x0, -.02), (x1, -.02), (x1, L), (x0, L))]; o.append(make("voliges", b + [(x, y, z + .02) for x, y, z in b], [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], "bois_gris"))     # boards under the eaves
     for i in range(int((x1 - x0) / .46)):                                      # rafter ends over the wall
         x = x0 + .30 + i * .46
         if x > -.2:
