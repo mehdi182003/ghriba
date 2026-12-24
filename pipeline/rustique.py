@@ -4,17 +4,26 @@ from maconnerie import *
 WOOD.update({"bois_fume", "cedre", "corde_alfa", "laine_filee", "laine_rouge"})
 
 
-def bougie(h, r, graine, coulures=7):
-    """Half-burnt candle standing in its own wax: crater, runs frozen on the side, charred wick."""
-    rnd = random.Random(graine); C = [(rnd.uniform(0, 6.28), rnd.uniform(.25, .95), rnd.uniform(.0022, .0036)) for _ in range(coulures)]; pen = (rnd.uniform(-.06, .06), rnd.uniform(-.06, .06))
+def bougie(h, r, graine, coulures=7, flaque=1.0):
+    """Half-burnt candle standing in its own wax: lip eaten on the draughty side, thin runs that wander, swell and freeze in a drop, others over them, a puddle in lobes, charred wick."""
+    rnd = random.Random(graine); pen = (rnd.uniform(-.05, .05), rnd.uniform(-.05, .05)); vent = rnd.uniform(0, 6.28); C = []
+    for k in range(coulures * 2):                                             # runs: most of them on the side of the draught
+        a = vent + rnd.gauss(0, .95) if k % 3 else rnd.uniform(0, 6.28); long = rnd.choice([rnd.uniform(.12, .4), rnd.uniform(.35, .8), 1.06 if flaque > .5 else .9]); e = rnd.uniform(.0011, .0021) * (r / .0125) ** .5; n = 9; p = [(a, h - .0008 - rnd.uniform(0, .003))]
+        for i in range(1, n):
+            p.append((p[-1][0] + rnd.gauss(0, .07), h - (h * long) * (i / (n - 1)) ** 1.05))
+        C.append((p, e, long))
     def f(x, y, z):
-        x, y, z = np.broadcast_arrays(x, y, z); X, Y = x - pen[0] * z, y - pen[1] * z; q = np.sqrt(X * X + Y * Y); a = np.arctan2(Y, X); hr = h - .0045 * (.5 + .5 * np.cos(a - C[0][0])); d = np.maximum(q - r * (1 + .03 * np.sin(a * 3 + z * 60) - .05 * z / h), z - hr); d = -sunion(-d, np.sqrt(q * q + ((z - hr - .0035) * 1.15) ** 2) - r * .80, .0018)
-        fl = r * (1.55 + .35 * np.sin(a * 2 + graine) + .18 * np.sin(a * 5)); d = sunion(d, np.maximum(np.sqrt((np.maximum(q - fl + .003, 0)) ** 2 + (z * 1.0) ** 2) - .0034, -z), .007)
-        for t, l, e in C:
-            cx, cy = math.cos(t) * r * 1.02, math.sin(t) * r * 1.02; zb = h * (1 - l) + .003; k = capsule(X, Y, z, (cx * .96, cy * .96, h - .005), (cx, cy, zb), e * .55, e); d = sunion(d, k, .0030)
+        x, y, z = np.broadcast_arrays(x, y, z); X, Y = x - pen[0] * z, y - pen[1] * z; q = np.sqrt(X * X + Y * Y); a = np.arctan2(Y, X); hr = h - .0058 * (.5 + .5 * np.cos(a - vent)) ** 2 - .0010 * np.sin(a * 3 + graine) - .0006 * np.sin(a * 7 + 2 * graine)
+        d = np.maximum(q - r * (1 + .018 * np.sin(a * 2 + z * 40) + .012 * np.sin(z * 160 + a) - .06 * np.clip(z / h, 0, 1) ** 3), z - hr); d = scut(d, np.sqrt((q * .92) ** 2 + ((z - h - .0010) * 1.5) ** 2) - r * .82, .0016)                          # bowl of clear wax round the wick
+        fl = r * (1 + flaque * (.62 + .30 * np.sin(a * 2 + graine) + .22 * np.sin(a * 3 + 2.1 * graine) + .10 * np.sin(a * 7 + graine))); d = sunion(d, np.sqrt(np.maximum(q - fl + .0022, 0) ** 2 + z * z) - .0024 - .0016 * np.clip(1 - q / fl, 0, 1), .0040)
+        for p, e, long in C:
+            for (a0, z0), (a1, z1), t in zip(p, p[1:], np.linspace(0, 1, len(p) - 1)):
+                rr = r * (1.0 + .02 * t); g = e * (.62 + .30 * t + (.75 if t == 1 and long < 1 else 0)); k = capsule(X, Y, z, (math.cos(a0) * rr, math.sin(a0) * rr, max(z0, .0015)), (math.cos(a1) * rr, math.sin(a1) * rr, max(z1, .0015)), e * (.62 + .30 * max(t - .13, 0)), g); d = sunion(d, k, .0011)
+            if long > 1:                                                       # it reached the table and spread
+                a1 = p[-1][0]; d = sunion(d, np.sqrt(np.maximum(np.hypot(X - math.cos(a1) * r * 1.45, Y - math.sin(a1) * r * 1.45) - r * .42, 0) ** 2 + z * z) - .0024, .0020)
         return np.maximum(d, -z)
-    m = r * 2.4; o = [solide(f, (-m, -m, 0), (m, m, h + .002), .00075, "cire_use", 3200, "bougie")]; hx, hy = pen[0] * h, pen[1] * h
-    o.append(tube([(hx, hy, h - .010), (hx + .0004, hy, h + .001), (hx + .0016, hy + .0005, h + .0060), (hx + .0040, hy + .0012, h + .0085)], [.0011, .0011, .0010, .0007], "meche", 6)); return o
+    m = r * 2.6; o = [lisser(solide(f, (-m, -m, 0), (m, m, h + .002), .00055, "cire_use", 5600, "bougie"), 42)]; hx, hy = pen[0] * h, pen[1] * h; w = rnd.uniform(0, 6.28)
+    o.append(tube(spline([(hx, hy, h - .008), (hx + .0002, hy, h - .001), (hx + .0008 * math.cos(w), hy + .0008 * math.sin(w), h + .0040), (hx + .0026 * math.cos(w), hy + .0026 * math.sin(w), h + .0072), (hx + .0048 * math.cos(w), hy + .0048 * math.sin(w), h + .0074)], 4), .00095, "meche", 7)); return o
 
 
 def enrouler(o, z0, z1, k=1.0, dv=0.0):
