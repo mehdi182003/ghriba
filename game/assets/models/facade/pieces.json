@@ -691,6 +691,22 @@
   "note": "à faire trembler au vent (sommets) ; deux faces, découpe par l'alpha",
   "montre": 0.0
  },
+ "olivier_rameaux": {
+  "objet": "olivier",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "branches fines ; à faire bouger à peine au vent",
+  "montre": 0.0
+ },
  "oliviers_versant": {
   "objet": "oliviers_versant",
   "genre": "fixe",

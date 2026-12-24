@@ -31,9 +31,9 @@ def rampe(t):
 
 def terrain(x, y):
     """Ground beyond the walls: the hill climbs to the north, falls to the south into the valley, and rises again on the other side."""
-    x, y = np.asarray(x, float), np.asarray(y, float); b = np.broadcast_arrays(x, y); x, y = b; s = MR - .1 - y; sud = np.interp(s, [0, .8, 6, 30, 95, 118, 190, 270, 340], [-1.25, -1.5, -2.5, -11.5, -36, -38, -14, 10, 18])
-    route = -.46 + .012 * np.clip(x, -30, 30); w = rampe((x - 4) / 3); nord = (-.35 + .30 * np.maximum(0, y - 19.2)) * (1 - w) + (1.12 + .05 * np.maximum(0, x - XR) + .045 * np.maximum(0, y - 2) + .26 * np.maximum(0, y - YR) + .22 * (y > YR)) * w; nord = nord - .06 * np.maximum(0, -7 - x)
-    lar = .02 + 1.8 * np.maximum(rampe((x - XA1 + .2) / 2), rampe((XA0 + .2 - x) / 2)); bas = np.where(x > 4, YT, YJ - .02); k = rampe((y - bas) / lar); z = np.where(s > 0, sud + route + .46, route * (1 - k) + nord * k)
+    x, y = np.asarray(x, float), np.asarray(y, float); b = np.broadcast_arrays(x, y); x, y = b; s = MR - .1 - y; sud = np.interp(s, [0, .8, 6, 30, 95, 150, 260, 420], [-1.25, -1.5, -2.5, -11.5, -36, -58, -92, -140])
+    route = -.46 + .012 * np.clip(x, -30, 30); w = rampe((x - 4) / 3); nord = (-.35 + .30 * np.maximum(0, y - 19.2)) * (1 - w) + (1.12 + .05 * np.clip(x - XR, 0, 14) + .045 * np.maximum(0, y - 2) + .26 * np.maximum(0, y - YR) + .22 * (y > YR)) * w; nord = nord - .06 * np.clip(-7 - x, 0, 40)
+    lar = .02 + 1.8 * np.maximum(rampe((x - XA1 + .2) / 2), rampe((XA0 + .2 - x) / 2)) + .5 * np.maximum(0, np.maximum(x - XA1 - 2, XA0 - 2 - x)); bas = np.where(x > 4, YT, YJ - .02); k = rampe((y - bas) / lar); z = np.where(s > 0, sud + route + .46, route * (1 - k) + nord * k)
     loin = rampe(np.maximum.reduce([s - 1, x - XA1, XA0 - x, y - 20]) / 25); return z + .10 * bz(b, .35, 51) + .045 * bz(b, 1.3, 53) + loin * (2.6 * bz(b, .022, 55) + .9 * bz(b, .07, 57)) + .012 * bz(b, 5, 59)
 
 
@@ -201,62 +201,50 @@ def barriere_rue():
 
 
 # ------------------------------------------------------------------ olive tree
-@objet((2.0, -9.4, -1.6), (9.2, -1.6, 5.9), (1.6, -.6, 1.65), (5.2, -5.2, 1.75), (1.2, -2.4, 4.2), angle=58, expo=.4, haut=False)
+@objet((1.3, -9.5, -1.6), (9.8, -1.9, 6.7), (1.6, -.6, 1.65), (5.2, -5.2, 1.75), (1.2, -2.4, 4.2), angle=58, expo=.4, haut=False)
 def olivier():
-    """Olive tree older than the house: a trunk of seven strands twisted round a hollow a child could sit in."""
-    r = random.Random(77); zb = float(sol(*OL)) - .12; B = Vector((*OL, zb)); H = 1.95; seg = []; C = []
+    """Olive tree older than the house: a trunk of eight strands twisted round a hollow a child could sit in, a crown as wide as the lane."""
+    from arbres import Arbre
+    r = random.Random(77); zb = float(sol(*OL)) - .12; B = Vector((*OL, zb)); H = 1.95; brins_ = []; T_ = Arbre(1501); g = T_.g
     for k in range(8):                                                         # strands
         a0 = k * 2 * PI / 8 + r.uniform(-.2, .2); P_ = []; tw = r.uniform(1.0, 1.5); e = r.uniform(.8, 1.25)
-        for i in range(9):
-            t = i / 8; a = a0 + tw * t; q = (.33 - .10 * t) * (1 + .10 * math.sin(t * 7 + k)) + .30 * e * math.exp(-t * 6.5); P_.append((B + Vector((math.cos(a) * q * 1.08, math.sin(a) * q * .92, H * t + (0 if i else -.05))), (.155 - .035 * t) * (1 + .15 * math.sin(k * 3 + t * 9)) * (.8 if i == 0 else 1)))
-        seg += [(P_[i][0], P_[i + 1][0], P_[i][1], P_[i + 1][1]) for i in range(8)]
-    def pousse(p, d, L, r0, r1, n, monte, tors):
-        P, Rr = [Vector(p)], [r0]; d = Vector(d).normalized()
-        for i in range(n):
-            k = (i + 1) / n; d = (d + Vector((r.gauss(0, tors), r.gauss(0, tors), r.gauss(0, tors * .7) + monte * k))).normalized(); q = P[-1] + d * L / n
-            if q.y > -2.6 or q.x < 2.8 or q.x > 8.4 or q.y < -8.6:
-                d = (d + Vector((OL[0] - q.x, OL[1] - q.y, .4)) * .4).normalized(); q = P[-1] + d * L / n
-            P.append(q); Rr.append(r0 + (r1 - r0) * k ** .8)
-        return P, Rr
-    tete = B + Vector((0, 0, H - .10)); M1, M2 = [], []
-    for a, el, L, q in ((.35, .62, 1.65, .125), (1.55, .75, 1.35, .110), (2.75, .55, 1.75, .130), (3.95, .80, 1.45, .115), (5.20, .60, 1.60, .120), (4.6, 1.25, 1.5, .100)):
-        d = (math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el)); P, Rr = pousse(tete + Vector((math.cos(a) * .16, math.sin(a) * .16, -.12)), d, L, q, q * .55, 7, .10, .16); M1.append((P, Rr))
-    for P, Rr in M1:
-        for k, sg in ((3, 1), (5, -1), (6, 1), (7, -1), (7, 1)):
-            d = (P[k] - P[k - 1]).normalized(); c = Vector((-d.y, d.x, 0)).normalized() * sg; e = (d * .75 + c * r.uniform(.55, .95) + Vector((0, 0, r.uniform(-.10, .45)))).normalized(); q = Rr[k] * r.uniform(.55, .72); Q, Qr = pousse(P[k] - d * .02, e, r.uniform(.75, 1.25), q, max(.011, q * .30), 6, .06, .20); M2.append((Q, Qr))
-    seg += [(P[i], P[i + 1], Rr[i], Rr[i + 1]) for P, Rr in M1 for i in range(len(P) - 1)] + [(Q[i], Q[i + 1], Qr[i], Qr[i + 1]) for Q, Qr in M2 for i in range(2)]
+        for i in range(13):
+            t = i / 12; a = a0 + tw * t; q = (.35 - .12 * t + .10 * max(0, t - .8)) * (1 + .10 * math.sin(t * 7 + k)) + .34 * e * math.exp(-t * 6.5); P_.append((tuple(B + Vector((math.cos(a) * q * 1.08, math.sin(a) * q * .92, H * t + (0 if i else -.05)))), (.165 - .035 * t - .28 * max(0, t - .8)) * (1 + .15 * math.sin(k * 3 + t * 9)) * (.8 if i == 0 else 1)))
+        brins_ += [(P_[i][0], P_[i + 1][0], P_[i][1], P_[i + 1][1]) for i in range(12)]
     for a in (.3, 1.35, 2.2, 3.4, 4.4, 5.5):                                   # roots
-        e = Vector((math.cos(a), math.sin(a), 0)); L = r.uniform(.72, 1.05); m = Vector((-e.y, e.x, 0)) * r.uniform(-.2, .2); p1, p2 = B + e * L * .55 + m * .4, B + e * L + m; p1.z = float(sol(p1.x, p1.y)) + .02; p2.z = float(sol(p2.x, p2.y)) - .06; seg += [(B + e * .30 + Vector((0, 0, .34)), p1, .13, .085), (p1, p2, .085, .035)]
-    A_ = np.array([[*a, *b, ra, rb] for a, b, ra, rb in seg], np.float32); cr = Vector((OL[0] - .06, OL[1] + .44, zb + .78))
-    def tronc(x, y, z):
-        x, y, z = np.broadcast_arrays(x, y, z); s_ = x.shape; X = np.stack([x.ravel(), y.ravel(), z.ravel()], 1).astype(np.float32); d = np.full(len(X), 9.0, np.float32); k = .040
-        for g in A_:
-            a, b = g[:3], g[3:6]; m = np.linalg.norm(b - a) / 2 + .42; w = np.nonzero((np.abs(X - (a + b) / 2) < m).all(1))[0]
-            if len(w) == 0:
-                continue
-            e = b - a; t = np.clip((X[w] - a) @ e / (e @ e), 0, 1); q = np.linalg.norm(X[w] - a - t[:, None] * e, axis=1) - (g[6] + (g[7] - g[6]) * t); h = np.clip(.5 + .5 * (d[w] - q) / k, 0, 1); d[w] = d[w] * (1 - h) + q * h - k * h * (1 - h)
-        d = d.reshape(s_); cav = sunion(ellips(x, y, z, tuple(cr), (.115, .24, .34)), ellips(x, y, z, (OL[0], OL[1], zb + .72), (.19, .19, .46)), .05); d = np.maximum(d, -cav); a = np.arctan2(y - OL[1], x - OL[0]) - (z - zb) * .65; st = np.sin(a * 13 + 2 * np.sin(z * 3)) * np.clip(1.9 - (z - zb), 0, 1) ; return d + .0165 * st + .020 * bruit(x, y, z * .45, 7) + .0070 * bruit(x, y, z * .35, 24) + .0024 * bruit(x, y, z, 60)
-    lo = np.minimum(A_[:, :3], A_[:, 3:6]).min(0) - .2; hi = np.maximum(A_[:, :3], A_[:, 3:6]).max(0) + .2; t_ = solide(tronc, lo, hi, .0235, "ecorce_ancienne", 17000, "tronc"); o = [t_]; bouts = []; me = t_.data; ce = np.array([p.center for p in me.polygons]); no_ = np.array([p.normal for p in me.polygons]); D = np.full((len(ce), len(A_)), 9.0); T = SIZE["ecorce_ancienne"]
-    for j, g in enumerate(A_):                                                 # the grain follows the nearest limb
-        e = g[3:6] - g[:3]; t = np.clip((ce - g[:3]) @ e / (e @ e), 0, 1); D[:, j] = np.linalg.norm(ce - g[:3] - t[:, None] * e, axis=1) - g[6]
-    dr = (A_[:, 3:6] - A_[:, :3])[D.argmin(1)]; dr[ce[:, 2] < zb + H - .15] = (0, 0, 1); lay = me.uv_layers.active or me.uv_layers.new(name="UVMap")
-    for p in me.polygons:
-        a = int(np.argmax(np.abs(no_[p.index]))); ax = [k for k in range(3) if k != a]; ax = ax if abs(dr[p.index][ax[1]]) >= abs(dr[p.index][ax[0]]) else ax[::-1]
-        for l in p.loop_indices:
-            c = me.vertices[me.loops[l].vertex_index].co; lay.data[l].uv = (c[ax[0]] / T, c[ax[1]] / T)
-    t_["uv"] = 1
-    for Q, Qr in M2:
-        o.append(tube(spline(Q[1:], 2), [Qr[1] + (Qr[-1] - Qr[1]) * i / (2 * (len(Q) - 2)) for i in range(2 * (len(Q) - 2) + 1)], "ecorce_ancienne", 7, wob=.10))
-        for k in range(1, 7):
-            for _ in range(3 if k > 2 else 2):
-                d = (Q[k] - Q[k - 1]).normalized(); a = r.uniform(0, 6.28); u = d.cross(Vector((0, 0, 1))).normalized(); w = d.cross(u); e = (d * .55 + (u * math.cos(a) + w * math.sin(a)) * .8 + Vector((0, 0, .15))).normalized(); q = min(Qr[k] * .7, r.uniform(.005, .008)); L = r.uniform(.30, .75); G, Gr = pousse(Q[k], e, L, q, q * .45, 5, -.22, .16); o.append(tube(G, Gr, "ecorce_ancienne", 3)); bouts.append(G)
-        bouts.append(Q[2:])
-    f = Feuillage("feuilles_olivier")
-    for G in bouts:                                                            # sprigs all along the twigs, hanging at the ends
-        n = len(G) - 1
-        for j in range(r.choice((6, 7, 7, 8))):
-            s = min(n - .001, n * r.uniform(.15, 1.0)); i = int(s); p = G[i].lerp(G[i + 1], s - i); d = (G[i + 1] - G[i]).normalized(); a = r.uniform(0, 6.28); y = (d * .5 + Vector((math.cos(a), math.sin(a), r.uniform(-.55, .45))) * .8).normalized(); z = Vector((r.gauss(0, .5), r.gauss(0, .5), 1)); x = y.cross(z).normalized(); z = x.cross(y); M = Matrix((x, y, z)).transposed().to_4x4(); M.translation = p; f.feuille(M, r.choice((0, 0, 1, 1, 2, 2, 3) if r.random() < .5 else (0, 1, 2)), r.uniform(.26, .46), r.uniform(.05, .35), r.uniform(-.2, .3), n=1 if j % 2 else 2)
-    return [Piece("olivier", o, son="bois", note="creux dans le tronc, côté rue, à 80 cm du sol : où cacher un objet"), Piece("olivier_feuilles", [f.objet()], son="feuillage", note="à faire trembler au vent (sommets) ; deux faces, découpe par l'alpha")]
+        e = Vector((math.cos(a), math.sin(a), 0)); L = r.uniform(.75, 1.20); m = Vector((-e.y, e.x, 0)) * r.uniform(-.2, .2); p1, p2 = B + e * L * .55 + m * .4, B + e * L + m; p1.z = float(sol(p1.x, p1.y)) + .02; p2.z = float(sol(p2.x, p2.y)) - .06; brins_ += [(tuple(B + e * .30 + Vector((0, 0, .36))), tuple(p1), .14, .085), (tuple(p1), tuple(p2), .085, .035)]
+    x0, y0, zt = OL[0], OL[1], zb + H - .30; coeur = T_.noeud((x0, y0, zt - .1), -1, .17); c1 = T_.noeud((x0 + .01, y0, zt + .12), coeur, .17); n0 = len(T_.P)
+    for i, (pts, r0, r1) in enumerate((([(5.95, -5.00, 2.35), (6.55, -4.62, 2.95), (7.35, -4.30, 3.30), (8.05, -4.05, 3.95)], .165, .045), ([(5.35, -4.78, 2.45), (5.10, -4.05, 3.05), (4.62, -3.45, 3.45), (4.30, -3.00, 4.05)], .150, .042), ([(4.88, -5.28, 2.30), (4.15, -5.02, 2.80), (3.30, -5.10, 3.05), (2.55, -4.80, 3.65)], .170, .045), ([(5.20, -5.92, 2.30), (4.72, -6.70, 2.72), (4.20, -7.50, 2.85), (3.70, -8.10, 3.35)], .155, .042), ([(5.85, -5.85, 2.25), (6.50, -6.55, 2.65), (7.05, -7.35, 2.80), (7.75, -7.85, 3.30)], .160, .042), ([(5.52, -5.42, 2.60), (5.30, -5.62, 3.40), (5.62, -5.86, 4.10), (5.42, -5.70, 4.85)], .150, .042))):
+        T_.membre([(x0, y0, zt + .12)] + pts, r0, r1, c1, tors=.022)
+    def interdit(p, m=0.0):
+        x, y, z = p; return y > -2.35 - m or z < (2.45 if y > -6.05 else 1.55) + m or (x < 2.2 and y < -5.2 and z > 5.2) or math.hypot(x - PO[0], y - PO[1]) < .6
+    pts = []; lobes = ((7.75, -4.35, 4.05, 1.30), (4.45, -3.45, 4.15, 1.20), (2.95, -4.95, 3.75, 1.25), (3.85, -7.85, 3.30, 1.35), (7.55, -7.65, 3.35, 1.35), (5.40, -5.75, 5.25, 1.50), (6.75, -5.55, 4.45, 1.10), (4.05, -5.95, 4.40, 1.10), (5.75, -7.45, 4.10, 1.20), (8.40, -6.05, 3.15, .95), (6.05, -3.75, 4.75, 1.00), (2.60, -6.40, 2.90, .85))
+    while len(pts) < 3400:                                                     # the crown is a heap of rounded heads with sky between them, the outer ones hanging
+        q = g.uniform(-1, 1, 3); l = np.linalg.norm(q); X, Y, Z, R_ = lobes[g.integers(len(lobes))]
+        if l > 1 or g.random() > .30 + .70 * l:
+            continue
+        p = np.array((X, Y, Z)) + q * (R_, R_, R_ * .80); p[2] -= .10 * max(0, math.hypot(p[0] - 5.4, p[1] - 5.6 + 11.2) - 2.2) ** 2
+        if not interdit(p, .05):
+            pts.append(p)
+    T_.coloniser(pts, pas=.10, di=1.2, dk=.155, monte=.05, inertie=.55, hasard=.24, interdit=interdit, tours=150, depuis=n0); T_.girth(.0042, 2.35); T_.adoucir(1, n0)
+    cr = (OL[0] - .06, OL[1] + .44, zb + .78); cav = lambda x, y, z: sunion(ellips(x, y, z, cr, (.115, .24, .34)), ellips(x, y, z, (OL[0], OL[1], zb + .72), (.19, .19, .46)), .05)
+    def relief(x, y, z, rr):
+        """Cords twisted round the trunk, cracked bark; less and less on the limbs."""
+        w = np.clip(1.9 - (z - zb), 0, 1); a = np.arctan2(y - OL[1], x - OL[0]) - (z - zb) * .65; k = np.clip(rr / .13, .06, 1); return k * (-.0185 * w * np.sin(a * 13 + 2 * np.sin(z * 3)) + .022 * bruit(x, y, z * .45, 7) + .0085 * bruit(x, y, z * .35, 24) + .0028 * bruit(x, y, z, 60))
+    P_ = np.array(T_.P); noeuds = []
+    for k in r.sample([i for i in range(n0, len(T_.P)) if T_.R[i] > .045], 22):
+        d = T_.P[k] - T_.P[T_.pa[k]]; d = d / np.linalg.norm(d); u = np.cross(d, g.normal(0, 1, 3)); u = u / np.linalg.norm(u); noeuds.append((T_.P[k] + u * T_.R[k] * .95, min(.085, T_.R[k] * r.uniform(.4, .8))))
+    bois = T_.bois("ecorce_ancienne", .014, .0135, 27000, relief, noeuds, brins_, creux=cav, fondu=.16); ram = T_.rameaux("ecorce_ancienne", .014, ((.018, 6), (.010, 4), (0, 3)), .16, 2.0); f = Feuillage("feuilles_olivier"); Bt = T_.bouts(); n = 0
+    for b in Bt:                                                               # sprigs along the last hand of each twig, hanging where it is long
+        ch = [b]
+        while len(ch) < 6 and T_.pa[ch[-1]] >= 0:
+            ch.append(T_.pa[ch[-1]])
+        if r.random() < .06:
+            continue
+        for j in range(r.choice((3, 4, 4, 5))):
+            q = r.choice(ch[:4]) if j else b; i = ch.index(q); p = Vector(T_.P[q]); d = Vector(T_.P[ch[max(0, i - 1)]] - T_.P[ch[min(len(ch) - 1, i + 1)]]).normalized(); a = r.uniform(0, 6.28); y = (d * (.9 if j == 0 else .5) + Vector((math.cos(a), math.sin(a), r.uniform(-.75, .35))) * (.45 if j == 0 else .8)).normalized(); z = Vector((r.gauss(0, .45), r.gauss(0, .45), 1)); x = y.cross(z).normalized(); z = x.cross(y); M = Matrix((x, y, z)).transposed().to_4x4(); M.translation = p; f.feuille(M, r.choice((0, 0, 1, 1, 2, 2, 3)), r.uniform(.24, .42), r.uniform(.05, .45), r.uniform(-.2, .3), n=1 if j else 2); n += 1
+    print("olivier :", len(bois.data.polygons), len(ram.data.polygons), len(T_.P), "noeuds,", len(Bt), "bouts,", n, "brins")
+    return [Piece("olivier", [bois], son="bois", note="creux dans le tronc, côté rue, à 80 cm du sol : où cacher un objet"), Piece("olivier_rameaux", [ram], son="bois", note="branches fines ; à faire bouger à peine au vent"), Piece("olivier_feuilles", [f.objet()], son="feuillage", note="à faire trembler au vent (sommets) ; deux faces, découpe par l'alpha")]
 
 
 # ------------------------------------------------------------------ electricity, telephone

@@ -97,7 +97,7 @@ class Arbre:
         return out
 
     # ---------------------------------------------------------------- big wood
-    def bois(s, mat, rmin, pas, tris, relief, noeuds=(), racines=(), T=None, fondu=.22, nom="bois"):
+    def bois(s, mat, rmin, pas, tris, relief, noeuds=(), racines=(), T=None, fondu=.22, nom="bois", creux=None):
         """One skin for all that is thicker than rmin. relief(x, y, z, r): height added to the bark, metres. noeuds: [(place, radius)] healed scars. racines: more segments (a, b, ra, rb)."""
         T = T or SIZE[mat]; G = []; s.fin = {}
         for b, (joint, B) in enumerate(s.brins()):
@@ -141,7 +141,10 @@ class Arbre:
                     w = np.nonzero((np.abs(X - (px, py, pz)) < 2.6 * R_).all(1))[0]
                     if len(w):
                         h = np.linalg.norm(X[w] - (px, py, pz), axis=1) / R_; so[w] += R_ * (-.34 * np.exp(-((h - .95) / .36) ** 2) + .40 * np.exp(-(h / .52) ** 2) + .035 * np.cos(h * 20) * np.exp(-(h / .9) ** 2)) * np.clip(2.6 - h, 0, 1)
-            return (so - relief(X[:, 0], X[:, 1], X[:, 2], r)).reshape(sh).astype(F)
+            so = so - relief(X[:, 0], X[:, 1], X[:, 2], r)
+            if creux:                                                          # hollows
+                so = np.maximum(so, -creux(X[:, 0], X[:, 1], X[:, 2]))
+            return so.reshape(sh).astype(F)
         o = _creux(f, dist, np.minimum(a, c).min(0) - .15 - rm.max() * .3, np.maximum(a, c).max(0) + .15 + rm.max() * .3, pas, mat, tris, nom); me = o.data; lay = me.uv_layers.active or me.uv_layers.new(name="UVMap")
         co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3); ce = np.empty(len(me.polygons) * 3); me.polygons.foreach_get("center", ce); ce = ce.reshape(-1, 3); _, _, g, _ = dist(ce)
         ax = e / np.sqrt(ee)[:, None]; X_ = G[:, 8:11]; Y_ = np.cross(ax, X_); vi = np.empty(len(me.loops), int); me.loops.foreach_get("vertex_index", vi); vi = vi.reshape(-1, 3); UV = np.zeros((len(ce), 3, 2)); br = BR[g]

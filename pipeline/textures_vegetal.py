@@ -61,6 +61,133 @@ def ecorce_vieux_figuier():
     save("ecorce_vieux_figuier", c, mu * .0050 - ri * .0052 - ri2 * .0020 + le * .0009 + ro * .0006 + an * .0004 - f * .0035 + fi * .0005 + g_ * .00015, .74 + ro * .14 + a * .06 - cou * .10, size=1.2, ao_k=.9)
 
 
+# ------------------------------------------------------------------ wild plants
+class Herbier:
+    """Draws plants on a cell, colour and relief, four times too large then reduced. x, y in 0..1, y up, the foot at the bottom."""
+    def __init__(s, m, graine, ss=3):
+        s.M = m * ss; s.m = m; s.im = Image.new("RGBA", (s.M, s.M), (0, 0, 0, 0)); s.d = ImageDraw.Draw(s.im); s.hz = Image.new("L", (s.M, s.M), 0); s.dh = ImageDraw.Draw(s.hz); s.r = random.Random(graine)
+
+    def p(s, x, y):
+        return (x * s.M, (1 - y) * s.M)
+
+    def ruban(s, P, w0, w1, col, z=120, nerf=True):
+        """Blade or stem through P, w0 to w1 wide, darker on one side."""
+        n = len(P); G, D_ = [], []
+        for i, (x, y) in enumerate(P):
+            a = math.atan2(P[min(i + 1, n - 1)][0] - P[max(i - 1, 0)][0], P[min(i + 1, n - 1)][1] - P[max(i - 1, 0)][1]); w = (w0 + (w1 - w0) * (i / (n - 1)) ** 1.6) / 2; G.append((x - math.cos(a) * w, y + math.sin(a) * w)); D_.append((x + math.cos(a) * w, y - math.sin(a) * w))
+        s.d.polygon([s.p(*q) for q in G + D_[::-1]], fill=(*col, 255)); s.dh.polygon([s.p(*q) for q in G + D_[::-1]], fill=z)
+        if nerf:
+            s.d.polygon([s.p(*q) for q in [*P] + D_[::-1]], fill=(*[int(c * .80) for c in col], 255)); s.dh.line([s.p(*q) for q in P], fill=max(0, z - 40), width=max(1, int(w0 * .2 * s.M)))
+
+    def courbe(s, x, y, a, L, tombe, n=9, bruit=.05):
+        P = [(x, y)]
+        for i in range(n):
+            a += tombe / n + s.r.gauss(0, bruit); x += math.sin(a) * L / n; y += math.cos(a) * L / n; P.append((x, y))
+        return P
+
+    def feuille(s, x, y, a, L, l, col, forme=lambda t: math.sin(math.pi * t ** .75) ** .8, dents=0, z=150, veines=5, plie=0):
+        """Leaf at x, y pointing to a, L long, l wide at most."""
+        n = 26; ca, sa = math.cos(a), math.sin(a); G, D_ = [], []
+        for i in range(n + 1):
+            t = i / n; w = l * forme(t) * (1 + (.14 * ((i % 2) * 2 - 1) if dents and 0 < i < n else 0)); b = plie * t * t * L; ax, ay = x + sa * t * L + ca * b, y + ca * t * L - sa * b; G.append((ax - ca * w, ay + sa * w)); D_.append((ax + ca * w, ay - sa * w))
+        s.d.polygon([s.p(*q) for q in G + D_[::-1]], fill=(*col, 255)); s.dh.polygon([s.p(*q) for q in G + D_[::-1]], fill=z); mi = [((g[0] + d[0]) / 2, (g[1] + d[1]) / 2) for g, d in zip(G, D_)]; som = tuple(int(c * .80) for c in col); cl = tuple(min(255, int(c * 1.30 + 14)) for c in col); s.d.polygon([s.p(*q) for q in mi + D_[::-1]], fill=(*som, 255)); e = max(1, int(l * .10 * s.M)); s.d.line([s.p(*q) for q in mi], fill=(*cl, 255), width=e); s.dh.line([s.p(*q) for q in mi], fill=min(255, z + 60), width=e)
+        for k in range(1, veines + 1):
+            i = int(k / (veines + 1) * n * .85) + 1; j = min(n, i + 3); [(s.d.line([s.p(*mi[i]), s.p(mi[j][0] * .2 + B[j][0] * .8, mi[j][1] * .2 + B[j][1] * .8)], fill=(*cl, 255), width=max(1, e // 2)), s.dh.line([s.p(*mi[i]), s.p(mi[j][0] * .2 + B[j][0] * .8, mi[j][1] * .2 + B[j][1] * .8)], fill=min(255, z + 35), width=max(1, e // 2))) for B in (G, D_)]
+
+    def rend(s):
+        a = np.asarray(s.im.resize((s.m, s.m), Image.LANCZOS), np.float32) / 255; h = np.asarray(s.hz.resize((s.m, s.m), Image.LANCZOS), np.float32) / 255; al = a[..., 3]; bord = 5; al = al.copy(); al[:2] = 0; al[:, :bord] = 0; al[:, -bord:] = 0; c = np.asarray(s.im.convert("RGB").resize((s.m, s.m), Image.NEAREST), np.float32) / 255; return c, al, h
+
+
+def _teinte(r, *C, e=.14):
+    a, b = r.choice(C), r.choice(C); t = r.random(); k = 1 + r.uniform(-e, e); return tuple(int(max(0, min(255, (x * (1 - t) + y * t) * k))) for x, y in zip(a, b))
+
+
+def planche(nom, cellules, rough, size, seed, ao=.5):
+    """Assembles four cells into a sheet: grain, spots, soiled feet."""
+    n = 2048; m = n // 2; C = np.zeros((n, n, 3), np.float32); A_ = np.zeros((n, n), np.float32); H = np.zeros((n, n), np.float32)
+    for k, f in enumerate(cellules):
+        q = Herbier(m, seed + k); f(q); c, al, h = q.rend(); b, g_ = champ(m, seed + 20 + k, 1.6, 12), spectral(m, seed + 30 + k, .9, 60); c = np.power(np.clip(c, 0, 1), 1.0); c = c * (.80 + .30 * b + g_ * .05)[..., None]; ta = smooth(champ(m, seed + 40 + k, 1.2, 30), .80, .88)[..., None]; c = c * (1 - ta * .45); y = (np.arange(m) / m)[:, None, None]; c = c * (1 - .35 * smooth(y, .80, 1.0)); X, Y = (k % 2) * m, (k // 2) * m; C[Y:Y + m, X:X + m] = etale(c, al); A_[Y:Y + m, X:X + m] = al; H[Y:Y + m, X:X + m] = h * .0030 + b * .0004
+    save(nom, C, H, rough, size=size, ao_k=ao, alpha=A_)
+
+
+@mat(.80, "nouvelle matière : plantes sauvages (touffe d'herbe, orties, ronce, fenouil sec ; découpées par l'alpha, deux faces ; planche 2 x 2)", 2048, True)
+def plantes_sauvages():
+    V1, V2, V3, S1, S2 = (72, 88, 40), (96, 106, 50), (54, 70, 34), (150, 128, 78), (118, 98, 60)
+    def touffe(q):
+        r = q.r
+        for i in range(150):
+            x = .5 + r.gauss(0, .10); a = (x - .5) * 2.6 + r.gauss(0, .22); L = r.uniform(.30, .92) * (1 - abs(x - .5) * 1.2); sec = r.random() < .42; q.ruban(q.courbe(x, -.01, a, L, (1 if a > 0 else -1) * r.uniform(.2, 1.5), 12), r.uniform(.006, .012), .0012, _teinte(r, S1, S2) if sec else _teinte(r, V1, V2, V3), 60 + int(i * .9))
+        for i in range(7):                                                     # ears
+            x = .5 + r.gauss(0, .06); P = q.courbe(x, 0, (x - .5) * 1.5, r.uniform(.70, .90), r.uniform(-.4, .4), 14, .02); q.ruban(P, .004, .003, _teinte(r, S1), 200, False)
+            for k in range(8, 15):
+                for sg in (-1, 1):
+                    q.feuille(*P[k], sg * .5 + math.atan2(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]), .035, .005, _teinte(r, S1), veines=0, z=215)
+    def ortie(q):
+        r = q.r
+        for x0, a0, L in ((.36, -.18, .74), (.62, .16, .84), (.50, .02, .95), (.46, -.35, .52), (.56, .38, .55)):
+            P = q.courbe(x0, 0, a0, L, r.uniform(-.25, .25), 16, .03); q.ruban(P, .013, .005, _teinte(r, (92, 84, 48), V3), 110)
+            for k in range(3, 17):
+                t = k / 16; l = .150 * math.sin(math.pi * min(1, t * .85 + .14)) ** .8 + .03
+                for sg in ((-1, 1) if k % 2 else (-1, 1)):
+                    if r.random() < .86:
+                        q.feuille(*P[k], sg * r.uniform(1.15, 1.75) + a0, l * r.uniform(.8, 1.1), l * .30, _teinte(r, V1, V3, (64, 82, 44)) if r.random() < .82 else _teinte(r, S2, (132, 118, 56)), lambda t: min(1, t * 7) ** .6 * (1 - t) ** .75 * 1.25, True, 130 + k * 5, 5, sg * .20)
+    def ronce(q):
+        r = q.r
+        for x0, a0, L, to in ((.12, .30, 1.05, 1.3), (.30, .05, .95, .9), (.75, -.35, .98, -1.0), (.55, .20, .72, 1.6)):
+            P = q.courbe(x0, 0, a0, L, to, 22, .03); q.ruban(P, .012, .005, _teinte(r, (104, 58, 48), (92, 74, 50)), 120)
+            for k in range(1, 22):                                             # thorns, then leaves in threes
+                a = math.atan2(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]); q.feuille(*P[k], a + r.choice((-1.2, 1.2)), .020, .0035, (120, 74, 56), veines=0, z=150)
+                if k % 2 == 0 and k > 2:
+                    sg = 1 if k % 4 else -1; T = q.courbe(*P[k], a + sg * 1.1, .055, sg * .3, 4); q.ruban(T, .005, .004, (110, 76, 52), 150, False); b = a + sg * 1.0; col = _teinte(r, V1, V3, (60, 74, 40)) if r.random() < .68 else _teinte(r, (112, 66, 46), (132, 104, 56))
+                    for e, l in ((-.95, .085), (.95, .085), (0, .115)):
+                        q.feuille(*T[-1], b + e + r.gauss(0, .08), l * r.uniform(.85, 1.1), l * .36, tuple(int(v * r.uniform(.9, 1.1)) for v in col), lambda t: math.sin(math.pi * min(1, t ** .8)) ** .75, True, 165 + k * 3, 5)
+    def fenouil(q):
+        r = q.r
+        for i in range(60):
+            x = .5 + r.gauss(0, .13); a = (x - .5) * 2.2 + r.gauss(0, .3); q.ruban(q.courbe(x, -.01, a, r.uniform(.12, .42), r.uniform(-1.2, 1.2), 9), .007, .0012, _teinte(r, S1, S2, (92, 78, 52)), 60 + i)
+        for x0, a0, L in ((.42, -.12, .74), (.55, .06, .86), (.66, .22, .62), (.32, -.26, .55)):
+            P = q.courbe(x0, 0, a0, L, r.uniform(-.2, .2), 14, .025); q.ruban(P, .012, .006, _teinte(r, (142, 118, 80), (110, 92, 64)), 140)
+            for k, e in ((14, 1.0), (10, .6), (7, .5)):
+                b0 = r.choice((-.7, .7)) if k < 14 else 0; T = q.courbe(*P[k], a0 + b0, .10 if k < 14 else .01, -b0 * .5, 5); q.ruban(T, .006, .004, (124, 104, 72), 150, False)
+                for w in range(15):                                            # umbels gone to seed
+                    b = a0 + (w - 7) / 7 * 1.05; R_ = q.courbe(*T[-1], b, .115 * e, -(w - 7) * .05, 6, .02); q.ruban(R_, .003, .002, (136, 114, 78), 170, False)
+                    for z in range(6):
+                        c = b + (z - 2.5) * .4; g = q.courbe(*R_[-1], c, .020 * e, 0, 2, 0); q.ruban(g, .002, .002, (124, 102, 68), 190, False); q.d.ellipse([*q.p(g[-1][0] - .0036, g[-1][1] + .0036), *q.p(g[-1][0] + .0036, g[-1][1] - .0036)], fill=(*_teinte(r, (96, 76, 48), (74, 58, 40)), 255)); q.dh.ellipse([*q.p(g[-1][0] - .0036, g[-1][1] + .0036), *q.p(g[-1][0] + .0036, g[-1][1] - .0036)], fill=230)
+    planche("plantes_sauvages", (touffe, ortie, ronce, fenouil), .82, .80, 16301)
+
+
+@mat(.50, "nouvelle matière : lierre (rameaux découpés par l'alpha, deux faces ; planche 2 x 2)", 2048, True)
+def lierre():
+    """Ivy: runs that cling to the wall, large lobed leaves with pale veins, some of last year's gone red."""
+    V1, V2 = (44, 60, 34), (62, 76, 40)
+    def feuille_lierre(q, x, y, a, l, col, z):
+        r = q.r; ca, sa = math.cos(a), math.sin(a); g = lambda u, v: (x + sa * v * l + ca * u * l, y + ca * v * l - sa * u * l); D_ = [(0, 0), (.16, -.12), (.42, -.14), (.52, .06), (.36, .22), (.56, .42), (.62, .60), (.40, .56), (.20, .58), (.10, .82), (0, 1.0)]; P = [g(*p) for p in D_] + [g(-u, v) for u, v in D_[::-1]]; P = [((P[i][0] * 2 + P[(i + 1) % len(P)][0]) / 3, (P[i][1] * 2 + P[(i + 1) % len(P)][1]) / 3) if k == 0 else ((P[i][0] + 2 * P[(i + 1) % len(P)][0]) / 3, (P[i][1] + 2 * P[(i + 1) % len(P)][1]) / 3) for i in range(len(P)) for k in (0, 1)]; q.d.polygon([q.p(*p) for p in P], fill=(*col, 255)); q.dh.polygon([q.p(*p) for p in P], fill=z)
+        dr = [q.p(*g(*p)) for p in D_]; q.d.polygon(dr, fill=(*[int(c * .84) for c in col], 255)); cl = tuple(min(255, int(c * 1.45 + 26)) for c in col)
+        for u, v in ((0, .92), (.50, .50), (-.50, .50), (.42, -.04), (-.42, -.04)):
+            q.d.line([q.p(*g(0, .04)), q.p(*g(u, v))], fill=(*cl, 255), width=max(1, int(l * .028 * q.M))); q.dh.line([q.p(*g(0, .04)), q.p(*g(u, v))], fill=min(255, z + 45), width=max(1, int(l * .03 * q.M)))
+            for t in (.4, .65):
+                for sg in (-1, 1):
+                    b = math.atan2(u, v) + sg * .7; q.d.line([q.p(*g(u * t, v * t + .04)), q.p(*g(u * t + math.sin(b) * .13, v * t + .04 + math.cos(b) * .13))], fill=(*cl, 255), width=max(1, int(l * .014 * q.M)))
+    def rameau(dense, L0):
+        def f(q):
+            r = q.r; Z = []
+            def court(x, y, a, L, niv):
+                P = q.courbe(x, y, a, L, r.uniform(-.8, .8), int(L * 34) + 3, .12); q.ruban(P, .009 - .002 * niv, .004, _teinte(r, (92, 76, 58), (70, 58, 44)), 70, False)
+                for k in range(1, len(P)):
+                    if niv < 2 and r.random() < .20 * dense:
+                        court(*P[k], a + r.choice((-1, 1)) * r.uniform(.5, 1.2), L * r.uniform(.35, .6), niv + 1)
+                    if r.random() < .80 * dense + .1:
+                        Z.append((*P[k], a + r.choice((-1, 1)) * r.uniform(.4, 1.7) + 0, r.uniform(.055, .115)))
+            for k in range(3 if dense > .8 else 2):
+                court(.5 + r.uniform(-.14, .14), 0, r.uniform(-.35, .35), L0 * r.uniform(.8, 1.05), 0)
+            r.shuffle(Z)
+            for i, (x, y, a, l) in enumerate(Z):
+                if .125 < x < .875 and .03 < y < .88:
+                    feuille_lierre(q, x, y, a, l, _teinte(r, V1, V2, (38, 54, 34)) if r.random() < .93 else _teinte(r, (92, 56, 42), (108, 90, 52)), 100 + int(130 * i / len(Z)))
+        return f
+    planche("lierre", (rameau(1.0, .92), rameau(.75, .95), rameau(1.0, .70), rameau(.55, .90)), .48, .50, 16401)
+
+
 if __name__ == "__main__":
     N_ = sys.argv[1:] or NOMS
     for k in N_:
