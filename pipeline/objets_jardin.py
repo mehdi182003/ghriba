@@ -800,11 +800,11 @@ def bouteille_gaz_pleine():
 def parpaing(graine, casse=False):
     """Hollow concrete block, 40 x 20 x 20, its two cells open at both ends."""
     def f(x, y, z):
-        d = rbox(x, y, z, (0, 0, 0), (.198, .098, .095), .005) + .0022 * bruit(x + graine, y, z, 28) + .0010 * bruit(x, y + graine, z, 80)
+        d = rbox(x, y, z, (0, 0, 0), (.198, .098, .095), .0035) + .0011 * bruit(x + graine, y, z, 22) + .0007 * bruit(x, y + graine, z, 80) + .010 * np.clip(bruit(x + 2 * graine, y, z, 11) - .42, 0, 1)
         for s in (-1, 1):
-            d = scut(d, rbox(x, y, z, (s * .0935, 0, 0), (.0760, .0640, .2), .012), .003)
+            d = scut(d, rbox(x, y, z, (s * .0935, 0, 0), (.0745 - .06 * (z + .1) * .2, .0635, .2), .014), .0025)
         return np.maximum(d, x * .95 + .22 * z + .035 * bruit(x, y + graine, z, 14) - .02) if casse else d
-    return solide(f, (-.205, -.105, -.102), (.205, .105, .102), .0085, "beton_coffre", 640, "parpaing")
+    return solide(f, (-.205, -.105, -.102), (.205, .105, .102), .0062, "bloc_ciment", 1250, "parpaing")
 
 
 @objet((6.28, 3.88, -.20), (CX1 + .02, 4.86, .60), (4.95, 5.9, 1.15), (6.82, 4.32, .12), (5.0, 5.3, 2.0), angle=30, expo=.5, fond=("cour_mur_sud", "cour_mur_est", "cour_trottoir", "cour_sol"))
@@ -817,9 +817,10 @@ def tas_parpaings():
     for i, (x, y, dz, a) in enumerate(((6.77, 4.33, 0, .12), (6.75, 4.36, .118, -.20))):
         def f(X, Y, Z, i=i):
             e = np.clip(1 - (np.abs(X) / .325) ** 4, 0, 1); d = rbox(X, Y, Z, (0, 0, 0), (.305, .200, .022 + .040 * e), .020); return d + .010 * bruit(X * 1.3 + i * 5, Y, Z, 7) + .0035 * bruit(X + i, Y, Z * 2, 26) + .003 * np.sin(X * 60 + 2 * np.sin(Y * 9)) * np.exp(-((np.abs(X) - .27) / .05) ** 2)
-        s = solide(f, (-.33, -.225, -.080), (.33, .225, .085), .0105, "sac_papier", 1500, "sac"); boxuv(s)
-        for l in s.data.uv_layers.active.data:                                 # the print in the middle of the bag
-            l.uv = (l.uv[0] + .5, l.uv[1] + .5)
+        s = solide(f, (-.33, -.225, -.080), (.33, .225, .085), .0105, "sac_papier", 1500, "sac"); boxuv(s); k_ = SIZE["sac_papier"]; lay = s.data.uv_layers.active.data
+        for p in s.data.polygons:                                              # the print in the middle of the bag, carried round the edges by the paper: never seen in a mirror
+            for l in p.loop_indices:
+                v = s.data.vertices[s.data.loops[l].vertex_index]; c = v.co; e = max(0, .045 - c.z) if c.z > -.05 else .095; m = max(abs(c.x) / .305, abs(c.y) / .200); w = (abs(c.x) / .305 >= abs(c.y) / .200); lay[l].uv = ((c.x + (math.copysign(e, c.x) if w and m > .85 else 0)) / k_ + .5, (c.y + (math.copysign(e, c.y) if not w and m > .85 else 0)) / k_ + .5)
         g = lambda c, n_, i=i: noise.noise(Vector((c.x * 5 + i * 7, c.y * 5, 3))) > (.10 if i else .30) and c.z > -.03; repeindre(s, "ciment_use", g); s.data.transform(Tr(x, y, haut(x, y)[0] + .066 + dz) @ Rz(a + PI / 2 * 0)); sacs.append(s)
     P.append(Piece("sacs_ciment", sacs, son="ciment", note="durcis par la pluie : une seule masse")); return P
 

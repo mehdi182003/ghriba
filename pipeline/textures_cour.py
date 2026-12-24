@@ -69,6 +69,15 @@ def beton_coffre():
     save("beton_coffre", c, fi * .00035 + j * .0012 + (t[..., 1] - .5) * .0016 + g_ * .00008 - bu * .0022 - cr * .0024, .86 - la * .06, size=1.5, ao_k=.7)
 
 
+@mat(.5, "nouvelle matière : parpaing brut (blocs posés dans la cour)", 1024)
+def bloc_ciment():
+    """Pressed concrete block: gravel and coarse sand barely glued together, holes between the grains, a skin of cement where the mould rubbed, rain marks."""
+    n = 1024; a, b = champ(n, 12141, 2.0, 2), champ(n, 12142, 1.6, 9); g_ = spectral(n, 12143, .6, 120); d, i = voronoi(n, 7200, 12144, 2, wobble=.0016); t = np.random.default_rng(12144).random((7200, 4)).astype(np.float32)[i]; e = d[..., 1] - d[..., 0]; ro = blur(np.clip(e / .0042, 0, 1) ** .6, .8); d2, i2 = voronoi(n, 1500, 12145, 1, wobble=.0022); t2 = np.random.default_rng(12145).random((1500, 3)).astype(np.float32)[i2]; gros = blur((t2[..., 0] > .55) * np.sqrt(np.clip(1 - (d2[..., 0] / (.0060 + .0055 * t2[..., 1])) ** 2, 0, 1)), 1.0)
+    peau = smooth(a * .55 + b * .45 + .06 * g_, .42, .66); vide = blur(((t[..., 0] > .92) & (gros < .2)).astype(np.float32) * (1 - peau * .85), 1.0); h = np.maximum(ro * (.0012 + .0010 * t[..., 1]), gros * .0032) * (1 - .62 * peau) - vide * .0026 + peau * .0014 + g_ * .00010 + b * .0010
+    c = mix(rgb(132, 129, 121), rgb(104, 101, 95), t[..., 2] * .75 + a * .25) * (.86 + .16 * ro + g_ * .035)[..., None]; c = mix(c, mix(rgb(150, 138, 118), rgb(92, 88, 84), t2[..., 2]), gros * (1 - peau) * .75); c = mix(c, rgb(142, 139, 131) * (1 + g_ * .03)[..., None], peau * .6); c = mix(c, rgb(46, 42, 38), np.clip(vide * 1.1, 0, 1) * .55); c = mix(c, rgb(78, 72, 60), smooth(champ(n, 12146, 2.1, 3), .60, .9) * .42); c = mix(c, rgb(112, 104, 72), smooth(champ(n, 12147, 1.6, 12), .82, .92) * .4)
+    save("bloc_ciment", c, h, .93 - peau * .04, size=.5, ao_k=1.0)
+
+
 # ------------------------------------------------------------------ ground
 @mat(2.0, "nouvelle matière : terre de la cour", 2048)
 def cour_terre():

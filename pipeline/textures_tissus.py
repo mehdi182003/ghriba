@@ -90,7 +90,7 @@ def portrait_soeurs_salon():
 @mat(.44, "nouvelle matière, remplace photo3 : la famille, un visage gratté, deux pieds nus sous la toile (cadre_3)", 1024, True)
 def portrait_famille():
     import portraits as p
-    p.ecrire("portrait_famille", .44, "famille", .34, .44, 75, gratte=[p.VISAGES["famille"][0]], marge=.013)
+    p.ecrire("portrait_famille", .44, "famille", .34, .44, 75, gratte=[p.VISAGES["famille"][0]], marge=.013, eclaircir=[(.846, .762, .042, 2.4), (.932, .764, .044, 3.6)])
 
 
 @mat(.72, "nouvelle matière : la famille ; la femme grattée n'y est plus (grand cadre du salon)", 1024, True)

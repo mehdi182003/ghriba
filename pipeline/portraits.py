@@ -194,7 +194,7 @@ def ecrire(nom, taille, *a, **k):
     C, H, ar = epreuve(*a, **k); save(nom, C, H, np.clip(.42 - .20 * ar, .05, 1), size=taille, ao_k=0)
 
 
-VISAGES = dict(femme=[(.525, .165, .030)], famille=[(.195, .222, .026)])            # x, y in the picture, radius in metres on the print
+VISAGES = dict(femme=[(.525, .165, .030)], famille=[(.160, .224, .026)])            # x, y in the picture, radius in metres on the print
 
 
 def essai(o, sortie):
