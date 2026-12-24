@@ -124,19 +124,32 @@ def croisements(faits):
 
 
 # Triangles kept for the heaviest props, so that every place stays under 400 000. The flat parts pay first, the shading stays that of the dense mesh.
-BUDGET = dict(television=44000, banquette_fond=31000, banquette_fenetre=22000, rideau_salon_g=17500, rideau_salon_d=17500, theiere=15000,
-              chapelets=12500, toison=14000, jarre_renversee=13000, coffre=13500, metier=19000, foyer=12500, jarres_soupente=12500,
+BUDGET = dict(television=44000, banquette_fond=31000, banquette_fenetre=22000, rideau_salon_g=17500, rideau_salon_d=17500, theiere=15000, bougies=14500,
+              chapelets=12000, toison=14000, coffre=13500, metier=17500, foyer=12500, jarres_soupente=12500,
               vaisselle_buffet=25000, rideau_perles=17000, pain_table=14500, provisions=14500, refrigerateur=17000, tableau_fusibles=14500,
-              figuier=66000, linge=28000, puits=19000, figuier_barbarie=16500,
+              figuier=63500, linge=32000, puits=19000, figuier_barbarie=16500,
               patere=36000, robes_armoire=25000, armoire=26500, couverture_lit=15000, commode=16500, drap_glace=11000, lit_fer=15000, sommier=12500, chaise_chambre=14500, plafonnier_chambre=12500,
-              olivier=44000, eboulis_rue=32000, treille=32000, voiture_bachee=24000, mur_ruelle=19500, muret_rue_est=17500, muret_rue_ouest=16500, rue_sol=17000, cailloux_rue=8000, chaises_veillee=14000, poteau_rue=12000, mur_jardin=10000, mur_talus=10000,
+              olivier=41000, eboulis_rue=28000, treille=29500, mur_ruelle=17500, muret_rue_est=15500, muret_rue_ouest=15000, rue_sol=15000, cailloux_rue=8000, chaises_veillee=14000, poteau_rue=12000, mur_jardin=10000, mur_talus=10000,
               facade_mur_rue=12000, banc_pierre=8000, facade_mur_ouest=9000, facade_pignon=7500)
 
 
+def etirement(o):
+    """Per triangle: area, and metres of texture per metre of prop (geometric mean)."""
+    me = o.data; me.calc_loop_triangles(); n = len(me.loop_triangles); t, l = np.empty(n * 3, np.int32), np.empty(n * 3, np.int32); me.loop_triangles.foreach_get("vertices", t); me.loop_triangles.foreach_get("loops", l); p = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", p); uv = np.empty(len(me.loops) * 2, np.float32); me.uv_layers[0].data.foreach_get("uv", uv)
+    p = p.reshape(-1, 3)[t.reshape(-1, 3)].astype(float); w = uv.reshape(-1, 2)[l.reshape(-1, 3)].astype(float); a = np.linalg.norm(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), axis=1) / 2; e, f = w[:, 1] - w[:, 0], w[:, 2] - w[:, 0]; return p.mean(1), a, np.sqrt(np.abs(e[:, 0] * f[:, 1] - e[:, 1] * f[:, 0]) / 2 / np.maximum(a, 1e-14))
+
+
 def amincir(o, garde):
-    """Thins a prop to that share of its triangles, then gives it back the shading it had."""
-    src = o.copy(); src.data = o.data.copy(); bpy.context.scene.collection.objects.link(src); m = o.modifiers.new("d", "DECIMATE"); m.ratio = garde; m.use_collapse_triangulate = True; apply(o)
-    m = o.modifiers.new("n", "DATA_TRANSFER"); m.object = src; m.use_loop_data = True; m.data_types_loops = {"CUSTOM_NORMAL"}; m.loop_mapping = "NEAREST_POLYNOR"; apply(o); bpy.data.objects.remove(src)
+    """Thins a prop to that share of its triangles, then gives it back the shading it had. The seams of the texture and the borders between materials do not move."""
+    from scipy.spatial import cKDTree
+    src = o.copy(); src.data = o.data.copy(); bpy.context.scene.collection.objects.link(src); me = o.data; nl = len(me.loops); v = np.empty(nl, np.int32); me.loops.foreach_get("vertex_index", v); uv = np.empty(nl * 2, np.float32); me.uv_layers[0].data.foreach_get("uv", uv); uv = uv.reshape(-1, 2); k = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get("loop_total", k); m_ = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get("material_index", m_)
+    q = np.concatenate([uv, np.repeat(m_, k)[:, None].astype(np.float32)], 1); hi, lo = np.full((len(me.vertices), 3), -1e9, np.float32), np.full((len(me.vertices), 3), 1e9, np.float32); np.maximum.at(hi, v, q); np.minimum.at(lo, v, q); libre = np.nonzero((hi - lo).max(1) < 2e-4)[0]
+    if len(libre) < .45 * len(hi):                                             # all edges and flats: nothing to gain, much to spoil
+        bpy.data.objects.remove(src); return o
+    g = o.vertex_groups.new(name="libre"); g.add(libre.tolist(), 1.0, "REPLACE")
+    m = o.modifiers.new("d", "DECIMATE"); m.ratio = garde; m.use_collapse_triangulate = True; m.vertex_group = "libre"; m.vertex_group_factor = 1000; apply(o); o.vertex_groups.clear(); o.data.validate(clean_customdata=False)
+    m = o.modifiers.new("n", "DATA_TRANSFER"); m.object = src; m.use_loop_data = True; m.data_types_loops = {"CUSTOM_NORMAL"}; m.loop_mapping = "NEAREST_POLYNOR"; apply(o)
+    c0, a0, e0 = etirement(src); c1, a, e1 = etirement(o); T_ = cKDTree(c0); r = e1 / np.maximum(e0[T_.query(c1)[1]], 1e-9); r0 = e0 / np.maximum(e0[T_.query(c0, k=2)[1][:, 1]], 1e-9); print("   aminci %-26s %6d -> %6d tri, points libres %3.0f %%, texture deformee sur %.2f %% de la surface (d'un triangle a l'autre avant : %.2f %%)" % (o.name, len(e0), len(e1), 100 * len(libre) / len(hi), 100 * a[(r < .6) | (r > 1.7)].sum() / a.sum(), 100 * a0[(r0 < .6) | (r0 > 1.7)].sum() / a0.sum()), flush=True); bpy.data.objects.remove(src)
     me = o.data; n = np.empty(len(me.loops) * 3, np.float32); me.corner_normals.foreach_get("vector", n); n = n.reshape(-1, 3); f = np.empty(len(me.polygons) * 3, np.float32); me.polygons.foreach_get("normal", f); k = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get("loop_total", k); f = np.repeat(f.reshape(-1, 3), k, 0); faux = (n * f).sum(1) < .25; n[faux] = f[faux]      # never the shading of the other side of a thin sheet
     me.normals_split_custom_set(n.astype(float).tolist()); return o
 

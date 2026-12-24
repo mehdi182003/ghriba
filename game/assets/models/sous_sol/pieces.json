@@ -403,9 +403,9 @@
   "objet": "chaussures",
   "genre": "libre",
   "origine": [
-   0.5091,
-   28.3503,
-   -10.1502
+   0.5089,
+   28.3483,
+   -10.1565
   ],
   "axe": null,
   "course": null,
@@ -419,9 +419,9 @@
   "objet": "chaussures",
   "genre": "libre",
   "origine": [
-   0.5303,
-   28.0143,
-   -10.1731
+   0.5315,
+   28.0148,
+   -10.1717
   ],
   "axe": null,
   "course": null,
@@ -435,9 +435,9 @@
   "objet": "chaussures",
   "genre": "libre",
   "origine": [
-   0.5996,
-   27.6803,
-   -10.1272
+   0.6003,
+   27.6811,
+   -10.1414
   ],
   "axe": null,
   "course": null,
@@ -451,9 +451,9 @@
   "objet": "chaussures",
   "genre": "libre",
   "origine": [
-   0.599,
-   27.3451,
-   -10.1165
+   0.6004,
+   27.343,
+   -10.1335
   ],
   "axe": null,
   "course": null,
@@ -467,9 +467,9 @@
   "objet": "chaussures",
   "genre": "libre",
   "origine": [
-   0.6011,
-   27.0105,
-   -10.1981
+   0.6034,
+   27.0076,
+   -10.2169
   ],
   "axe": null,
   "course": null,
@@ -483,9 +483,9 @@
   "objet": "chaussures",
   "genre": "libre",
   "origine": [
-   0.5998,
-   26.6754,
-   -10.1982
+   0.6017,
+   26.6758,
+   -10.2234
   ],
   "axe": null,
   "course": null,

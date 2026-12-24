@@ -30,7 +30,7 @@ def grotte():
         if not os.path.exists(GROTTE) or os.path.getmtime(GROTTE) < os.path.getmtime(caverne.CACHE):
             decouper()
         d = np.load(GROTTE); _G = {k: d[k] for k in d.files}
-        polir(_G, np.load(caverne.CACHE)["lampes"][3][:3])
+        polir(_G, np.load(caverne.CACHE)["lampes"][3][:3]); border(_G)
     return _G
 
 
@@ -45,6 +45,20 @@ def polir(g, c, r=.46):
         for l in (.50, -.53):
             v[k] += l * p * (moyenne() - v[k])
     fn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); S = np.zeros_like(v); [np.add.at(S, f[:, j], fn) for j in range(3)]; q = S[k] / (np.linalg.norm(S[k], axis=1, keepdims=True) + 1e-12); q *= np.sign((q * n[k]).sum(1).mean()); h = n[k] * (1 - p) + q * p; n[k] = h / (np.linalg.norm(h, axis=1, keepdims=True) + 1e-12); g["v"] = v.astype(np.float32); g["n"] = n
+
+
+def border(g, tours=14):
+    """Where mud meets rock the cut followed the triangles, like a saw: the line is drawn again as a soft curve, still lying on the surface."""
+    v, t = g["v"].astype(np.float64), g["t"]; e = np.sort(np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]), 1); f = np.tile(np.arange(len(t)), 3); k = np.lexsort((e[:, 1], e[:, 0])); e, f = e[k], f[k]; p = np.nonzero((e[1:] == e[:-1]).all(1))[0]; a, b = f[p], f[p + 1]; m = g["genre"][a] != g["genre"][b]; e = e[p][m]
+    d = np.bincount(e.ravel(), minlength=len(v)); esc = np.zeros(len(v), bool); esc[t[np.isin(g["zone"], (0, 4))].ravel()] = True; q = np.nonzero((d == 2) & ~esc)[0]; fait = v.copy()                       # the treads of the stairs keep their edges
+    N_ = lambda x: np.stack([vide(*(x + u).T)[0] - vide(*(x - u).T)[0] for u in np.eye(3) * .012], 1) / .024
+    for i in range(tours):
+        S = np.zeros_like(v); np.add.at(S, e[:, 0], v[e[:, 1]]); np.add.at(S, e[:, 1], v[e[:, 0]]); v[q] += (.55 if i % 2 == 0 else -.30 if i < tours - 2 else .4) * (S[q] / 2 - v[q])
+    dep = v[q] - fait[q]; l = np.linalg.norm(dep, axis=1, keepdims=True); v[q] = fait[q] + dep * np.minimum(1, .035 / np.maximum(l, 1e-9)); n = g["n"].copy()
+    G_ = N_(v[q]); f_ = vide(*v[q].T)[0] - vide(*fait[q].T)[0]; v[q] -= G_ / np.maximum(np.linalg.norm(G_, axis=1), .3)[:, None] ** 2 * np.clip(f_, -.02, .02)[:, None]; vise = v.copy(); w = np.ones(len(v)); n0 = np.cross(fait[t[:, 1]] - fait[t[:, 0]], fait[t[:, 2]] - fait[t[:, 0]]); a0 = (n0 ** 2).sum(1)
+    for i in range(12):                                                         # a point that would fold its triangles goes less far
+        v = fait + (vise - fait) * w[:, None]; n1 = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]); mal = np.unique(t[(n0 * n1).sum(1) < .12 * a0]); w[mal] *= .72 if i < 10 else 0
+    G_ = N_(v[q]); n[q] = -G_ / (np.linalg.norm(G_, axis=1, keepdims=True) + 1e-9); print("border", len(q), "points, retenus %.0f %%" % (100 * (w[q] < .5).mean()), "deplacement moyen %.1f mm" % (1000 * np.linalg.norm(v[q] - fait[q], axis=1).mean()), "triangles nuls", int((a0 < 1e-14).sum())); g["v"], g["n"] = v.astype(np.float32), n.astype(np.float32)
 
 
 def decouper(cible=300000):
@@ -551,7 +565,12 @@ def modele(l, nom, tris):
     me = o.data; bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6); bm.to_mesh(me); bm.free(); o["uv"] = 1; o["mat"], o["room"] = me.materials[0].name, "sous_sol"
     if me.has_custom_normals:
         bpy.context.view_layer.objects.active = o; bpy.ops.mesh.customdata_custom_splitnormals_clear()
-    alleger(o, tris); o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons)); return lisser(o, 50)
+    alleger(o, tris); me = o.data; D = {}; plats = set()
+    for f in me.polygons:                                                      # what the thinning crushed flat keeps one face, the one that looks up
+        k = tuple(sorted(f.vertices)); plats.add(k) if k in D else D.setdefault(k, 1)
+    if plats:
+        me.validate(clean_customdata=False); [f.flip() for f in me.polygons if f.normal.z < 0 and tuple(sorted(f.vertices)) in plats]; me.update()
+    o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons)); return lisser(o, 50)
 
 
 def lampe_posee(k, nom, dz=0.0):
@@ -912,14 +931,15 @@ def nid():
     A = Amas(); [A.os(k, aligne((NX + a, NY + b, float(f(NX + a, NY + b)) + .02), (NX + c, NY + d, float(f(NX + c, NY + d)) + .03), i)) for i, (k, a, b, c, d) in enumerate((("femur", .52, -.35, .72, .02), ("tibia", -.10, .30, -.42, .20), ("radius", .10, -.10, .28, -.24), ("humerus", -.62, -.30, -.40, -.52)))]; A.os("crane0_moyen", Tr(NX + .42, NY - .52, float(f(NX + .42, NY - .52)) + .040) @ Rz(.9) @ Rx(.1)); o.append(A.objet()); return [Piece("nid", o, son="tissu", note="le centre garde la forme d'un corps endormi")]
 
 
-@objet_e((-.62, 27.05, -9.35), (.48, 27.50, -10.16), (-1.0, 26.9, -8.8), 84)
+@objet_e((-.42, 28.05, -9.42), (.46, 27.45, -10.14), (-1.0, 27.6, -8.8), 66)
 def chaussures():
     """Shoes of the lost, set side by side against the wall. The last one is a child's, and it is new."""
-    r = random.Random(37); out = []; types = [modele("couloir", "babouches_cuir", 1700), modele("couloir", "babouches_bois", 1500)]; y = 28.35; k = 0
+    r = random.Random(37); out = []; types = [modele("couloir", "babouches_cuir", 7000), modele("couloir", "babouches_bois", 5000)]; y = 28.35; k = 0
     for i, (t, ech) in enumerate(((0, 1.0), (1, 1.0), (0, .92), (0, 1.04), (1, .90), (0, .80))):
         h, _ = paroi((-1.6, y, ZE + .22), (1, 0, 0)); x = min(h.x - .27, .60); m = bpy.data.objects.new("c", types[t].data.copy()); bpy.context.scene.collection.objects.link(m); m["mat"], m["room"], m["uv"] = types[t]["mat"], "sous_sol", 1; haut_ = lambda x: max(gE(x + a, y + b, ZE + .55) for a in (-.09, 0, .09) for b in (-.08, .08))
         while haut_(x) > ZE + .20: x -= .08
-        z = haut_(x); out.append(Piece("chaussures_%d" % (i + 1), poser([m], M=Tr(x, y, z - .006) @ Rz(PI / 2 + r.uniform(-.12, .12) + (.5 if False else 0)) @ Matrix.Scale(ech, 4)), "libre", masse=.7, son="cuir" if t == 0 else "bois")); y -= .335
+        G_ = np.array([(a, b, gE(x + a, y + b, ZE + .55)) for a in np.linspace(-.13, .13, 7) for b in np.linspace(-.13, .13, 7)]); pl = np.linalg.lstsq(np.c_[G_[:, :2], np.ones(len(G_))], G_[:, 2], rcond=None)[0]; z = pl[2] + max(0, float(np.quantile(G_[:, 2] - G_[:, :2] @ pl[:2] - pl[2], .85))) - .003; nz = Vector((-pl[0], -pl[1], 1)).normalized()      # laid on the slope, not across it
+        out.append(Piece("chaussures_%d" % (i + 1), poser([m], M=Tr(x, y, z) @ Vector((0, 0, 1)).rotation_difference(nz).to_matrix().to_4x4() @ Rz(PI / 2 + r.uniform(-.12, .12)) @ Matrix.Scale(ech, 4)), "libre", masse=.7, son="cuir" if t == 0 else "bois")); y -= .335
     for t in types: bpy.data.objects.remove(t)
     return out
 

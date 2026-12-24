@@ -376,7 +376,7 @@ def cheveux_bonde():
 @objet((5.16, 2.20, -.004), (5.60, 2.64, .46), (6.02, 3.10, .95), (5.38, 2.43, .25), (5.9, 2.9, 1.9), angle=28, expo=.6)
 def tabouret_bain():
     """Low stool, copper bowl, black soap in its jar, washing clay, crape glove: the bath of the old days."""
-    x, y = 5.375, 2.425; m = "bois_gris"; r = random.Random(471); o = [solide(lambda a, b, c: np.maximum(np.hypot(a, b) - .142 + .004 * bruit(a, b, 0 * c, 9), np.abs(c - .272) - .015 + .006 * np.exp(-(a * a + b * b) / .008) * (c > .272)) - .003 + .0005 * bruit(a, b, c, 22), (-.155, -.155, .248), (.155, .155, .296), .0075, m, 1500, "assise")]
+    x, y = 5.375, 2.425; m = "bois_mouille"; r = random.Random(471); o = [solide(lambda a, b, c: np.maximum(np.hypot(a, b) - .142 + .004 * bruit(a, b, 0 * c, 9), np.abs(c - .272) - .015 + .006 * np.exp(-(a * a + b * b) / .008) * (c > .272)) - .003 + .0005 * bruit(a, b, c, 22), (-.155, -.155, .248), (.155, .155, .296), .0050, m, 2600, "assise")]
     for a in (.5, 2.6, 4.7):
         c, s = math.cos(a), math.sin(a); o.append(rondin((.150 * c, .150 * s, .004), (.090 * c, .090 * s, .262), .015, .013, int(a * 10), m, 9, 9, .3, 0)); dz = -min(v.co.z for v in o[-1].data.vertices); o[-1].data.transform(Tr(0, 0, dz))
     P = [Piece("tabouret_bain", poser(o, (x, y, float(piece_eau.sol_eau(x, y)) + .0004)), "libre", masse=1.8, son="bois")]; zt = float(piece_eau.sol_eau(x, y)) + max(v.co.z for v in o[0].data.vertices) * 0 + .2865
@@ -385,14 +385,24 @@ def tabouret_bain():
     b = [(rrect(.084, .044, .004, 2), 0), (rrect(.086, .046, .005, 2), .004), (rrect(.086, .046, .005, 2), .070), (rrect(.080, .034, .004, 2), .088), (rrect(.080, .008, .003, 2), .100), (rrect(.080, .004, .0015, 2), .112)]; q = loft([[(u, v + .004 * math.sin(z * 60), z) for u, v in p] for p, z in b], "papiers_eau", (True, True), 40); etiquette(q, "ghassoul", Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, .050), (0, 0, 0, 1))), .092, .112); P.append(Piece("ghassoul", poser([q], (x + .030, y - .070, zt - .0002), .95 + PI / 2), "libre", masse=.2, son="papier", note="terre à laver les cheveux", contact=("tabouret_bain",))); return P
 
 
+def au_fil(o, long_, k):
+    """Texture laid with the grain along the board (0: along X, 1: along Y), every board cut from another place."""
+    me = o.data; T = SIZE[me.materials[0].name.split(".")[0]]; uv = (me.uv_layers.active or me.uv_layers.new(name="UVMap")).data; r = random.Random(k); du, dv = r.random(), r.random(); w = 1 - long_
+    for p in me.polygons:
+        n = [abs(c) for c in p.normal]; bout = n[long_] > .7
+        for l in p.loop_indices:
+            c = me.vertices[me.loops[l].vertex_index].co; uv[l].uv = (c[w] / T + du, c.z / T + dv) if bout else ((c.z if n[w] > n[2] else c[w]) / T + du, c[long_] / T + dv)
+    o["uv"] = 1; return o
+
+
 @objet((6.16, 2.40, -.03), (6.86, 2.86, .13), (5.55, 3.45, 1.15), (6.50, 2.64, .03), (5.6, 3.2, 2.2), angle=28, expo=.6)
 def caillebotis():
     """Duckboard, swollen and black at the ends, and the wooden clogs left on it, side by side, facing the bath."""
     cx, cy = 6.50, 2.625; r = random.Random(481); o = []; W, D = .62, .40; base = min(float(piece_eau.sol_eau(cx + a, cy + b)) for a in (-.3, 0, .3) for b in (-.17, .17)) + .0010
     for s in (-1, 0, 1):
-        o.append(planche((cx + s * .245, cy, 0), 0, 0, 0, 0) if 0 else planche(.040, D - .02, .022, (cx + s * .245, cy, base + .0125), "bois_gris", .003, .002))
+        o.append(au_fil(planche(.040, D - .02, .022, (cx + s * .245, cy, base + .0125), "bois_mouille", .003, .002), 1, 60 + s))
     for i in range(8):
-        y = cy - D / 2 + .024 + i * (D - .048) / 7; w = r.uniform(.034, .039); o.append(planche(W + r.uniform(-.012, .008), w, .0135, (cx + r.uniform(-.004, .004), y, base + .0305), "bois_gris", .0030, .0022, (r.uniform(-.02, .02), 0, r.uniform(-.008, .008)))); o += [tour(arrondi([(.0034, 0), (.0028, .0010), (0, .0014)], .0005, 1), "fer_rouille", 7, (cx + s * .245 + r.uniform(-.006, .006), y, base + .0372)) for s in (-1, 0, 1)]
+        y = cy - D / 2 + .024 + i * (D - .048) / 7; w = r.uniform(.034, .039); o.append(au_fil(planche(W + r.uniform(-.012, .008), w, .0135, (cx + r.uniform(-.004, .004), y, base + .0305), "bois_mouille", .0030, .0022, (r.uniform(-.02, .02), 0, r.uniform(-.008, .008))), 0, 70 + i)); o += [tour(arrondi([(.0034, 0), (.0028, .0010), (0, .0014)], .0005, 1), "fer_rouille", 7, (cx + s * .245 + r.uniform(-.006, .006), y, base + .0372)) for s in (-1, 0, 1)]
     P = [Piece("caillebotis", o, "libre", masse=3.2, son="bois")]; zt = base + .0378
     for n, s in (("g", -1), ("d", 1)):
         def f(x, y, z, s=s):
@@ -452,7 +462,7 @@ def seau_raclette():
                 z = .2475 - max(0, s - .012); rr = rs(max(.02, z)) + .0105 + pl
             z = z + .0045 * math.cos(min(1, abs(s) / .02) * PI / 2); V.append((rr * math.cos(a), rr * math.sin(a), max(z, .020))); U.append((i / nu * .22 / SIZE["linceul"], s / SIZE["linceul"]))
     q = make("serpilliere", V, [(j * (nu + 1) + i, j * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i) for j in range(nv) for i in range(nu)], "linceul", True, U); mo = q.modifiers.new("e", "SOLIDIFY"); mo.thickness, mo.offset = .0030, 0; apply(q); P.append(Piece("serpilliere", poser([lisser(q, 80)], (x, y, z0)), "libre", masse=.25, son="tissu", contact=("seau_bain",)))
-    r_ = [box((.360, .034, .030), (0, 0, .050), "bois_gris", bev=.004), box((.352, .0055, .045), (0, 0, .0232), "caoutchouc", bev=.001), rondin((0, 0, .058), (0, .0, 1.330), .0125, .0115, 5, "bois_gris", 16, 10, .10, 0)]; dy = .205; an_ = math.asin(dy / 1.33); G = Tr(6.965, SY1 - TU - .020 - dy, float(piece_eau.sol_eau(6.965, 3.36)) + .0010) @ Rz(.0) @ Rx(-an_); G = Tr(SX1 - TU - .190, SY1 - TU - .0150 - dy, float(piece_eau.sol_eau(6.86, 3.36)) + .0012) @ Rx(-an_); P.append(Piece("raclette", poser(r_, M=G), "libre", masse=.7, son="bois", contact=("seau_bain", "serpilliere"))); return P
+    r_ = [box((.360, .034, .030), (0, 0, .050), "bois_mouille", bev=.004), box((.352, .0055, .045), (0, 0, .0232), "caoutchouc", bev=.001), rondin((0, 0, .058), (0, .0, 1.330), .0125, .0115, 5, "bois_mouille", 16, 10, .10, 0)]; dy = .205; an_ = math.asin(dy / 1.33); G = Tr(6.965, SY1 - TU - .020 - dy, float(piece_eau.sol_eau(6.965, 3.36)) + .0010) @ Rz(.0) @ Rx(-an_); G = Tr(SX1 - TU - .190, SY1 - TU - .0150 - dy, float(piece_eau.sol_eau(6.86, 3.36)) + .0012) @ Rx(-an_); P.append(Piece("raclette", poser(r_, M=G), "libre", masse=.7, son="bois", contact=("seau_bain", "serpilliere"))); return P
 
 
 # ------------------------------------------------------------------ pipes, lamp, marks, rubble

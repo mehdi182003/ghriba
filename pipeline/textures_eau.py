@@ -208,6 +208,15 @@ def griffures():
 PAPIERS_E = {"lessive": (0, 0, 460, 640), "lessive_cote": (460, 0, 160, 640), "javel": (640, 0, 420, 420), "dentifrice": (1080, 0, 720, 200), "poudre": (1080, 220, 400, 400), "ghassoul": (1500, 220, 400, 400), "savon": (640, 440, 420, 220), "kraft": (0, 680, 400, 400), "allumettes": (420, 700, 300, 200)}
 
 
+@mat(.36, "nouvelle matière : bois mouillé de la salle d'eau (tabouret, caillebotis)", 1024)
+def bois_mouille():
+    """Pine that never dries: brown, swollen grain standing up, black where water stays, a grey film of soap where it is scrubbed."""
+    n = 1024; ring, pore, soie, e = veines(n, 15871, 10, 1.0, .12); f = spectral(n, 15875, 1.0, 50, None, (1, .02)); a = champ(n, 15876, 2.2, 2); b = champ(n, 15877, 1.6, 7); noir = smooth(a * .62 + b * .38, .56, .78); sav = smooth(champ(n, 15878, 2.0, 2) * .6 + b * .4, .58, .80) * (1 - noir)
+    c = mix(rgb(120, 91, 62), rgb(68, 46, 30), np.clip(ring * .85 + (e - .5) * .35, 0, 1)) * (.92 + .16 * soie + f * .05)[..., None]; c = mix(c, rgb(44, 32, 23), pore * .7); c = mix(c, rgb(31, 26, 21), noir * (.62 + .25 * ring)); c = mix(c, rgb(176, 166, 146), sav * (.22 + .24 * (1 - ring)))
+    fe = smooth(spectral(n, 15880, .8, 8, None, (1, .018)), 2.05, 2.5); c = mix(c, rgb(20, 15, 11), fe * .9)
+    h = ring * .00030 + f * .00004 - pore * .00010 - fe * .0009 + b * .00018; save("bois_mouille", c, h, .62 - noir * .22 + sav * .20 + ring * .04, size=.36, ao_k=.5)
+
+
 if __name__ == "__main__":
     noms = sys.argv[1:] or NOMS
     with ProcessPoolExecutor(3) as ex:

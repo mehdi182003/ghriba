@@ -3,7 +3,7 @@
   "objet": "chapelets",
   "genre": "libre",
   "origine": [
-   0.8991,
+   0.899,
    13.35,
    2.8407
   ],
@@ -19,7 +19,7 @@
   "objet": "chapelets",
   "genre": "libre",
   "origine": [
-   2.3998,
+   2.3997,
    13.35,
    2.9006
   ],
@@ -631,9 +631,9 @@
   "objet": "jarres_soupente",
   "genre": "libre",
   "origine": [
-   -2.5014,
-   12.4979,
-   2.3377
+   -2.5006,
+   12.4985,
+   2.3412
   ],
   "axe": null,
   "course": null,
@@ -647,9 +647,9 @@
   "objet": "jarres_soupente",
   "genre": "libre",
   "origine": [
-   -2.4461,
-   15.8999,
-   2.388
+   -2.4484,
+   15.8996,
+   2.3906
   ],
   "axe": null,
   "course": null,
@@ -664,8 +664,8 @@
   "genre": "libre",
   "origine": [
    -2.62,
-   16.3985,
-   2.2877
+   16.3983,
+   2.2875
   ],
   "axe": null,
   "course": null,
@@ -759,9 +759,9 @@
   "objet": "jarre_renversee",
   "genre": "libre",
   "origine": [
-   -0.9253,
-   15.5705,
-   -0.0285
+   -0.927,
+   15.571,
+   -0.0272
   ],
   "axe": null,
   "course": null,
@@ -1021,7 +1021,7 @@
   "origine": [
    1.1492,
    13.35,
-   2.8225
+   2.8226
   ],
   "axe": null,
   "course": null,
@@ -1037,7 +1037,7 @@
   "origine": [
    -0.6006,
    13.35,
-   2.8689
+   2.869
   ],
   "axe": null,
   "course": null,

@@ -35,9 +35,9 @@
   "objet": "banquette_fenetre",
   "genre": "libre",
   "origine": [
-   -5.1914,
+   -5.1915,
    4.3866,
-   0.582
+   0.5819
   ],
   "axe": null,
   "course": null,
@@ -116,7 +116,7 @@
   "genre": "libre",
   "origine": [
    -4.7681,
-   7.4434,
+   7.4435,
    0.5786
   ],
   "axe": null,
@@ -132,7 +132,7 @@
   "genre": "libre",
   "origine": [
    -4.0541,
-   7.4362,
+   7.436,
    0.576
   ],
   "axe": null,
@@ -1029,7 +1029,7 @@
   "origine": [
    -3.3685,
    5.6569,
-   0.3913
+   0.3914
   ],
   "axe": null,
   "course": null,

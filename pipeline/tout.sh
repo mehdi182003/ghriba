@@ -68,6 +68,7 @@ python pipeline/objets_salon.py cadres_buffet cadre_mur --image
 python pipeline/objets_commode.py photo_datee --image
 python pipeline/fiche_teryel.py                # docs/TERYEL.md
 for s in passage effondre recule plafond dessous; do python pipeline/scenes_teryel.py $s video --ips=12 --res=640x360 --spp=8; python pipeline/scenes_teryel.py $s montage --ips=12; done      # short films of her scenes, hours
+python pipeline/planche_teryel.py              # media/teryel/mouvements.png, ten poses on one sheet
 python pipeline/sons_teryel.py                 # her voice, the house, the chase
 python pipeline/fiche.py                       # docs/OBJETS.md, written from the delivered files
 python pipeline/export.py
