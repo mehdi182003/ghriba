@@ -59,13 +59,13 @@ def versant():
 def arbres_versant():
     """Olive trees, holm oaks, ashes and lentisks of the slope, each on two crossed cards bent a little."""
     r = random.Random(721); f = Fouillis("arbres_loin"); pris = []; n = [0] * 4; T = (6.0, 7.6, 9.0, 2.6); essais = 0
-    while sum(n) < 1050 and essais < 20000:
+    while sum(n) < 2300 and essais < 60000:
         essais += 1; d = 15 + 108 * r.random() ** .75; a = r.uniform(-PI, PI); x, y = 1.5 - math.sin(a) * d, -4 - math.cos(a) * d; c = r.choices((0, 1, 2, 3), (30, 26, 7, 60))[0]; rr = T[c] * .36
-        if not dehors(x, y) or (-9 < x < 15 and 0 < y < 21) or (c < 3 and -8 < x < 20 and -13.5 < y < 18) or (abs(math.degrees(a)) < 26 and d < 44 and c < 3) or any(abs(x - p) < rr + q and math.hypot(x - p, y - t) < (rr + q) * .82 for p, t, q in pris):
+        if not dehors(x, y) or (-9 < x < 15 and 0 < y < 21) or (c < 3 and -8 < x < 20 and -13.5 < y < 18) or (c == 3 and -9 < x < 14 and -9 < y < 0) or (abs(math.degrees(a)) < 26 and d < 44 and c < 3) or any(abs(x - p) < rr + q and math.hypot(x - p, y - t) < (rr + q) * .82 for p, t, q in pris):
             continue
-        if bruit(np.array([x]), np.array([y]), np.array([4.0]), .045)[0] < (-.10 if c < 3 else -.28):
+        if bruit(np.array([x]), np.array([y]), np.array([4.0]), .045)[0] < (-.22 if c < 3 else -.42) - (.25 if y > 10 else 0):
             continue
-        pris.append((x, y, rr)); n[c] += 1; h = T[c] * r.uniform(.72, 1.12); f.plante(x, y, float(paysage.sol(x, y)) - .03 * h, h, c, r.uniform(0, 3.14), 2, 0, r.choice((-1, 1)))
+        pris.append((x, y, rr)); n[c] += 1; h = T[c] * r.uniform(.72, 1.12); f.plante(x, y, float(paysage.sol(x, y)) - .03 * h, h, c, r.uniform(0, 3.14) if d < 60 else -a + r.uniform(-.35, .35), 2 if d < 60 else 1, 0, r.choice((-1, 1)))
     print("arbres :", n); return [Piece("arbres_versant", [f.objet("arbres")], son="", note="décor ; cartes à deux faces, découpe par l'alpha ; ombre portée utile, sans collision")]
 
 

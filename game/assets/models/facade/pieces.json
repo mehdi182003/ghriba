@@ -227,6 +227,22 @@
   "note": "à cacher si on retire la bâche",
   "montre": 0.0
  },
+ "coulures_facade": {
+  "objet": "coulures_facade",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "voile translucide (ou Decal) à 2 mm des murs ; sans collision ni ombre",
+  "montre": 0.0
+ },
  "descente_pluie": {
   "objet": "descente_pluie",
   "genre": "fixe",
@@ -835,6 +851,22 @@
   "note": "derrière les murets : le joueur n'y va pas",
   "montre": 0.0
  },
+ "treille": {
+  "objet": "treille",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "perches et fil de fer au-dessus du banc et de la porte ; hauteur libre 2,1 m",
+  "montre": 0.0
+ },
  "verre_cafe": {
   "objet": "banc_pierre",
   "genre": "libre",
@@ -849,6 +881,38 @@
   "masse": 0.11,
   "son": "verre",
   "note": "café de la veillée, séché au fond",
+  "montre": 0.0
+ },
+ "vigne": {
+  "objet": "treille",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "cep et sarments, presque nus",
+  "montre": 0.0
+ },
+ "vigne_feuilles": {
+  "objet": "treille",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "dernières feuilles, grappes sèches, feuilles tombées ; deux faces, découpe par l'alpha ; vent",
   "montre": 0.0
  },
  "voiture_bachee": {

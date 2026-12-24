@@ -70,7 +70,7 @@ def versant():
     n = 2048; a, b, g_ = champ(n, 15201, 2.3, 2), champ(n, 15202, 1.7, 10), spectral(n, 15203, .8, 120); c = mix(rgb(112, 100, 66), rgb(92, 76, 52), a) * (.78 + .36 * b + g_ * .08)[..., None]; ro = smooth(champ(n, 15204, 1.8, 7) + g_ * .03, .66, .78); c = mix(c, rgb(120, 114, 102) * (.8 + .3 * b)[..., None], ro * .8); h = b * .05 + ro * .10
     for nb, p, R0, s in ((160, .45, .42, 1), (700, .40, .18, 2)):
         d, i = voronoi(n, nb, 15210 + s, 1, wobble=.004); r = np.random.default_rng(15220 + s).random((nb, 3)).astype(np.float32)[i]; R_ = R0 * (.5 + .8 * r[..., 1]); k = np.clip(1 - (d[..., 0] * 9.0 / R_) ** 2, 0, 1); q = (r[..., 0] < p) * smooth(k + (b - .5) * .8, .10, .30); c = mix(c, mix(rgb(50, 52, 36), rgb(74, 72, 50), b) * (.65 + .5 * r[..., 2])[..., None], q); h = h + q * np.sqrt(k) * R_ * .6
-    save("versant", c, h * .25, .95, size=9.0, ao_k=1.0)
+    save("versant", c * .80, h * .25, .95, size=9.0, ao_k=1.0)
 
 
 def relief_montagne(n=2048):

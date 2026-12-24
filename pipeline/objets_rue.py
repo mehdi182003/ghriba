@@ -54,7 +54,7 @@ def rue_sol():
     g = lambda x, y: y < FY + .05 or (x < FXO + .05 and y < (FYS + .06 if x > FXW else YJ + .08)) or (FXE - .05 < x < XR + .06)
     def garde(x, y):
         return g(x, y) and not (x > XR + .06 and y > YT + .06)
-    return [Piece("rue_sol", [nappe("rue", sol, X, Y, "rue_terre", garde, 26000)], son="boue", note="rue, renfoncement devant le salon et ruelle jusqu'au portail de la cour")]
+    return [Piece("rue_sol", [nappe("rue", sol, X, Y, "rue_terre", garde, 22000)], son="boue", note="rue, renfoncement devant le salon et ruelle jusqu'au portail de la cour")]
 
 
 @objet((-5.6, -4.6, -.60), (9.6, .8, -.25), (.6, -4.9, 1.2), (2.35, -2.78, -.42), (3.8, -.9, 1.6), angle=34, expo=.5)
@@ -79,9 +79,9 @@ def murette(M, L, haut_, graine, tris, breches_=(), pas=.062, ep=.42, bosse=.040
     while s < L - .06:                                                         # coping
         t = r.uniform(.085, .165); h = float(np.interp(s, S, T))
         if r.random() < .93:
-            q = bloc(t, graine * 100 + int(s * 50), .60, 62); o += poser([q], M=M @ Tr(s, h + t * .20, -r.uniform(.05, .30)) @ Rx(-PI / 2) @ Rz(r.uniform(0, 6.28)) @ Rx(r.uniform(-.25, .25)))
+            q = bloc(t, graine * 100 + int(s * 50), .60, 46); o += poser([q], M=M @ Tr(s, h + t * .20, -r.uniform(.05, .30)) @ Rx(-PI / 2) @ Rz(r.uniform(0, 6.28)) @ Rx(r.uniform(-.25, .25)))
             if r.random() < .8:
-                q = bloc(t * r.uniform(.8, 1.05), graine * 100 + 50000 + int(s * 50), .60, 44); o += poser([q], M=M @ Tr(s + r.uniform(-.06, .06), h + t * .15, -r.uniform(.28, .40)) @ Rx(-PI / 2) @ Rz(r.uniform(0, 6.28)))
+                q = bloc(t * r.uniform(.8, 1.05), graine * 100 + 50000 + int(s * 50), .60, 34); o += poser([q], M=M @ Tr(s + r.uniform(-.06, .06), h + t * .15, -r.uniform(.28, .40)) @ Rx(-PI / 2) @ Rz(r.uniform(0, 6.28)))
         s += t * r.uniform(1.25, 1.75)
     return o
 
@@ -93,29 +93,29 @@ M_RUE_ = lambda x1: Matrix(((-1, 0, 0, x1), (0, 0, 1, MR), (0, 1, 0, ZM), (0, 0,
 @objet((XA0 - .1, MR - .70, ZM - .1), (2.3, MR + .30, 1.05), (-2.6, -2.2, 1.45), (-3.6, MR, .05), (-1.0, -2.0, 2.5), angle=56, expo=.4, fond=("terrain_proche",))
 def muret_rue_ouest():
     """Low wall between the lane and the drop; a stretch has slid down the hill, and somebody has gone through since."""
-    x1 = 2.08; g = lambda x: -.40 + .012 * x - .03 - ZM; tr = lambda x: 1 - .74 * math.exp(-((x + 5.9) / .62) ** 4); return [Piece("muret_rue_ouest", murette(M_RUE_(x1), x1 - XA0, lambda s: g(x1 - s) + .90 * tr(x1 - s), 71, 10000), son="pierre", note="muret de pierre sèche ; éboulé à x = -5,9 : on peut l'enjamber")]
+    x1 = 2.08; g = lambda x: -.40 + .012 * x - .03 - ZM; tr = lambda x: 1 - .74 * math.exp(-((x + 5.9) / .62) ** 4); return [Piece("muret_rue_ouest", murette(M_RUE_(x1), x1 - XA0, lambda s: g(x1 - s) + .90 * tr(x1 - s), 71, 7800), son="pierre", note="muret de pierre sèche ; éboulé à x = -5,9 : on peut l'enjamber")]
 
 
 @objet((1.7, MR - .70, ZM - .1), (XA1 + .1, MR + .30, 1.25), (10.2, -2.4, 1.45), (8.6, MR, .10), (11.6, -2.0, 2.5), angle=56, expo=.4, fond=("terrain_proche",))
 def muret_rue_est():
-    x1 = XA1; g = lambda x: -.40 + .012 * x - .03 - ZM; return [Piece("muret_rue_est", murette(M_RUE_(x1), x1 - 1.90, lambda s: g(x1 - s) + .90 + .10 * math.exp(-((x1 - s - OL[0]) / .9) ** 2), 72, 11000), son="pierre", note="muret de pierre sèche, soulevé par les racines de l'olivier")]
+    x1 = XA1; g = lambda x: -.40 + .012 * x - .03 - ZM; return [Piece("muret_rue_est", murette(M_RUE_(x1), x1 - 1.90, lambda s: g(x1 - s) + .90 + .10 * math.exp(-((x1 - s - OL[0]) / .9) ** 2), 72, 8600), son="pierre", note="muret de pierre sèche, soulevé par les racines de l'olivier")]
 
 
 @objet((7.0, YT - .5, ZM - .1), (XR + .65, YR + .6, 2.35), (8.3, 1.0, 1.5), (11.4, 6.2, .7), (8.6, .6, 2.8), angle=64, expo=.4, fond=("terrain_proche",))
 def mur_ruelle():
     """Retaining wall along the lane to the gate, and the one that closes it."""
     A = Matrix(((0, 0, -1, XR), (-1, 0, 0, YR + .05), (0, 1, 0, ZM), (0, 0, 0, 1))); B_ = Matrix(((1, 0, 0, 7.25), (0, 0, -1, YR), (0, 1, 0, ZM), (0, 0, 0, 1))); LA = YR + .05 - YT
-    o = murette(A, LA, lambda s: 1.22 + .045 * max(0, YR - s - 2) - ZM, 73, 10000, pas=.066) + murette(B_, XR + .02 - 7.25, lambda s: 1.80 - ZM, 74, 4500, pas=.066); return [Piece("mur_ruelle", o, son="pierre", note="mur de soutènement de la ruelle")]
+    o = murette(A, LA, lambda s: 1.22 + .045 * max(0, YR - s - 2) - ZM, 73, 6500, pas=.066) + murette(B_, XR + .02 - 7.25, lambda s: 1.80 - ZM, 74, 3000, pas=.066); return [Piece("mur_ruelle", o, son="pierre", note="mur de soutènement de la ruelle")]
 
 
 @objet((XR - .15, YT - .30, ZM - .1), (XA1 + .15, YT + .70, 1.95), (12.6, -4.2, 1.5), (15.2, YT, .45), (11.8, -4.0, 2.6), angle=56, expo=.4, fond=("terrain_proche",))
 def mur_talus():
-    M = Matrix(((1, 0, 0, XR - .02), (0, 0, -1, YT), (0, 1, 0, ZM), (0, 0, 0, 1))); return [Piece("mur_talus", murette(M, XA1 - XR + .04, lambda s: 1.22 + .05 * s - .35 * rampe((s - 5.2) / 1.6) - ZM, 75, 8000), son="pierre", note="mur de soutènement, après la ruelle")]
+    M = Matrix(((1, 0, 0, XR - .02), (0, 0, -1, YT), (0, 1, 0, ZM), (0, 0, 0, 1))); return [Piece("mur_talus", murette(M, XA1 - XR + .04, lambda s: 1.22 + .05 * s - .35 * rampe((s - 5.2) / 1.6) - ZM, 75, 5500), son="pierre", note="mur de soutènement, après la ruelle")]
 
 
 @objet((XA0 - .22, YJ - .30, ZM - .1), (FXW + .10, YJ + .70, 1.45), (-7.0, -.7, 1.5), (-9.0, YJ, .15), (-6.2, -.9, 2.6), angle=58, expo=.4, fond=("terrain_proche",))
 def mur_jardin():
-    M = Matrix(((1, 0, 0, XA0), (0, 0, -1, YJ), (0, 1, 0, ZM), (0, 0, 0, 1))); return [Piece("mur_jardin", murette(M, FXW - .01 - XA0, lambda s: .82 + .10 * math.sin(s * .9) - ZM, 76, 9000), son="pierre", note="muret du jardin, contre le salon")]
+    M = Matrix(((1, 0, 0, XA0), (0, 0, -1, YJ), (0, 1, 0, ZM), (0, 0, 0, 1))); return [Piece("mur_jardin", murette(M, FXW - .01 - XA0, lambda s: .82 + .10 * math.sin(s * .9) - ZM, 76, 6500), son="pierre", note="muret du jardin, contre le salon")]
 
 
 @objet((XA0 - .8, MR - .3, -1.0), (-9.2, YJ + .2, 1.5), (-7.4, -1.8, 1.5), (-12.0, -1.9, .0), (-7.0, -.4, 2.8), angle=52, expo=.4)
@@ -129,7 +129,7 @@ def eboulis_rue():
         P.append((t, x, y))
     P.sort(reverse=True); H = []
     for i, (t, x, y) in enumerate(P):                                          # big ones first, the others settle on them
-        z = float(sol(x, y)); lit = [h + math.sqrt(max(0, (T + t * .7) ** 2 - (math.hypot(x - a, y - b)) ** 2)) * .72 for T, a, b, h in H if math.hypot(x - a, y - b) < T + t * .7]; zc = max([z + t * .28] + [v for v in lit if v < z + 1.05]); H.append((t * .85, x, y, zc)); q = bloc(t, 7300 + i, .7, 44 + int(200 * min(1, t / .35))); o += poser([q], M=Tr(x, y, zc) @ Rz(r.uniform(0, 6.28)) @ Rx(r.uniform(-.5, .5)))
+        z = float(sol(x, y)); lit = [h + math.sqrt(max(0, (T + t * .7) ** 2 - (math.hypot(x - a, y - b)) ** 2)) * .72 for T, a, b, h in H if math.hypot(x - a, y - b) < T + t * .7]; zc = max([z + t * .28] + [v for v in lit if v < z + 1.05]); H.append((t * .85, x, y, zc)); q = bloc(t, 7300 + i, .7, 40 + int(130 * min(1, t / .35))); o += poser([q], M=Tr(x, y, zc) @ Rz(r.uniform(0, 6.28)) @ Rx(r.uniform(-.5, .5)))
     a, b = Vector((-10.35, -5.55, float(sol(-10.35, -5.55)) + .10)), Vector((-12.55, 1.75, .78)); o.append(rondin(a, b, .100, .078, 9, "poteau_bois", 26, 14, .15, 0)); return [Piece("eboulis_rue", o, son="pierre", note="ferme la rue côté village : on ne repart pas par là")]
 
 
@@ -453,6 +453,67 @@ def herbes_rue():
         if dehors(x, y):
             touffe(x, y, r.uniform(0, 3.14), terrain, 1.35)
     return [Piece("herbes_rue", [lisser(maille("herbes", V, F_, ["herbes_seches"], [0] * len(F_), [[U[i] for i in f] for f in F_]), 80)], son="", note="cartes à deux faces, sans collision ; vent")]
+
+
+# ------------------------------------------------------------------ what the years have put on the front
+@objet((FXW - .2, FY - .2, -.60), (FXE + .2, 9.6, 3.10), (3.4, -5.6, 1.6), (2.6, 0, 1.3), (.8, -4.6, 2.8), angle=74, expo=.5)
+def coulures_facade():
+    """Veil of runs, damp, salt and cracks, two millimetres off the walls, cut where there is a door, a window or a hole."""
+    T = SIZE["coulures_facade"]; V, F_, U = [], [], []; n0 = 0
+    for noms, p0, u, L, dec in ((("facade_mur_rue",), (FXO, FY), (1, 0), FXE - FXO, 0.0), (("facade_mur_couloir",), (FXO, FYS), (0, -1), FYS - FY, 3.1), (("facade_mur_salon",), (FXW, FYS), (1, 0), FXO - FXW, 4.6), (("facade_mur_ouest",), (FXW, 9.5), (0, -1), 9.5 - FYS, 1.7), (("facade_mur_est",), (FXE, FY), (0, 1), 9.2 - FY, 6.3)):
+        B = murs_livres(*noms)[0]; u = Vector((*u, 0)); n = Vector((u.y, -u.x, 0)); nx, nz, h0, h1 = max(4, int(L / .22)), 16, -.44, 2.985; G = {}; fin = 8
+        def coin(i, j):                                                        # i, j in eighths of a cell
+            if (i, j) not in G:
+                s_, z = min(max(L * i / nx / fin, .004), L - .004), h0 + (h1 - h0) * j / nz / fin; p = Vector((*p0, 0)) + u * s_ + Vector((0, 0, z)); q, no, _, _ = B.ray_cast(p + n * .30, -n, .6); G[i, j] = None
+                if q is not None and abs((q - p) @ n) < .034 and no @ n > .60:
+                    G[i, j] = len(V); V.append(tuple(q + n * .0024)); U.append(((dec + s_) / T, (z + .45) / T))
+            return G[i, j]
+        def carreau(i, j, k):                                                  # finer where something interrupts the wall
+            c = [coin(a, b) for a, b in ((i, j), (i + k, j), (i + k, j + k), (i, j + k))]; m = coin(i + k // 2, j + k // 2) if k > 1 else 0
+            if all(q is not None for q in c) and m is not None:
+                F_.append(tuple(c))
+            elif k > 1:
+                [carreau(i + a, j + b, k // 2) for a in (0, k // 2) for b in (0, k // 2)]
+        [carreau(i * fin, j * fin, fin) for i in range(nx) for j in range(nz)]
+    o = maille("voile", V, F_, ["coulures_facade"], [0] * len(F_), [[U[i] for i in f] for f in F_]); lisser(o, 60)
+    return [Piece("coulures_facade", [o], son="", note="voile translucide (ou Decal) à 2 mm des murs ; sans collision ni ombre")]
+
+
+@objet((-2.4, -3.9, -.90), (6.4, FY + .16, 3.0), (4.9, -5.2, 1.55), (1.6, -.8, 1.55), (5.6, -3.6, 2.6), angle=72, expo=.5, fond=("banc_pierre", "facade_mur_rue"))
+def treille():
+    """Vine as old as the couple, on a frame of poles over the bench and the door: in November it is all rope and claws, with a few red leaves and one bunch gone to raisins."""
+    from arbres import Arbre
+    r = random.Random(1937); o = []; b = "bois_gris"; yf, zw, zf = -2.18, 2.52, 2.30; X = (-1.62, 1.60, 5.05); zr = lambda y: zw + (zf - zw) * (y - FY) / (yf - FY)
+    for k, x in enumerate(X):                                                  # forked posts, front beam, wall plate
+        z0 = float(sol(x, yf)); o.append(rondin((x + r.uniform(-.05, .05), yf + r.uniform(-.04, .04), z0 - .40), (x, yf, zf - .055), .064, .052, 60 + k, b, 16, 11, .30, 2)); a = Vector((x, yf, zf - .20)); o.append(rondin(a, a + Vector((.13 if k < 2 else -.13, 0, .27)), .034, .028, 70 + k, b, 6, 8, .3, 0))
+    o.append(rondin((X[0] - .30, yf, zf), (1.95, yf - .02, zf + .01), .050, .044, 81, b, 20, 9, .35, 3)); o.append(rondin((1.30, yf + .085, zf + .005), (X[2] + .42, yf + .02, zf), .052, .043, 82, b, 20, 9, .35, 3))
+    for k, x in enumerate(np.linspace(X[0] - .05, X[2] + .1, 8)):              # rafters: one end in the wall
+        x = float(x) + r.uniform(-.07, .07); o.append(rondin((x, FY + .05, zw + .085), (x + r.uniform(-.10, .10), yf - r.uniform(.22, .55), zf + .078), .037, .027, 90 + k, b, 14, 8, .45, 2))
+    for y in (-.75, -1.25, -1.72):                                             # iron wire
+        z = zr(y) + .125; o.append(tube([(x, y + .012 * math.sin(x * 3), z + .010 * math.sin(x * 5) - .012 * math.cos(x * 4.4)) for x in np.linspace(X[0] - .15, X[2] + .2, 34)], .0017, "fer_rouille", 4))
+    A = Arbre(1937); g = A.g; x0, y0 = 1.66, FY - .20; z0 = float(sol(x0, y0))
+    t = A.membre([(x0, y0, z0 - .15), (x0 + .05, y0 - .03, z0 + .35), (x0 - .06, y0 + .02, z0 + .95), (x0 + .05, y0 - .05, z0 + 1.6), (x0 - .02, y0 - .08, z0 + 2.25), (x0 + .02, y0 - .22, zw + .13)], .058, .040, pas=.07, tors=.020); n = len(A.P); h = lambda y: zr(y) + .15
+    m1 = A.membre([tuple(A.P[t[-1]]), (1.05, -.70, h(-.7)), (.10, -.82, h(-.8) + .03), (-.80, -.70, h(-.7)), (-1.55, -.95, h(-.9))], .034, .014, t[-1], pas=.09, tors=.028); m2 = A.membre([tuple(A.P[t[-1]]), (2.30, -.78, h(-.8)), (3.25, -.70, h(-.7) + .03), (4.20, -.95, h(-.9)), (5.05, -.80, h(-.8))], .036, .014, t[-1], pas=.09, tors=.028)
+    m3 = A.membre([tuple(A.P[t[-2]]), (1.75, -1.00, h(-1.0)), (1.50, -1.55, h(-1.5) + .02), (.70, -1.80, h(-1.8)), (-.30, -1.70, h(-1.7)), (-1.10, -1.95, h(-1.9))], .030, .011, t[-2], pas=.09, tors=.028); m4 = A.membre([tuple(A.P[m2[len(m2) // 4]]), (2.60, -1.30, h(-1.3)), (3.30, -1.75, h(-1.7) + .02), (4.30, -1.65, h(-1.6)), (5.20, -1.95, h(-1.9))], .026, .011, m2[len(m2) // 4], pas=.09, tors=.028)
+    pts = [(g.uniform(-1.9, 5.5), y := g.uniform(-2.65, -.40), zr(y) + .14 + abs(g.normal(0, .10))) for _ in range(620)]; A.coloniser(pts, pas=.075, di=.75, dk=.16, monte=.0, inertie=.8, hasard=.22, tours=70, depuis=n); bas = [(k, r.uniform(.35, 1.05)) for k in r.sample([i for i in range(n, len(A.P)) if A.P[i][1] < -.55 and not (-.75 < A.P[i][0] < .95)], 34)]
+    for k, L in bas:                                                           # canes hanging out of the frame
+        q = k; p = np.array(A.P[k]); d = np.array((r.gauss(0, .5), r.gauss(-.1, .5), .1))
+        for _ in range(int(L / .075)):
+            d = d * .80 + np.array((r.gauss(0, .16), r.gauss(0, .16), -.30)); p = p + d / np.linalg.norm(d) * .075
+            if p[2] < 1.98 or p[1] > FY - .05:
+                break
+            q = A.noeud(p, q)
+    A.girth(.0030, 2.4); A.adoucir(1, n); re = lambda x, y, z, rr: np.clip(rr / .045, .1, 1) * (.0060 * bruit(x, y, z * .22, 30) + .0030 * bruit(x, y, z * .3, 75)); P_ = np.array(A.P); no_ = [(P_[i] + np.array((0, r.choice((-1, 1)) * A.R[i] * .8, 0)), A.R[i] * .9) for i in r.sample(range(4, n), 5)]; o2 = [A.bois("ecorce_ancienne", .0105, .0075, 7000, re, no_, fondu=.12, nom="vigne"), A.rameaux("ecorce_ancienne", .0105, ((.008, 5), (0, 3)), .45, 1.0)]
+    f = Feuillage("feuilles_vigne"); E = [i for i in range(n, len(P_)) if A.R[i] < .008]
+    for i in r.sample(E, min(len(E), 210)):                                    # the last leaves, on their stalks, tips down
+        a = r.uniform(0, 6.28); y = Vector((math.cos(a) * .55, math.sin(a) * .55, -r.uniform(.35, 1.1))).normalized(); x = y.cross(Vector((r.gauss(0, .4), r.gauss(0, .4), 1))).normalized(); z = x.cross(y); M = Matrix((x, y, z)).transposed().to_4x4(); M.translation = Vector(P_[i]); f.feuille(M, r.choice((0, 0, 1, 2, 2)), r.uniform(.11, .19), r.uniform(-.1, .45), r.uniform(-.35, .5), n=2)
+    for i in r.sample([i for i in E if P_[i][2] > 2.2], 5):                    # raisins
+        for q in (0, PI / 2):
+            M = Tr(P_[i]) @ Rz(q + .4) @ Rx(-PI / 2); f.feuille(M, 3, r.uniform(.17, .22), 0, 0, n=1)
+    B_ = murs_livres("banc_pierre", "perron")
+    for _ in range(150):                                                       # and those that have come down
+        x, y = r.uniform(-1.9, 5.6), FY - .08 - abs(r.gauss(0, 1.15)); zs = max([float(sol(x, y))] + [q[0].z for b_ in B_ for q in [b_.ray_cast(Vector((x, y, 2)), Vector((0, 0, -1)), 4)] if q[0]]); f.feuille(Tr(x, y, zs + .008) @ Rz(r.uniform(0, 6.28)) @ Rx(r.uniform(-.12, .12)), r.choice((0, 1, 2, 2)), r.uniform(.11, .18), r.uniform(-.05, .05), r.uniform(.05, .30), n=1 if r.random() < .5 else 2)
+    print("vigne :", len(A.P), "noeuds"); return [Piece("treille", o, son="bois", note="perches et fil de fer au-dessus du banc et de la porte ; hauteur libre 2,1 m"), Piece("vigne", o2, son="bois", note="cep et sarments, presque nus"), Piece("vigne_feuilles", [f.objet()], son="feuillage", note="dernières feuilles, grappes sèches, feuilles tombées ; deux faces, découpe par l'alpha ; vent")]
 
 
 if __name__ == "__main__":

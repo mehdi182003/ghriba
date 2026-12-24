@@ -188,6 +188,60 @@ def lierre():
     planche("lierre", (rameau(1.0, .92), rameau(.75, .95), rameau(1.0, .70), rameau(.55, .90)), .48, .50, 16401)
 
 
+@mat(.40, "nouvelle matière : feuilles de vigne en novembre et grappe oubliée (découpées par l'alpha, deux faces ; planche 2 x 2)", 2048, True)
+def feuilles_vigne():
+    """Three vine leaves of November, five lobes, burnt at the edge; a bunch nobody picked."""
+    from scipy.ndimage import gaussian_filter, distance_transform_edt
+    n = 2048; m = n // 2; C = np.zeros((n, n, 3), np.float32); A_ = np.zeros((n, n), np.float32); H = np.zeros((n, n), np.float32); y, x = np.mgrid[0:m, 0:m].astype(np.float32); y = 1 - (y + .5) / m; x = (x + .5) / m
+    for k in range(3):
+        r = random.Random(16500 + k); cx, cy = .5, .34; dx, dy = x - cx, y - cy; a = np.arctan2(dx, dy); q = np.hypot(dx, dy); lobes = [(0, .54, .44), (.98, .46, .42), (-.98, .45, .42), (1.98, .36, .44), (-1.98, .35, .44)]; bord = np.zeros((m, m), np.float32) + .20
+        for b, L, w in lobes:
+            b += r.uniform(-.06, .06); L *= r.uniform(.94, 1.05); d = np.abs((a - b + PI) % (2 * PI) - PI); bord = np.maximum(bord, L * (1 - .42 * np.clip(d / (w * 1.35), 0, 1.6) ** 1.15))
+        dent = np.abs(((a * 17 + 1.2 * np.sin(a * 5 + k)) % (2 * PI)) / PI - 1); bord = bord * (.875 + .15 * dent ** .8); bord *= 1 - .75 * np.exp(-((np.abs(a) - PI) / .22) ** 2); al = smooth(bord - q, 0, .004); ner = np.zeros((m, m), np.float32)
+        for b, L, w in lobes:                                                  # veins
+            ux, uy = math.sin(b), math.cos(b); t = dx * ux + dy * uy; e = np.abs(dx * uy - dy * ux); ner = np.maximum(ner, np.exp(-(e / (.0055 * (1.15 - np.clip(t / L, 0, 1)))) ** 2) * (t > 0) * (t < L))
+            for j in range(1, 6):
+                for sg in (-1, 1):
+                    px, py = ux * L * j / 6.5, uy * L * j / 6.5; b2 = b + sg * .78; vx, vy = math.sin(b2), math.cos(b2); t2 = (dx - px) * vx + (dy - py) * vy; e2 = np.abs((dx - px) * vy - (dy - py) * vx); ner = np.maximum(ner, .65 * np.exp(-(e2 / .0026) ** 2) * (t2 > 0) * (t2 < L * .42 * (1 - j / 8)))
+        f, g_, h_ = champ(m, 16510 + k, 1.5, 8), champ(m, 16520 + k, 1.2, 40), spectral(m, 16530 + k, .8, 80); be = np.clip((bord - q) / .16, 0, 1); T1, T2, T3 = ((rgb(150, 108, 44), rgb(112, 58, 34), rgb(88, 92, 44)), (rgb(118, 46, 34), rgb(82, 40, 30), rgb(140, 96, 44)), (rgb(120, 88, 56), rgb(86, 62, 42), rgb(140, 112, 72)))[k]; c = mix(mix(np.broadcast_to(T1, (m, m, 3)).astype(np.float32), np.broadcast_to(T2, (m, m, 3)).astype(np.float32), smooth(f + .35 * (1 - be), .45, .95)), np.broadcast_to(T3, (m, m, 3)).astype(np.float32), smooth(ner + .5 * np.exp(-(1 - gaussian_filter(ner, 9) / .5) ** 2 * 3) - .1, .2, 1) * .55); c = c * (.80 + .26 * g_ + .05 * h_)[..., None]; c = mix(c, np.broadcast_to(rgb(58, 40, 28), (m, m, 3)).astype(np.float32), smooth(1 - be + .5 * (g_ - .5), .72, 1.0) * .8); trou = smooth(blur(champ(m, 16540 + k, 2.4, 5), 3), .86, .875) * (1 - ner); al = al * (1 - trou); tg = np.exp(-((dx - .03 * np.sin((cy - y) * 9)) / .0085) ** 4) * (y < cy + .01) * (y > .02); c = mix(c, np.broadcast_to(rgb(116, 70, 48), (m, m, 3)).astype(np.float32), smooth(tg, .3, .7)); al = np.maximum(al, smooth(tg, .35, .65)); X, Y = (k % 2) * m, (k // 2) * m; C[Y:Y + m, X:X + m] = etale(c, al); A_[Y:Y + m, X:X + m] = al; H[Y:Y + m, X:X + m] = ner * .0011 + gaussian_filter(1 - ner, 7) * .0012 + g_ * .0003
+    r = random.Random(16599); c = np.zeros((m, m, 3), np.float32); al = np.zeros((m, m), np.float32); h = np.zeros((m, m), np.float32); g_ = champ(m, 16551, 1.3, 50)
+    ti = np.exp(-((x - .5 - .015 * np.sin(y * 14)) / .010) ** 4) * (y < .97); c[:] = rgb(104, 78, 54); al = smooth(ti * (y > .2), .3, .7); h = ti * .003; G = []                      # hangs down: the stalk is at the top, laid with the cell turned over
+    for _ in range(210):
+        t = r.random() ** .8; w = .15 * math.sin(PI * min(1, .18 + t * .80)) ** .8; G.append((r.random(), .5 + r.uniform(-w, w), .84 - .66 * t, r.uniform(.018, .030)))
+    for z, gx, gy, R_ in sorted(G):
+        d = np.hypot((x - gx) * (1 + .15 * math.sin(gx * 90)), (y - gy)) / R_; w = d < 1; e = np.sqrt(np.clip(1 - d * d, 0, 1)); pl = .5 + .5 * np.sin(np.arctan2(y - gy, x - gx) * 5 + gx * 60 + 3 * d); col = mix(rgb(58, 34, 44), rgb(96, 62, 48), np.float32(r.random())); c = np.where(w[..., None], col * (.42 + .75 * e * (.72 + .40 * pl) + .20 * g_)[..., None], c); al = np.where(w, 1, al); h = np.where(w, .004 * e + .0010 * pl + z * .003, h)
+    C[m:, m:] = etale(c, al)[::-1]; A_[m:, m:] = al[::-1]; H[m:, m:] = h[::-1]; save("feuilles_vigne", C, H, .72, size=.40, ao_k=.4, alpha=smooth(A_, .3, .7))
+
+
+@mat(8.8, "nouvelle matière : coulures de pluie, humidité, salpêtre, fissures (voile sur les façades ; à poser en Decal ou en matière translucide)", 2048, True)
+def coulures_facade():
+    """What thirty winters leave on a limewashed wall: soot-coloured runs under the roof, green damp and salt at the foot, thrown mud, cracks. One sheet of 8.8 x 4.4 m, continuous from side to side; the wall uses the lower part."""
+    n = 2048; y, x = np.mgrid[0:n, 0:n].astype(np.float32) / n; z = (1 - y) * 4.4 - .45; r = random.Random(16601); fx = champ(n, 16602, 1.2, 30, None, (1, .02)); fx2 = champ(n, 16603, 1.0, 120, None, (1, .015)); big = champ(n, 16604, 1.7, 4); a, b, f = champ(n, 16605, 1.5, 10), champ(n, 16606, 1.2, 60), spectral(n, 16607, .8, 200); lon = champ(n, 16608, 1.3, 14, None, (1, .01))
+    pl = np.zeros((n, n), np.float32); xm = x * 8.8; w1 = .012 * np.sin(z * 5 + 6 * lon) + .006 * f
+    for i in range(330):                                                       # runs: each starts under the slab, wanders and dies out
+        u, w, L, q = r.uniform(0, 8.8), math.exp(r.gauss(-4.0, .75)), min(2.7, .25 + abs(r.gauss(0, .85))), r.uniform(.12, .62); i0, i1 = int((u - 4 * w - .05) / 8.8 * n), int((u + 4 * w + .05) / 8.8 * n) + 1; K = np.arange(i0, i1) % n; X_ = np.arange(i0, i1)[None] / n * 8.8; zz = z[:, K]; t = np.clip((2.99 - zz) / L, 0, 9); e = (X_ - u - w1[:, K] - .02 * np.sin(zz * 2 + i)) / (w * (1 - .45 * np.clip(t, 0, 1))); v = q * np.exp(-np.abs(e) ** 2.4) * np.clip(1 - t, 0, 1) ** .8 * (zz < 3.05); pl[:, K] = pl[:, K] + v * (1 - pl[:, K])
+    pl *= .62 + .55 * b; som = smooth(z, 2.70, 3.0) * (.30 + .5 * a); eau = np.clip(pl + som * .40, 0, .85)
+    ht = .22 + .75 * big + .16 * a + .05 * f; hum = smooth(ht - z, -.05, .30) * (.45 + .55 * a) * .62; sel = np.exp(-((z - ht) / .045) ** 2) * smooth(b, .35, .75) * .55; mousse = smooth(ht * .55 - z, -.05, .30) * smooth(a * .6 + b * .5, .50, .75) * .75; boue = np.zeros((n, n), np.float32); im = Image.new("L", (n * 2, n * 2), 0); d = ImageDraw.Draw(im)
+    for _ in range(2600):                                                      # splashes of mud
+        u, v = r.random(), -.42 + abs(r.gauss(0, .24)); q = r.uniform(.4, 1) * .0016 * math.exp(-max(0, v)) * r.choice((1, 1, 1, 2.2)); X, Y = u * 2 * n, (1 - (v + .45) / 4.4) * 2 * n; q *= 2 * n; [d.ellipse((X + e - q, Y - q * 1.2, X + e + q, Y + q * 1.3), fill=r.randint(120, 235)) for e in (-2 * n, 0, 2 * n)]
+    boue = np.asarray(im.resize((n, n), Image.LANCZOS), np.float32) / 255 * .8; boue = np.maximum(boue, smooth(-.18 + .26 * a - z, -.05, .10) * .75); im = Image.new("L", (n * 2, n * 2), 0); d = ImageDraw.Draw(im)
+    def fissure(u, v, an, L, w, niv=0):
+        P = [(u, v)]; k = int(L / .035); an0 = an
+        for i in range(k):
+            an += r.gauss(0, .22) + (an0 - an) * .16; an2 = an + r.gauss(0, .45); u += math.sin(an2) * .035; v += math.cos(an2) * .035; P.append((u, v))
+            if niv < 2 and r.random() < .05:
+                fissure(u, v, an + r.choice((-1, 1)) * r.uniform(.5, 1.1), L * r.uniform(.15, .4), w * .55, niv + 1)
+        for i in range(len(P) - 1):
+            for e in (-8.8, 0, 8.8):
+                d.line([((p[0] + e) / 8.8 * 2 * n, (1 - (p[1] + .45) / 4.4) * 2 * n) for p in P[i:i + 2]], fill=255, width=max(1, int(w * (1 - .7 * i / len(P)) / 8.8 * 2 * n)))
+    for u, v, an, L, w in ((.55, 2.15, -.5, 1.1, .010), (1.85, 2.98, 2.9, 1.7, .008), (4.4, -.2, .35, 2.1, .010), (6.9, 2.95, 3.6, 1.5, .008), (8.1, .1, -.45, 1.3, .007), (3.3, 2.9, 3.0, .8, .005), (5.7, 1.2, 1.4, .9, .005)):
+        fissure(u, v, an, L, w)
+    fi = np.asarray(im.resize((n, n), Image.LANCZOS), np.float32) / 255; bf = blur(fi, 5); coul = [(eau, rgb(62, 55, 46)), (hum, rgb(74, 76, 62)), (mousse, rgb(46, 58, 34)), (sel, rgb(206, 200, 186)), (boue, rgb(84, 64, 46)), (np.clip(bf * 1.6, 0, .35), rgb(70, 60, 50)), (np.clip(fi * 1.2, 0, 1), rgb(26, 22, 19))]; al = np.zeros((n, n), np.float32); C = np.zeros((n, n, 3), np.float32)
+    for q, c in coul:                                                          # each layer laid over the last
+        q = np.clip(q, 0, 1); na = q + al * (1 - q); C = np.where((na > 1e-4)[..., None], (c * q[..., None] + C * (al * (1 - q))[..., None]) / np.maximum(na, 1e-4)[..., None], C); al = na
+    C = C * (.86 + .20 * b + .04 * f)[..., None]; save("coulures_facade", np.clip(C, 0, 1), -fi * .004 + boue * .001, .9 - .25 * hum, size=8.8, ao_k=.2, alpha=np.clip(al, 0, .97))
+
+
 # ------------------------------------------------------------------ trees of the slope, photographed from trees grown for it
 PI = math.pi
 
@@ -224,7 +278,7 @@ def _portrait(graine, H_, centre, rayon, tronc, feuille, n_f, t_f, col, creux=.3
 @mat(7.0, "nouvelle matière : arbres du versant (olivier, chêne vert, frêne, lentisque), photographiés sur de vrais arbres modélisés ; découpés par l'alpha, deux faces ; planche 2 x 2", 2048, True)
 def arbres_loin():
     n = 2048; m = n // 2; C = np.zeros((n, n, 3), np.float32); A_ = np.zeros((n, n), np.float32); H = np.zeros((n, n), np.float32)
-    for k, q in enumerate(((3, 6.0, (0, 0, 3.75), (2.85, 2.6, 2.1), (.30, .10), .16, 52000, .085, ((.120, .140, .085), (.170, .185, .130), (.085, .100, .060))), (8, 7.6, (0, 0, 4.4), (3.5, 3.2, 3.0), (.26, -.08), .30, 60000, .085, ((.040, .056, .024), (.058, .076, .032), (.030, .042, .020))), (12, 9.0, (0, 0, 5.4), (3.2, 3.0, 3.5), (.17, .12), .24, 7000, .11, ((.200, .150, .060), (.165, .105, .045), (.120, .120, .050)), .20, 2.2, .008, .30), (17, 2.6, (0, 0, .92), (1.24, 1.1, 1.05), (.05, .04), .26, 34000, .050, ((.050, .066, .030), (.075, .086, .036), (.110, .060, .036)), .25, .06, .004, .02))):
+    for k, q in enumerate(((3, 6.0, (0, 0, 3.75), (2.85, 2.6, 2.1), (.30, .10), .16, 52000, .085, ((.085, .100, .058), (.120, .132, .090), (.060, .072, .042))), (8, 7.6, (0, 0, 4.4), (3.5, 3.2, 3.0), (.26, -.08), .30, 60000, .085, ((.040, .056, .024), (.058, .076, .032), (.030, .042, .020))), (12, 9.0, (0, 0, 5.4), (3.2, 3.0, 3.5), (.17, .12), .24, 7000, .11, ((.200, .150, .060), (.165, .105, .045), (.120, .120, .050)), .20, 2.2, .008, .30), (17, 2.6, (0, 0, .92), (1.24, 1.1, 1.05), (.05, .04), .26, 34000, .050, ((.050, .066, .030), (.075, .086, .036), (.110, .060, .036)), .25, .06, .004, .02))):
         c, al, h = _portrait(*q); al = al.copy(); al[:3] = 0; al[:, :4] = 0; al[:, -4:] = 0; X, Y = (k % 2) * m, (k // 2) * m; C[Y:Y + m, X:X + m] = etale(c, al); A_[Y:Y + m, X:X + m] = al; H[Y:Y + m, X:X + m] = h
     save("arbres_loin", C, H * .10, .88, size=7.0, ao_k=.1, alpha=smooth(A_, .25, .70))
 
