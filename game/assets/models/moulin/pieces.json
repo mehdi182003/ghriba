@@ -1,4 +1,20 @@
 {
+ "abreuvoir": {
+  "objet": "abreuvoir",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
  "bacs_moulin": {
   "objet": "bacs_moulin",
   "genre": "fixe",
@@ -13,6 +29,70 @@
   "masse": null,
   "son": "pierre",
   "note": "cavités comprises : ne pas laisser le sol les boucher",
+  "montre": 0.0
+ },
+ "balayette_alfa": {
+  "objet": "etabli_moulin",
+  "genre": "libre",
+  "origine": [
+   6.1479,
+   0.1336,
+   0.7874
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.05,
+  "son": "végétal",
+  "note": "",
+  "montre": 0.0
+ },
+ "baluchon_settut": {
+  "objet": "coin_settut",
+  "genre": "libre",
+  "origine": [
+   0.4204,
+   5.5503,
+   0.1313
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 3,
+  "son": "tissu",
+  "note": "tient lieu d'oreiller ; noué à quatre coins",
+  "montre": 0.0
+ },
+ "bandeau_mulet_1": {
+  "objet": "harnais_moulin",
+  "genre": "libre",
+  "origine": [
+   0.0559,
+   0.98,
+   1.3968
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.4,
+  "son": "cuir",
+  "note": "bandeau du mulet, pour qu'il tourne sans vertige",
+  "montre": 0.0
+ },
+ "bandeau_mulet_2": {
+  "objet": "harnais_moulin",
+  "genre": "libre",
+  "origine": [
+   0.0509,
+   1.3399,
+   1.4746
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.20800000000000002,
+  "son": "cuir",
+  "note": "le même, trop petit pour un mulet",
   "montre": 0.0
  },
  "bassin_moulin": {
@@ -31,6 +111,22 @@
   "note": "bec de sortie tourné vers le pressoir",
   "montre": 0.0
  },
+ "bougies_settut": {
+  "objet": "coin_settut",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "cire",
+  "note": "collées sur la planche ; mèches au sommet",
+  "montre": 0.0
+ },
  "cadre_porte_moulin": {
   "objet": "porte_moulin",
   "genre": "fixe",
@@ -47,6 +143,102 @@
   "note": "",
   "montre": 0.0
  },
+ "canne_settut": {
+  "objet": "coin_settut",
+  "genre": "libre",
+  "origine": [
+   0.6943,
+   5.6155,
+   0.5609
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.5,
+  "son": "bois",
+  "note": "la canne qu'on entend cogner",
+  "montre": 0.0
+ },
+ "cases_moulin": {
+  "objet": "cases_moulin",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "une case par famille ; la troisième a perdu deux planches",
+  "montre": 0.0
+ },
+ "chaudron_moulin": {
+  "objet": "foyer_moulin",
+  "genre": "libre",
+  "origine": [
+   8.9792,
+   5.181,
+   0.4971
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 14,
+  "son": "métal",
+  "note": "eau noire et froide au fond",
+  "montre": 0.0
+ },
+ "chevilles_harnais": {
+  "objet": "harnais_moulin",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "collier_mulet": {
+  "objet": "harnais_moulin",
+  "genre": "libre",
+  "origine": [
+   0.098,
+   0.44,
+   1.3042
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 5,
+  "son": "cuir",
+  "note": "collier rembourré, attelles de bois",
+  "montre": 0.0
+ },
+ "comptes_murs": {
+  "objet": "comptes_murs",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "à poser en décalque dans Unreal",
+  "montre": 0.0
+ },
  "corde_vis": {
   "objet": "vis_moulin",
   "genre": "fixe",
@@ -61,6 +253,102 @@
   "masse": null,
   "son": "corde",
   "note": "à refaire en câble dans Unreal : elle suit la vis quand l'axe tourne",
+  "montre": 0.0
+ },
+ "couvercle_jarre": {
+  "objet": "jarres_huile",
+  "genre": "libre",
+  "origine": [
+   6.6,
+   5.4,
+   1.0122
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 3,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "debris_toit": {
+  "objet": "debris_toit",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "gravats",
+  "note": "sous le trou du toit : la lune y tombe",
+  "montre": 0.0
+ },
+ "eau_abreuvoir": {
+  "objet": "abreuvoir",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "eau",
+  "note": "deux doigts d'eau de pluie",
+  "montre": 0.0
+ },
+ "empreintes_piste": {
+  "objet": "empreintes_piste",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "à poser en décalque dans Unreal ; sabots dans un sens, pieds nus dans l'autre",
+  "montre": 0.0
+ },
+ "entonnoir_moulin": {
+  "objet": "etabli_moulin",
+  "genre": "libre",
+  "origine": [
+   6.3893,
+   0.2514,
+   0.8922
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.3,
+  "son": "métal",
+  "note": "",
+  "montre": 0.0
+ },
+ "etabli_moulin": {
+  "objet": "etabli_moulin",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "",
   "montre": 0.0
  },
  "facade_moulin_est": {
@@ -127,6 +415,38 @@
   "note": "anneau pour attacher le mulet, à droite de la porte",
   "montre": 0.0
  },
+ "foyer_moulin": {
+  "objet": "foyer_moulin",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "foyer_moulin_cendre": {
+  "objet": "foyer_moulin",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "on l'a rallumé il y a peu : braise_vive à poser au centre si l'histoire le demande",
+  "montre": 0.0
+ },
  "huile_bac_1": {
   "objet": "bacs_moulin",
   "genre": "fixe",
@@ -175,6 +495,70 @@
   "note": "masquée au départ ; remplace jus_moulin. On y remplit la jarre à huile des lampes",
   "montre": 0.0
  },
+ "jarre_huile_1": {
+  "objet": "jarres_huile",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 48,
+  "son": "terre cuite",
+  "note": "pleine aux deux tiers",
+  "montre": 0.0
+ },
+ "jarre_huile_2": {
+  "objet": "jarres_huile",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 48,
+  "son": "terre cuite",
+  "note": "bouchée d'une planche et d'une pierre",
+  "montre": 0.0
+ },
+ "jarre_huile_3": {
+  "objet": "jarres_huile",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 48,
+  "son": "terre cuite",
+  "note": "éventrée : la terre a bu l'huile",
+  "montre": 0.0
+ },
+ "jarre_huile_4": {
+  "objet": "jarres_huile",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 48,
+  "son": "terre cuite",
+  "note": "enterrée jusqu'à l'épaule, pour garder l'huile au frais",
+  "montre": 0.0
+ },
  "jus_moulin": {
   "objet": "jus_moulin",
   "genre": "fixe",
@@ -189,6 +573,118 @@
   "masse": null,
   "son": "eau",
   "note": "masqué au départ ; paraît quand on presse. Faire défiler la matière le long du filet",
+  "montre": 0.0
+ },
+ "lampe_moulin": {
+  "objet": "etabli_moulin",
+  "genre": "libre",
+  "origine": [
+   6.8295,
+   0.2372,
+   0.8746
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "terre cuite",
+  "note": "à remplir d'huile neuve : la première des lampes de la source",
+  "montre": 0.0
+ },
+ "louche_moulin": {
+  "objet": "etabli_moulin",
+  "genre": "libre",
+  "origine": [
+   6.6109,
+   0.1735,
+   0.829
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.12,
+  "son": "bois",
+  "note": "pour prendre l'huile sur l'eau",
+  "montre": 0.0
+ },
+ "mesure_1": {
+  "objet": "etabli_moulin",
+  "genre": "libre",
+  "origine": [
+   5.539,
+   0.2053,
+   0.9196
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.6,
+  "son": "métal",
+  "note": "cinq litres",
+  "montre": 0.0
+ },
+ "mesure_2": {
+  "objet": "etabli_moulin",
+  "genre": "libre",
+  "origine": [
+   5.7655,
+   0.25,
+   0.8871
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "métal",
+  "note": "deux litres",
+  "montre": 0.0
+ },
+ "mesure_3": {
+  "objet": "etabli_moulin",
+  "genre": "libre",
+  "origine": [
+   5.97,
+   0.2367,
+   0.8661
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.2,
+  "son": "métal",
+  "note": "un litre",
+  "montre": 0.0
+ },
+ "mesure_4": {
+  "objet": "etabli_moulin",
+  "genre": "libre",
+  "origine": [
+   6.12,
+   0.2874,
+   0.8511
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.12,
+  "son": "métal",
+  "note": "demi-litre",
+  "montre": 0.0
+ },
+ "miroir_settut": {
+  "objet": "coin_settut",
+  "genre": "libre",
+  "origine": [
+   0.0683,
+   5.0236,
+   0.3707
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.1,
+  "son": "verre",
+  "note": "éclat de miroir calé dans la planche, tourné vers la porte : elle voit entrer sans bouger",
   "montre": 0.0
  },
  "moulin_aire": {
@@ -411,6 +907,166 @@
   "note": "descend avec la vis et écrase la pile de scourtins",
   "montre": 0.0
  },
+ "mulet_licol": {
+  "objet": "mulet",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "corde",
+  "note": "de l'anneau de la façade au licol",
+  "montre": 0.0
+ },
+ "mulet_os": {
+  "objet": "mulet",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "os",
+  "note": "mort attaché, l'abreuvoir à une encolure de trop. Les sabots dans la piste, eux, sont frais",
+  "montre": 0.0
+ },
+ "mulet_peau": {
+  "objet": "mulet",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "cuir",
+  "note": "peau sèche ; masque « peau_mulet »",
+  "montre": 0.0
+ },
+ "muret_moulin": {
+  "objet": "muret_moulin",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "natte_settut": {
+  "objet": "coin_settut",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "vannerie",
+  "note": "",
+  "montre": 0.0
+ },
+ "olives_case_1": {
+  "objet": "olives_cases",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "récolte de cet automne : fraîche, luisante",
+  "montre": 0.0
+ },
+ "olives_case_2": {
+  "objet": "olives_cases",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "le tas a été entamé à la main",
+  "montre": 0.0
+ },
+ "ouvrage_settut": {
+  "objet": "coin_settut",
+  "genre": "libre",
+  "origine": [
+   0.5942,
+   4.9133,
+   0.0461
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.3,
+  "son": "",
+  "note": "un scourtin commencé, en cheveux : le même travail que celui du pressoir",
+  "montre": 0.0
+ },
+ "panier_moulin_1": {
+  "objet": "sacs_moulin",
+  "genre": "libre",
+  "origine": [
+   7.86,
+   1.02,
+   0.1612
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1,
+  "son": "vannerie",
+  "note": "vide",
+  "montre": 0.0
+ },
+ "panier_moulin_2": {
+  "objet": "sacs_moulin",
+  "genre": "libre",
+  "origine": [
+   8.5015,
+   1.161,
+   0.2102
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1,
+  "son": "vannerie",
+  "note": "renversé",
+  "montre": 0.0
+ },
  "pate_bassin": {
   "objet": "pate_bassin",
   "genre": "fixe",
@@ -425,6 +1081,22 @@
   "masse": null,
   "son": "terre",
   "note": "pâte d'olive sèche ; à remplacer par une pâte mouillée quand la meule a tourné",
+  "montre": 0.0
+ },
+ "peau_settut": {
+  "objet": "coin_settut",
+  "genre": "libre",
+  "origine": [
+   0.4993,
+   5.0117,
+   0.0325
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 2,
+  "son": "tissu",
+  "note": "peau de mouton creusée par un corps de la taille d'un enfant",
   "montre": 0.0
  },
  "porte_moulin_d": {
@@ -499,6 +1171,90 @@
   "note": "le trou de la traverse attend la vis (vis_moulin)",
   "montre": 0.0
  },
+ "romaine": {
+  "objet": "romaine",
+  "genre": "ouvrant",
+  "origine": [
+   7.18,
+   0.88,
+   2.135
+  ],
+  "axe": [
+   0,
+   1,
+   0
+  ],
+  "course": 14,
+  "unite": "degres",
+  "masse": 4,
+  "son": "métal",
+  "note": "balance ; bat autour de son anneau",
+  "montre": 0.0
+ },
+ "romaine_attache": {
+  "objet": "romaine",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "corde",
+  "note": "",
+  "montre": 0.0
+ },
+ "sac_olives_1": {
+  "objet": "sacs_moulin",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 42,
+  "son": "tissu",
+  "note": "ouvert, plein",
+  "montre": 0.0
+ },
+ "sac_olives_2": {
+  "objet": "sacs_moulin",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 45,
+  "son": "tissu",
+  "note": "noué ; marqué du signe de la troisième famille, tourné vers la salle",
+  "montre": 0.0
+ },
+ "sac_olives_3": {
+  "objet": "sacs_moulin",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 30,
+  "son": "tissu",
+  "note": "couché contre le pignon",
+  "montre": 0.0
+ },
  "scourtin_cheveux": {
   "objet": "scourtins_pressoir",
   "genre": "libre",
@@ -545,6 +1301,134 @@
   "masse": null,
   "son": "corde",
   "note": "descend et s'écrase avec mouton_pressoir",
+  "montre": 0.0
+ },
+ "tache_huile": {
+  "objet": "jarres_huile",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "terre grasse sous la jarre éventrée",
+  "montre": 0.0
+ },
+ "tas_grignons": {
+  "objet": "tas_grignons",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "gravier",
+  "note": "on y a pris il y a peu : le foyer a servi",
+  "montre": 0.0
+ },
+ "tesson_jarre": {
+  "objet": "jarres_huile",
+  "genre": "libre",
+  "origine": [
+   7.5818,
+   5.0117,
+   0.0692
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.4,
+  "son": "terre cuite",
+  "note": "creuse ; peut se briser",
+  "montre": 0.0
+ },
+ "theiere_settut": {
+  "objet": "coin_settut",
+  "genre": "libre",
+  "origine": [
+   0.7394,
+   4.62,
+   0.0831
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.5,
+  "son": "métal",
+  "note": "encore tiède ?",
+  "montre": 0.0
+ },
+ "tisonnier_moulin": {
+  "objet": "foyer_moulin",
+  "genre": "libre",
+  "origine": [
+   8.6173,
+   4.8697,
+   0.0615
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.1,
+  "son": "métal",
+  "note": "",
+  "montre": 0.0
+ },
+ "verre_settut": {
+  "objet": "coin_settut",
+  "genre": "libre",
+  "origine": [
+   0.655,
+   4.575,
+   0.0455
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.08,
+  "son": "verre",
+  "note": "",
+  "montre": 0.0
+ },
+ "vieille_meule": {
+  "objet": "vieille_meule",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 480,
+  "son": "pierre",
+  "note": "appuyée contre le mur ; la première meule du village",
+  "montre": 0.0
+ },
+ "vieille_meule_eclat": {
+  "objet": "vieille_meule",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 60,
+  "son": "pierre",
+  "note": "",
   "montre": 0.0
  },
  "vis_moulin": {

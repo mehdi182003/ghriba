@@ -1,6 +1,6 @@
 """Whole rooms, put back together from the delivered files and lit as in the story.
 
-usage: vue_piece.py <salon|axxam|sous_sol|cuisine|cour|chambre|salle_eau|facade> <picture> --cam=x,y,z --cible=x,y,z [--angle=70] [--torche] [--expo=0] [--res=1280x720] [--spp=32] [--jour] [--sauf=a,b] [--avec=a,b] [--ouvert] [--pose=trappe:1,...] [--plus=lieu/objet,...]
+usage: vue_piece.py <salon|axxam|sous_sol|cuisine|cour|chambre|salle_eau|facade|moulin> <picture> --cam=x,y,z --cible=x,y,z [--angle=70] [--torche] [--expo=0] [--res=1280x720] [--spp=32] [--jour] [--sauf=a,b] [--avec=a,b] [--ouvert] [--pose=trappe:1,...] [--plus=lieu/objet,...]
 --torche: the player's lamp, held a little below and to the right of the eye. --jour: flat light, to check shapes.
 """
 import importlib, sys
@@ -122,9 +122,26 @@ def salle_eau(opt):
         point("feu", (5.02, 1.82, .22), (1, .42, .12), 6, .04)
 
 
+LUNE_M = Vector((-3.16, .79, -2.80)).normalized()             # moon of the mill: through the hole of the roof, onto the runner stone
+
+
+def moulin(opt):
+    """The moon falls through the roof onto the stone; a little of the sky comes in with it. --bougies: Settut's candle ends are lit. --feu: the hearth."""
+    l = bpy.data.lights.new("lune", "SUN"); l.energy, l.color, l.angle = float(opt.get("lune", 3.0)), (.58, .72, 1), math.radians(.6); o = bpy.data.objects.new("lune", l); o.rotation_euler = LUNE_M.to_track_quat("-Z", "Y").to_euler(); bpy.context.scene.collection.objects.link(o)
+    if "dehors" in opt:
+        a = set(bpy.data.objects); charger("dehors", [k for k in ("ciel_nuit", "fond_montagnes") if k in carnet("dehors")])
+        for o in set(bpy.data.objects) - a:
+            o.location = Vector((4.5, -6, -1.0))
+    if "bougies" in opt:
+        for y, z in ((4.88, .275), (5.08, .249)):
+            point("bougie", (.934, y, z), (1, .60, .26), 1.6, .006)
+    if "feu" in opt:
+        point("feu", (8.98, 5.18, .20), (1, .36, .08), 14, .08)
+
+
 def main():
     noms = [a for a in sys.argv[1:] if not a.startswith("--")]; opt = {a[2:].split("=")[0]: a.split("=")[1] if "=" in a else True for a in sys.argv[1:] if a.startswith("--")}; v3 = lambda k: Vector(tuple(float(x) for x in opt[k].split(",")))
-    l, img = noms; importlib.import_module("objets_" + {"salle_eau": "bain", "facade": "rue"}.get(l, l)); preparer(); room("vue"); sauf = str(opt.get("sauf", "")).split(","); pose = dict(q.split(":") for q in str(opt.get("pose", "")).split(",") if q); [charger(l, [k], float(t)) for k, t in pose.items()]; charger(l, [k for k, v in carnet(l).items() if k not in sauf and k not in pose and (v["genre"] != "rechange" or k in str(opt.get("avec", "")).split(","))], "ouvert" in opt); sc = bpy.context.scene; cam, c = v3("cam"), v3("cible"); d = (c - cam).normalized(); s = d.cross(Vector((0, 0, 1))).normalized()
+    l, img = noms; importlib.import_module("objets_" + {"salle_eau": "bain", "facade": "rue", "moulin": "olives"}.get(l, l)); preparer(); room("vue"); sauf = str(opt.get("sauf", "")).split(","); pose = dict(q.split(":") for q in str(opt.get("pose", "")).split(",") if q); [charger(l, [k], float(t)) for k, t in pose.items()]; charger(l, [k for k, v in carnet(l).items() if k not in sauf and k not in pose and (v["genre"] != "rechange" or k in str(opt.get("avec", "")).split(","))], "ouvert" in opt); sc = bpy.context.scene; cam, c = v3("cam"), v3("cible"); d = (c - cam).normalized(); s = d.cross(Vector((0, 0, 1))).normalized()
     w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; b = w.node_tree.nodes["Background"]; b.inputs[0].default_value = (.25, .36, .60, 1); b.inputs[1].default_value = .02 if "jour" not in opt else .15
     if l == "salon":
         neige(); q = make("noir", [(-1.10, 3.8, -.1), (-1.10, 5.1, -.1), (-1.10, 5.1, 2.3), (-1.10, 3.8, 2.3)], [(0, 1, 2, 3)], "noir")
@@ -146,6 +163,8 @@ def main():
         salle_eau(opt)
     if l == "facade":
         facade(opt)
+    if l == "moulin":
+        moulin(opt)
     if "jour" in opt:
         point("jour", cam + Vector((0, 0, .5)), (1, .95, .88), 160, .5); point("jour2", (cam + c) / 2 + Vector((0, 0, .6)), (1, .95, .88), 60, .5)
     if "torche" in opt:

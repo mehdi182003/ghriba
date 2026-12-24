@@ -14,6 +14,7 @@ formes.FIN = .004
 SIZE.update(TAILLE_M)
 WOOD.update({"bois_huile"})
 lieu("moulin")
+BUDGET.update(moulin_charpente=12000, facade_moulin_porte=17500, meule_moulin=14500, moulin_mur_fond=12500, sacs_moulin=10000, muret_moulin=9800, coin_settut=15000, jarres_huile=12500, vis_moulin=14000, bacs_moulin=8500, moulin_aire=8000, scourtins_pressoir=9000)      # the whole place under 400 000
 MX, MY, EP = 9.6, 5.8, .60                                     # inside of the room, thickness of the walls
 FM, FAITE, EAVE_M = MY / 2, 4.50, 2.75                         # ridge line, its height, height of the walls
 ZM = -.08                                                      # foot of the walls
@@ -53,7 +54,7 @@ def sol_m(x, y):
 
 @objet((-.05, -.70, -.25), (MX + .05, MY + .05, .10), (.7, .9, 1.75), (4.6, 3.3, -.1), (2.2, 1.0, 2.3), angle=68)
 def moulin_sol():
-    X, Y = lignes(-.03, MX + .03, .055, (PORTE_M[0] - .03, PORTE_M[1] + .03)), lignes(-.62, MY + .03, .055, (-.02,)); o = [nappe("sol", sol_m, X, Y, "moulin_sol", lambda x, y: y > -.02 or PORTE_M[0] - .03 < x < PORTE_M[1] + .03, 13000)]
+    X, Y = lignes(-.03, MX + .03, .055, (PORTE_M[0] - .03, PORTE_M[1] + .03)), lignes(-.62, MY + .03, .055, (-.02,)); o = [nappe("sol", sol_m, X, Y, "moulin_sol", lambda x, y: y > -.02 or PORTE_M[0] - .03 < x < PORTE_M[1] + .03, 10500)]
     return [Piece("moulin_sol", o, son="terre", note="piste creusée autour du bassin comprise ; seuil de la porte compris")]
 
 
@@ -165,7 +166,7 @@ def moulin_tuiles():
     for cote, (ya, trou, fin) in enumerate(((-.86, TROU_AV, True), (MY + .86, TROU_AR, False))):
         yb = FM; Z = lambda y: toit_m(y) + .265; L = math.hypot(yb - ya, Z(yb) - Z(ya)); ey, ez = (yb - ya) / L, (Z(yb) - Z(ya)) / L; sy = 1 if yb > ya else -1; P = lambda x, s, d: (x, ya + ey * s - sy * ez * d, Z(ya) + ez * s + abs(ey) * d); V, F_, uv = [], [], []; nx = int((x1 - x0) / pas); ts = trou[1] + math.hypot(.06, .06 * ez / abs(ey))
         def tuile(cx, s0, dos, dx, d, rang):
-            n = 5 if fin else 3; k0 = len(V); du, dv = r.random(), r.random(); m = n + 1; vu = rang == 0 or abs(cx - trou[0]) < trou[2] + .4 and abs(s0 + .2 - ts) < trou[3] + .5
+            n = 4 if fin and dos else 3; k0 = len(V); du, dv = r.random(), r.random(); m = n + 1; vu = rang == 0 or abs(cx - trou[0]) < trou[2] + .4 and abs(s0 + .2 - ts) < trou[3] + .5
             for ep in (0, -.013):
                 for s, R_, h in ((0, .094 if dos else .080, .012 if dos else .004), (.44, .078 if dos else .094, -.004)):
                     for i in range(m):
@@ -207,7 +208,7 @@ def moulin_tuiles():
         o.append(q)
     for x, sx in ((x0 + .05, -1), (x1 - .05, 1)):                               # open ends of the roof: a line of cut reeds, the earth of the bed crumbling above them, back under the tiles
         for ya in (-.82, MY + .82):
-            n = int(math.hypot(FM - ya, FAITE - toit_m(ya)) / .021); V, G, U = [], [], []
+            n = int(math.hypot(FM - ya, FAITE - toit_m(ya)) / .036); V, G, U = [], [], []
             for k in range(n):
                 t0, t1 = k / n, (k + .86) / n; l = r.uniform(-.03, .055) * (1 if r.random() < .9 else 2)
                 for t in (t0, t1):
@@ -258,7 +259,7 @@ def facade_m(M, contour, graine, tris, trous=()):
 @objet((-.80, -1.1, -.5), (MX + .80, .06, 3.2), (3.4, -5.6, 1.55), (3.9, -.6, 1.35), (.6, -4.2, 3.0), angle=62, expo=.4)
 def facade_moulin_porte():
     """Front: rubble bleached by the sun, a door framed in dressed stone under an oak lintel, wide enough for a loaded mule; the ring where it was tied."""
-    a, b, h = PORTE_M; M = Matrix(((1, 0, 0, 0), (0, 0, -1, -EP), (0, 1, 0, -.35), (0, 0, 0, 1))); H = toit_m(-EP) + .13 + .35; o = facade_m(M, [(-EP, 0), (MX + EP, 0), (MX + EP, H), (-EP, H)], 61, 16000, [(a, 0, b, h + .35)])
+    a, b, h = PORTE_M; M = Matrix(((1, 0, 0, 0), (0, 0, -1, -EP), (0, 1, 0, -.35), (0, 0, 0, 1))); H = toit_m(-EP) + .13 + .35; o = facade_m(M, [(-EP, 0), (MX + EP, 0), (MX + EP, H), (-EP, H)], 61, 12500, [(a, 0, b, h + .35)])
     for x, s in ((a, 1), (b, -1)):
         o += jambage(x, s, 62 + (s > 0))
     o.append(rondin((a - .38, -EP + .06, h + .115), (b + .40, -EP + .07, h + .105), .120, .110, 63, "bois_gris", 9, 12, .20, 3)); o.append(rondin((a - .36, -EP + .30, h + .115), (b + .38, -EP + .29, h + .110), .118, .112, 64, "bois_fume", 7, 11, .20, 2)); o.append(rondin((a - .34, -.12, h + .115), (b + .36, -.13, h + .110), .116, .112, 65, "bois_fume", 7, 11, .20, 2))
@@ -273,12 +274,12 @@ def facade_moulin_porte():
 
 @objet((-1.0, -1.0, -.5), (-.25, MY + 1.0, FAITE + .6), (-4.4, .4, 1.7), (-.6, 2.7, 2.0), (-3.6, -2.4, 3.4), angle=66, expo=.4)
 def facade_moulin_ouest():
-    M = Matrix(((0, 0, -1, -EP), (-1, 0, 0, MY + EP), (0, 1, 0, -.35), (0, 0, 0, 1))); L = MY + 2 * EP; z = lambda y: toit_m(y) + .13 + .35; return [Piece("facade_moulin_ouest", facade_m(M, [(0, 0), (L, 0), (L, z(-EP)), (L / 2, z(FM)), (0, z(-EP))], 71, 12000), son="pierre")]
+    M = Matrix(((0, 0, -1, -EP), (-1, 0, 0, MY + EP), (0, 1, 0, -.35), (0, 0, 0, 1))); L = MY + 2 * EP; z = lambda y: toit_m(y) + .13 + .35; return [Piece("facade_moulin_ouest", facade_m(M, [(0, 0), (L, 0), (L, z(-EP)), (L / 2, z(FM)), (0, z(-EP))], 71, 7500), son="pierre")]
 
 
 @objet((MX + .25, -1.0, -.5), (MX + 1.0, MY + 1.0, FAITE + .6), (MX + 4.4, .4, 1.7), (MX + .6, 2.7, 2.0), (MX + 3.6, -2.4, 3.4), angle=66, expo=.4)
 def facade_moulin_est():
-    M = Matrix(((0, 0, 1, MX + EP), (1, 0, 0, -EP), (0, 1, 0, -.35), (0, 0, 0, 1))); L = MY + 2 * EP; z = lambda y: toit_m(y) + .13 + .35; y0, y1, z0, z1 = FEN_E; o = facade_m(M, [(0, 0), (L, 0), (L, z(-EP)), (L / 2, z(FM)), (0, z(-EP))], 72, 12000, [(y0 + EP, z0 + .35, y1 + EP, z1 + .35)])
+    M = Matrix(((0, 0, 1, MX + EP), (1, 0, 0, -EP), (0, 1, 0, -.35), (0, 0, 0, 1))); L = MY + 2 * EP; z = lambda y: toit_m(y) + .13 + .35; y0, y1, z0, z1 = FEN_E; o = facade_m(M, [(0, 0), (L, 0), (L, z(-EP)), (L / 2, z(FM)), (0, z(-EP))], 72, 7500, [(y0 + EP, z0 + .35, y1 + EP, z1 + .35)])
     o.append(ais((MX + EP - .02, y0 - .16, z1 + .035), (MX + EP - .02, y1 + .16, z1 + .035), .20, .07, 73, "bois_gris")); o.append(taille((MX + EP - .06, (y0 + y1) / 2, z0 - .04), (.13, .34, .04), 74, .014, "pierre_marche", 420))
     for y, s in ((y0, 1), (y1, -1)):
         o.append(taille((MX + EP - .10, y - s * .055, (z0 + z1) / 2), (.13, .062, (z1 - z0) / 2 - .004), 75 + s, .014, "pierre_marche", 420))
@@ -287,7 +288,7 @@ def facade_moulin_est():
 
 @objet((-1.0, MY + .25, -.5), (MX + 1.0, MY + 1.0, 3.2), (3.2, MY + 5.4, 1.7), (4.6, MY + .6, 1.3), (1.0, MY + 4.2, 3.4), angle=66, expo=.4)
 def facade_moulin_fond():
-    M = Matrix(((-1, 0, 0, MX + EP), (0, 0, 1, MY + EP), (0, 1, 0, -.35), (0, 0, 0, 1))); L = MX + 2 * EP; H = toit_m(-EP) + .48; s = lambda x: MX + EP - x; return [Piece("facade_moulin_fond", facade_m(M, [(0, 0), (L, 0), (L, H), (0, H)], 73, 12000, [(s(x1), z0 + .35, s(x0), z1 + .35) for x0, x1, z0, z1 in FENTE_F]), son="pierre")]
+    M = Matrix(((-1, 0, 0, MX + EP), (0, 0, 1, MY + EP), (0, 1, 0, -.35), (0, 0, 0, 1))); L = MX + 2 * EP; H = toit_m(-EP) + .48; s = lambda x: MX + EP - x; return [Piece("facade_moulin_fond", facade_m(M, [(0, 0), (L, 0), (L, H), (0, H)], 73, 6500, [(s(x1), z0 + .35, s(x0), z1 + .35) for x0, x1, z0, z1 in FENTE_F]), son="pierre")]
 
 
 def vantail(w, h, sens, graine):
@@ -424,7 +425,7 @@ def meule_debout():
             V.append((x + dx + (e if q < RM - .06 else 0) * (1 if x > 0 else -1), (q * k + dq + (e if q > RM - .06 else 0)) * c, (q * k + dq + (e if q > RM - .06 else 0)) * s_))
     Tf, Tp = SIZE["meule_flanc"], SIZE["pierre_moulin"]
     for j in range(len(P_) - 1):
-        flanc = j < 11 or j > 16
+        flanc = j < 11 or j > 20
         for i in range(n):
             q = (j * m + i, j * m + i + 1, (j + 1) * m + i + 1, (j + 1) * m + i); F_.append(q); idx.append(0 if flanc else 1); uv.append([(.5 + V[k][1] / Tf * (1 if j < 12 else -1), .5 + V[k][2] / Tf) if flanc else ((k % m) / n * 4, .1 + V[k][0] / Tp) for k in q])
     o = maille("meule", V, F_, ["meule_flanc", "pierre_moulin"], idx, uv)
@@ -477,7 +478,7 @@ def meule_moulin():
 
 
 # ------------------------------------------------------------------ the press
-def filet(R_, pas, h, z0, z1, mat, n=26, k=8, dedans_=False):
+def filet(R_, pas, h, z0, z1, mat, n=22, k=7, dedans_=False):
     """Wooden screw cut by hand: rounded V thread, slightly uneven. dedans_: the nut."""
     V, F_, uv = [], [], []; nz = int((z1 - z0) / pas * k); m = n + 1; T = SIZE[mat]
     for j in range(nz + 1):
