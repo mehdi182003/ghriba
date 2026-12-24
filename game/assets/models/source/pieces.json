@@ -15,6 +15,22 @@
   "note": "bord usé par les bêtes",
   "montre": 0.0
  },
+ "bague_source": {
+  "objet": "bague_source",
+  "genre": "libre",
+  "origine": [
+   0.3,
+   -1.0197,
+   -0.0433
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.006,
+  "son": "argent",
+  "note": "objet à trouver au fond du bassin des cruches : bague d'argent, un corail",
+  "montre": 1
+ },
  "bassin_becs": {
   "objet": "bassin_becs",
   "genre": "fixe",
@@ -63,6 +79,54 @@
   "note": "margelle à 1,02 m ; fond à 0,06 m",
   "montre": 0.0
  },
+ "bassine_linge": {
+  "objet": "lessive_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "tissu mouillé",
+  "note": "drap mouillé en tas dans la cuvette",
+  "montre": 0.0
+ },
+ "bassine_source": {
+  "objet": "lessive_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "métal émaillé",
+  "note": "cuvette émaillée",
+  "montre": 0.0
+ },
+ "battoir_source": {
+  "objet": "lessive_source",
+  "genre": "libre",
+  "origine": [
+   -1.3691,
+   -4.3873,
+   0.4376
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.45,
+  "son": "bois",
+  "note": "battoir à linge",
+  "montre": 0.0
+ },
  "bords_parvis": {
   "objet": "bords_parvis",
   "genre": "fixe",
@@ -95,6 +159,246 @@
   "note": "amorce du passage vers la caverne ; à continuer dans Unreal",
   "montre": 0.0
  },
+ "bracelet_moitie": {
+  "objet": "bague_source",
+  "genre": "libre",
+  "origine": [
+   0.9781,
+   3.4289,
+   0.076
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.031,
+  "son": "argent",
+  "note": "objet à trouver au fond du bassin de l'œil : la seconde moitié du bracelet ; visible quand l'eau a baissé",
+  "montre": 1
+ },
+ "capillaires": {
+  "objet": "verdure_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "fougères des joints mouillés ; deux faces, découpe par l'alpha",
+  "montre": 0.0
+ },
+ "chiffon_voile": {
+  "objet": "chiffons_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "tissu",
+  "note": "à regarder : bande déchirée du voile de la mariée ; même étoffe que voile_source, et le nœud est frais",
+  "montre": 1
+ },
+ "chiffons_source": {
+  "objet": "chiffons_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "tissu",
+  "note": "chiffons votifs noués aux branches ; vent",
+  "montre": 0.0
+ },
+ "cresson_source": {
+  "objet": "verdure_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "à plat sur l'eau ; deux faces",
+  "montre": 0.0
+ },
+ "cruche_banc_1": {
+  "objet": "cruches_source",
+  "genre": "libre",
+  "origine": [
+   3.6585,
+   -3.4208,
+   0.7336
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 2.4,
+  "son": "terre cuite",
+  "note": "cruche posée sur le banc",
+  "montre": 0.0
+ },
+ "cruche_banc_2": {
+  "objet": "cruches_source",
+  "genre": "libre",
+  "origine": [
+   3.7195,
+   -3.8631,
+   0.6781
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 2.4,
+  "son": "terre cuite",
+  "note": "cruche posée sur le banc",
+  "montre": 0.0
+ },
+ "cruche_bec": {
+  "objet": "cruches_source",
+  "genre": "libre",
+  "origine": [
+   0.02,
+   2.3365,
+   0.3247
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 3.2,
+  "son": "terre cuite",
+  "note": "cruche oubliée sous le bec 1 : pleine, elle déborde",
+  "montre": 0.0
+ },
+ "cruche_cassee": {
+  "objet": "cruches_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre cuite",
+  "note": "cruche tombée, en morceaux",
+  "montre": 0.0
+ },
+ "eau_rigoles": {
+  "objet": "eaux_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "eau",
+  "note": "ce qui court dans les deux rigoles",
+  "montre": 0.0
+ },
+ "eau_source_1": {
+  "objet": "eaux_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "eau",
+  "note": "nappe à part, translucide ; à la fin elle descend de 40 cm et découvre le passage",
+  "montre": 0.0
+ },
+ "eau_source_2": {
+  "objet": "eaux_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "eau",
+  "note": "",
+  "montre": 0.0
+ },
+ "eau_source_3": {
+  "objet": "eaux_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "eau",
+  "note": "",
+  "montre": 0.0
+ },
+ "eau_source_4": {
+  "objet": "eaux_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "eau",
+  "note": "le voile flotte dessus",
+  "montre": 0.0
+ },
+ "eau_source_5": {
+  "objet": "eaux_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "eau",
+  "note": "",
+  "montre": 0.0
+ },
  "escalier_source": {
   "objet": "escalier_source",
   "genre": "fixe",
@@ -111,6 +415,182 @@
   "note": "marches de 18 cm, giron de 39 cm",
   "montre": 0.0
  },
+ "feuilles_source": {
+  "objet": "figuier_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "feuilles tombées, sur les dalles et sur l'eau ; sans collision",
+  "montre": 0.0
+ },
+ "figuier_source": {
+  "objet": "figuier_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "figuier sauvage pris dans le rocher ; une branche descend derrière le banc",
+  "montre": 0.0
+ },
+ "figuier_source_feuilles": {
+  "objet": "figuier_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "deux faces, découpe par l'alpha ; vent",
+  "montre": 0.0
+ },
+ "figuier_source_rameaux": {
+  "objet": "figuier_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "branches fines ; vent",
+  "montre": 0.0
+ },
+ "filet_abreuvoir": {
+  "objet": "filets_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "eau",
+  "note": "filet du bassin 5",
+  "montre": 0.0
+ },
+ "filet_bec_1": {
+  "objet": "filets_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "eau",
+  "note": "filet du bec 1 ; à masquer quand le bassin 2 s'éteint. Faire défiler la matière le long du filet",
+  "montre": 0.0
+ },
+ "filet_bec_2": {
+  "objet": "filets_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "eau",
+  "note": "filet du bec 2 ; à masquer quand le bassin 2 s'éteint. Faire défiler la matière le long du filet",
+  "montre": 0.0
+ },
+ "filet_pilier": {
+  "objet": "filets_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "eau",
+  "note": "filet du bassin 3",
+  "montre": 0.0
+ },
+ "flaque_abreuvoir": {
+  "objet": "eaux_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "eau",
+  "note": "flaque devant l'abreuvoir",
+  "montre": 0.0
+ },
+ "interdit_source": {
+  "objet": "interdit_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "« Interdit de laver dans les bassins à boire. La commune. » Décalque, sans collision",
+  "montre": 0.0
+ },
+ "laurier_rose": {
+  "objet": "plantes_tala",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "deux faces, découpe par l'alpha ; vent",
+  "montre": 0.0
+ },
  "lavoir_source": {
   "objet": "lavoir_source",
   "genre": "fixe",
@@ -125,6 +605,70 @@
   "masse": null,
   "son": "pierre",
   "note": "dalles à frotter côté parvis ; le voile flotte dans ce bassin",
+  "montre": 0.0
+ },
+ "lierre_tala": {
+  "objet": "lierre_tala",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "tiges du lierre, sans collision",
+  "montre": 0.0
+ },
+ "lierre_tala_feuilles": {
+  "objet": "lierre_tala",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "deux faces, découpe par l'alpha ; vent",
+  "montre": 0.0
+ },
+ "linge_source": {
+  "objet": "lessive_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "tissu mouillé",
+  "note": "fouta laissée sur la dalle, un pan dans l'eau",
+  "montre": 0.0
+ },
+ "mousses_source": {
+  "objet": "verdure_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "mousse",
+  "note": "coussins de mousse moulés sur la pierre",
   "montre": 0.0
  },
  "mur_ecran": {
@@ -159,6 +703,262 @@
   "note": "murets et bancs",
   "montre": 0.0
  },
+ "offrande_bougies": {
+  "objet": "offrande_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "cire",
+  "note": "bouts de bougies ; éteintes depuis longtemps, sauf une encore tiède",
+  "montre": 0.0
+ },
+ "offrande_ecuelle": {
+  "objet": "offrande_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre cuite",
+  "note": "semoule de l'offrande",
+  "montre": 0.0
+ },
+ "offrande_oeufs": {
+  "objet": "offrande_source",
+  "genre": "libre",
+  "origine": [
+   -1.8484,
+   3.5097,
+   0.0751
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.18,
+  "son": "œuf",
+  "note": "trois œufs",
+  "montre": 0.0
+ },
+ "offrande_pierre": {
+  "objet": "offrande_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "pierre plate devant l'œil",
+  "montre": 0.0
+ },
+ "pas_source": {
+  "objet": "pas_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "traces de pieds nus mouillés, du lavoir au bassin de l'œil ; décalque sans collision, qui peut sécher",
+  "montre": 0.0
+ },
+ "place_lampe_1": {
+  "objet": "places_lampe",
+  "genre": "fixe",
+  "origine": [
+   -3.7,
+   0.98,
+   1.0596
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "place de lampe : niche de gauche, devant. Une lampe posée ici se reflète dans certains bassins seulement",
+  "montre": 0.0
+ },
+ "place_lampe_2": {
+  "objet": "places_lampe",
+  "genre": "fixe",
+  "origine": [
+   -3.7,
+   2.62,
+   1.0627
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "place de lampe : niche de gauche, au fond. Une lampe posée ici se reflète dans certains bassins seulement",
+  "montre": 0.0
+ },
+ "place_lampe_3": {
+  "objet": "places_lampe",
+  "genre": "fixe",
+  "origine": [
+   3.7,
+   0.98,
+   1.0587
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "place de lampe : niche de droite, devant. Une lampe posée ici se reflète dans certains bassins seulement",
+  "montre": 0.0
+ },
+ "place_lampe_4": {
+  "objet": "places_lampe",
+  "genre": "fixe",
+  "origine": [
+   3.7,
+   2.62,
+   1.0569
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "place de lampe : niche de droite, au fond. Une lampe posée ici se reflète dans certains bassins seulement",
+  "montre": 0.0
+ },
+ "place_lampe_5": {
+  "objet": "places_lampe",
+  "genre": "fixe",
+  "origine": [
+   1.58,
+   3.22,
+   1.0218
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "place de lampe : margelle du bassin de l'œil. Une lampe posée ici se reflète dans certains bassins seulement",
+  "montre": 0.0
+ },
+ "place_lampe_6": {
+  "objet": "places_lampe",
+  "genre": "fixe",
+  "origine": [
+   3.7,
+   -1.62,
+   0.4771
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "place de lampe : banc de droite. Une lampe posée ici se reflète dans certains bassins seulement",
+  "montre": 0.0
+ },
+ "place_lampe_7": {
+  "objet": "places_lampe",
+  "genre": "fixe",
+  "origine": [
+   -2.15,
+   -4.72,
+   1.348
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "place de lampe : pierre en saillie du mur écran. Une lampe posée ici se reflète dans certains bassins seulement",
+  "montre": 0.0
+ },
+ "place_lampe_8": {
+  "objet": "places_lampe",
+  "genre": "fixe",
+  "origine": [
+   -3.4,
+   -2.65,
+   0.4139
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "place de lampe : coin du lavoir. Une lampe posée ici se reflète dans certains bassins seulement",
+  "montre": 0.0
+ },
+ "place_lampe_9": {
+  "objet": "places_lampe",
+  "genre": "fixe",
+  "origine": [
+   3.3,
+   -5.23,
+   0.031
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "place de lampe : bord du parvis, au-dessus de l'abreuvoir. Une lampe posée ici se reflète dans certains bassins seulement",
+  "montre": 0.0
+ },
+ "plantes_tala": {
+  "objet": "plantes_tala",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "herbe, ronces, fenouil sec, orties ; deux faces, découpe par l'alpha ; vent",
+  "montre": 0.0
+ },
+ "pot_feves": {
+  "objet": "offrande_source",
+  "genre": "libre",
+  "origine": [
+   -1.775,
+   3.3644,
+   0.1134
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.55,
+  "son": "terre cuite",
+  "note": "objet à trouver : petit pot plein de fèves, l'offrande de la mariée",
+  "montre": 1
+ },
  "roche_oeil": {
   "objet": "roche_oeil",
   "genre": "fixe",
@@ -173,6 +973,54 @@
   "masse": null,
   "son": "pierre",
   "note": "l'ouverture (1,25 m sur 0,80 m) est à moitié noyée ; elle se découvre quand l'eau du bassin 1 baisse, et l'on y passe à genoux",
+  "montre": 0.0
+ },
+ "roseaux_tala": {
+  "objet": "plantes_tala",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "cannes ; vent",
+  "montre": 0.0
+ },
+ "savates_source": {
+  "objet": "savates_source",
+  "genre": "libre",
+  "origine": [
+   -0.6035,
+   -3.862,
+   0.0383
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.25,
+  "son": "plastique",
+  "note": "savates de femme, laissées bien rangées au bord du lavoir",
+  "montre": 0.0
+ },
+ "savon_source": {
+  "objet": "lessive_source",
+  "genre": "libre",
+  "origine": [
+   -1.6197,
+   -4.2402,
+   0.4063
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.12,
+  "son": "savon",
+  "note": "morceau de savon de Marseille, fondu d'un côté",
   "montre": 0.0
  },
  "source_facade": {
@@ -271,6 +1119,22 @@
   "note": "terre piétinée devant l'abreuvoir ; le sentier des bêtes repart à droite",
   "montre": 0.0
  },
+ "source_toit": {
+  "objet": "source_toit",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "",
+  "montre": 0.0
+ },
  "source_tympan": {
   "objet": "source_tympan",
   "genre": "fixe",
@@ -302,5 +1166,53 @@
   "son": "pierre",
   "note": "voûte basse ; il en tombe une goutte de temps en temps",
   "montre": 0.0
+ },
+ "timbale_chaine": {
+  "objet": "timbale_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "chaîne",
+  "note": "chaîne scellée dans le pilier",
+  "montre": 0.0
+ },
+ "timbale_source": {
+  "objet": "timbale_source",
+  "genre": "libre",
+  "origine": [
+   0.2845,
+   -1.3319,
+   0.4874
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.08,
+  "son": "métal",
+  "note": "timbale en fer-blanc",
+  "montre": 0.0
+ },
+ "voile_source": {
+  "objet": "voile_source",
+  "genre": "libre",
+  "origine": [
+   -1.9602,
+   -3.3479,
+   0.3006
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.15,
+  "son": "tissu mouillé",
+  "note": "objet à trouver : le voile de la mariée ; une main au henné y est imprimée, il en manque une bande",
+  "montre": 1
  }
 }

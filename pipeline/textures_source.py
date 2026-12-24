@@ -120,6 +120,12 @@ def eau_source():
 
 
 # ------------------------------------------------------------------ plants of the water
+@mat(.50, "nouvelle matière : filet d'eau qui tombe (alpha = l'écume et les stries, le reste est transparent) ; faire défiler dans le sens de la longueur", 512, True)
+def filet_source():
+    """Falling water: long streaks of light and a few bubbles, nothing in between."""
+    n = 512; s = 17850; a = norm01(spectral(n, s, 2.4, 2, 40, (.05, 1))); b = norm01(spectral(n, s + 1, 2.6, 2, 30, (.09, 1))); f = champ(n, s + 2, 1.6, 20); st = smooth(a, .60, .86) * .75 + smooth(b, .66, .92) * .45; al = np.clip(.02 + st * .34 + smooth(f, .84, .97) * .12, 0, .5); c = mix(rgb(176, 188, 186), rgb(226, 234, 232), np.clip(st, 0, 1)); save("filet_source", c, a * 0, .06 + .06 * st, size=.5, ao_k=0, alpha=al)
+
+
 @mat(.40, "nouvelle matière : capillaire (fougère des murs mouillés, tiges noires, folioles en éventail ; découpée par l'alpha, deux faces ; planche 2 x 2, le pied en bas)", 2048, True)
 def capillaire():
     """Maidenhair fern: hair-thin black stems, leaflets like small fans, some browned."""
