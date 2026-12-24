@@ -1879,14 +1879,14 @@
   "objet": "pain_table",
   "genre": "libre",
   "origine": [
-   2.8817,
-   1.7288,
-   0.7705
+   2.8582,
+   1.6892,
+   0.7679
   ],
   "axe": null,
   "course": null,
   "unite": null,
-  "masse": 0.08,
+  "masse": 0.1,
   "son": "pain dur",
   "note": "",
   "montre": 0.0
@@ -2067,14 +2067,14 @@
   "objet": "pain_table",
   "genre": "libre",
   "origine": [
-   3.0383,
+   3.0366,
    1.8949,
-   0.789
+   0.7862
   ],
   "axe": null,
   "course": null,
   "unite": null,
-  "masse": 0.5,
+  "masse": 0.7,
   "son": "pain dur",
   "note": "aghroum (galette de semoule) entamé, trop dur pour être coupé",
   "montre": 0.0
@@ -2147,9 +2147,9 @@
   "objet": "pain_table",
   "genre": "libre",
   "origine": [
-   3.0047,
-   1.8799,
-   0.7662
+   3.0052,
+   1.8801,
+   0.7663
   ],
   "axe": null,
   "course": null,
@@ -2631,9 +2631,9 @@
   "objet": "seau_evier",
   "genre": "libre",
   "origine": [
-   3.381,
-   3.2377,
-   0.1389
+   3.3972,
+   3.2639,
+   0.1315
   ],
   "axe": null,
   "course": null,

@@ -70,7 +70,7 @@ def femme(x, y, rz=0.0, **o):
         e.data.transform(M @ T_ @ Tr(s * .0310, .0118, 0) @ Rz(o.get("regard", 0.0)))
     if not o.get("assise"):
         for s in (-1, 1):
-            bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12); p = bpy.context.object; p.data.transform(M @ Tr(s * .080 * k, -.155 * k, .050 * k) @ Rz(s * .14) @ Matrix.Diagonal((.040 * k, .115 * k, .034 * k, 1))); p.data.materials.append(material_simple("photo_cuir", .03, .5)); p.data.shade_smooth()
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12); p = bpy.context.object; p.data.transform(M @ Tr(s * .080 * k, -.128 * k, .046 * k) @ Rz(s * .14) @ Matrix.Diagonal((.040 * k, .115 * k, .034 * k, 1))); p.data.materials.append(material_simple("photo_cuir", .03, .5)); p.data.shade_smooth()
 
 
 def material_simple(nom, gris, rug):

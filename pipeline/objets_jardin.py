@@ -7,6 +7,7 @@ from objets_cour import *
 from objets_cuisine import porte_fusible, chaise_formica, corps_gaz
 from formes import tissu, TRACES
 from objets_vaisselle import atlas, fer_blanc, boite_ronde
+from drapes import tomber, garder, drape, longueurs, laisses
 import objets_cour as oc_
 
 AVANT = set(ATELIER)
@@ -341,15 +342,18 @@ def pince(s, ouvre=.12):
     o.append(tour([(0, -.0060), (.0052, -.0060), (.0052, .0060), (0, .0060)], "fer_rouille", 8, (0, 0, 0), (0, PI / 2, 0))); M = Matrix((d, n, z)).transposed().to_4x4(); M.translation = p + Vector((0, 0, .004)); return poser(o, M=M @ Rx(random.uniform(-.2, .2)))
 
 
-def etendu(s0, s1, H_, revers, graine, mat, tris, pinces, nu=46, vent=.05, coin=None):
-    """A sheet thrown over the line and pegged: falls as cloth does, heavier at the hem."""
-    r = random.Random(graine); L = (fil(s1) - fil(s0)).length * 1.035; d = (FB - FA).normalized(); n = d.cross(Vector((0, 0, 1))); nv = int(nu * (H_ + revers) / L); V, U = [], []; T = SIZE[mat]; jr = round(revers / (H_ + revers) * nv)
-    for j in range(nv + 1):
-        for i in range(nu + 1):
-            u = i / nu; h = (j - jr) / nv * (H_ + revers); p = fil(s0 + (s1 - s0) * u); k = -1 if h < 0 else 1; e = (.010 + .012 * min(1, abs(h) / .2)) * k * min(1, abs(h) / .02); w = (.042 * math.sin(u * 17 + graine) + .022 * math.sin(u * 31 + graine * 2)) * min(1, abs(h) / .25); V.append(tuple(p + n * (e + w * k * .8 + vent * (abs(h) / H_) ** 1.5 * math.sin(u * 3 + graine)) - Vector((0, 0, abs(h) - .006)))); U.append((u * L / T + graine * .13, -h / T + graine * .21))
-    m = nu + 1; o = make("drap", V, [(j * m + i, j * m + i + 1, (j + 1) * m + i + 1, (j + 1) * m + i) for j in range(nv) for i in range(nu)], mat, True, U); tenus = [round((s - s0) / (s1 - s0) * nu) for s in pinces]
-    c = tube([fil(s0 - .02 + (s1 - s0 + .04) * k / 24) for k in range(25)], .0050, "noir", 8)
-    o = tissu(o, [c], lambda k: abs(k // m - jr) <= 1 and any(abs(k % m - t) <= 1 for t in tenus), 30, masse=.45, pli=.5, amorti=2.2, tris=tris, ep=.0022, auto=True, raide=24); bpy.data.objects.remove(c); return o
+def chute_drap(s0, s1, H_, revers, graine, pinces, large=1.05, vent=.8, v=1):
+    """A sheet on the line, let fall for real: folded over the wire when revers > 0, else pegged by its edge and sagging between the pegs."""
+    nu = 190; w = (fil(s1) - fil(s0)).length; L = w * large; nv = int(nu * (H_ + revers) / L); jr = round(revers / (H_ + revers) * (nv - 1)); d = (FB - FA).normalized(); n = d.cross(Vector((0, 0, 1))); u = np.linspace(0, 1, nu); r = np.random.default_rng(graine); ph = r.uniform(0, 6.28, 4)
+    B = np.array([fil(s0 + (s1 - s0) * q) for q in u]); h = (np.arange(nv) - jr) / (nv - 1) * (H_ + revers); D_, N_ = np.array(d), np.array(n); k = np.where(h < 0, -1.0, 1.0); amp = math.sqrt(max(large ** 2 - 1, 0)) * w / 9 * .42
+    pl = amp * np.sin(u * 2 * PI * 9 + ph[0] + 1.3 * np.sin(u * 5 + ph[1])); X = B[:, None] + N_[None, None] * (np.where(np.abs(h) < .006, 0, .0075) * k + pl[:, None] * np.clip(np.abs(h) / .06, 0, 1)[None])[..., None] - np.array([0, 0, 1.0])[None, None] * (np.abs(h) - (.0065 if revers else -.004))[None, :, None]
+    R = np.stack([np.broadcast_to(u[:, None] * L, (nu, nv)), np.broadcast_to(-h[None], (nu, nv))], 2); I = np.arange(nu * nv).reshape(nu, nv); p = [min(nu - 2, max(1, round((q - s0) / (s1 - s0) * (nu - 1)))) for q in pinces]; T_ = np.concatenate([I[q - 1: q + 2, max(0, jr - 1): jr + 2].ravel() for q in p])
+    C = [(tuple(fil(s0 - .03 + (s1 - s0 + .06) * q / 16)), tuple(fil(s0 - .03 + (s1 - s0 + .06) * (q + 1) / 16)), .0040, .0040) for q in range(16)] if revers else None; Y = np.dstack([R, np.zeros((nu, nv))]); g = lambda t: tuple(N_ * vent * (.75 + .25 * math.sin(t * 5 + graine)))
+    return tomber(X, R, cones=C, fixes=T_, duree=2.6, raide=9e-4, ep=.0035, soi=.0075, sous=20, g=7.5, laisse=laisses(Y, T_, 1.015), vent=g, graine=graine, bavard="drap")
+
+
+def etendu(s0, s1, H_, revers, graine, mat, tris, pinces, **k):
+    x = garder("drap", chute_drap, s0=s0, s1=s1, H_=H_, revers=revers, graine=graine, pinces=pinces, **k); U, V = longueurs(x); return drape("drap", x, mat, SIZE[mat], tris, .0022, (U, V), decal=(graine * .13, graine * .21))
 
 
 @objet((CX0 - .04, 5.0, -.25), (CX1 + .04, 6.5, 2.40), (2.35, 9.2, 1.35), (4.2, 5.8, 1.20), (4.7, 8.4, 2.6), angle=60, expo=.4, fond=("cour_sol", "cour_mur_sud", "cour_mur_est", "cour_mur_ouest", "cour_trottoir"))
@@ -361,7 +365,7 @@ def linge():
     pr = fil(.47); pied = Vector((pr.x + .22, pr.y + .42, float(sol(pr.x + .22, pr.y + .42)) - .03)); h = pr - pied; g = [rondin(pied, pr - h.normalized() * .06, .021, .015, 5, "bois_gris", 12, 7, .9, 3)] + [tube(spline([pr - h.normalized() * .085, pr - h.normalized() * .02 + Vector((sx * .022, 0, 0)), pr + Vector((sx * .034, 0, .045))], 3), [.012, .011, .010, .009, .008, .007, .006], "bois_gris", 6) for sx in (-1, 1)]
     P = [Piece("fil_linge", w, son="métal", note="fil de fer tendu entre deux murs"), Piece("perche_linge", g, "libre", masse=1.4, son="bois", note="perche fourchue qui soutient le fil")]
     p1, p2, p3 = (.305, .375, .445), (.655, .735, .815), (.527, .598); q = []
-    P.append(Piece("drap_linge_1", [etendu(.290, .458, 1.62, .13, 3, "drap_lave", 2700, p1)], "libre", masse=.9, son="tissu", note="à simuler (tissu, vent faible) ; tenu par trois pinces")); P.append(Piece("drap_linge_2", [etendu(.640, .830, 1.48, .30, 8, "drap_lave", 2700, p2)], "libre", masse=.9, son="tissu", note="à simuler (tissu, vent faible)"))
+    P.append(Piece("drap_linge_1", [etendu(.290, .458, 1.52, 0, 3, "drap_lave", 5200, p1, large=1.075)], "libre", masse=.9, son="tissu", note="à simuler (tissu, vent faible) ; tenu par trois pinces")); P.append(Piece("drap_linge_2", [etendu(.640, .830, 1.44, .34, 8, "drap_lave", 5600, p2, large=1.115)], "libre", masse=.9, son="tissu", note="à simuler (tissu, vent faible)"))
     for s in p1 + p2 + p3 + (.12, .165, .905):
         q += pince(s)
     P.append(Piece("pinces_linge", q, son="bois", note="pinces en bois"))
@@ -378,7 +382,7 @@ def linge():
     corps = loft([[tuple(c + d * math.cos(t) * a * .90 + n * math.sin(t) * b * .55 - Vector((0, 0, h - .012))) for t in np.linspace(0, 2 * PI, 25)[:-1]] for h, a, b in rows[4:-1]], "noir", (True, True))      # nobody inside; only what keeps the skirt from closing up
     ro = tissu(ro, [corps], lambda k: k in tenu, 34, masse=.30, pli=.35, amorti=2.5, tris=3900, ep=.0020, auto=True, raide=22, suivre=(bas, haut_)); bpy.data.objects.remove(corps); galons = [list(q) for q in TRACES]; D = [ro]; ax = c - Vector((0, 0, 1.2))
     for q in galons:                                                           # two rows of red braid above the hem
-        L_ = [Vector(p) for p in q]; m_ = sum(L_, Vector()) / len(L_); L_ = [p + Vector(((p - m_).x, (p - m_).y, 0)).normalized() * .0020 for p in L_]; D.append(tube([tuple(p) for p in L_ + [L_[0]]], .0040, "laine_rouge", 5))
+        L_ = [Vector(p) for p in q]; m_ = sum(L_, Vector()) / len(L_); L_ = [p + Vector(((p - m_).x, (p - m_).y, 0)).normalized() * .0042 for p in L_]; D.append(tube([tuple(p) for p in L_ + [L_[0]]], .0040, "laine_rouge", 5))
     for sx in (-1, 1):                                                         # sleeves, falling straight down against the skirt
         S = []
         for h, x, a, b in ((.022, .176, .020, .012), (.050, .204, .036, .017), (.10, .222, .044, .019), (.18, .230, .050, .021), (.28, .236, .058, .024), (.38, .240, .066, .028), (.47, .243, .070, .031)):

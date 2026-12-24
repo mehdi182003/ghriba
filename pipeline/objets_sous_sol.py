@@ -4,6 +4,7 @@ usage: objets_sous_sol.py [name ...] [--image] [--res=1000x750] [--spp=24]
        objets_sous_sol.py name --cam=x,y,z --cible=x,y,z --angle=60       look at the delivered files
 Needs build/caverne.npz (python pipeline/caverne.py).
 """
+import textures_mare, textures_cour, textures_tissus
 import textures_sous_sol                                                       # registers the scales of its materials
 from rustique import *
 import atelier, caverne, objets_axxam as ax                                     # pots, lamps and sacks shared with the old house
@@ -753,18 +754,30 @@ def stalactites():
     C = [stalactite(-5.15, 25.55, 1.55, .20, 301, 12), stalactite(-5.15, 25.55, 1.30, .27, 302, 12, False), stalactite(.45, 26.55, 1.05, .15, 303, 11), stalactite(.45, 26.55, .95, .20, 304, 11, False)]; return [Piece("stalactites", H + [C[0], C[2]], son="pierre", note="%d ; l'eau goutte de leur pointe" % (n + 2)), Piece("stalagmites", B_ + [C[1], C[3]], son="pierre")]
 
 
-@objet_e((-1.75, 26.3, -8.75), (.0, 24.6, -10.2), (-1.3, 27.2, -8.0), 62)
-def mare():
-    """Still water in the hollow, and the bank of fine mud that the flood left round it."""
+RECT = (-2.0, 1.4, 23.2, 26.2)                                                  # the pool and its bank: x0, x1, y0, y1
+
+
+def terrain_mare():
+    """Heights round the pool: X, Y, bank H, where the bank shows g, water w (> 0: water), walls, level of the water."""
     from scipy.ndimage import gaussian_filter, maximum_filter
     nx, ny = 137, 121; x, y = np.linspace(-2.0, 1.4, nx), np.linspace(23.2, 26.2, ny); G = np.array([[gE(a, b) for b in y] for a in x]); X, Y = np.meshgrid(x, y, indexing="ij"); eau = EAU + .012; mur = G > EAU + .26; G = np.minimum(G, EAU + .26); H = gaussian_filter(maximum_filter(G, 5), 3.8) + .010 + .010 * bruit(X, Y, X * 0, 7) + .004 * bruit(X, Y, X * 0, 26, 1); q = np.hypot((X + .3) / 1.62, (Y - 24.7) / 1.32) + .10 * bruit(X, Y, X * 0 + 3, 2.2); H = H - .10 * np.clip((q - .92) / .16, 0, 1) ** 1.5; vu = (H > G - .006) | (H < eau + .02); g = np.where(maximum_filter(vu, 5), 1, -1) * 1.0; g = np.minimum(g, (1.10 - q) * 4); g = np.minimum(g, .5 - 1.0 * gaussian_filter(maximum_filter(mur, 5) * 1.0, 1.6) * 1.4)
-    b = coudre(np.stack([X, Y, H], -1), "sol_caverne", g); s = SIZE["sol_caverne"]; lay = b.data.uv_layers.active
-    for lp in b.data.loops: v = b.data.vertices[lp.vertex_index].co; lay.data[lp.index].uv = (v.x / s, v.y / s)
+    fond = np.maximum(H, G); w = (eau + .012 - fond) * 60; w = gaussian_filter(np.clip(np.minimum(w, (1.06 - q) * 6), -2, 2), 3.2); w[mur] = -1; k = np.clip(w, -1, 1); H = np.where(k < 0, np.maximum(H, eau + .0015 - .022 * k), np.minimum(H, eau - .0015 - .020 * k)); return X, Y, H, g, w, mur, eau      # the bank crosses the level of the water exactly on its edge
+
+
+def pose_mare(b):
+    """Laid once over the rectangle: UV 0 to 1."""
+    lay = b.data.uv_layers.active
+    for lp in b.data.loops: v = b.data.vertices[lp.vertex_index].co; lay.data[lp.index].uv = ((v.x - RECT[0]) / (RECT[1] - RECT[0]), (v.y - RECT[2]) / (RECT[3] - RECT[2]))
     if np.median([p.normal.z for p in b.data.polygons]) < 0: b.data.flip_normals()
-    alleger(b, 11000); fond = np.maximum(H, G); w = (eau + .012 - fond) * 60; w = gaussian_filter(np.clip(np.minimum(w, (1.06 - q) * 6), -2, 2), 2.6); w[mur] = -1; m = alleger(coudre(np.stack([X, Y, X * 0 + eau], -1), "eau_noire", w), 2600); lay = m.data.uv_layers.active
-    for lp in m.data.loops: v = m.data.vertices[lp.vertex_index].co; lay.data[lp.index].uv = (v.x, v.y)
-    if np.median([p.normal.z for p in m.data.polygons]) < 0: m.data.flip_normals()
-    return [Piece("mare", [m], son="eau", note="surface d'eau noire, à z = %.2f ; à remplacer par une matière d'eau dans Unreal" % eau), Piece("mare_berge", [b], son="boue", note="boue fine autour de la mare, posée sur le sol de la grotte")]
+    return b
+
+
+@objet_e((-1.55, 26.25, -9.15), (-.25, 24.55, -10.25), (-1.3, 27.2, -8.0), 58)
+def mare():
+    """Still water in the hollow, and the bank of fine mud that the flood left round it. Somebody comes to drink here."""
+    from scipy.ndimage import gaussian_filter
+    X, Y, H, g, w, mur, eau = terrain_mare(); b = alleger(pose_mare(coudre(np.stack([X, Y, H], -1), "vase_mare", g)), 11000); m = alleger(pose_mare(coudre(np.stack([X, Y, X * 0 + eau], -1), "eau_mare", gaussian_filter(np.where(mur, -1, w), 1.0) + .55)), 2600)
+    return [Piece("mare", [m], son="eau", note="surface d'eau noire, à z = %.2f ; à remplacer par une matière d'eau dans Unreal" % eau), Piece("mare_berge", [b], son="boue", note="vase autour de la mare, posée sur le sol de la grotte ; des pieds nus sont venus jusqu'au bord et n'en sont pas repartis")]
 
 
 CX, CY = -3.95, 25.35                                                           # hearth of the giant pot
@@ -869,9 +882,17 @@ def nid():
         for i in range(n):
             t = i / (n - 1); a = a0 + l * t; q = q0 + .08 * math.sin(t * 5 + k) + .02 * math.sin(t * 13 + k); x, y = NX + math.cos(a) * q, NY + math.sin(a) * q * .88; Q.append(Vector((x, y, float(f(x, y)) + .008 + .012 * abs(math.sin(t * 7 + k)))))
         e = r.uniform(.004, .010); o.append(tube(Q, [e * (.30 + .70 * math.sin(PI * min(1, .12 + .9 * i / (n - 1))) ** .5) for i in range(n)], "cheveux_feutres", 5, cap=False))
-    for k, (a, q, l, w, mt) in enumerate(((.4, .62, .62, .46, "tissage_axxam"), (2.1, .70, .55, .40, "jute"), (3.6, .60, .60, .42, "linceul"), (4.9, .74, .50, .36, "tissage_axxam"), (5.6, .30, .52, .44, "linceul"), (1.3, .25, .46, .40, "jute"))):      # rags pressed into it
-        U, W_ = np.meshgrid(np.linspace(-.5, .5, 20), np.linspace(-.5, .5, 14), indexing="ij"); c, s_ = math.cos(a + 1.2), math.sin(a + 1.2); x = NX + math.cos(a) * q + (U * l * c - W_ * w * s_); y = NY + math.sin(a) * q * .88 + (U * l * s_ + W_ * w * c); z = f(x, y) + .022 + .016 * np.abs(bruit(x, y, x * 0 + k, 11)) + .012 * np.sin(U * 24 + 5 * bruit(x, y, x * 0, 4)) * (.5 + W_); b = bruit(x, y, x * 0 + k, 10) * .5 + bruit(x, y, x * 0, 34, 1) * .4; o.append(coudre(np.stack([x, y, z], -1), mt, np.minimum(.5 - np.abs(U), .5 - np.abs(W_)) * 8 - .5 + b * 1.2))
-        if np.median([p.normal.z for p in o[-1].data.polygons]) < 0: o[-1].data.flip_normals()
+    from drapes import tomber, garder, drape                                   # clothes dropped there one after the other: they really fall and crumple on the nest
+    gx = np.linspace(-1.35, 1.35, 109); GX, GY = np.meshgrid(NX + gx, NY + gx, indexing="ij"); Z = np.asarray(f(GX, GY), float); from scipy.ndimage import gaussian_filter, maximum_filter; Z = gaussian_filter(maximum_filter(Z, 3), .8) + .026
+    def chute_nid(cx, cy, cap, l, w, serre, graine, v=1):
+        nu, nv = 84, int(84 * w / l); g = np.random.default_rng(graine); u, t = np.linspace(-.5, .5, nu), np.linspace(-.5, .5, nv); U, T_ = np.meshgrid(u * l, t * w, indexing="ij"); c, s_ = math.cos(cap), math.sin(cap); pl = np.zeros_like(U)
+        for q in range(7):
+            k = g.normal(0, 1, 2); k = k / np.hypot(*k) * g.uniform(9, 24); pl += np.sin(U * k[0] + T_ * k[1] + g.uniform(0, 6.28)) * .016
+        a_, b_ = U * serre[0], T_ * serre[1]; X_ = np.stack([cx + a_ * c - b_ * s_, cy + a_ * s_ + b_ * c, np.zeros_like(U)], 2); X_[..., 2] = np.interp(np.hypot(X_[..., 0] - NX, X_[..., 1] - NY), (0, .7, 1.1), (Z[54, 54] + .22, Z.max() + .10, Z.max() + .06)) + pl
+        return tomber(X_, np.stack([U, T_], 2), relief=(NX - 1.35, NY - 1.35, gx[1] - gx[0], Z), duree=1.5, raide=4e-4, ep=.004, soi=.0085, sous=16, frein=.994, graine=graine, bavard="chiffon")
+    for k, (a, q, l, w, mt, serre) in enumerate(((.35, .60, .86, .62, "laine_burnous", (.74, .72)), (2.15, .64, .80, .56, "robe_fleurie", (.70, .76)), (3.75, .62, .70, .52, "linceul", (.76, .74)), (5.05, .70, .74, .50, "tissage_axxam", (.80, .78)), (5.9, .26, .62, .46, "jute", (.80, .74)))):
+        x = garder("nid", chute_nid, cx=round(NX + math.cos(a) * q, 3), cy=round(NY + math.sin(a) * q * .88, 3), cap=round(a + 1.35, 3), l=l, w=w, serre=serre, graine=40 + k); nu, nv = x.shape[:2]; U, V_ = np.meshgrid(np.linspace(0, l, nu), np.linspace(0, w, nv), indexing="ij"); d = np.minimum(np.minimum(U, l - U), np.minimum(V_, w - V_)) - .012 - .020 * bruit(U, V_, U * 0 + k, 9) - .012 * bruit(U, V_, U * 0, 40, 1); trou = np.hypot(U - l * .62, V_ - w * .4) - .035 - .02 * bruit(U, V_, U * 0 + 5 + k, 26); gd = (np.minimum(d, trou) > 0)[:-1, :-1]
+        o.append(drape("chiffon", x, mt, SIZE[mt], 1700, .0034, (U, V_), garde=gd, decal=(k * .31, k * .17)))
     A = Amas(); [A.os(k, aligne((NX + a, NY + b, float(f(NX + a, NY + b)) + .02), (NX + c, NY + d, float(f(NX + c, NY + d)) + .03), i)) for i, (k, a, b, c, d) in enumerate((("femur", .52, -.35, .72, .02), ("tibia", -.10, .30, -.42, .20), ("radius", .10, -.10, .28, -.24), ("humerus", -.62, -.30, -.40, -.52)))]; A.os("crane0_moyen", Tr(NX + .42, NY - .52, float(f(NX + .42, NY - .52)) + .040) @ Rz(.9) @ Rx(.1)); o.append(A.objet()); return [Piece("nid", o, son="tissu", note="le centre garde la forme d'un corps endormi")]
 
 

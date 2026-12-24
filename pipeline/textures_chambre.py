@@ -302,7 +302,26 @@ def mains_glace():
                 tr = np.maximum(tr, np.roll(m, j, 0) * (.55 * (1 - j / p)) * (.4 + .6 * champ(n, 13411, 1.2, 40, None, (1, .05))))
             m = tr
         return m
-    T_ = np.maximum(main(.27, .40, .16, False, 1.0), main(.73, .46, -.20, True, .9, .11)); g = champ(n, 13412, 1.0, 50); li = spectral(n, 13413, .6, 90); al = np.clip(blur(T_, 1.2) * (.45 + .55 * smooth(g, .25, .65)) * (1 + .10 * li), 0, 1) * .80; c = mix(rgb(148, 142, 128), rgb(112, 104, 90), g); save("mains_glace", c, al * .00010, .62, size=.52, ao_k=0, alpha=al)
+    # only what touches leaves a mark: finger pads joint by joint, the ball of the hand, its two cushions; the hollow of the palm hardly shows
+    def empreinte(cx, cy, ang, miroir, glisse=0.0, g_=0):
+        m = main(cx, cy, ang, miroir, 1.0); c, s = np.cos(ang), np.sin(ang); k = -1 if miroir else 1; u, v = grid(n); x, y = (u - cx) * .52, (1 - cy - v) * .52; bx, by = (x * c + y * s) * k, -x * s + y * c; D = np.minimum(blur(m, 5), blur(m, 2)); e = smooth(D, .62, .95); creux = np.zeros_like(m); joints = np.zeros_like(m)
+        for i in range(4):
+            nom = [np.array(BONES["f%d%dL" % (i, j)][0]) for j in range(3)]; q = [((p - w) @ co, (p - w) @ ax) for p in nom]
+            for j, (px, py) in enumerate(q):                                   # folds of the joints
+                if j: joints = np.maximum(joints, np.exp(-((by - py) / .0032) ** 2) * (np.abs(bx - px) < .013))
+        pa = np.array([(p[0], p[1]) for p in [((np.array(BONES["f%d0L" % i][0]) - w) @ co, (np.array(BONES["f%d0L" % i][0]) - w) @ ax) for i in range(4)]]); my, mx = pa[:, 1].mean(), pa[:, 0].mean(); creux = np.exp(-((bx - mx * .6) / .017) ** 2 - ((by - my * .52) / .026) ** 2); creux = np.maximum(creux, smooth(-by, -.012, .010)); base = np.exp(-((by - my - .012) / .0045) ** 2) * .7
+        pap = np.sin((np.hypot(bx - mx + .02 * champ(n, 13420 + g_, 2.2, 3), (by - my) * .55) / .0011 + 6 * champ(n, 13421 + g_, 2.0, 3)) * np.pi); f_ = champ(n, 13422 + g_, 1.4, 14); t = e * (1 - .92 * creux) * (1 - .80 * joints) * (1 - base * .8) * (.70 + .30 * smooth(f_, .25, .6)) * (.84 + .16 * pap); bord = np.clip(blur(e, 4) - blur(e, 9), 0, 1) * 1.6 * e; t = t + bord * .35 * (1 - creux)
+        if glisse:                                                             # it slid: streaks from every pad, broken, finer and finer
+            p = int(glisse / .52 * n); st = champ(n, 13424 + g_, 1.1, 60, None, (1, .015)); src = t * (.35 + .65 * smooth(st, .40, .62)); tr = np.zeros_like(t)
+            for j in range(3, p, 3):
+                tr = np.maximum(tr, np.roll(src, j, 0) * (1 - j / p) ** .8 * .62)
+            t = np.maximum(t, tr * smooth(st, .30, .60))
+        return np.clip(t, 0, 1), e
+    (t1, e1), (t2, e2) = empreinte(.27, .42, .16, False), empreinte(.73, .475, -.20, True, .19, 7); T_ = np.maximum(t1, t2); g = champ(n, 13412, 1.0, 50); li = spectral(n, 13413, .6, 90); halo = np.clip(blur(np.maximum(e1, e2), 26) * 1.5, 0, 1) * smooth(champ(n, 13430, 1.8, 4), .15, .8) * .20      # breath round them
+    r = np.random.default_rng(13431); u, v = grid(n); cou = np.zeros((n, n), np.float32)
+    for _ in range(11):                                                        # drops that ran down from the pads
+        ys, xs = np.nonzero(T_ > .55); k = r.integers(len(ys)); x0, y0, l = xs[k] / n, ys[k] / n, r.uniform(.05, .26); w_ = r.uniform(.0011, .0022); xx = x0 + .0025 * np.sin((v - y0) * 60 + k) + .0012 * np.sin((v - y0) * 170 + k); m = np.exp(-((u - xx) / w_) ** 2) * (v > y0) * (v < y0 + l); q = np.hypot(u - (x0 + .0025 * np.sin(l * 60 + k)), v - y0 - l); cou = np.maximum(cou, np.maximum(m * .75, 1 - smooth(q, w_ * 1.3, w_ * 2.0)))
+    al = np.clip(blur(T_, .8) * (.62 + .38 * smooth(g, .25, .65)) * (1 + .08 * li) * .80 + halo, 0, 1); al = np.clip(al * (1 - .85 * blur(cou, 2.2)) + cou * .30, 0, 1); c = mix(rgb(156, 150, 136), rgb(118, 110, 96), g); save("mains_glace", c, T_ * .00012 + cou * .00040, .60 - .5 * cou, size=.52, ao_k=0, alpha=al)
 
 
 def galons(nom, seed, taille, fond, lignes, brins=(520, 520), n=1024, fane=.35, clair=rgb(168, 150, 120)):

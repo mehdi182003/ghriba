@@ -8,7 +8,7 @@ import numpy as np
 from formes import *
 from mathutils import Vector, Matrix
 from bl import *
-from drapes import tomber, garder, nappe, longueurs, laisses
+from drapes import tomber, garder, drape, longueurs, laisses
 from textures_objets import TAILLE
 from textures_tissus import TAILLE_M
 
@@ -70,7 +70,7 @@ def gland(p, mat, long_=.060, r=.0085, graine=0, n=34):
 
 def burnous(tris=14000, laine="laine_burnous", soie="soie_burnous", **k):
     """Everything in the local frame: the wool, the cords of the edges, the braid of the chest, the tassels."""
-    x = garder("burnous", chute, **k); zc = k.get("zc", 1.985); nu, nv = x.shape[:2]; o = [nappe("burnous", x, laine, SIZE[laine], tris, .0042)]; G, D_ = x[0], x[-1]; H = zc - x[:, :, 2].mean(0)
+    x = garder("burnous", chute, **k); zc = k.get("zc", 1.985); nu, nv = x.shape[:2]; o = [drape("burnous", x, laine, SIZE[laine], tris, .0042)]; G, D_ = x[0], x[-1]; H = zc - x[:, :, 2].mean(0)
     for b, s in ((G, 1), (D_, -1)):                                            # cords
         d = x[2] - x[0] if b is G else x[-3] - x[-1]; d = d / np.linalg.norm(d, axis=1)[:, None]; p = b - d * .0015; o.append(ganse(p[4:-2:2].tolist(), soie))
     i0 = [int(np.argmin(np.abs(b[:, 2] - (zc - .352)) + 9 * (np.abs(H - .40) > .12))) for b in (G, D_)]; i1 = [int(np.argmin(np.abs(b[:, 2] - (zc - .498)) + 9 * (np.abs(H - .45) > .14))) for b in (G, D_)]; nb = 13; r = random.Random(3)

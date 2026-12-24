@@ -4,6 +4,7 @@ usage: objets_vaisselle.py [name ...] [--image] [--res=1000x750] [--spp=24]     
        objets_vaisselle.py name --cam=x,y,z --cible=x,y,z --angle=20 [--ferme]    close look at the delivered files
 """
 import objets_cuisine
+import textures_tissus
 from objets_cuisine import *
 
 AVANT = set(ATELIER)
@@ -296,12 +297,26 @@ def couteau(l=.205, lame=.110, m="acier_bleui", manche="teck", h=.0190):
 @objet((2.55, 1.00, .73), (3.42, 2.20, .92), (2.35, .78, 1.38), (2.98, 1.62, .78), (2.3, 2.5, 1.9), expo=.4, fond=G_TAB)
 def pain_table():
     """Flat semolina loaf, a quarter torn off, on its board with the knife; crumbs. Three days old."""
-    M = Tr(TAB[0] + .050, 1.880, ZN) @ Rz(.35); L, l, e = .335, .225, .018; b = solide(lambda x, y, z: scut(rbox(x, y, z, (0, 0, e / 2), (L / 2, l / 2, e / 2), .008), cyl(x, y, z, (-L / 2 + .026, 0, 0), .0085, .05, .003), .002) + .0010 * np.maximum(0, bruit(x * 6, y, z, 40)) * (z > e - .004), (-L / 2, -l / 2, 0), (L / 2, l / 2, e), .0035, "bois_blanc", 1500, "planche")
+    M = Tr(TAB[0] + .050, 1.880, ZN) @ Rz(.35); L, l, e = .335, .225, .018; b = solide(lambda x, y, z: scut(rbox(x, y, z, (0, 0, e / 2), (L / 2, l / 2, e / 2), .008), cyl(x, y, z, (-L / 2 + .026, 0, 0), .0085, .05, .003), .002) + .0010 * np.maximum(0, bruit(x * 6, y, z, 40)) * (z > e - .004), (-L / 2, -l / 2, 0), (L / 2, l / 2, e), .0019, "bois_blanc", 4200, "planche")
     P = [Piece("planche_pain", poser([b], M=M), "libre", masse=.9, son="bois")]
+    RG, EG = .122, .0215                                                       # aghroum: round, flat, thicker towards the rim, cooked on both sides on a clay plate
     def miche(x, y, z, dehors):
-        r = np.hypot(x, y); a = np.arctan2(y, x); d = ellips(x, y, z, (0, 0, .0115), (.106, .103, .0165)); d = np.maximum(d, -z + .0006) + .0014 * bruit(x, y, z, 45) + .0030 * bruit(x, y, z, 16); w = .0050 * bruit(x, y, z, 60, 1) + .0130 * bruit(x, y, z, 24, 2) + .4 * (z - .015); s = np.maximum(x * math.sin(.35) + y * math.cos(.35) + w, x * math.cos(.20) - y * math.sin(.20) + w * .8); q = np.minimum(-(x * .20 - y) - 0 * r, 0) * 0 + np.minimum(x + .004 + w, y + .010 + w); return np.maximum(d, q if dehors else -q)
-    P.append(Piece("pain", poser([solide(lambda x, y, z: miche(x, y, z, True), (-.112, -.110, 0), (.112, .110, .032), .0036, "pain_rassis", 2600, "pain")], M=M @ Tr(.030, .002, e) @ Rz(2.2)), "libre", masse=.5, son="pain dur", note="aghroum (galette de semoule) entamé, trop dur pour être coupé", contact=("planche_pain",)))
-    t = solide(lambda x, y, z: np.maximum(miche(x, y, z, False), .052 - np.hypot(x, y) + .008 * bruit(x, y, z, 30)), (-.024, -.030, 0), (.112, .110, .032), .0034, "pain_rassis", 1000, "morceau"); P.append(Piece("morceau_pain", poser([t], M=Tr(2.820, 1.720, ZN - .0004) @ Rz(-.6)), "libre", masse=.08, son="pain dur"))
+        r = np.hypot(x, y); a = np.arctan2(y, x); R_ = RG * (1 + .012 * np.sin(a * 2 + 1) + .008 * np.sin(a * 5 + .4) + .006 * np.sin(a * 9)); h = EG * (.86 + .14 * np.clip(r / RG, 0, 1) ** 2) + .0011 * bruit(x, y, z * 0, 34) + .0006 * bruit(x, y, z * 0, 90, 1); d = np.sqrt(np.maximum(r - R_ + .0098, 0) ** 2 + np.maximum(np.abs(z - h / 2) - h / 2 + .0098, 0) ** 2) - .0098 + np.minimum(np.maximum(r - R_ + .0098, np.abs(z - h / 2) - h / 2 + .0098), 0)
+        for q in range(26):                                                    # pricked before cooking
+            an, rr = q * 2.4, .108 * math.sqrt((q + .5) / 26); d = np.maximum(d, .0022 - np.sqrt((x - rr * math.cos(an)) ** 2 + (y - rr * math.sin(an)) ** 2 + (np.minimum(z - EG + .006, 0)) ** 2))
+        w = .0034 * bruit(x, y, z, 55, 1) + .0070 * bruit(x, y, z * 0, 20, 2) + .0016 * bruit(x, y, z, 170, 1) + .45 * (z - .010) * np.sin(a * 3)      # torn by hand, not cut: from the middle, two ragged sides
+        s1, s2 = y * math.cos(.12) - x * math.sin(.12) + w, x * math.cos(.10) + y * math.sin(.10) + w * .9; q = np.minimum(s1, s2); return np.maximum(d, q if dehors else .0024 - q)
+    def croute(o):                                                             # crust above and below, crumb where it is torn
+        me = o.data; me.materials.append(material("galette")); lay = me.uv_layers.active or me.uv_layers.new(name="UVMap")
+        for p in me.polygons:
+            c = p.center; r = math.hypot(c.x, c.y); q = min(c.y * math.cos(.12) - c.x * math.sin(.12), c.x * math.cos(.10) + c.y * math.sin(.10)); dech = abs(q) < .013 and abs(p.normal.z) < .80 and r < RG - .004
+            if not dech:
+                p.material_index = 1
+                for l in p.loop_indices:
+                    v = me.vertices[me.loops[l].vertex_index].co; k = 1 + .10 * max(0, 1 - v.z / .010) * (r > RG - .012); lay.data[l].uv = (.5 + v.x * k / .27, .5 + (v.y if p.normal.z > -.3 else -v.y) * k / .27)
+        return o
+    p_ = solide(lambda x, y, z: miche(x, y, z, True), (-.130, -.130, -.001), (.130, .130, .030), .0017, "pain_rassis", 9000, "pain"); boxuv(p_); croute(p_); P.append(Piece("pain", poser([p_], M=M @ Tr(.036, .004, e) @ Rz(2.75)), "libre", masse=.7, son="pain dur", note="aghroum (galette de semoule) entamé, trop dur pour être coupé", contact=("planche_pain",)))
+    t = solide(lambda x, y, z: np.maximum(miche(x, y, z, False), .058 - np.hypot(x, y) + .008 * bruit(x, y, z, 30) + .002 * bruit(x, y, z, 150)), (-.012, -.012, -.001), (.130, .130, .030), .0016, "pain_rassis", 3200, "morceau"); boxuv(t); croute(t); P.append(Piece("morceau_pain", poser([t], M=Tr(2.785, 1.665, ZN - .0002) @ Rz(-.6)), "libre", masse=.10, son="pain dur"))
     r = random.Random(3); mi = []
     for i in range(34):
         s = r.uniform(.0008, .0024); x, y = r.gauss(0, .10), r.gauss(0, .07); on = abs(x) < L / 2 - .012 and abs(y) < l / 2 - .012; q = bmesh.new(); bmesh.ops.create_icosphere(q, subdivisions=1, radius=s); m_ = bpy.data.meshes.new("m"); q.to_mesh(m_); q.free(); k = make("miette", [tuple(v.co * r.uniform(.7, 1.2)) for v in m_.vertices], [tuple(p.vertices) for p in m_.polygons], "pain_rassis", True); boxuv(k); mi += poser([k], (x, y, (e if on else 0) + s * .6))
@@ -493,16 +508,13 @@ def seau_evier():
         b += [box((.004, .034, .030), (s * .1330, 0, H_ - .030), z, bev=.001), tour(arrondi([(.0035, 0), (.0035, .010), (0, .011)], .001, 1), z, 10, (s * .134, 0, H_ - .024), (0, s * PI / 2, 0))]
     P = [Piece("seau_evier", poser(b, M=M @ Rz(.5)), "libre", masse=1.1, son="zinc", note="sous l'évier, derrière le rideau")]
     a = [Vector((.1390 * math.cos(t), 0, .139 * math.sin(t))) for t in np.linspace(0, PI, 21)]; P.append(Piece("seau_evier_anse", poser([tube([(.1390, 0, .003)] + a[1:-1] + [(-.1390, 0, .003)], .0026, z, 8)], M=M @ Rz(.5) @ Tr(0, 0, H_ - .024) @ Rx(-1.36)), "ouvrant", tuple(M @ Vector((0, 0, H_ - .024))), tuple(Rz(.5).to_3x3() @ Vector((1, 0, 0))), 78, masse=.1, son="métal", contact=("seau_evier",)))
-    n, m_ = 30, 16; V = []                                                     # floorcloth thrown over the rim
-    for j in range(m_ + 1):
-        for i in range(n + 1):
-            w_ = 2 * i / n - 1; v = j / m_; s = (v - .40) * (.40 + .030 * math.sin(w_ * 4 + 1) - .035 * w_ * w_); rr = .134; g_ = min(1, abs(s) / .10); u = w_ * (.098 - .020 * g_ + .012 * math.sin(v * 5)); f = (.0015 + .0125 * g_) * (math.sin(w_ * 8.5 + .8 * math.sin(v * 3) + 1) * (1 - .25 * w_) + .35 * math.sin(w_ * 19 + 2 + v * 2)) + .003 * noise.noise(Vector((w_ * 3, v * 4, 1))); an = u / rr; c = .009
-            if abs(s) < c * PI / 2:
-                q = s / c; r_ = rr + c * math.sin(q); z_ = H_ + .003 + c * math.cos(q) - c * .3
-            else:
-                e = abs(s) - c * PI / 2; r_ = rr + math.copysign(c, s) + (math.copysign(.012 * e, s) if s > 0 else -.10 * e - .010 * math.sin(e * 9)); z_ = H_ + .003 - c * .3 - e * (.985 if s > 0 else .96)
-            r_ += (max(-.004, f) if s > 0 else min(.004, f * .8)) + (.005 if s > 0 else -.005); V.append((r_ * math.sin(an), -r_ * math.cos(an), z_ + (.25 * f if g_ < .5 else 0)))
-    k = make("serpilliere", V, [(j * (n + 1) + i, (j + 1) * (n + 1) + i, (j + 1) * (n + 1) + i + 1, j * (n + 1) + i + 1) for j in range(m_) for i in range(n)], "toile_rouge" if 0 else "coton", True, [((i / n) * .26 / SIZE["coton"], j / m_ * .40 / SIZE["coton"]) for j in range(m_ + 1) for i in range(n + 1)]); q = k.modifiers.new("s", "SOLIDIFY"); q.thickness, q.offset = .0030, 0; apply(k); P.append(Piece("serpilliere", poser([lisser(k, 80)], M=M @ Rz(.40)), "libre", masse=.3, son="tissu", note="raide, sèche", contact=("seau_evier", "seau_evier_anse"))); return P
+    from drapes import tomber, garder, drape                                   # floorcloth thrown over the rim: it falls outside, and inside against the wall of the bucket
+    def chute_serpilliere(L=.46, l=.36, R_=.1345, graine=5, v=1):
+        nu, nv = 74, 96; u, t = np.linspace(-.5, .5, nu), np.linspace(-.44, .56, nv); U, T_ = np.meshgrid(u, t * L, indexing="ij"); an = U * 1.55 + .16 * T_ / L + .20; k = np.clip(np.abs(T_) / .05, 0, 1); on = .013 * np.sin(U * 21 + 1 + 4 * T_) + .006 * np.sin(U * 43 + 2); r = R_ + np.sign(T_) * (.0065 * np.clip(np.abs(T_) / .006, 0, 1)) + on * k * np.where(T_ > 0, 1, .5) + .006 * np.where(T_ > 0, k, -k)
+        X = np.stack([r * np.sin(an), -r * np.cos(an), H_ + .0085 - np.maximum(np.abs(T_) - .004, 0) * 1.0], 2); A_ = np.linspace(0, 2 * PI, 41); C = [((R_ * math.cos(p), R_ * math.sin(p), H_), (R_ * math.cos(q), R_ * math.sin(q), H_), .0035, .0035) for p, q in zip(A_, A_[1:])]; I = np.arange(nu * nv).reshape(nu, nv); j0 = int(np.argmin(np.abs(t))); T0 = I[4:-4:8, j0]
+        x = tomber(X, np.stack([U * l, T_], 2), cones=C, fixes=T0, duree=1.6, raide=5e-4, ep=.0025, soi=.0055, sous=18, sol=0.0, graine=graine, bavard="serpillière"); q = np.hypot(x[..., 0], x[..., 1]); lim = .0930 + .0375 * np.clip(x[..., 2] / H_, 0, 1) - .0035; m = (T_ < -.006); k = np.where(m & (q > lim), lim / np.maximum(q, 1e-6), 1); x[..., 0] *= k; x[..., 1] *= k; return x
+    x = garder("serpilliere", chute_serpilliere); nu, nv = x.shape[:2]; U, V_ = np.meshgrid(np.linspace(0, .36, nu), np.linspace(0, .46, nv), indexing="ij"); d = np.minimum(np.minimum(U, .36 - U), np.minimum(V_, .46 - V_)) + .004 - .007 * bruit(U, V_, U * 0, 40); k = drape("serpilliere", x, "coton", SIZE["coton"], 3400, .0028, (U, V_), garde=(d > 0)[:-1, :-1])
+    P.append(Piece("serpilliere", poser([k], M=M @ Rz(.40)), "libre", masse=.3, son="tissu", note="raide, sèche", contact=("seau_evier", "seau_evier_anse"))); return P
 
 
 @objet((1.50, 3.46, 0), (2.46, KY1 + .01, 2.24), (2.75, 1.85, 1.45), (1.95, 3.58, 1.16), (2.9, 2.9, 2.3), haut=True, expo=.5)

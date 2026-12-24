@@ -5,6 +5,7 @@ usage: objets_salon.py [name ...] [--image] [--res=1000x750] [--spp=24]       bu
 Vertices in house space (metres, Z up); parts that open or can be taken are exported around their own origin, see salon/pieces.json.
 """
 from rustique import *
+from drapes import tomber, garder, drape, longueurs, laisses
 
 lieu("salon")
 X0, X1, Y0, Y1, H = -5.35, -1.15, 3.0, 7.6, 2.85
@@ -792,19 +793,25 @@ def tringle():
     return [Piece("tringle", o, masse=1.6, son="métal")]
 
 
+def chute_rideau(ya, yb, x0, zt, larg, haut_, graine, defaits=(), np_=8, v=1):
+    """Heavy velvet on its hooks: gathered at the top, folds that open, meet and split on the way down."""
+    nu, nv = 200, 150; r = np.random.default_rng(graine); u = np.linspace(0, 1, nu); t = np.linspace(0, 1, nv); acc = np.round(np.linspace(0, 1, np_ + 1) * (nu - 1)).astype(int); s = np.linspace(0, 1, np_ + 1); s[1:-1] += r.uniform(-.030, .030, np_ - 1); Y = np.interp(np.arange(nu), acc, ya + (yb - ya) * s); lg = np.diff(np.interp(acc, np.arange(nu), u * larg))
+    A_ = np.array([math.sqrt(max((l / d) ** 2 - 1, 0)) * d * .46 for l, d in zip(lg, np.diff(ya + (yb - ya) * s))]); X = np.zeros((nu, nv, 3)); k = np.clip(np.searchsorted(acc, np.arange(nu), "right") - 1, 0, np_ - 1); f = (np.arange(nu) - acc[k]) / (acc[k + 1] - acc[k]); X[..., 0] = (x0 + .004 + A_[k] * np.sin(PI * f) ** .8 * np.where(k % 2, -.62, 1))[:, None]; X[..., 1] = Y[:, None] + .004 * np.sin(t * 7 + graine)[None]; X[..., 2] = zt - haut_ * t[None]
+    R = np.stack([np.broadcast_to(u[:, None] * larg, (nu, nv)), np.broadcast_to(-haut_ * t[None], (nu, nv))], 2); I = np.arange(nu * nv).reshape(nu, nv); T_ = np.concatenate([I[max(0, c - 1): c + 2, :2].ravel() for q, c in enumerate(acc) if q not in defaits]); C = [((X0 - 60, (ya + yb) / 2, -1), (X0 - 60, (ya + yb) / 2, 4), 60, 60)]
+    return tomber(X, R, cones=C, fixes=T_, duree=2.6, raide=1.1e-4, ep=.005, soi=.0085, sous=20, g=7.5, laisse=laisses(np.dstack([R, np.zeros((nu, nv))]), T_, 1.012), graine=graine, bavard="rideau")
+
+
 def rideau(cote, graine, defaits=()):
     """Velvet gathered on nine rings, let fall for real. cote -1: small y. defaits: rings that came undone."""
-    nu, nv, larg, haut_ = 100, 60, 1.02, 1.500; ya, yb = (4.445, 4.900) if cote < 0 else (5.700, 6.155); x0, zt = X0 + .090, 2.355; r = random.Random(graine); np_ = 8; ph = [r.uniform(-.25, .25) for _ in range(12)]; V = []
-    for j in range(nv + 1):
-        v = j / nv
-        for i in range(nu + 1):
-            u = i / nu; a = u * np_ * 2 * PI + .35 * math.sin(u * 9 + graine) * (.3 + v); amp = .0285 * (1 + .25 * math.sin(u * 13 + graine)); s = u + .004 * math.sin(a * 2); V.append(Vector((x0 + .004 + amp * math.cos(a), ya + (yb - ya) * s + .003 * math.sin(v * 7 + u * 5), zt - haut_ * v)))
-    o = make("rideau", V, [(j * (nu + 1) + i, (j + 1) * (nu + 1) + i, (j + 1) * (nu + 1) + i + 1, j * (nu + 1) + i + 1) for j in range(nv) for i in range(nu)], "velours_uni", True, [(i / nu * larg / SIZE["velours_uni"], 1 - j / nv * haut_ / SIZE["velours_uni"]) for j in range(nv + 1) for i in range(nu + 1)]); o["uv"] = 1
-    crochets = [min(nu, round((k) * nu / np_)) for k in range(np_ + 1)]; tenus = {c for k, c in enumerate(crochets) if k not in defaits}; murs = [box((.02, 1.2, 2.2), (X0 - .008, (ya + yb) / 2, 1.6), "noir", bev=0)]
-    o = tissu(o, murs, lambda k: k // (nu + 1) == 0 and any(abs(k % (nu + 1) - c) <= 1 for c in tenus), 34, masse=.5, pli=2.2, amorti=3.5, tris=4500, ep=.0030, auto=False, raide=26); bpy.data.objects.remove(murs[0]); out = [o]; W = [v.co.copy() for v in o.data.vertices]
-    for k, c in enumerate(crochets):                                           # rings on the rod, hooks into the velvet
-        p = V[c]; y = p.y if k not in defaits else p.y + .012 * (k - 4) / 4; R_ = .0185; ring = [(x0 + R_ * math.sin(t), y + .003 * math.sin(t + k), 2.400 + .0115 - R_ - .0010 + .0 + R_ * math.cos(t)) for t in np.linspace(0, 2 * PI, 15)]; out.append(tube(ring, .0021, "laiton", 6)); zb = 2.400 + .0115 - 2 * R_ - .0010
-        out.append(tube(spline([(x0, y, zb + .002), (x0 + .003, y, zb - .010), (x0 + (p.x - x0) * .8, y, zb - .020), (x0 + (p.x - x0), y, zt - .012 if k not in defaits else zb - .030)], 3), .0011, "laiton", 5))
+    ya, yb = (4.445, 4.900) if cote < 0 else (5.700, 6.155); x0, zt, larg, haut_, np_ = X0 + .090, 2.355, 1.16, 1.500, 8; k = dict(ya=ya, yb=yb, x0=x0, zt=zt, larg=larg, haut_=haut_, graine=graine, defaits=defaits, v=1); x = garder("rideau", chute_rideau, **k); nu, nv = x.shape[:2]; m = SIZE["velours_uni"]
+    U, V = np.meshgrid(np.linspace(0, larg, nu), np.linspace(0, haut_, nv), indexing="ij"); out = [drape("rideau", x, "velours_uni", m, 9000, .0030, (U, V))]; acc = np.round(np.linspace(0, 1, np_ + 1) * (nu - 1)).astype(int)
+    ou = x[3:-3, nv - 1]; out.append(tube([tuple(q) for q in ou[::2]], .0032, "velours_uni", 5, flat=.6))                                            # rolled hem
+    for q, c in enumerate(acc):                                                # rings on the rod, hooks into the velvet
+        p = Vector(x[c, 0]); y = p.y if q not in defaits else yb - .010 * (np_ - q); R_ = .0185; ring = [(x0 + R_ * math.sin(t), y + .003 * math.sin(t + q), 2.400 + .0115 - R_ - .0010 + R_ * math.cos(t)) for t in np.linspace(0, 2 * PI, 19)]; out.append(tube(ring, .0021, "laiton", 7)); zb = 2.400 + .0115 - 2 * R_ - .0010
+        if q not in defaits:
+            out.append(tube(spline([(x0, y, zb + .002), (x0 + .003, y, zb - .010), (x0 + (p.x - x0) * .8, y, zb - .020), (p.x, y, zt - .012)], 3), .0011, "laiton", 5))
+        else:
+            out.append(tube(spline([(x0, y, zb + .002), (x0 + .003, y, zb - .008), (x0 + .005, y + .002, zb - .020), (x0 + .001, y + .004, zb - .027), (x0 - .004, y + .003, zb - .022)], 3), .0011, "laiton", 5))      # empty hook, bent
     return out
 
 

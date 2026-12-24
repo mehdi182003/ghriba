@@ -691,19 +691,36 @@ def outils_tissage():
 # ------------------------------------------------------------------ soft things
 @objet((-.60, 12.76, FZ - .03), (.92, 13.84, FZ + .14), (-.55, 12.10, .75), (.15, 13.3, -.10), (-.5, 13.9, 1.1), expo=.1)
 def toison():
-    """Sheepskin by the fire, legs still on it, flattened where someone sits: nine cut-out sheets, one above the other."""
+    """Sheepskin by the fire, legs still on it, flattened where someone sits: a dense underwool in three cut-out sheets, and two thousand real locks lying over one another."""
     from textures_maison import PEAU, contour_peau
-    cx, cy, lx, ly, K = PEAU; V, F_, uv = [], [], []; nx, ny = 38, 26; X, Y = np.linspace(cx - lx, cx + lx, nx + 1), np.linspace(cy - ly, cy + ly, ny + 1); q = contour_peau(*np.meshgrid(X, Y)); m = 2048 // 3 / 2048
-    for k in range(K):
+    from textures_tissus import MECHES
+    cx, cy, lx, ly, K = PEAU; V, F_, uv, mi = [], [], [], []; nx, ny = 32, 22; X, Y = np.linspace(cx - lx, cx + lx, nx + 1), np.linspace(cy - ly, cy + ly, ny + 1); q = contour_peau(*np.meshgrid(X, Y)); m = 2048 // 3 / 2048; assis = lambda x, y: math.exp(-((x - cx - .06) / .22) ** 2 - ((y - cy) / .16) ** 2)
+    for k in (0, 2, 4):
         t = k / (K - 1); b = len(V)
         for j, y in enumerate(Y):
             for i, x in enumerate(X):
-                e = math.exp(-((x - cx - .06) / .22) ** 2 - ((y - cy) / .16) ** 2); bo = max(0, min(1, (1.06 - q[j, i]) / .22)) ** .6; V.append((x, y, sol(x, y) + .0012 + (.004 + .004 * noise.noise(Vector((x * 9, y * 9, 1)))) * bo + t * (.026 - .013 * e) * (.30 + .70 * bo)))
+                bo = max(0, min(1, (1.06 - q[j, i]) / .22)) ** .6; V.append((x, y, sol(x, y) + .0012 + (.004 + .004 * noise.noise(Vector((x * 9, y * 9, 1)))) * bo + t * (.024 - .013 * assis(x, y)) * (.30 + .70 * bo)))
         for j in range(ny):
             for i in range(nx):
                 if min(q[j, i], q[j, i + 1], q[j + 1, i], q[j + 1, i + 1]) < 1.03:
-                    f = (b + j * (nx + 1) + i, b + j * (nx + 1) + i + 1, b + (j + 1) * (nx + 1) + i + 1, b + (j + 1) * (nx + 1) + i); F_.append(f); uv.append([((k % 3 + (c - b) % (nx + 1) / nx) * m, (k // 3 + (c - b) // (nx + 1) / ny) * m) for c in f])
-    return [Piece("toison", [lisser(maille("toison", V, F_, ["toison_poil"], [0] * len(F_), uv), 180)], "libre", masse=2.2, son="tissu", note="peau de mouton : on peut la soulever")]
+                    f = (b + j * (nx + 1) + i, b + j * (nx + 1) + i + 1, b + (j + 1) * (nx + 1) + i + 1, b + (j + 1) * (nx + 1) + i); F_.append(f); mi.append(0); uv.append([((k % 3 + (c - b) % (nx + 1) / nx) * m, (k // 3 + (c - b) // (nx + 1) / ny) * m) for c in f])
+    from scipy.spatial import cKDTree
+    r = random.Random(31); g = np.random.default_rng(31); C = g.uniform((cx - lx, cy - ly), (cx + lx, cy + ly), (30000, 2)); C = C[contour_peau(C[:, 0], C[:, 1]) < .985]; pris = []; T_ = {}; pas = .0122                                                                        # evenly spread roots
+    for p in C:
+        c = (int(p[0] / pas), int(p[1] / pas))
+        if all(np.hypot(*(p - o)) >= pas for i in (-1, 0, 1) for j in (-1, 0, 1) for o in T_.get((c[0] + i, c[1] + j), ())):
+            T_.setdefault(c, []).append(p); pris.append(p)
+    pris.sort(key=lambda p: r.random()); N_ = 4
+    for p in pris:                                                             # tufts: a cut-out card that rises, bends and lies on the others
+        x, y = float(p[0]), float(p[1]); e = assis(x, y); bo = float(contour_peau(x, y)); fx, fy = (x - cx) * .55 + .10, (y - cy) * 1.7; l = math.hypot(fx, fy) + .03; a = math.atan2(fy / l, fx / l) + 1.3 * noise.noise(Vector((x * 7, y * 7, 2))) + r.gauss(0, .42); d = Vector((math.cos(a), math.sin(a), 0)); n = Vector((-d.y, d.x, 0)); L = r.uniform(.040, .058) * (1 - .2 * e); h = r.uniform(.016, .027) * (1 - .62 * e) * (1 if bo < .8 else 1 - 1.8 * (bo - .8)); w = r.uniform(.019, .026)
+        col = r.randrange(MECHES); b = len(V); inc = r.gauss(0, .32); tour_ = r.gauss(0, .5)
+        for i in range(N_):
+            t = i / (N_ - 1); av = L * (.08 + .92 * t ** 1.15) - .010; c = Vector((x, y, 0)) + d * av + n * tour_ * .012 * t * t; z = h * (.25, .92, .96, .42)[i]; n2 = (n + d * -tour_ * t * .5).normalized()
+            for sx in (-1, 1):
+                q_ = c + n2 * sx * w * (1, 1.05, 1.0, .85)[i]; V.append((q_.x, q_.y, sol(q_.x, q_.y) + .003 + z + sx * inc * w * .5 * min(1, t * 2)))
+        for i in range(N_ - 1):
+            k = b + i * 2; F_.append((k, k + 1, k + 3, k + 2)); mi.append(1); u0, u1 = (col + .01) / MECHES, (col + .99) / MECHES; v0, v1 = i / (N_ - 1), (i + 1) / (N_ - 1); uv.append([(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+    return [Piece("toison", [lisser(maille("toison", V, F_, ["toison_poil", "toison_meche"], mi, uv), 180)], "libre", masse=2.2, son="tissu", note="peau de mouton : on peut la soulever")]
 
 
 def chapelet(x, y, mat, n, graine, lon):
