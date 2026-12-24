@@ -871,10 +871,10 @@ def ballot(L, r, graine, main=False):
     def f(x, y, z):
         x, y, z = np.broadcast_arrays(x, y, z); t = np.clip(-z / L, 0, 1); R_ = np.interp(t, zz, rr).astype(F); a = np.arctan2(y, x); q = np.hypot(x, y * 1.22 - .03 * np.sin(t * 5 + ph)); sp = z * 9.5 + a / (2 * PI) + .55 * bruit(x + graine, y, z, 4); w = .5 - np.abs((sp % 1) - .5); d = (q - R_ * (1 + .10 * np.sin(a * 2 + ph + t * 4) + .05 * np.sin(a * 3 + ph))) * .8; return np.maximum(d, np.maximum(z, -L - z)) - .030 * w + .009 * bruit(x, y + graine, z, 13, 1)
     o = solide(f, (-r * 1.4, -r * 1.4, -L * 1.03), (r * 1.4, r * 1.4, .02), .017, "laine_ballot", 1900, "ballot"); s = SIZE["laine_ballot"]; lay = o.data.uv_layers.active or o.data.uv_layers.new(name="UVMap"); me = o.data
-    for p in me.polygons:                                                       # the yarn runs round
+    for p in me.polygons:                                                       # the yarn runs round, each turn on its own slant, and meets itself behind
         ref = math.atan2(p.center.y, p.center.x)
         for li in p.loop_indices:
-            v = me.vertices[me.loops[li].vertex_index].co; a = math.atan2(v.y, v.x); a += 2 * PI * round((ref - a) / (2 * PI)); lay.data[li].uv = ((v.z + a * .105 / (2 * PI)) / s, a * r * .8 / s)
+            v = me.vertices[me.loops[li].vertex_index].co; a = math.atan2(v.y, v.x); a += 2 * PI * round((ref - a) / (2 * PI)); lay.data[li].uv = ((v.z + .032 * math.sin(a + v.z * 2.6 + ph) + .012 * math.sin(2 * a - v.z * 7 + graine)) / s, a / (2 * PI) * max(1, round(2 * PI * r * .8 / s)))
     o["uv"] = 1; O = [o]
     for k in range(3):
         h = (.10, .40, .86)[k] * L; c = Vector((0, 0, -h)); n = 34; tours = (2.6, 3.2, 2.2)[k]; Q = []

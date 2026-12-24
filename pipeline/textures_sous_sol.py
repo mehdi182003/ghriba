@@ -227,8 +227,13 @@ def laine_ballot():
 
 @mat(.80, "calcite (stalactites)", 1024)
 def calcite():
-    """Dripstone, V along the drip: ripples, milky and ochre bands, a wet film."""
-    n = 1024; u, v = grid(n); a = norm01(spectral(n, 9401, 2.2, 2, None, (1, .15))); W = spectral(n, 9402, 2.6, 1, 8, (1, .5)); rid = (np.sin((v * 30 + W * .55) * 2 * np.pi) * .5 + .5) ** 1.4; b = norm01(spectral(n, 9403, 1.7, 8)); g_ = spectral(n, 9404, .9, 70); c = mix(rgb(150, 136, 112), rgb(108, 86, 60), a) * (.80 + .10 * rid + .16 * b + g_ * .03)[..., None]; c = mix(c, rgb(66, 58, 48), smooth(b, .60, .9) * .55); c = mix(c, rgb(112, 62, 34), smooth(a, .74, .92) * .5); h = rid * .0009 + b * .0024 + a * .0020 + g_ * .00004; save("calcite", c, h, .34 + b * .22 - rid * .05, size=.80, ao_k=.9)
+    """Dripstone, V along the drip: smooth waxy lobes laid one over the other by the water, uneven growth bands, honey and iron where it seeped, tiny terraces in patches, a wet film that dries matt."""
+    n = 1024; u, v = grid(n); a, b = norm01(spectral(n, 9401, 2.4, 1, 14, (1, .12))), norm01(spectral(n, 9403, 2.0, 3)); W = spectral(n, 9402, 2.8, 1, 9, (1, .7)); cote = norm01(spectral(n, 9405, 2.2, 5, 26, (1, .05))); R = np.random.default_rng(9406); NB = 23
+    lob = norm01(spectral(n, 9413, 3.4, 5, 22, (1, .35))); t = (v + W * .022 + (np.abs(lob - .5) * 2) ** .7 * .036 + (cote - .5) * .006) * NB; e = R.uniform(-.34, .34, NB); k = np.floor(t).astype(int); f = t - k; dec = lambda q: e[q % NB]; f0, f1 = dec(k), 1 + dec(k + 1); f = np.where(f < f0, f - (-1 + dec(k - 1)), np.where(f > f1, f - f1, f - f0)); kk = np.where(t - k < f0, k - 1, np.where(t - k > f1, k + 1, k)); larg = 1 + dec(kk + 1) - dec(kk); s = np.clip(f / larg, 0, 1); teinte = R.random((NB, 2)).astype(np.float32)[kk % NB]
+    lobe = np.sin(np.pi * np.clip(s, 0, 1) ** .62) ** .8; bord = np.exp(-((1 - s) / .10) ** 2) + np.exp(-(s / .06) ** 2) * .6; pz = smooth(norm01(spectral(n, 9407, 2.2, 2)), .52, .72); ter = (np.sin((v * 150 + W * 6 + (lob - .5) * 16 + (cote - .5) * 5 + spectral(n, 9408, 1.8, 6, 60) * .9) * 2 * np.pi) * .5 + .5) ** 1.6 * pz; g_ = spectral(n, 9404, 1.0, 90)
+    c = mix(rgb(170, 158, 132), rgb(146, 124, 92), a); c = mix(c, rgb(182, 174, 154), (teinte[..., 0] > .68) * .5); c = mix(c, rgb(150, 116, 76), (teinte[..., 1] > .74) * .45); c = c * (.80 + .20 * lobe + .10 * (cote - .5) + g_ * .018)[..., None]; c = mix(c, rgb(112, 84, 54), np.clip(bord, 0, 1) * .34); c = c * (.90 + .14 * ter * pz + .10 * (1 - pz))[..., None]
+    fer = smooth(norm01(spectral(n, 9409, 1.8, 7, None, (1, .035))), .70, .90); c = mix(c, rgb(136, 76, 38), fer * .55); film = smooth(b * .75 + norm01(spectral(n, 9410, 1.4, 16)) * .25, .56, .78); c = mix(c, rgb(74, 66, 54), film * .50); cri = smooth(norm01(spectral(n, 9411, .7, 160)), .80, .92) * (1 - film); c = mix(c, rgb(226, 220, 204), cri * .22)
+    sec = smooth(norm01(spectral(n, 9412, 2.0, 2)), .58, .80); save("calcite", c, lobe * .0022 + cote * .0030 + ter * .00045 - np.clip(bord, 0, 1) * .0006 + a * .0016 + cri * .00006, np.clip(.17 + film * .20 + sec * .26 + cri * .08, 0, 1), size=.80, ao_k=.9)
 
 
 @mat(1.6, "mains au henné (décalque)", 2048, pose=True)
