@@ -48,14 +48,14 @@ def fond_montagnes():
     return [Piece("fond_montagnes", [sphere("fond", "fond_montagnes", 420, -180, 180, paysage.BAS, paysage.HAUT, 144, 10, lambda u, v: (u, v))], son="", note="le Djurdjura, la vallée, les villages ; matière non éclairée, transparente par l'alpha, couleur divisée par %.1f ; ni ombre ni collision ni Lumen" % paysage.GAIN)]
 
 
-@objet((-135, -140, -80), (135, 135, 60), (1.5, -3.2, 1.62), (6, -60, -14), "lune", angle=78, expo=.6)
+@objet((-135, -140, -80), (135, 135, 60), (-4.0, -7.4, 3.0), (10, -48, -11), "lune", angle=78, expo=1.2)
 def versant():
     """The hill itself, to 125 m from the door; further, it is painted."""
     e = lambda a, b, n, k: [a + (b - a) * (i / n) ** k for i in range(n + 1)]; X = sorted(set([round(-v, 3) for v in e(20, 128, 30, 1.4)] + [round(v, 3) for v in np.linspace(-20, 26, 18)] + [round(v, 3) for v in e(26, 128, 28, 1.4)])); Y = sorted(set([round(-v, 3) for v in e(13, 132, 44, 1.3)] + [round(v, 3) for v in np.linspace(-13, 23, 14)] + [round(v, 3) for v in e(23, 128, 28, 1.4)]))
     f = lambda x, y: paysage.sol(x, y) - .30 * ((x > -23) & (x < 29) & (y > -16) & (y < 26)); g = lambda x, y: not (-20 < x < 26 and -13 < y < 23) and math.hypot(x, y) < 127; return [Piece("versant", [talus(nappe("versant", f, X, Y, "versant", g, 12000))], son="", note="pente autour de la maison ; décor, sans collision")]
 
 
-@objet((-140, -140, -80), (140, 135, 75), (1.5, -3.2, 1.62), (6, -60, -14), "lune", angle=78, expo=.6)
+@objet((-140, -140, -80), (140, 135, 75), (2.0, -7.2, 2.6), (-14, -44, -8), "lune", angle=70, expo=1.2)
 def arbres_versant():
     """Olive trees, holm oaks, ashes and lentisks of the slope, each on two crossed cards bent a little."""
     r = random.Random(721); f = Fouillis("arbres_loin"); pris = []; n = [0] * 4; T = (6.0, 7.6, 9.0, 2.6); essais = 0
