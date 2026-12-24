@@ -507,7 +507,7 @@ Notes :
 | `foyer_braises` | fixe | 0 0 0 | 0.95 14.42 -0.25 | 1.47 14.93 -0.16 | 3395 | — | — | gravier | braise_vive, charbon_bois |
 | `foyer_buches` | fixe | 0 0 0 | 0.78 14.27 -0.18 | 1.72 15.19 -0.07 | 1060 | — | — | bois | bois_fume, charbon_bois |
 | `grain_repandu` | fixe | 0 0 0 | -1.01 15.26 -0.17 | -0.38 15.77 -0.11 | 8866 | — | — | gravier | grain_orge |
-| `jarre_9` | libre | -0.927 15.571 -0.029 | -1.12 15.44 -0.16 | -0.74 15.71 0.10 | 4250 | — | 2,4 kg | terre cuite | poterie_kabyle |
+| `jarre_9` | libre | -0.926 15.572 -0.027 | -1.12 15.44 -0.16 | -0.73 15.70 0.11 | 4250 | — | 2,4 kg | terre cuite | poterie_kabyle |
 | `gravats_axxam` | fixe | 0 0 0 | -1.88 11.64 -0.19 | 3.18 18.49 -0.10 | 4000 | — | — | gravier | argile_ikufan, pierre_meule |
 | `jarre_1` | libre | -2.501 12.498 2.341 | -2.67 12.33 2.09 | -2.33 12.67 2.59 | 3856 | — | 3,2 kg | terre cuite | poterie_kabyle |
 | `jarre_2` | libre | -2.448 15.900 2.391 | -2.62 15.73 2.10 | -2.28 16.07 2.69 | 4610 | — | 5 kg | terre cuite | poterie_jarre |
@@ -520,8 +520,8 @@ Notes :
 | `lampe_huile_1` | libre | 2.769 16.350 0.375 | 2.66 16.24 0.27 | 2.88 16.46 0.48 | 3840 | — | 0,8 kg | terre cuite | meche_brulee, poterie_kabyle, the |
 | `lampe_huile_2` | libre | 0.611 14.756 -0.100 | 0.55 14.69 -0.17 | 0.68 14.82 -0.03 | 3728 | — | 0,35 kg | terre cuite | meche_brulee, poterie_kabyle, the |
 | `marche_etable` | fixe | 0 0 0 | -2.56 11.58 -0.69 | -1.74 13.16 -0.14 | 6960 | — | — | pierre | argile_ikufan, pierre_marche |
-| `marmite` | libre | 1.348 15.360 -0.066 | 1.21 15.22 -0.16 | 1.48 15.50 0.03 | 2788 | — | 2,6 kg | terre cuite | charbon_bois |
-| `marmite_couvercle` | libre | 1.351 15.360 0.056 | 1.25 15.26 0.02 | 1.45 15.46 0.09 | 1266 | — | 0,6 kg | terre cuite | terre_cuite |
+| `marmite` | libre | 1.351 15.360 -0.064 | 1.22 15.22 -0.16 | 1.49 15.50 0.03 | 2788 | — | 2,6 kg | terre cuite | charbon_bois |
+| `marmite_couvercle` | libre | 1.350 15.359 0.056 | 1.25 15.26 0.02 | 1.45 15.46 0.09 | 1266 | — | 0,6 kg | terre cuite | terre_cuite |
 | `meule_dormante` | fixe | 0 0 0 | 2.18 13.34 -0.18 | 2.72 13.86 0.00 | 3156 | — | 28 kg | pierre | fer_rouille, pierre_meule |
 | `meule_farine` | fixe | 0 0 0 | 2.11 13.27 -0.18 | 2.79 13.94 -0.13 | 2600 | — | — | terre | farine |
 | `meule_tournante` | ouvrant | 2.450 13.600 -0.074 | 2.22 13.38 -0.08 | 2.68 13.83 0.16 | 4024 | tourne autour de +z, de 0 à 360° | 22 kg | pierre | cedre, fer_rouille, pierre_meule |
@@ -1379,7 +1379,7 @@ Notes :
 | `eau_mur_porte` | fixe | 0 0 0 | 4.76 3.59 0.00 | 7.06 3.88 2.85 | 5164 | — | — | carrelage | brique_creuse, ciment_use, eau_haut, faience_eau, platre_casse |
 | `eau_plafond` | fixe | 0 0 0 | 4.76 1.55 2.80 | 7.06 3.60 3.02 | 10310 | — | — | plâtre | brique_creuse, eau_plafond, fer_rouille, platre_casse |
 | `eau_sol` | fixe | 0 0 0 | 4.76 1.55 -0.12 | 7.06 3.60 0.00 | 4658 | — | — | carrelage | fonte_grasse, gres_casse, laiton, noir_use, platre_casse |
-| `etagere_bain` | fixe | 0 0 0 | 6.46 3.44 1.42 | 6.98 3.60 1.66 | 1196 | — | 2 kg | bois | bois_bleu, fer_rouille, zinc_galva |
+| `etagere_bain` | fixe | 0 0 0 | 6.45 3.44 1.42 | 6.98 3.60 1.66 | 1196 | — | 2 kg | bois | bois_bleu, fer_rouille, zinc_galva |
 | `fouta_bain` | libre | 6.645 3.529 1.265 | 6.48 3.50 1.09 | 6.81 3.56 1.45 | 4572 | — | 0,3 kg | tissu | fouta_rayee |
 | `javel_clairval` | libre | 6.766 3.517 1.777 | 6.71 3.47 1.66 | 6.82 3.56 1.90 | 2026 | — | 0,9 kg | plastique | bakelite_rouge, papiers_eau, plastique_vert |
 | `lessive_neigeol` | libre | 6.570 3.514 1.758 | 6.49 3.47 1.65 | 6.65 3.55 1.86 | 60 | — | 0,5 kg | carton | papiers_eau |
@@ -1489,7 +1489,7 @@ Notes :
 | `fut_eau_eau` | fixe | 0 0 0 | -1.90 0.08 0.36 | -1.33 0.64 0.36 | 40 | — | — | eau | eau_noire |
 | `fut_eau` | libre | -1.614 0.360 0.031 | -1.91 0.06 -0.41 | -1.32 0.66 0.47 | 4180 | — | 160 kg | tôle | tole_bleue |
 | `eboulis_rue` | fixe | 0 0 0 | -13.20 -6.22 -0.71 | -9.39 2.88 0.82 | 17232 | — | — | pierre | rocher, rue_terre |
-| `poteau_tombe` | fixe | 0 0 0 | -12.63 -5.86 -0.53 | -10.21 1.77 0.35 | 2881 | — | — | bois | bois_gris, bois_vieux, caoutchouc, fer_rouille, porcelaine, poteau_bois |
+| `poteau_tombe` | fixe | 0 0 0 | -12.62 -5.86 -0.53 | -10.21 1.77 0.35 | 2881 | — | — | bois | bois_gris, bois_vieux, caoutchouc, fer_rouille, porcelaine, poteau_bois |
 | `facade_mur_couloir` | fixe | 0 0 0 | -1.28 -0.24 -0.45 | -1.13 2.76 2.86 | 4870 | — | — | ciment | brique_creuse, facade_bleu, facade_chaux, platre_casse |
 | `facade_mur_est` | fixe | 0 0 0 | 7.23 -0.24 -0.45 | 7.57 3.90 2.86 | 7019 | — | — | ciment | brique_creuse, ciment_use, cour_parpaing, facade_bleu, facade_chaux, platre_casse |
 | `facade_mur_ouest` | fixe | 0 0 0 | -5.74 2.76 -0.45 | -5.51 11.08 2.86 | 9000 | — | — | ciment | brique_creuse, ciment_use, facade_bleu, facade_chaux, platre_casse |
