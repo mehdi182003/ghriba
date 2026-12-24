@@ -38,7 +38,7 @@ def emaille(nom, n, cote, seed, dessin=None, taille=None):
     if dessin is not None:
         q, col = dessin(x / cote, y / cote, ci); q = q * (1 - .55 * smooth(champ(n, seed + 4, 1.6, 10), .62, .85) * (.3 + vieux)); c = mix(c, col, q)
     tr = cracks(n, 1500, seed + 5, .0009, .003, .75) * smooth(vieux + (t[..., 2] - .5) * .6, .25, .7); c = mix(c, rgb(112, 84, 50), tr * .55)
-    gr = smooth(champ(n, seed + 6, 2.0, 5) * .8 + vieux * .35, .62, 1.05); c = mix(c, rgb(146, 112, 58), gr * .50); cou = champ(n, seed + 7, 1.6, 10, None, (1, .04)); c = mix(c, rgb(110, 80, 42), smooth(cou, .74, .97) * gr * .7)
+    gr = smooth(champ(n, seed + 6, 2.0, 5) * .8 + vieux * .35, .62, 1.05); c = mix(c, rgb(146, 112, 58), gr * .50); cou = coulures(n, seed + 7, 26, 2.0, .10); c = mix(c, rgb(110, 80, 42), cou * (.35 + .65 * gr) * .7)
     ec = champ(n, seed + 8, 2.0, 14, 200); bord_ = np.exp(-b / (.0022 + .0045 * vieux)); ch = smooth(ec * .80 + bord_ * .34 * (.25 + vieux * (.5 + t[..., 3])), .985, 1.0); c = mix(c, mix(rgb(168, 112, 78), rgb(136, 88, 62), ec), ch); fis = cracks(n, 34, seed + 9, .0007, .010, .45) * smooth(vieux, .72, .86); c = mix(c, rgb(58, 42, 28), fis)
     h = -.0006 * np.exp(-b / .0016) + ond * .00005 + np.exp(-((b - .004) / .003) ** 2) * .00006 - ch * .0011 - fis * .0007 - tr * .00001; save(nom, c * (1 + g_ * .006)[..., None], h, .09 + gr * .28 + ch * .7 + tr * .10 + smooth(cou, .8, 1) * gr * .2 + fis * .3, size=S, ao_k=.5)
 
@@ -77,7 +77,7 @@ def cuisine_bas():
     """Sky-blue oil paint over cream, wiped a thousand times: grease, drips, scrubbed patches, knocks from the chairs. V = height / 2 m."""
     n = 2048; u, v = grid(n); z = (1 - v) * 2.0; big = champ(n, 11101, 2.5, 1); br = spectral(n, 11102, 1.3, 40, 900, (.05, 1)); br2 = spectral(n, 11103, 1.6, 8, 120, (.10, 1)); por = spectral(n, 11104, 1.0, 90)
     c = mix(rgb(94, 132, 146), rgb(120, 150, 154), big) * (1 + br * .028 + br2 * .025)[..., None]; fro = smooth(champ(n, 11105, 2.0, 3) * np.exp(-((z - .95) / .45) ** 2) * 1.25, .55, .95); c = mix(c, rgb(150, 166, 158), fro * .45)
-    gras = champ(n, 11106, 2.0, 2); ga = smooth(gras * (.45 + .55 * smooth(z, .3, 1.3)), .45, .85); c = mix(c, rgb(128, 108, 62), ga * .42); coul = champ(n, 11107, 1.7, 8, None, (1, .035)); c = mix(c, rgb(92, 70, 38), smooth(coul, .66, .97) * .55 * smooth(z, .15, .8))
+    gras = champ(n, 11106, 2.0, 2); ga = smooth(gras * (.45 + .55 * smooth(z, .3, 1.3)), .45, .85); c = mix(c, rgb(128, 108, 62), ga * .42); coul = coulures(n, 11107, 40, 1.8, .20); c = mix(c, rgb(92, 70, 38), coul * .60 * smooth(z, .15, .8))
     hum = smooth(.40 - z + (champ(n, 11108, 2.2, 2) - .5) * .42, 0, .42); nu, rim = ecailles(n, 11110, .09 + hum * .50 + .08 * smooth(big, .7, 1)); nu2, _ = ecailles(n, 11120, .10 + hum * .46); nu2 = nu2 * nu; cre = mix(rgb(178, 160, 118), rgb(152, 130, 90), big) * (1 + br2 * .04)[..., None]; plat = mix(rgb(152, 136, 110), rgb(116, 100, 78), champ(n, 11109, 1.9, 5)) * (1 + por * .05)[..., None]
     c = mix(c, cre, nu); c = mix(c, plat, nu2); c = mix(c, rgb(46, 56, 56), np.clip(blur(nu, 5) * (1 - nu) * .7, 0, 1) * .5); choc = np.clip(spectral(n, 11113, .5, 14, None, (.05, 1)) - 2.6, 0, 1) * np.exp(-((z - .84) / .07) ** 2); c = mix(c, rgb(170, 160, 134), np.clip(choc * 1.6, 0, 1) * .8)
     fis = cracks(n, 15, 11112, .00055, .02, .42); c = mix(c, rgb(36, 36, 32), fis); bas = smooth(.14 - z + (champ(n, 11114, 1.8, 6) - .5) * .10, 0, .14); c = mix(c, rgb(44, 36, 26), bas * .72); lig = smooth(z + br2 * .0009, 1.318, 1.3195) * (1 - smooth(z + br * .0006, 1.350, 1.3512)); c = mix(c, rgb(36, 60, 92), lig * (1 - nu) * (1 - .8 * smooth(champ(n, 11115, 1.4, 14), .74, .86)))
@@ -88,7 +88,7 @@ def cuisine_bas():
 def cuisine_haut():
     """Distemper browned by forty years of frying: sticky dust in the brush marks, drips, mould under the ceiling. V = (height - 1.35) / 2 m."""
     n = 2048; u, v = grid(n); z = (1 - v) * 2.0; big = champ(n, 11141, 2.6, 1); pin = spectral(n, 11144, 1.4, 50, 700, (1, .07)); por = spectral(n, 11143, .9, 90); tal = champ(n, 11142, 2.0, 4, 90, (1, .5)); c = mix(rgb(186, 170, 132), rgb(158, 134, 90), big) * (1 + pin * .024 + por * .018)[..., None]
-    gr = smooth(champ(n, 11145, 2.2, 2) * .7 + z * .28, .45, 1.0); c = mix(c, rgb(120, 88, 46), gr * .50); cou = champ(n, 11146, 1.7, 9, None, (1, .03)); c = mix(c, rgb(84, 56, 28), smooth(cou, .68, .97) * .55 * (.4 + .6 * gr)); moi = smooth(champ(n, 11147, 1.2, 26) * .62 + smooth(z, .9, 1.55) * .42, .74, .92); c = mix(c, rgb(38, 38, 30), moi * .62)
+    gr = smooth(champ(n, 11145, 2.2, 2) * .7 + z * .28, .45, 1.0); c = mix(c, rgb(120, 88, 46), gr * .50); cou = coulures(n, 11146, 60, 1.6, .18); c = mix(c, rgb(84, 56, 28), cou * .62 * (.4 + .6 * gr)); moi = smooth(champ(n, 11147, 1.2, 26) * .62 + smooth(z, .9, 1.55) * .42, .74, .92); c = mix(c, rgb(38, 38, 30), moi * .62)
     nu, rim = ecailles(n, 11150, .07 + .22 * smooth(tal, .7, 1) + .20 * smooth(z, 1.1, 1.6)); pl = mix(rgb(176, 160, 128), rgb(140, 122, 92), tal) * (1 + por * .05)[..., None]; c = mix(c, pl, nu); c = mix(c, rgb(70, 54, 34), np.clip(blur(nu, 5) * (1 - nu), 0, 1) * .35); fis = cracks(n, 14, 11148, .0005, .02, .42); c = mix(c, rgb(44, 34, 24), fis)
     save("cuisine_haut", c, pin * .00007 + por * .000035 - nu * .0005 + rim * .0008 - fis * .0010 + smooth(cou, .7, 1) * .00012, .76 - gr * .26 - smooth(cou, .7, 1) * .14 + nu * .12 + moi * .1, size=2.0, ao_k=.8)
 
@@ -262,7 +262,7 @@ def toile_ciree():
 def bois_creme():
     """Joinery under three coats of cream gloss: brush marks along the grain, drips, chips down to an older green, black hands round the knobs."""
     n = N; ring, pore, soie, e = veines(n, 11541, 14, 1.0); bo = mix(rgb(132, 104, 72), rgb(88, 64, 42), np.clip(ring * .6 + (e - .5) * .5, 0, 1)); big = champ(n, 11542, 2.4, 1); br = spectral(n, 11543, 1.2, 30, 400, (1, .05)); c = mix(rgb(190, 178, 146), rgb(172, 152, 108), big) * (1 + br * .025)[..., None]
-    nu, rim = ecailles(n, 11544, .13, taille=.8); nu2, _ = ecailles(n, 11544, .09, taille=.8); vert = mix(rgb(78, 98, 82), rgb(62, 80, 68), big); c = mix(c, vert, nu); c = mix(c, bo, nu2); crq = cracks(n, 1000, 11547, .0008, .003, .5) * (1 - nu); sa = smooth(champ(n, 11548, 2.0, 2), .5, .95); cou = smooth(champ(n, 11549, 1.7, 9, None, (1, .04)), .74, .96)
+    nu, rim = ecailles(n, 11544, .13, taille=.8); nu2, _ = ecailles(n, 11544, .09, taille=.8); vert = mix(rgb(78, 98, 82), rgb(62, 80, 68), big); c = mix(c, vert, nu); c = mix(c, bo, nu2); crq = cracks(n, 1000, 11547, .0008, .003, .5) * (1 - nu); sa = smooth(champ(n, 11548, 2.0, 2), .5, .95); cou = coulures(n, 11549, 34, 2.4, .10)
     c = mix(c, rgb(64, 52, 36), np.clip(crq * .6 + cou * .35 + blur(nu, 4) * (1 - nu) * .5, 0, 1)); c = mix(c, rgb(96, 78, 48), sa * .42); save("bois_creme", c, br * .00004 + pore * -.00004 * (1 + nu2 * 4) - nu * .00016 - nu2 * .00020 + rim * .00035 - crq * .00012, .26 + sa * .22 + nu * .26 + nu2 * .22 + cou * .1, size=.80, ao_k=.6)
 
 

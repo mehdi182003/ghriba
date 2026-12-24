@@ -192,14 +192,14 @@ def peigne():
 @objet((-2.86, 7.82, CH - .004), (-2.62, 8.02, 1.10), (-2.82, 8.55, 1.12), (-2.735, 7.88, .965), (-3.2, 8.9, 1.7), angle=20, expo=.5, fond=COM + ("napperon", "coffret_bijoux", "coffret_bijoux_couvercle"))
 def photo_datee():
     """Small print leaning on the marble upstand: two veiled women. On the back a date, thirty years ago to the day."""
-    w, h, e = .085, .170, .0005; f = lambda y: .0028 * math.sin((y / h + .5) * PI); n = 8; V, U, F_ = [], [], []
+    w, h, e = .088, .126, .0005; f = lambda y: .0020 * math.sin((y / h + .5) * PI); n = 8; V, U, F_ = [], [], []
     for s, (u0, u1) in ((1, (0, .5)), (-1, (1.0, .5))):
         for j in range(n + 1):
             y = (j / n - .5) * h
             for i in (0, 1):
                 V.append(((i - .5) * w, y, f(y) + s * e / 2)); U.append((u0 + (u1 - u0) * i, j / n))
         k = 0 if s > 0 else 2 * (n + 1); F_ += [(k + 2 * j, k + 2 * j + 1, k + 2 * j + 3, k + 2 * j + 2)[::s] for j in range(n)]
-    o = make("tirage", V, F_, "tirage_date", True, U); return [Piece("photo_datee", poser([lisser(o, 40)], M=dessus_co(.212, .4060, .05, .0835) @ Rx(PI / 2 - .20)), "libre", masse=.01, son="papier", note="objet à trouver : à retourner, la date est au dos (21 nov. 1959)")]
+    o = make("tirage", V, F_, "tirage_date", True, U); return [Piece("photo_datee", poser([lisser(o, 40)], M=dessus_co(.212, .4060, .05, .0621) @ Rx(PI / 2 - .20)), "libre", masse=.01, son="papier", note="objet à trouver : à retourner, la date est au dos (21 nov. 1959)")]
 
 
 @objet((-3.64, 7.79, 1.46), (-3.50, 7.86, 1.76), (-3.40, 8.42, 1.72), (-3.57, 7.82, 1.625), (-3.0, 8.9, 2.1), angle=22, expo=.5, fond=("chambre_mur_salon",))

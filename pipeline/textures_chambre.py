@@ -54,7 +54,7 @@ def chambre_haut():
     """Dusty rose distemper printed with a roller in silver grey: skips, overlaps, brown runs, bloom of damp."""
     n = 2048; big, b2 = champ(n, 13001, 2.5, 1), champ(n, 13002, 1.9, 5); por = spectral(n, 13003, .9, 90); br = spectral(n, 13004, 1.4, 40, 700, (1, .08)); c = mix(rgb(150, 106, 94), rgb(116, 82, 72), big) * (1 + por * .025 + br * .025)[..., None]
     pas = np.roll(rouleau(n, 8), 40, 1); u, v = grid(n); ban = np.random.default_rng(13005).random(16).astype(np.float32)[np.floor(u * 16).astype(int) % 16]; enc = np.clip(.50 + .55 * (b2 - .5) * 2 + (ban - .5) * .45 + spectral(n, 13006, .8, 60) * .14, .03, 1); mo = np.clip(blur(pas, .8), 0, 1) * enc; c = mix(c, rgb(196, 172, 152), mo * .72)
-    su = smooth(champ(n, 13012, 2.1, 2) * .75 + .45 * smooth(1 - v, .2, 1), .50, 1.05); c = mix(c, rgb(72, 50, 38), su * .55); coul = champ(n, 13007, 1.7, 8, None, (1, .03)); ha = smooth(1 - v, .05, .85); c = mix(c, rgb(70, 42, 30), smooth(coul, .60, .97) * .62 * ha); r = champ(n, 13008, 2.4, 2, 24); rr = r + (champ(n, 13009, 1.7, 10) - .5) * .05; an = smooth(rr, .70, .805) * (1 - smooth(rr, .805, .818)) * (.35 + .65 * champ(n, 13013, 1.8, 3)); c = mix(c, rgb(92, 60, 42), an * .50); sel = smooth(rr, .82, .92); c = mix(c, rgb(158, 140, 122), sel * .30); moi = smooth(champ(n, 13014, 1.2, 26) * .62 + ha * .30, .74, .92); c = mix(c, rgb(40, 34, 28), moi * .55)
+    su = smooth(champ(n, 13012, 2.1, 2) * .75 + .45 * smooth(1 - v, .2, 1), .50, 1.05); c = mix(c, rgb(72, 50, 38), su * .55); coul = coulures(n, 13007, 46); ha = smooth(1 - v, .05, .85); c = mix(c, rgb(70, 42, 30), coul * .66 * ha); r = champ(n, 13008, 2.4, 2, 24); rr = r + (champ(n, 13009, 1.7, 10) - .5) * .05; an = smooth(rr, .70, .805) * (1 - smooth(rr, .805, .818)) * (.35 + .65 * champ(n, 13013, 1.8, 3)); c = mix(c, rgb(92, 60, 42), an * .50); sel = smooth(rr, .82, .92); c = mix(c, rgb(158, 140, 122), sel * .30); moi = smooth(champ(n, 13014, 1.2, 26) * .62 + ha * .30, .74, .92); c = mix(c, rgb(40, 34, 28), moi * .55)
     nu, rim = ecailles(n, 13010, .045 + .20 * smooth(r, .70, .9)); pl = mix(rgb(186, 172, 146), rgb(150, 134, 108), b2) * (1 + por * .05)[..., None]; c = mix(c, pl, nu); fis = cracks(n, 13, 13011, .0005, .02, .42); c = mix(c, rgb(52, 34, 28), fis)
     save("chambre_haut", c, br * .00004 + por * .00004 + mo * .00005 - nu * .0005 + rim * .0008 - fis * .0010, .88 - mo * .22 + nu * .06, size=2.0, ao_k=.7)
 
@@ -259,17 +259,27 @@ CHIFFRES = {"0": [[(.5, 0), (.12, .3), (.15, .8), (.5, 1), (.85, .75), (.85, .25
 
 @mat(.18, "nouvelle matière : photographie datée (planche : image et dos)", 1024, True)
 def tirage_date():
-    """Small print with a deckle edge. Left half the picture, cut from the family portraits; right half the back, with a date in pencil."""
-    n = 1024; m = n // 2; C = np.zeros((n, n, 3), np.float32); a, b, f = champ(n, 13171, 2.2, 1), champ(n, 13172, 1.7, 6), spectral(n, 13173, 1.0, 80); r = random.Random(13174); ph = Image.open(os.path.join(ROOT, "game/assets/textures/photo2.webp")).convert("L"); w, h = ph.size; ph = ph.crop((int(w * .06), int(h * .04), int(w * .94), int(h * .96))).resize((m - 72, n - 72), Image.LANCZOS); g = np.asarray(ph, np.float32) / 255
-    bl = mix(rgb(206, 196, 170), rgb(184, 168, 132), a); C[:] = bl; t = mix(rgb(34, 28, 24), rgb(196, 184, 156), np.clip((g - g.min()) / (g.max() - g.min()), 0, 1) ** 1.1); C[36:n - 36, 36:m - 36] = t
-    im = Image.new("L", (m * 2, n * 2), 0); d = ImageDraw.Draw(im); x = 0
-    for k, txt in enumerate(("21 nov.", "1959")):
-        x = .18
-        for ch in txt:
-            for tr in CHIFFRES[ch]:
-                d.line([((x + q[0] * .078) * m * 2, (.40 + k * .13 - x * .05) * n * 2 + q[1] * .075 * n * 2) for q in main_levee(tr, r, .007)], fill=255, width=7, joint="curve")
-            x += .105 if ch not in ". " else .055
-    e = np.asarray(im.resize((m, n), Image.LANCZOS), np.float32) / 255; C[:, m:] = mix(C[:, m:], rgb(74, 70, 72), e * (.60 + .4 * b[:, m:])); C = C * (1 + f * .015)[..., None]; C = mix(C, rgb(128, 92, 50), smooth(b, .72, .80) * .28); pli = np.exp(-((grid(n)[1] - .62 - .006 * np.sin(grid(n)[0] * 9)) / .0016) ** 2); C = mix(C, rgb(214, 206, 184), pli * .6); save("tirage_date", C, -pli * .0002 + f * .00001, .34 + a * .1 + (grid(n)[0] > .5) * .4, size=.18, ao_k=.1)
+    """The print of 21 November 1959 (portraits.py, scene « tirage »). Left half the picture; right half the back: paper torn from an album, still stuck at the corners, and a date in pencil, by the hand that wrote the letter."""
+    import portraits as p, ecriture, imprimerie
+    n = 1024; m = n // 2; l, h = TIRAGE; C, H, ar = p.epreuve("tirage", l, h, 77, marge=.0045); red = lambda x: np.asarray(Image.fromarray(x.astype(np.float32)).resize((m, n), Image.LANCZOS)); C = np.stack([red(C[..., k]) for k in range(3)], -1); H, ar = red(H), red(ar)
+    f, a, b = spectral(n, 13173, .6, 160)[:, :m], champ(n, 13171, 2.0, 2)[:, :m], champ(n, 13172, 1.6, 9)[:, :m]; v, u = np.mgrid[0:n, 0:m]; u, v = (u + .5) / m, (v + .5) / n; bo = np.minimum(np.minimum(u, 1 - u) * l, np.minimum(v, 1 - v) * h)
+    D = mix(rgb(206, 194, 164), rgb(178, 158, 118), smooth(a * .7 + b * .3, .35, .85)) * (1 + f * .018)[..., None]; D = D * (1 - .16 * (1 - smooth(bo, 0, .008)))[..., None]; hd = np.zeros((n, m), np.float32)
+    g1, g2, g3 = champ(n, 13175, 2.6, 5)[:, :m], champ(n, 13176, 2.4, 14)[:, :m], champ(n, 13178, 1.8, 60)[:, :m]; coin = np.minimum.reduce([np.maximum(np.abs((u - cu) * l * math.cos(t_) + (v - cv) * h * math.sin(t_)) / q, np.abs(-(u - cu) * l * math.sin(t_) + (v - cv) * h * math.cos(t_)) / (q * k_)) for cu, cv, q, k_, t_ in ((.15, .10, .0080, .62, .10), (.86, .095, .0072, .70, -.16), (.13, .905, .0070, .66, -.08), (.85, .90, .0084, .60, .14))])
+    ar_ = coin + (g1 - .5) * .9 + (g2 - .5) * .45 + (g3 - .5) * .10; col = smooth(ar_, 1.30, 1.16); fib = smooth(ar_, 1.00, .955); reste = fib * (1 - smooth(g1 * .6 + g2 * .4 + (g3 - .5) * .08, .60, .615))
+    D = mix(D, rgb(150, 118, 70), col * (.40 + .25 * g2)); D = mix(D, rgb(120, 112, 100), fib * .9); D = mix(D, rgb(46, 43, 41) * (1 + f * .07 + (g3 - .5) * .25)[..., None], smooth(blur(reste, .7), .45, .75)); hd += fib * .00006 + reste * .00012 + col * (g2 - .5) * .00004                        # glue, torn fibres, and what is left of the black page
+    K = 10; im = Image.new("L", (int(l * 1000 * K), int(h * 1000 * K)), 0); d = ImageDraw.Draw(im)                                                       # pencil: 1 px = 0.1 mm
+    for c in "1259":
+        z, q = imprimerie.lettres.LETTRES[c]; q = [[(x * 2.0, y * 2.15) for x, y in w] for w in q]; ecriture.CAP[c] = (q[0], z * 2.0 + .35, q[1:])
+    for s in ecriture.ecrire("21 nov. 1959", 80, h=4.1, pente=.20, graine=1959)[0]:
+        q = [((16 + x) * K, (58 - y - .045 * x * -1 * -1) * K) for x, y, _ in s]
+        for i in range(len(q) - 1):
+            d.line([q[i], q[i + 1]], fill=int(120 + 130 * min(1, s[i][2])), width=max(3, int(K * .62 * (.6 + .5 * s[i][2]))))
+    e = np.asarray(im.resize((m, n), Image.LANCZOS), np.float32) / 255; gr = smooth(champ(n, 13177, .5, 200)[:, :m], .30, .62); D = mix(D, rgb(64, 62, 64), np.clip(e * (.45 + .6 * gr), 0, 1) * .88); hd -= blur(e, 1) * .00005
+    tr = np.exp(-((v - .64 - .006 * np.sin(u * 9)) * h / .00036) ** 2); C = mix(C, rgb(216, 206, 178), tr * (.35 + .5 * b)); D = D * (1 - .22 * tr)[..., None]; H = H - tr * .00016; hd += tr[:, ::-1] * .00016      # folded once, for a pocket
+    save("tirage_date", np.concatenate([C, D], 1), np.concatenate([H, hd + f * .000012], 1), np.concatenate([np.clip(.40 - .18 * ar, .05, 1), np.clip(.78 + reste * .12 - e * .25, 0, 1)], 1), size=.18, ao_k=.1)
+
+
+TIRAGE = (.088, .126)                                          # the print, metres
 
 
 GLACE = (.480, 1.436)                                          # visible part of the wardrobe mirror, laid in the middle of the sheet

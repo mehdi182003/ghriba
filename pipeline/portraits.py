@@ -148,10 +148,10 @@ def poser_scene(n):
     if n == "famille":
         toile(1.45, 4.15, 10.78, 2.02, .10, 5); tapis_sol(2.80, 9.95, 2.2, 1.1, -.03)
         if not b:
-            femme(2.15, 10.12, .16, k=1.05, graine=4, oeil=1); pieds(3.86, 10.90, .06)
-        femme(2.86, 10.22, 0.0, k=1.0, graine=5, oeil=-1, tete=.06); femme(3.38, 10.02, -.18, k=.66, graine=6, oeil=1, large=.92, tete=-.05); viser((2.78, 5.70, 1.10), (2.84, 10.1, .66), 32, 1000, 1200)
+            femme(2.15, 10.12, .16, k=1.05, graine=4, oeil=1); pieds(3.88, 10.872, .06); l = bpy.data.lights.new("pieds", "SPOT"); l.energy, l.spot_size, l.spot_blend, l.shadow_soft_size = 26, math.radians(21), .9, .10; q = bpy.data.objects.new("pieds", l); q.location = (3.95, 9.0, .75); q.rotation_euler = (Vector((3.88, 10.75, SOL + .03)) - q.location).to_track_quat("-Z", "Y").to_euler(); bpy.context.scene.collection.objects.link(q)      # the photographer never understood where that patch of light came from
+        femme(2.86, 10.22, 0.0, k=1.0, graine=5, oeil=-1, tete=.06); femme(3.38, 10.02, -.18, k=.66, graine=6, oeil=1, large=.92, tete=-.05); viser((2.80, 5.80, 1.12), (2.90, 10.1, .74), 32.5, 1000, 1200)
     if n == "tirage":                                                          # 21 November 1959
-        femme(2.32, 10.05, .12, k=.98, graine=7, oeil=1); femme(2.98, 10.22, -.10, k=1.12, graine=8, oeil=-1, large=1.05, tete=.10); viser((2.62, 6.9, 1.05), (2.64, 10.1, .74), 33, 700, 1400)
+        femme(2.32, 10.05, .12, k=.98, graine=7, oeil=1); femme(2.98, 10.22, -.10, k=1.12, graine=8, oeil=-1, large=1.05, tete=.10); viser((2.62, 5.55, 1.10), (2.66, 10.1, .72), 33, 860, 1280)
 
 
 def prise(n, spp=48):
@@ -159,20 +159,22 @@ def prise(n, spp=48):
 
 
 # ---------------------------------------------------------------- the prints
-def epreuve(n, l, h, graine, gratte=(), pli=None, marge=.030, cadre=None):
+def epreuve(n, l, h, graine, gratte=(), pli=None, marge=.030, cadre=None, eclaircir=()):
     """Gelatin silver print, l x h metres, 1024 x 1024 once laid: slow film blind to red, soft lens, sepia, silver coming up in the shadows, damp, cracks; gratte: faces somebody scraped off, (x, y, radius) in the picture. Returns colour and relief."""
     N = 1024; p = os.path.join(D, n + ".png"); p = p if os.path.exists(p) else os.path.join(D, n + "_vite.png"); q = Image.open(p).convert("RGB")
     if cadre:
         a, b, c, d = cadre; q = q.crop((int(a * q.size[0]), int(b * q.size[1]), int(c * q.size[0]), int(d * q.size[1])))
     mx, my = int(N * marge / l), int(N * marge / h); g = np.asarray(q.resize((N - 2 * mx, N - 2 * my), Image.LANCZOS), np.float32) / 255; g = g @ np.array([.10, .36, .54], np.float32); u, v = grid(N); r = np.random.default_rng(graine)
-    g = blur(g, .8) * .75 + blur(g, 2.6) * .25; g = g + .22 * np.clip(blur(np.clip(g - .72, 0, 1), 14), 0, 1) * 2; lo, hi = np.quantile(g, .015), np.quantile(g, .995); g = np.clip((g - lo) / (hi - lo), 0, 1); g = g ** 1.12; g = g * g * (3 - 2 * g) * .55 + g * .45
+    g = blur(g, .8) * .75 + blur(g, 2.6) * .25; g = g + .22 * np.clip(blur(np.clip(g - .72, 0, 1), 14), 0, 1) * 2; lo, hi = np.quantile(g, .015) * .55, np.quantile(g, .995); g = np.clip((g - lo) / (hi - lo), 0, 1); g = g ** 1.12; g = g * g * (3 - 2 * g) * .55 + g * .45
+    for ex, ey, er, ek in eclaircir:                                           # dodged under the enlarger
+        gv, gu = np.mgrid[0:g.shape[0], 0:g.shape[1]]; g = g * (1 + ek * np.exp(-((gu / g.shape[1] - ex) ** 2 + (gv / g.shape[0] - ey) ** 2) / er ** 2)).astype(np.float32); g = np.minimum(g, 1)
     P = np.zeros((N, N), np.float32); P[my:N - my, mx:N - mx] = g; ins = np.zeros((N, N), np.float32); ins[my:N - my, mx:N - mx] = 1; dist = np.minimum(np.minimum(u, 1 - u) * l - marge, np.minimum(v, 1 - v) * h - marge)                     # metres inside the picture
     a, b, c, f = champ(N, graine * 10 + 1, 2.0, 2), champ(N, graine * 10 + 2, 1.7, 7), champ(N, graine * 10 + 3, 1.2, 40), spectral(N, graine * 10 + 4, .35, 160)
-    P = P * (1 - .34 * smooth(np.hypot((u - .5) * 1.1, v - .5), .34, .74)) + f * .017 * ins; pale = smooth(a + .35 * (1 - smooth(dist, 0, .03)), .55, 1.05); P = P * (1 - .42 * pale) + .42 * pale * (.42 + .5 * P)
+    P = P * (1 - .24 * smooth(np.hypot((u - .5) * 1.1, v - .5), .34, .74)) + f * .017 * ins; pale = smooth(a + .35 * (1 - smooth(dist, 0, .03)), .55, 1.05); P = P * (1 - .42 * pale) + .42 * pale * (.42 + .5 * P)
     C = mix(rgb(33, 23, 17), rgb(120, 92, 64), smooth(P, 0, .52)); C = mix(C, rgb(214, 196, 158), smooth(P, .42, 1.0)); papier = mix(rgb(206, 190, 154), rgb(176, 152, 108), smooth(b * .7 + a * .3, .35, .85)); C = mix(papier, C, ins)
     argent = (1 - smooth(P, .04, .34)) * smooth(a * .8 + b * .2 + .45 * (1 - smooth(dist, 0, .045)), .66, 1.15) * ins; C = mix(C, rgb(126, 128, 132), argent * .42)                                    # silver mirror in the blacks
     au = smooth(np.abs(a - .60 + .04 * (c - .5)), .016, .002) * smooth(b, .35, .6); mou = smooth(a, .600, .66); C = mix(C, rgb(126, 92, 52), au * .42 + mou * .16); t = smooth(blur(champ(N, graine * 10 + 5, .75, 60), 1.0), .74, .82) * smooth(blur(b, 4), .50, .75); C = mix(C, rgb(112, 74, 40), t * .55)      # tide line, foxing
-    H = -t * .00004 + (blur(f, 1.2)) * .000012; d_, i_ = voronoi(N, 170, graine * 10 + 6, 1, wobble=.02); d2, _ = voronoi(N, 1500, graine * 10 + 7, 1, wobble=.006); z = smooth(a * .75 + blur(b, 3) * .25 + .18 * (1 - smooth(dist, 0, .02)), .66, .82) * ins; fe = np.clip(smooth(np.gradient(i_.astype(np.float32))[0] ** 2 + np.gradient(i_.astype(np.float32))[1] ** 2, 0, .5), 0, 1); C = mix(C, papier * 1.04, np.clip(fe * z, 0, 1) * .75); H = H - fe * z * .00006                  # cracked gelatin
+    H = -t * .00004 + (blur(f, 1.2)) * .000012; d_, i_ = voronoi(N, 170, graine * 10 + 6, 1, wobble=.02); d2, _ = voronoi(N, 1500, graine * 10 + 7, 1, wobble=.006); z = smooth(a * .75 + blur(b, 3) * .25 + .18 * (1 - smooth(dist, 0, .02)), .74, .90) * ins; fe = np.clip(smooth(np.gradient(i_.astype(np.float32))[0] ** 2 + np.gradient(i_.astype(np.float32))[1] ** 2, 0, .5), 0, 1); C = mix(C, papier * 1.04, np.clip(fe * z, 0, 1) * .75); H = H - fe * z * .00006                  # cracked gelatin
     rayures = np.clip(scratches(N, graine * 10 + 8, thr=2.35), 0, 1); C = mix(C, papier, rayures * .45 * ins)
     if pli is not None:                                                        # fold, whitened on the crest
         k, e = pli; o = np.abs((v - k - e * (u - .5) + .0012 * np.sin(u * 17 + graine) + .0006 * (b - .5)) * h) / .0010; m = np.exp(-o * o); C = mix(C, papier * 1.06, m * (.45 + .5 * c)); H = H + m * .00022
@@ -180,8 +182,8 @@ def epreuve(n, l, h, graine, gratte=(), pli=None, marge=.030, cadre=None):
         S_ = 3; im = Image.new("L", (N * S_, N * S_), 0); dr = ImageDraw.Draw(im)
         for x, y, R in gratte:
             cx, cy = mx + x * (N - 2 * mx), my + y * (N - 2 * my); th = r.uniform(.5, .9); ax, ay = R / l * N, R / h * N
-            for j in range(330):
-                w = r.normal(0, .36, 2); w *= min(1, 1.05 / max(np.hypot(*w), 1e-6)); an = th + r.choice([0, 0, 0, .9, -1.1]) + r.normal(0, .16); L_ = r.gamma(3.2, .19) * 1.0; pts = [((cx + (w[0] + math.cos(an) * L_ * (s - .5) + .05 * math.sin(s * 5 + j)) * ax) * S_, (cy + (w[1] - math.sin(an) * L_ * (s - .5)) * ay) * S_) for s in np.linspace(0, 1, 7)]; dr.line(pts, fill=int(r.uniform(150, 255)), width=int(r.choice([1, 2, 2, 3, 3, 5])), joint="curve")
+            for j in range(560):
+                w = r.normal(0, .33, 2); w *= min(1, 1.05 / max(np.hypot(*w), 1e-6)); an = th + r.choice([0, 0, 0, .9, -1.1]) + r.normal(0, .16); L_ = r.gamma(3.2, .19) * 1.0; pts = [((cx + (w[0] + math.cos(an) * L_ * (s - .5) + .05 * math.sin(s * 5 + j)) * ax) * S_, (cy + (w[1] - math.sin(an) * L_ * (s - .5)) * ay) * S_) for s in np.linspace(0, 1, 7)]; dr.line(pts, fill=int(r.uniform(150, 255)), width=int(r.choice([1, 2, 2, 3, 3, 5])), joint="curve")
             for j in range(9):                                                 # slips of the hand
                 an = th + r.normal(0, .25); L_ = r.uniform(1.6, 2.9); pts = [((cx + (r.normal(0, .012) + math.cos(an) * L_ * (s - .28)) * ax) * S_, (cy + (.1 * j - .45 - math.sin(an) * L_ * (s - .28)) * ay) * S_) for s in np.linspace(0, 1, 9)]; dr.line(pts, fill=170, width=2, joint="curve")
         e = np.asarray(im.resize((N, N), Image.LANCZOS), np.float32) / 255; plein = smooth(blur(e, 3.0), .62, .86); e = np.clip(np.maximum(e, plein) * (.80 + .4 * c), 0, 1); C = mix(C, mix(rgb(222, 210, 180), rgb(190, 170, 130), c), e * ins); H = H - e * ins * .00009; bord = np.clip(blur(e, 1.2) - e, 0, 1); C = C * (1 - .35 * bord * ins)[..., None]
@@ -192,37 +194,7 @@ def ecrire(nom, taille, *a, **k):
     C, H, ar = epreuve(*a, **k); save(nom, C, H, np.clip(.42 - .20 * ar, .05, 1), size=taille, ao_k=0)
 
 
-@mat(.40, "photo1 : la femme seule, visage gratté (cadre_1)", 1024, True)
-def portrait_femme():
-    ecrire("portrait_femme", .40, "femme", .30, .40, 71, gratte=[VISAGES["femme"][0]], marge=.012)
-
-
-@mat(.40, "nouvelle matière : la même photo, intacte (buffet du salon)", 1024, True)
-def portrait_femme_salon():
-    ecrire("portrait_femme_salon", .40, "femme", .26, .34, 72, marge=.010)
-
-
-@mat(.30, "photo2 : les deux sœurs (cadre_2)", 1024, True)
-def portrait_soeurs():
-    ecrire("portrait_soeurs", .30, "soeurs", .24, .30, 73, marge=.010, pli=(.70, .06))
-
-
-@mat(.27, "nouvelle matière : les deux sœurs, une autre pose (buffet du salon)", 1024, True)
-def portrait_soeurs_salon():
-    ecrire("portrait_soeurs_salon", .27, "soeurs_b", .20, .27, 74, marge=.009)
-
-
-@mat(.44, "photo3 : la famille, un visage gratté, deux pieds nus sous la toile (cadre_3)", 1024, True)
-def portrait_famille():
-    ecrire("portrait_famille", .44, "famille", .34, .44, 75, gratte=[VISAGES["famille"][0]], marge=.013)
-
-
-@mat(.72, "nouvelle matière : la famille ; la femme grattée n'y est plus (grand cadre du salon)", 1024, True)
-def portrait_famille_salon():
-    ecrire("portrait_famille_salon", .72, "famille_b", .55, .72, 76, marge=.020)
-
-
-VISAGES = dict(femme=[(.50, .165, .030)], famille=[(.20, .20, .024)])            # x, y in the picture, radius in metres on the print
+VISAGES = dict(femme=[(.525, .165, .030)], famille=[(.195, .222, .026)])            # x, y in the picture, radius in metres on the print
 
 
 def essai(o, sortie):

@@ -436,17 +436,17 @@ def tableau(w, h, y, z, photo, tilt, penche=.018):
 
 @objet((-.94, 1.82, 1.39), (-.92, 2.18, 1.85), (.30, 1.62, 1.66), haut=True)
 def cadre_1():
-    return tableau(.30, .40, 2.0, 1.62, "photo1", .02)
+    return tableau(.30, .40, 2.0, 1.62, "portrait_femme", .02)
 
 
 @objet((-.94, 2.46, 1.37), (-.92, 2.78, 1.73), (.30, 2.25, 1.60), haut=True)
 def cadre_2():
-    return tableau(.24, .30, 2.62, 1.55, "photo2", -.05)
+    return tableau(.24, .30, 2.62, 1.55, "portrait_soeurs", -.05)
 
 
 @objet((-.94, 6.07, 1.33), (-.92, 6.53, 1.87), (.30, 5.85, 1.66), haut=True)
 def cadre_3():
-    return tableau(.34, .44, 6.3, 1.6, "photo3", .12)
+    return tableau(.34, .44, 6.3, 1.6, "portrait_famille", .12)
 
 
 def torsade(path, r=.0021, pas=.022, mat="noir", n=7):
@@ -960,7 +960,8 @@ def fabriquer(nom, img, res, spp):
 
 
 REMPLACE = dict(plastique_bleu_use="plastique_bleu", plastique_gris_use="plastique_gris", bakelite="noir (téléphone, douilles, compteur)", fer_rouille="fer", cuir_use="cuir", cuir_brut="noir (semelles des babouches)", drap="laine (voile du miroir)", email_jauni="email",
-                laiton="fer (poignées, vis, culots)", paille="bois_verni (assise de la chaise)", porte_sculptee="bois_vieux (face sculptée de la porte ancienne)")
+                laiton="fer (poignées, vis, culots)", paille="bois_verni (assise de la chaise)", porte_sculptee="bois_vieux (face sculptée de la porte ancienne)", laine_burnous="laine (burnous)", soie_burnous="laine (ganse et glands du burnous)",
+                portrait_femme="photo1 (cadre_1)", portrait_soeurs="photo2 (cadre_2)", portrait_famille="photo3 (cadre_3)")
 
 
 def fiche():
@@ -974,7 +975,7 @@ def fiche():
         lo = [min(A[p["attributes"]["POSITION"]]["min"][i] for p in P) for i in range(3)]; hi = [max(A[p["attributes"]["POSITION"]]["max"][i] for p in P) for i in range(3)]
         m = sorted({j["materials"][p["material"]]["name"] for p in P}); vus |= set(m); v = lambda *a: " ".join("%.2f" % (round(q, 2) + 0.0) for q in a)      # glTF is Y up
         L.append("| `%s` | %s | %s | %d | %s |" % (n, v(lo[0], -hi[2], lo[1]), v(hi[0], -lo[2], hi[1]), t, ", ".join(m)))
-    T = ["| `%s` | %s | %s |" % (k, REMPLACE[k], "posée une fois sur toute la porte (UV de 0 à 1)" if k == "porte_sculptee" else ("%g m" % TAILLE[k]).replace(".", ",")) for k in REMPLACE if k in vus]
+    T = ["| `%s` | %s | %s |" % (k, REMPLACE[k], "posée une fois sur toute la porte (UV de 0 à 1)" if k == "porte_sculptee" else "posée une fois sur la photo (UV de 0 à 1)" if k.startswith("portrait_") else ("%g m" % TAILLE[k]).replace(".", ",")) for k in REMPLACE if k in vus]
     with open(os.path.join(ROOT, "docs/OBJETS_COULOIR.md"), "w", encoding="utf-8") as f:
         f.write("# Objets du couloir\n\nÉcrit par `python pipeline/objets_couloir.py --fiche`, d'après les fichiers de `game/assets/models/couloir/`. Images dans `media/objets/`.\n\n"
                 "Sommets dans le repère du couloir (mètres, Z vers le haut) : importer chaque objet à l'origine, sans rotation ni échelle. Exception : `porte_ancienne`, à poser en (-0.48, 11.16, 0.06), sa charnière.\n\n"

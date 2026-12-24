@@ -274,12 +274,14 @@ def dessus(A, place, L, haut, graine, n):
     r = random.Random(graine + 90)
     for _ in range(n):
         s = r.uniform(.50, L - .45); z = float(haut(s)); (p, q), _ = place([s, s + r.choice((-1, 1)) * r.uniform(.18, .40)], [z, z], [-r.uniform(.16, .40), -r.uniform(.16, .40)]); k = r.choice(("femur_loin", "tibia_loin", "humerus_loin", "tibia_loin")); A.os(k, aligne(p + (0, 0, r.uniform(.012, .055)), q + (0, 0, r.uniform(.012, .06)), r.uniform(0, 6)))
-    S_ = np.linspace(.40, L - .40, max(8, int(L / .12))); V = []; T = []
+    S_ = np.linspace(.40, L - .40, max(16, int(L / .055))); D_ = (-.015, -.06, -.12, -.20, -.30, -.42, -.62); V = []; T = []; m_ = len(D_)
     for s in S_:
-        q, _ = place([s] * 3, [float(haut(s)) - .004] * 3, [-.015, -.22, -.62]); V += [tuple(q[0]), tuple(q[1] + (0, 0, .012)), tuple(q[2] + (0, 0, .03))]
+        z = float(haut(s)); q, _ = place([s] * m_, [z] * m_, list(D_))
+        for j, p in enumerate(q):                                              # rubble and dust heaped behind the skulls: it is not a shelf
+            x, y = p[0], p[1]; b_ = float(bruit(np.array([x]), np.array([y]), np.array([z * 0.0 + graine]), 9)[0]); c_ = float(bruit(np.array([x]), np.array([y]), np.array([3.0 + graine]), 24, 1)[0]); V.append((x, y, p[2] - .004 + .05 * -D_[j] + min(1, -D_[j] / .06) * (.022 * b_ + .009 * c_)))
     for i in range(len(S_) - 1):
-        for j in (0, 1): a = i * 3 + j; T += [(a, a + 1, a + 4), (a, a + 4, a + 3)]
-    T = [t if (Vector(V[t[1]]) - Vector(V[t[0]])).cross(Vector(V[t[2]]) - Vector(V[t[0]])).z > 0 else t[::-1] for t in T]; o = make("dessus", V, T, "ossuaire_os", False, [(v[0] / COTE_M, v[1] / COTE_M) for v in V])
+        for j in range(m_ - 1): a = i * m_ + j; T += [(a, a + 1, a + m_ + 1), (a, a + m_ + 1, a + m_)]
+    T = [t if (Vector(V[t[1]]) - Vector(V[t[0]])).cross(Vector(V[t[2]]) - Vector(V[t[0]])).z > 0 else t[::-1] for t in T]; k_ = SIZE["sol_caverne"]; o = make("dessus", V, T, "sol_caverne", True, [(v[0] / k_, v[1] / k_) for v in V])
     o["uv"] = 1; return o
 
 
@@ -693,7 +695,7 @@ def autel():
     for n in ("ossuaire", "dessus"): [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.startswith(n)]
     h = float(haut(AUTEL)); r = random.Random(7); out = []
     for k, (ds, d, hh, rr) in enumerate(((-.26, -.10, .075, .017), (-.17, -.19, .120, .019), (.19, -.12, .050, .018), (.29, -.20, .095, .016), (-.33, -.22, .035, .020))):
-        (p,), _ = place([AUTEL + ds], [float(haut(AUTEL + ds))], [d]); out.append(Piece("bougie_ossuaire_%d" % (k + 1), poser([alleger(o, 2300) for o in bougie(hh, rr, k + 30)], M=Tr(p + (0, 0, .006))), "libre", masse=.06, son="cire"))
+        (p,), _ = place([AUTEL + ds], [float(haut(AUTEL + ds))], [d]); out.append(Piece("bougie_ossuaire_%d" % (k + 1), poser(bougie(hh, rr, k + 30), M=Tr(p + (0, 0, .006))), "libre", masse=.06, son="cire"))
     (p,), (m,) = place([AUTEL + .01], [h], [-.17]); A = Amas(); A.os("crane0_fin", Tr(p + (0, 0, .040)) @ Rz(math.atan2(m[1], m[0]) + PI / 2 + .12) @ Rx(-.05)); A.os("mandibule", Tr(p + (0, 0, .040)) @ Rz(math.atan2(m[1], m[0]) + PI / 2 + .12) @ Tr(0, .006, -.010) @ Rx(.10) @ Tr(0, 0, -.012)); out.append(Piece("crane_autel", [A.objet()], "libre", masse=.8, note="se prend en main", **OSS)); return out + [lampe_posee(3, "lampe_ossuaire")]
 
 

@@ -31,6 +31,7 @@ def soie_burnous():
     n = 512; u, v = grid(n); p = np.sin((u * 26 + v * 9) * 2 * np.pi); f = spectral(n, 13921, .9, 10, None, (1, .12)); a = champ(n, 13922, 2.0, 2); C = mix(rgb(206, 190, 150), rgb(170, 146, 98), a) * (1 + p * .10 + f * .05)[..., None]; C = mix(C, rgb(92, 72, 46), smooth(-p, .55, 1) * .35); save("soie_burnous", C, p * .00010 + f * .00004, .52 + .12 * a, size=.10, ao_k=.6)
 
 
+PORTRAITS = ["portrait_femme", "portrait_femme_salon", "portrait_soeurs", "portrait_soeurs_salon", "portrait_famille", "portrait_famille_salon"]
 MECHES = 4                                                     # tufts side by side on the sheet
 
 
@@ -61,7 +62,44 @@ def galette():
     save("galette", C, (g - .5) * .00016 + b * .0009 + c_ * .0003 - bru * .0004 - f * .0009, .80 + .08 * c_, size=.27, ao_k=.9)
 
 
+# ---------------------------------------------------------------- family pictures: taken by portraits.py, printed here
+@mat(.40, "nouvelle matière, remplace photo1 : la femme seule, visage gratté (cadre_1)", 1024, True)
+def portrait_femme():
+    import portraits as p
+    p.ecrire("portrait_femme", .40, "femme", .30, .40, 71, gratte=[p.VISAGES["femme"][0]], marge=.012)
+
+
+@mat(.40, "nouvelle matière : la même photo, intacte (buffet du salon)", 1024, True)
+def portrait_femme_salon():
+    import portraits as p
+    p.ecrire("portrait_femme_salon", .40, "femme", .26, .34, 72, marge=.010)
+
+
+@mat(.30, "nouvelle matière, remplace photo2 : les deux sœurs (cadre_2)", 1024, True)
+def portrait_soeurs():
+    import portraits as p
+    p.ecrire("portrait_soeurs", .30, "soeurs", .24, .30, 73, marge=.010, pli=(.70, .06))
+
+
+@mat(.27, "nouvelle matière : les deux sœurs, une autre pose (buffet du salon)", 1024, True)
+def portrait_soeurs_salon():
+    import portraits as p
+    p.ecrire("portrait_soeurs_salon", .27, "soeurs_b", .20, .27, 74, marge=.009)
+
+
+@mat(.44, "nouvelle matière, remplace photo3 : la famille, un visage gratté, deux pieds nus sous la toile (cadre_3)", 1024, True)
+def portrait_famille():
+    import portraits as p
+    p.ecrire("portrait_famille", .44, "famille", .34, .44, 75, gratte=[p.VISAGES["famille"][0]], marge=.013)
+
+
+@mat(.72, "nouvelle matière : la famille ; la femme grattée n'y est plus (grand cadre du salon)", 1024, True)
+def portrait_famille_salon():
+    import portraits as p
+    p.ecrire("portrait_famille_salon", .72, "famille_b", .55, .72, 76, marge=.020)
+
+
 if __name__ == "__main__":
-    noms = [a for a in sys.argv[1:] if not a.startswith("-")] or ["laine_burnous", "soie_burnous", "toison_meche", "galette"]
+    noms = [a for a in sys.argv[1:] if not a.startswith("-")] or ["laine_burnous", "soie_burnous", "toison_meche", "galette"] + PORTRAITS
     for k in noms:
         globals()[k](); print(k, flush=True)

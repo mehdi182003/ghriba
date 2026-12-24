@@ -580,13 +580,13 @@ def cadre_pose(nom, w, h, photo, x, y, rz, penche=.16):
 
 @objet((-3.80, 3.02, .93), (-2.98, 3.50, 1.36), (-3.02, 4.35, 1.34), (-3.40, 3.27, 1.10), (-3.9, 4.3, 1.65), fond=("buffet", "buffet_tiroir_g", "buffet_tiroir_c", "buffet_tiroir_d", "buffet_porte_g", "buffet_porte_c", "buffet_porte_d"))
 def cadres_buffet():
-    return [cadre_pose("cadre_buffet_1", .20, .27, "photo2", -3.65, 3.33, math.radians(168)), cadre_pose("cadre_buffet_2", .26, .34, "photo1", -3.15, 3.27, math.radians(183))]
+    return [cadre_pose("cadre_buffet_1", .20, .27, "portrait_soeurs_salon", -3.65, 3.33, math.radians(168)), cadre_pose("cadre_buffet_2", .26, .34, "portrait_femme_salon", -3.15, 3.27, math.radians(183))]
 
 
 @objet((-3.54, 3.00, 1.46), (-2.86, 3.06, 2.33), (-2.55, 4.55, 1.72), None, (-3.9, 4.6, 2.3), haut=True)
 def cadre_mur():
     """The big portrait over the sideboard, a little crooked."""
-    w, h, tilt = .55, .72, .03; o = portrait(w, h, "photo3", 1.55); top = h / 2 + .043; T = Rz(tilt) @ Tr(0, 0, .010) @ Rx(.022); poser(o, M=T); n = Vector((-math.sin(tilt) * (top + .03), top + .034, .006))
+    w, h, tilt = .55, .72, .03; o = portrait(w, h, "portrait_famille_salon", 1.55); top = h / 2 + .043; T = Rz(tilt) @ Tr(0, 0, .010) @ Rx(.022); poser(o, M=T); n = Vector((-math.sin(tilt) * (top + .03), top + .034, .006))
     for s in (-1, 1):
         o.append(tube([T @ Vector((s * w * .30, top - .050, .0)), T @ Vector((s * w * .10, top - .006, -.0005)), n + Vector((s * .002, .001, 0))], .0009, "fer_rouille", 5))
     o += poser([cyl_(.0050, .0018, (0, 0, .012), "fer_rouille", (0, 0, 1), 12), cyl_(.0017, .018, (0, 0, -.004), "fer_rouille", (0, 0, 1), 8)], tuple(n - Vector((0, 0, .004)))); z = min(v.co.z for q in o for v in q.data.vertices); poser(o, (0, 0, .0012 - z)) if z < 0 else None

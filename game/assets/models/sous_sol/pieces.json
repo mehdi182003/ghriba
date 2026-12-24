@@ -115,9 +115,9 @@
   "objet": "autel",
   "genre": "libre",
   "origine": [
-   3.4798,
-   35.3544,
-   -5.6468
+   3.4842,
+   35.3503,
+   -5.6471
   ],
   "axe": null,
   "course": null,
@@ -131,9 +131,9 @@
   "objet": "autel",
   "genre": "libre",
   "origine": [
-   3.3921,
-   35.4518,
-   -5.6541
+   3.3871,
+   35.451,
+   -5.6543
   ],
   "axe": null,
   "course": null,
@@ -147,9 +147,9 @@
   "objet": "autel",
   "genre": "libre",
   "origine": [
-   2.9946,
-   35.3713,
-   -5.6988
+   2.9906,
+   35.3738,
+   -5.6991
   ],
   "axe": null,
   "course": null,
@@ -163,9 +163,9 @@
   "objet": "autel",
   "genre": "libre",
   "origine": [
-   2.869,
-   35.4356,
-   -5.6451
+   2.8698,
+   35.4355,
+   -5.6453
   ],
   "axe": null,
   "course": null,
@@ -179,9 +179,9 @@
   "objet": "autel",
   "genre": "libre",
   "origine": [
-   3.5714,
-   35.46,
-   -5.6543
+   3.5785,
+   35.4655,
+   -5.6546
   ],
   "axe": null,
   "course": null,
@@ -1172,7 +1172,7 @@
   "unite": null,
   "masse": null,
   "son": "boue",
-  "note": "boue fine autour de la mare, posée sur le sol de la grotte",
+  "note": "vase autour de la mare, posée sur le sol de la grotte ; des pieds nus sont venus jusqu'au bord et n'en sont pas repartis",
   "montre": 0.0
  },
  "mort_1": {

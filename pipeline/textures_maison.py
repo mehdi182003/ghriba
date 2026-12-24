@@ -11,8 +11,21 @@ from textures_objets import scratches
 
 
 
+PENTE = .64                                                    # tangent of the steepest median slope a relief may have: beyond, it is noise at the scale of the pixel and the surface sparkles like fur
+
+
+def assagir(h, size):
+    """Takes out what is finer than the pixels can carry, only as much as needed."""
+    px = size / h.shape[0]; med = lambda q: float(np.median(np.hypot(np.roll(q, -1, 0) - q, np.roll(q, -1, 1) - q))) / px
+    for s in (0, .6, .9, 1.3, 1.8, 2.4):
+        q = blur(h, s) if s else h; m = med(q)
+        if m <= PENTE:
+            return q
+    return q * (PENTE / m)
+
+
 def save(nom, c, h, rough, *a, **k):
-    save_(nom, c, h, np.broadcast_to(np.asarray(rough, np.float32), h.shape), *a, **k)
+    h = assagir(np.asarray(h, np.float32), k.get("size", 1.0)); save_(nom, c, h, np.broadcast_to(np.asarray(rough, np.float32), h.shape), *a, **k)
 
 
 N = 1024
@@ -24,6 +37,20 @@ def mat(taille, remplace, n=N, pose=False):
     def deco(f):
         TAILLE_M[f.__name__] = taille; REMPLACE_M[f.__name__] = (remplace, pose, n); f.n = n; return f
     return deco
+
+
+def coulures(n, seed, nb=60, w=1.6, longue=.16, voile=.35):
+    """Water that ran down a wall and dried there, 0 to 1: nb sources, each with a few rivulets that wander, thin out and leave a darker rim; behind them a soft veil. w: half width in pixels at 2048, longue: usual length, in tiles."""
+    r = np.random.default_rng(seed); C = np.zeros((n, n), np.float32); k = n / 2048
+    for _ in range(nb):
+        cx, cy, f = r.random(), r.random(), r.uniform(.45, 1)
+        for _ in range(1 + int(r.gamma(1.3, 1.6))):
+            L = int(np.clip(longue * r.lognormal(0, .65), .012, .9) * n); ww = max(.55, w * k * r.lognormal(0, .45)); t = np.arange(L) / L; pas = np.cumsum(r.normal(0, 1, L // 9 + 3)); pas = np.interp(np.arange(L) / 9, np.arange(len(pas)), pas) * .55 * k; x = (cx + r.normal(0, .012)) * n + pas + ww * 1.2 * np.sin(t * L / 60 / k + r.uniform(0, 6)); y = (int((cy + abs(r.normal(0, .006))) * n) + np.arange(L)) % n
+            e = ww * (1.25 - .75 * t); op = f * r.uniform(.5, 1) * np.minimum(1, np.arange(L) / (6 * k + 1)) * (1 - t) ** .55 * np.interp(np.arange(L), np.linspace(0, L, 14), r.uniform(.55, 1, 14)); m = int(math.ceil(3.2 * ww)); o = np.arange(-m, m + 1); ix = np.floor(x).astype(int); d = np.abs(o[None, :] + .5 - (x - ix)[:, None]); q = .55 * np.exp(-(d / e[:, None]) ** 2) + .60 * np.exp(-((d - e[:, None]) / (.38 * e[:, None] + .25)) ** 2)
+            Y, X = np.broadcast_to(y[:, None], d.shape), (ix[:, None] + o[None, :]) % n; C[Y, X] = np.maximum(C[Y, X], (q * op[:, None]).astype(np.float32))
+    if voile:
+        C = np.maximum(C, smooth(norm01(blur(norm01(spectral(n, seed + 1, 1.9, 5, None, (1, .06))), n / 150)), .52, .98) * voile * (.6 + .4 * norm01(spectral(n, seed + 2, 1.4, 20))))
+    return C
 
 
 def veines(n, seed, nb=17, large=1.0, onde=.10):
@@ -413,7 +440,7 @@ def salon_bas():
     n = 2048; u, v = grid(n); z = (1 - v) * 2.0; big = norm01(spectral(n, 2001, 2.5, 1)); br = spectral(n, 2002, 1.3, 40, 900, (.05, 1)); br2 = spectral(n, 2003, 1.6, 8, 120, (.10, 1)); por = spectral(n, 2004, 1.0, 90)
     c = mix(rgb(50, 82, 66), rgb(68, 98, 78), big) * (1 + br * .035 + br2 * .03)[..., None]
     gras = norm01(spectral(n, 2005, 2.0, 2)) * np.exp(-((z - 1.02) / .26) ** 2); c = mix(c, rgb(34, 40, 30), smooth(gras, .40, .85) * .6)
-    coul = norm01(spectral(n, 2006, 1.7, 8, None, (1, .035))); c = mix(c, rgb(44, 38, 26), smooth(coul, .62, .96) * .50 * smooth(z, .1, .8))
+    coul = coulures(n, 2006, 46, 1.7, .18); c = mix(c, rgb(44, 38, 26), coul * .58 * smooth(z, .1, .8))
     hum = smooth(.62 - z + (norm01(spectral(n, 2007, 2.2, 2)) - .5) * .55, 0, .55)                                     # rising damp
     nu, rim = ecailles(n, 2010, .13 + hum * .62 + .10 * smooth(big, .7, 1)); nu2, _ = ecailles(n, 2020, .10 + hum * .52)                # nu: green gone; nu2: blue gone too
     bleu = mix(rgb(92, 116, 126), rgb(74, 98, 110), big) * (1 + br2 * .05)[..., None]; pl = norm01(spectral(n, 2008, 1.9, 5)); plat = mix(rgb(150, 132, 104), rgb(112, 96, 74), pl) * (1 + por * .05)[..., None]; nu2 = nu2 * nu
@@ -435,7 +462,7 @@ def salon_haut():
     c = mix(rgb(178, 164, 134), rgb(150, 132, 100), big) * (1 + pin * .022 + por * .016)[..., None]
     fum = smooth(z + (big - .5) * .5, .9, 1.55); c = mix(c, rgb(104, 84, 56), fum * .38)
     tac = norm01(spectral(n, 2045, 2.6, 1, 22, (1, .55))) * .55 + smooth(z, .2, 1.5) * .45; an = np.exp(-((tac - .66) / .010) ** 2) * .8 + np.exp(-((tac - .74) / .007) ** 2) * .5 + smooth(tac, .66, .70) * .42; c = mix(c, rgb(98, 70, 38), np.clip(an, 0, 1) * .55)
-    coul = norm01(spectral(n, 2046, 1.7, 10, None, (1, .03))); c = mix(c, rgb(84, 64, 40), smooth(coul, .70, .98) * smooth(z, .1, 1.4) * .5)
+    coul = coulures(n, 2046, 40, 1.6, .22); c = mix(c, rgb(84, 64, 40), coul * smooth(z, .1, 1.4) * .55)
     moi = smooth(norm01(spectral(n, 2047, 1.3, 10)) * .55 + norm01(spectral(n, 2048, 2.6, 1, 8)) * .45 + smooth(z, 1.0, 1.5) * .16, .72, .86); pts = smooth(norm01(spectral(n, 2049, .8, 70)), .60, .80); c = mix(c, rgb(38, 40, 33), moi * (.35 + .55 * pts))
     nu, rim = ecailles(n, 2050, .10 + .30 * smooth(tac, .60, .78)); gris = mix(rgb(140, 128, 110), rgb(112, 100, 84), big) * (1 + por * .06)[..., None]; c = mix(c, gris, nu); c = mix(c, rgb(66, 54, 38), np.clip(blur(nu, 4) * (1 - nu), 0, 1) * .45)
     crq = cracks(n, 520, 2051, .0005, .006, .22); fis = cracks(n, 12, 2052, .00060, .022, .50); c = mix(c, rgb(44, 36, 27), np.clip(crq * .5 + fis * .95, 0, 1)); bas = np.exp(-(z / .035) ** 2); c = mix(c, rgb(92, 76, 54), bas * .35)
@@ -507,7 +534,7 @@ def pierres(n, nb, seed, joint, etire=(1, 1), ondul=.010, taille=2.0, arrondi_=.
 @mat(2.0, "pierre (mur de l'étable, pierres sous l'enduit)", 2048)
 def moellons():
     """Schist and limestone rubble bedded in earth, smoked and greasy where the animals rubbed."""
-    n = 2048; st, e, i, r = pierres(n, 175, 3001, .009, (1, 1.75), .0042); a = norm01(spectral(n, 3002, 1.7, 6)); g_ = spectral(n, 3003, .9, 80); lit = spectral(n, 3004, 1.7, 8, 200, (1.0, .10)); t = r[i]
+    n = 2048; st, e, i, r = pierres(n, 175, 3001, .009, (1, 1.75), .0042); a = norm01(spectral(n, 3002, 1.7, 6)); g_ = spectral(n, 3003, .9, 80); lit = spectral(n, 3004, 1.7, 8, 200, (.16, 1.0)); t = r[i]
     u, v = grid(n); inc = ((u * 9.7 + t[..., 1] * 7) % 1 - .5) * 0; dome = 1 - np.exp(-np.clip(e, 0, None) / .018); facet = norm01(spectral(n, 3005, 2.2, 6, 60)); h = st * (.010 + .022 * t[..., 0]) * dome + st * (facet - .5) * .010 + st * (lit * .0002 + norm01(spectral(n, 3009, 1.9, 30, 300)) * .0016) + g_ * .0003 + inc
     pal = np.stack([rgb(128, 116, 98), rgb(104, 98, 88), rgb(142, 124, 96), rgb(96, 82, 68), rgb(118, 110, 100)]); c = pal[(t[..., 2] * 4.999).astype(int)] * (.78 + .34 * a + g_ * .05 + lit * .03)[..., None]; c = mix(c, rgb(150, 142, 122), smooth(norm01(spectral(n, 3006, 1.5, 12)), .72, .86) * .4)
     te = mix(rgb(118, 92, 62), rgb(86, 66, 45), a) * (1 + g_ * .07)[..., None]; mo = 1 - st; c = mix(c, te, mo); bave = smooth(norm01(spectral(n, 3007, 2.9, 3, 60)) - np.clip(e, 0, .06) * 11, .50, .60); c = mix(c, te * 1.08, bave * .85); h = h * (1 - bave * .55) + bave * .010
@@ -586,8 +613,8 @@ def axxam_mur():
 @mat(2.0, "chaux (murs de l'axxam, au-dessus de 1,84 m)", 2048)
 def axxam_haut():
     """The same limewash under the roof: brown and black with a century of smoke, drips of tar."""
-    n = 2048; a, main, br, por, c, pa, nu, rim, te = chaux(n, 3101); f = norm01(spectral(n, 3111, 2.3, 1)); c = mix(c, rgb(78, 58, 38), .35 + .35 * f); go = norm01(spectral(n, 3112, 1.7, 10, None, (1, .03))); c = mix(c, rgb(26, 20, 16), smooth(go, .55, .95) * .55); c = mix(c, te * .75, nu); su = smooth(norm01(spectral(n, 3113, 1.7, 3)), .40, .90); c = mix(c, rgb(24, 20, 17), su * .60); crq = cracks(n, 22, 3114, .0009, .02, .5); c = mix(c, rgb(20, 16, 13), crq * .9)
-    h = main * .0026 + por * .000035 * (1 + nu * 4) - nu * .0016 + rim * .0012 - crq * .0030 + smooth(go, .7, 1) * .0004; save("axxam_haut", c, h, .84 - smooth(go, .55, .95) * .35 + nu * .08, size=2.0, ao_k=.8)
+    n = 2048; a, main, br, por, c, pa, nu, rim, te = chaux(n, 3101); f = norm01(spectral(n, 3111, 2.3, 1)); c = mix(c, rgb(78, 58, 38), .35 + .35 * f); go = coulures(n, 3112, 84, 2.6, .26, .45); c = mix(c, rgb(26, 20, 16), go * .78); c = mix(c, te * .75, nu); su = smooth(norm01(spectral(n, 3113, 1.7, 3)), .40, .90); c = mix(c, rgb(24, 20, 17), su * .60); crq = cracks(n, 22, 3114, .0009, .02, .5); c = mix(c, rgb(20, 16, 13), crq * .9)
+    h = main * .0026 + por * .000035 * (1 + nu * 4) - nu * .0016 + rim * .0012 - crq * .0030 + smooth(go, .35, .9) * .0006; save("axxam_haut", c, h, .84 - go * .42 + nu * .08, size=2.0, ao_k=.8)
 
 
 @mat(.8, "roseaux (sous-face du toit)")
