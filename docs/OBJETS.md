@@ -57,6 +57,7 @@ Fichiers `game/assets/textures/<nom>_{albedo,normal,orm}.webp`, relief OpenGL (i
 | `bois_fume` | bois_vieux (poutres, poteaux, soupente, métier) | 1024 | 1 m |
 | `cedre` | bois_vieux (coffre, trappe, plats) | 1024 | 0,7 m |
 | `argile_ikufan` | argile (jarres à grain, foyer, banquette) | 1024 | 0,8 m |
+| `ikufan_releves` | nouvelle matière : jarres à grain, décor en relief blanchi au kaolin et peint | 2048 | posée une fois, UV de 0 à 1 |
 | `coffre_sculpte` | bois_vieux (face sculptée du coffre) | 2048 | posée une fois, UV de 0 à 1 |
 | `cendre_fine` | cendre | 1024 | 0,5 m |
 | `charbon_bois` | charbon (bûches brûlées, marmite) | 1024 | 0,3 m |
@@ -70,6 +71,7 @@ Fichiers `game/assets/textures/<nom>_{albedo,normal,orm}.webp`, relief OpenGL (i
 | `laine_rouge` | laine (écheveaux rouges) | 1024 | 0,05 m |
 | `ail_tresse` | ail | 1024 | 0,1 m |
 | `piment_sec` | piment | 1024 | 0,1 m |
+| `pierre_marche` | nouvelle matière : pierre taillée des marches de l'étable | 1024 | 1 m |
 | `pierre_meule` | pierre (meule, trépied du foyer) | 1024 | 0,6 m |
 | `poterie_jarre` | poterie (grandes jarres à eau) | 1024 | posée une fois, UV de 0 à 1 |
 | `terre_cuite` | poterie (marmite, jarres simples) | 1024 | 0,5 m |
@@ -199,11 +201,12 @@ Fichiers `game/assets/textures/<nom>_{albedo,normal,orm}.webp`, relief OpenGL (i
 | `cheveux_mouilles` | nouvelle matière : cheveux noirs mouillés, en mèches (V le long de la mèche) | 512 | 0,2 m |
 | `cheveux_trempes` | nouvelle matière : mèches noires trempées (découpe alpha), d'après cheveux_meches | 1024 | 1 m |
 | `griffures` | nouvelle matière : griffures sur la porte, côté intérieur (découpées par l'alpha, posées une fois) | 1024 | posée une fois, UV de 0 à 1 |
+| `bois_mouille` | nouvelle matière : bois mouillé de la salle d'eau (tabouret, caillebotis) | 1024 | 0,36 m |
 | `facade_chaux` | nouvelle matière : façade blanchie à la chaux, plus de 1,25 m au-dessus de la rue | 2048 | 2 m |
 | `facade_bleu` | nouvelle matière : bas de la façade, soubassement bleu, de 0 à 1,25 m (V = hauteur) | 2048 | 2 m |
 | `pierre_seche` | nouvelle matière : murets de pierre sèche, au bord de la rue | 2048 | 2 m |
 | `rue_terre` | nouvelle matière : rue du village, terre détrempée et pierres | 2048 | 2 m |
-| `versant` | nouvelle matière : versant vu de loin (herbe sèche, terre, buissons) | 2048 | 9 m |
+| `versant` | nouvelle matière : versant vu de loin (herbe sèche en touffes, terre, schiste à nu) | 2048 | 9 m |
 | `feuilles_olivier` | nouvelle matière : rameaux d'olivier (découpés par l'alpha, deux faces ; planche 2 x 2) | 2048 | posée une fois, UV de 0 à 1 |
 | `bache` | nouvelle matière : bâche de toile cirée, verte, moisie (voiture) | 2048 | 1,5 m |
 | `rocher` | nouvelle matière : roche nue, calcaire et schiste (blocs éboulés, pierres isolées, dessus des murets) | 2048 | 1 m |
@@ -220,6 +223,9 @@ Fichiers `game/assets/textures/<nom>_{albedo,normal,orm}.webp`, relief OpenGL (i
 | `soie_burnous` | nouvelle matière : soie tressée (ganses, glands et brandebourgs des burnous) | 512 | 0,1 m |
 | `toison_meche` | nouvelle matière : mèches de la toison (découpées par l'alpha, deux faces ; quatre touffes côte à côte, racine en bas) | 1024 | posée une fois, UV de 0 à 1 |
 | `galette` | nouvelle matière : croûte de la galette de semoule (posée, vue d'en haut) | 1024 | posée une fois, UV de 0 à 1 |
+| `portrait_femme_salon` | nouvelle matière : la même photo, intacte (buffet du salon) | 1024 | posée une fois, UV de 0 à 1 |
+| `portrait_soeurs_salon` | nouvelle matière : les deux sœurs, une autre pose (buffet du salon) | 1024 | posée une fois, UV de 0 à 1 |
+| `portrait_famille_salon` | nouvelle matière : la famille ; la femme grattée n'y est plus (grand cadre du salon) | 1024 | posée une fois, UV de 0 à 1 |
 | `vase_mare` | nouvelle matière : vase autour de la mare, posée d'en haut sur 3,4 x 3 m | 2048 | posée une fois, UV de 0 à 1 |
 | `eau_mare` | nouvelle matière : eau de la mare, posée d'en haut sur 3,4 x 3 m | 2048 | posée une fois, UV de 0 à 1 |
 | `boites_fer` | nouvelle matière : boîtes en fer, bidon d'huile, allumettes (planche d'étiquettes) | 2048 | posée une fois, UV de 0 à 1 |
@@ -244,10 +250,10 @@ Réglages particuliers :
 - `eau_mare` : surface de la mare : à remplacer si possible par une matière d'eau (Single Layer Water), en gardant l'albedo pour l'écume.
 - `pochoirs` : encre et peinture au pochoir, découpées par l'alpha (Masked), posées à 1 mm du support ; le relief du support doit se voir au travers, donc mieux en Decal si possible.
 - `coulures_facade` : voile translucide ou Decal : l'alpha est progressif, ne pas le seuiller ; se raccorde de gauche à droite.
-- `feuilles_vigne` : découpée par l'alpha (Masked), deux faces ; un peu de lumière passe au travers.
-- `plantes_sauvages` : découpée par l'alpha (Masked), deux faces.
+- `feuilles_vigne` : découpée par l'alpha (Masked), modèle Two Sided Foliage : un peu de lumière passe au travers.
+- `plantes_sauvages` : découpée par l'alpha (Masked), modèle Two Sided Foliage.
 - `lierre` : découpée par l'alpha (Masked), deux faces.
-- `arbres_loin` : découpée par l'alpha (Masked), deux faces ; ombre déjà peinte dans le feuillage.
+- `arbres_loin` : découpée par l'alpha (Masked), modèle Two Sided Foliage : à contre-jour, un peu de lune doit traverser, sinon les arbres sont noirs ; ombre déjà peinte dans le feuillage.
 - `griffures` : transparente par l'alpha, posée à 1 mm de la porte ; peut devenir un Decal.
 - `cheveux_trempes` : découpée par l'alpha (Masked), deux faces ; rugosité basse, ils sont mouillés.
 - `toile_bain` : deux faces ; laisse passer la lumière : une ombre peut s'y dessiner.
@@ -305,25 +311,25 @@ Vraies textures pour les matières unies du couloir. Les fichiers du couloir ne 
 
 ## Salon
 
-`game/assets/models/salon/` : 71 fichiers, 425 559 triangles. Limites et origines en mètres, axes de Blender, repère de la maison, comme `couloir.glb` : le salon va de x = -5,35 à -1,15, de y = 3,0 à 7,6, plafond à 2,85 m.
+`game/assets/models/salon/` : 71 fichiers, 399 765 triangles. Limites et origines en mètres, axes de Blender, repère de la maison, comme `couloir.glb` : le salon va de x = -5,35 à -1,15, de y = 3,0 à 7,6, plafond à 2,85 m.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
 | `ampoule_salon` | libre | -3.300 5.300 2.418 | -3.33 5.27 2.38 | -3.27 5.33 2.45 | 3600 | — | 0,03 kg | verre | ampoule_poudree |
 | `banquette_fenetre` | fixe | 0 0 0 | -5.29 4.01 0.00 | -4.60 6.69 0.19 | 5452 | — | 38 kg | bois plein | bois_blanc, noyer_use, noyer_verni |
-| `banquette_fenetre_matelas` | fixe | 0 0 0 | -5.34 4.00 0.19 | -4.59 6.70 0.39 | 11500 | — | 16 kg | tissu | cordon, velours_damas |
-| `banquette_fenetre_coussin_1` | libre | -5.191 4.387 0.582 | -5.32 4.11 0.38 | -5.06 4.66 0.78 | 4298 | — | 1,6 kg | tissu | cordon, velours_damas |
-| `banquette_fenetre_coussin_2` | libre | -5.199 5.652 0.573 | -5.32 5.38 0.38 | -5.07 5.92 0.76 | 4299 | — | 1,6 kg | tissu | cordon, velours_damas |
-| `banquette_fenetre_coussin_3` | libre | -5.192 6.333 0.593 | -5.32 6.06 0.39 | -5.06 6.61 0.80 | 4299 | — | 1,6 kg | tissu | cordon, velours_damas |
+| `banquette_fenetre_matelas` | fixe | 0 0 0 | -5.34 4.00 0.19 | -4.59 6.70 0.39 | 8476 | — | 16 kg | tissu | cordon, velours_damas |
+| `banquette_fenetre_coussin_1` | libre | -5.191 4.387 0.582 | -5.32 4.11 0.38 | -5.06 4.66 0.78 | 3166 | — | 1,6 kg | tissu | cordon, velours_damas |
+| `banquette_fenetre_coussin_2` | libre | -5.199 5.652 0.573 | -5.32 5.38 0.38 | -5.07 5.92 0.76 | 3167 | — | 1,6 kg | tissu | cordon, velours_damas |
+| `banquette_fenetre_coussin_3` | libre | -5.192 6.333 0.593 | -5.32 6.06 0.39 | -5.06 6.61 0.80 | 3168 | — | 1,6 kg | tissu | cordon, velours_damas |
 | `banquette_fond` | fixe | 0 0 0 | -5.14 6.85 0.00 | -1.56 7.54 0.19 | 7252 | — | 50 kg | bois plein | bois_blanc, noyer_use, noyer_verni |
-| `banquette_fond_matelas` | fixe | 0 0 0 | -5.15 6.84 0.19 | -1.55 7.59 0.39 | 14292 | — | 21 kg | tissu | cordon, velours_damas |
-| `banquette_fond_coussin_1` | libre | -4.768 7.443 0.579 | -5.04 7.31 0.39 | -4.50 7.57 0.77 | 4298 | — | 1,6 kg | tissu | cordon, velours_damas |
-| `banquette_fond_coussin_2` | libre | -4.054 7.436 0.576 | -4.33 7.30 0.38 | -3.78 7.57 0.77 | 4299 | — | 1,6 kg | tissu | cordon, velours_damas |
-| `banquette_fond_coussin_3` | libre | -3.318 7.446 0.577 | -3.58 7.32 0.38 | -3.05 7.57 0.77 | 4298 | — | 1,6 kg | tissu | cordon, velours_damas |
-| `banquette_fond_coussin_4` | libre | -2.606 7.436 0.588 | -2.89 7.30 0.38 | -2.33 7.57 0.79 | 4298 | — | 1,6 kg | tissu | cordon, velours_damas |
-| `banquette_fond_coussin_5` | libre | -1.914 7.445 0.577 | -2.18 7.32 0.39 | -1.65 7.57 0.77 | 4299 | — | 1,6 kg | tissu | cordon, velours_damas |
+| `banquette_fond_matelas` | fixe | 0 0 0 | -5.15 6.84 0.19 | -1.55 7.59 0.39 | 10293 | — | 21 kg | tissu | cordon, velours_damas |
+| `banquette_fond_coussin_1` | libre | -4.768 7.444 0.579 | -5.04 7.31 0.38 | -4.50 7.57 0.77 | 3095 | — | 1,6 kg | tissu | cordon, velours_damas |
+| `banquette_fond_coussin_2` | libre | -4.054 7.436 0.576 | -4.33 7.30 0.38 | -3.78 7.57 0.77 | 3095 | — | 1,6 kg | tissu | cordon, velours_damas |
+| `banquette_fond_coussin_3` | libre | -3.318 7.446 0.577 | -3.58 7.32 0.38 | -3.05 7.57 0.77 | 3095 | — | 1,6 kg | tissu | cordon, velours_damas |
+| `banquette_fond_coussin_4` | libre | -2.606 7.436 0.588 | -2.89 7.30 0.38 | -2.33 7.57 0.79 | 3094 | — | 1,6 kg | tissu | cordon, velours_damas |
+| `banquette_fond_coussin_5` | libre | -1.914 7.445 0.577 | -2.18 7.32 0.39 | -1.65 7.57 0.77 | 3096 | — | 1,6 kg | tissu | cordon, velours_damas |
 | `bougie_1` | libre | -2.780 3.271 0.982 | -2.80 3.25 0.93 | -2.76 3.30 1.03 | 5834 | — | 0,05 kg | mou | cire_use, meche_brulee |
-| `bougie_2` | libre | -2.699 3.212 0.963 | -2.74 3.17 0.93 | -2.65 3.26 0.99 | 10104 | — | 0,18 kg | métal léger | cire_use, laiton, meche_brulee |
+| `bougie_2` | libre | -2.699 3.212 0.963 | -2.74 3.17 0.93 | -2.65 3.26 0.99 | 9192 | — | 0,18 kg | métal léger | cire_use, laiton, meche_brulee |
 | `buffet` | fixe | 0 0 0 | -3.98 3.02 0.00 | -2.42 3.48 0.93 | 10660 | — | 48 kg | bois creux | bois_blanc, laiton, noyer_use, noyer_verni |
 | `buffet_porte_c` | ouvrant | -2.966 3.457 0.393 | -3.43 3.43 0.09 | -2.96 3.48 0.69 | 5452 | tourne autour de +z, de 0 à -100° | 2,6 kg | bois | bois_blanc, laiton, noir_use, noyer_use, noyer_verni |
 | `buffet_porte_d` | ouvrant | -3.904 3.457 0.393 | -3.91 3.43 0.09 | -3.47 3.48 0.69 | 5452 | tourne autour de +z, de 0 à 100° | 2,6 kg | bois | bois_blanc, laiton, noir_use, noyer_use, noyer_verni |
@@ -331,9 +337,9 @@ Vraies textures pour les matières unies du couloir. Les fichiers du couloir ne 
 | `buffet_tiroir_c` | ouvrant | -3.200 3.468 0.798 | -3.43 3.09 0.72 | -2.97 3.49 0.88 | 1864 | glisse le long de +y, de 0 à 30 cm | 1,8 kg | bois | bois_blanc, laiton, noyer_use, noyer_verni |
 | `buffet_tiroir_d` | ouvrant | -3.685 3.468 0.798 | -3.90 3.09 0.72 | -3.47 3.49 0.88 | 1864 | glisse le long de +y, de 0 à 30 cm | 1,8 kg | bois | bois_blanc, laiton, noyer_use, noyer_verni |
 | `buffet_tiroir_g` | ouvrant | -2.715 3.468 0.798 | -2.93 3.09 0.72 | -2.50 3.49 0.88 | 1864 | glisse le long de +y, de 0 à 30 cm | 1,8 kg | bois | bois_blanc, laiton, noyer_use, noyer_verni |
-| `cadre_buffet_1` | libre | -3.654 3.301 1.095 | -3.79 3.23 0.93 | -3.52 3.37 1.26 | 466 | — | 0,6 kg | bois | bois_blanc, laiton, noyer_verni, photo2 |
-| `cadre_buffet_2` | libre | -3.149 3.221 1.129 | -3.31 3.14 0.93 | -2.99 3.30 1.33 | 466 | — | 0,6 kg | bois | bois_blanc, laiton, noyer_verni, photo1 |
-| `cadre_mur` | libre | -3.200 3.028 1.895 | -3.53 3.00 1.47 | -2.87 3.06 2.32 | 554 | — | 3,2 kg | bois et verre | bois_blanc, fer_rouille, laiton, noyer_verni, photo3 |
+| `cadre_buffet_1` | libre | -3.654 3.301 1.095 | -3.79 3.23 0.93 | -3.52 3.37 1.26 | 466 | — | 0,6 kg | bois | bois_blanc, laiton, noyer_verni, portrait_soeurs_salon |
+| `cadre_buffet_2` | libre | -3.149 3.221 1.129 | -3.31 3.14 0.93 | -2.99 3.30 1.33 | 466 | — | 0,6 kg | bois | bois_blanc, laiton, noyer_verni, portrait_femme_salon |
+| `cadre_mur` | libre | -3.200 3.028 1.895 | -3.53 3.00 1.47 | -2.87 3.06 2.32 | 554 | — | 3,2 kg | bois et verre | bois_blanc, fer_rouille, laiton, noyer_verni, portrait_famille_salon |
 | `carreau_descelle_miettes` | fixe | 0 0 0 | -4.45 3.37 0.00 | -4.09 3.74 0.01 | 239 | — | — | gravier | platre_casse |
 | `carreau_descelle` | libre | -4.350 3.600 -0.009 | -4.55 3.40 -0.02 | -4.15 3.80 0.00 | 26 | — | 6,5 kg | pierre | granito_salon, platre_casse |
 | `chaise_salon` | libre | -1.909 3.764 0.462 | -2.22 3.45 0.00 | -1.60 4.08 0.92 | 12180 | — | 3,4 kg | bois | bois_verni, paille |
@@ -354,25 +360,25 @@ Vraies textures pour les matières unies du couloir. Les fichiers du couloir ne 
 | `plateau` | libre | -3.400 5.600 0.339 | -3.70 5.30 0.32 | -3.10 5.90 0.35 | 10584 | — | 1,9 kg | cuivre | cuivre_grave, laiton |
 | `prise_murale` | fixe | 0 0 0 | -1.17 5.76 0.02 | -1.15 5.84 0.34 | 3068 | — | — | plastique | bois_verni, email_jauni, fer_rouille, laiton, noir_use |
 | `television_fil` | fixe | 0 0 0 | -1.59 5.54 0.00 | -1.17 6.34 0.70 | 5540 | — | 0,25 kg | plastique | caoutchouc, email_jauni, laiton, noir_use |
-| `rideau_salon_d` | fixe | 0 0 0 | -5.32 5.66 0.80 | -5.20 6.16 2.41 | 22852 | — | 1,4 kg | tissu | laiton, velours_uni |
-| `rideau_salon_g` | fixe | 0 0 0 | -5.32 4.42 0.83 | -5.21 4.91 2.41 | 22780 | — | 1,4 kg | tissu | laiton, velours_uni |
-| `salon_mur_couloir` | fixe | 0 0 0 | -1.16 3.00 0.00 | -1.12 7.60 2.85 | 4813 | — | — | plâtre | brique_creuse, granito_salon, platre_casse, salon_bas, salon_haut |
-| `salon_mur_entree` | fixe | 0 0 0 | -5.35 2.80 0.00 | -1.15 3.01 2.85 | 5776 | — | — | plâtre | brique_creuse, granito_salon, platre_casse, salon_bas, salon_haut |
-| `salon_mur_fenetre` | fixe | 0 0 0 | -5.60 3.00 0.00 | -5.34 7.60 2.85 | 5757 | — | — | plâtre | brique_creuse, granito_salon, platre_casse, salon_bas, salon_haut |
-| `salon_mur_fond` | fixe | 0 0 0 | -5.35 7.59 0.00 | -1.15 7.80 2.85 | 8710 | — | — | plâtre | brique_creuse, granito_salon, platre_casse, salon_bas, salon_haut |
-| `salon_plafond` | fixe | 0 0 0 | -5.35 3.00 2.84 | -1.15 7.60 3.00 | 7667 | — | — | plâtre | brique_creuse, fer_rouille, platre_casse, salon_plafond |
+| `rideau_salon_d` | fixe | 0 0 0 | -5.32 5.66 0.80 | -5.20 6.16 2.41 | 17500 | — | 1,4 kg | tissu | laiton, velours_uni |
+| `rideau_salon_g` | fixe | 0 0 0 | -5.32 4.42 0.83 | -5.21 4.91 2.41 | 17499 | — | 1,4 kg | tissu | laiton, velours_uni |
+| `salon_mur_couloir` | fixe | 0 0 0 | -1.16 3.00 0.00 | -1.12 7.60 2.85 | 6260 | — | — | plâtre | brique_creuse, granito_salon, platre_casse, salon_bas, salon_haut |
+| `salon_mur_entree` | fixe | 0 0 0 | -5.35 2.80 0.00 | -1.15 3.01 2.85 | 7427 | — | — | plâtre | brique_creuse, granito_salon, platre_casse, salon_bas, salon_haut |
+| `salon_mur_fenetre` | fixe | 0 0 0 | -5.60 3.00 0.00 | -5.34 7.60 2.85 | 7470 | — | — | plâtre | brique_creuse, granito_salon, platre_casse, salon_bas, salon_haut |
+| `salon_mur_fond` | fixe | 0 0 0 | -5.35 7.59 0.00 | -1.15 7.80 2.85 | 10847 | — | — | plâtre | brique_creuse, granito_salon, platre_casse, salon_bas, salon_haut |
+| `salon_plafond` | fixe | 0 0 0 | -5.35 3.00 2.84 | -1.15 7.60 3.00 | 9963 | — | — | plâtre | brique_creuse, fer_rouille, platre_casse, salon_plafond |
 | `salon_sol` | fixe | 0 0 0 | -5.35 3.00 -0.16 | -1.15 7.60 0.00 | 1950 | — | — | carrelage | granito_salon, platre_casse |
 | `table_basse` | libre | -3.400 5.600 0.160 | -3.82 5.18 0.01 | -2.98 6.02 0.32 | 12150 | — | 11 kg | bois plein | laiton, noyer_use, noyer_verni, os_vieux |
 | `tapis` | fixe | 0 0 0 | -4.35 4.54 0.00 | -2.45 6.61 0.08 | 15440 | — | 6 kg | tissu | coton, tapis_salon |
 | `television` | fixe | 0 0 0 | -1.75 6.22 0.55 | -1.32 6.88 1.04 | 27491 | — | 22 kg | bois creux et verre | alu_brosse, caoutchouc, chrome, ecran, fer_rouille, noir_use, plastique_noir, teck |
-| `television_napperon` | fixe | 0 0 0 | -1.75 6.38 0.99 | -1.50 6.68 1.04 | 13616 | — | 0,03 kg | tissu | coton |
-| `television_antenne` | libre | -1.630 6.520 1.044 | -1.68 6.30 0.87 | -1.41 6.88 1.50 | 7060 | — | 0,35 kg | metal leger | alu, chrome, plastique_noir |
-| `television_bouton_canaux` | ouvrant | -1.732 6.806 0.945 | -1.76 6.78 0.92 | -1.73 6.83 0.97 | 1444 | tourne autour de -x, de 0 à 330° | 0,02 kg | plastique | chrome, email_jauni, plastique_noir |
-| `television_bouton_lumiere` | ouvrant | -1.732 6.806 0.843 | -1.75 6.79 0.83 | -1.73 6.82 0.86 | 1444 | tourne autour de -x, de 0 à 270° | 0,02 kg | plastique | chrome, email_jauni, plastique_noir |
-| `television_bouton_volume` | ouvrant | -1.732 6.806 0.880 | -1.75 6.79 0.87 | -1.73 6.82 0.89 | 1444 | tourne autour de -x, de 0 à 270° | 0,02 kg | plastique | chrome, email_jauni, plastique_noir |
+| `television_napperon` | fixe | 0 0 0 | -1.75 6.38 0.99 | -1.50 6.68 1.04 | 11361 | — | 0,03 kg | tissu | coton |
+| `television_antenne` | libre | -1.630 6.520 1.044 | -1.68 6.30 0.87 | -1.41 6.88 1.50 | 5890 | — | 0,35 kg | metal leger | alu, chrome, plastique_noir |
+| `television_bouton_canaux` | ouvrant | -1.732 6.806 0.945 | -1.76 6.78 0.92 | -1.73 6.83 0.97 | 1204 | tourne autour de -x, de 0 à 330° | 0,02 kg | plastique | chrome, email_jauni, plastique_noir |
+| `television_bouton_lumiere` | ouvrant | -1.732 6.806 0.843 | -1.75 6.79 0.83 | -1.73 6.82 0.86 | 1204 | tourne autour de -x, de 0 à 270° | 0,02 kg | plastique | chrome, email_jauni, plastique_noir |
+| `television_bouton_volume` | ouvrant | -1.732 6.806 0.880 | -1.75 6.79 0.87 | -1.73 6.82 0.89 | 1204 | tourne autour de -x, de 0 à 270° | 0,02 kg | plastique | chrome, email_jauni, plastique_noir |
 | `television_marche` | ouvrant | -1.732 6.806 0.802 | -1.74 6.79 0.80 | -1.73 6.82 0.81 | 188 | glisse le long de +x, de 0 à 0.4 cm | 0,005 kg | plastique | bakelite_rouge |
-| `theiere` | libre | -3.369 5.657 0.391 | -3.48 5.58 0.33 | -3.26 5.73 0.46 | 13944 | — | 0,75 kg | metal creux | argent_grave, argent_use, os_vieux |
-| `theiere_couvercle` | ouvrant | -3.415 5.682 0.453 | -3.42 5.62 0.45 | -3.34 5.70 0.51 | 3968 | tourne autour de (-0.52 -0.85 0.00), de 0 à 95° | 0,12 kg | metal leger | argent_use |
+| `theiere` | libre | -3.369 5.657 0.391 | -3.48 5.58 0.33 | -3.26 5.73 0.46 | 11677 | — | 0,75 kg | metal creux | argent_grave, argent_use, os_vieux |
+| `theiere_couvercle` | ouvrant | -3.415 5.682 0.453 | -3.42 5.62 0.45 | -3.34 5.70 0.51 | 3322 | tourne autour de (-0.52 -0.85 0.00), de 0 à 95° | 0,12 kg | metal leger | argent_use |
 | `tringle` | fixe | 0 0 0 | -5.35 4.23 2.36 | -5.24 6.37 2.42 | 4642 | — | 1,6 kg | métal | fer_rouille, laiton |
 | `vase` | libre | -3.350 3.290 1.051 | -3.43 3.21 0.93 | -3.27 3.37 1.17 | 8288 | — | 1,1 kg | terre cuite | poterie_kabyle |
 | `verre_1` | libre | -3.230 5.672 0.366 | -3.26 5.65 0.33 | -3.20 5.70 0.40 | 2662 | — | 0,09 kg | verre | dorure_usee, verre_the |
@@ -453,31 +459,31 @@ Notes :
 
 ## Axxam
 
-`game/assets/models/axxam/` : 73 fichiers, 409 662 triangles (sans les pièces de rechange : 16265). Limites et origines en mètres, axes de Blender, repère de la maison : x de -4,3 à 3,2, y de 11,6 à 18,5, sol à z = -0,16.
+`game/assets/models/axxam/` : 73 fichiers, 399 631 triangles (sans les pièces de rechange : 16265). Limites et origines en mètres, axes de Blender, repère de la maison : x de -4,3 à 3,2, y de 11,6 à 18,5, sol à z = -0,16.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
-| `ail_1` | libre | 0.899 13.350 2.841 | 0.85 13.23 2.36 | 0.95 13.47 3.32 | 5810 | — | 0,9 kg | végétal | ail_tresse, corde_alfa |
-| `ail_2` | libre | 2.400 13.350 2.901 | 2.35 13.23 2.48 | 2.45 13.47 3.32 | 4594 | — | 0,8 kg | végétal | ail_tresse, corde_alfa |
-| `piments_1` | libre | 1.149 13.350 2.822 | 1.11 13.23 2.32 | 1.19 13.47 3.32 | 3834 | — | 0,3 kg | végétal | corde_alfa, piment_sec |
-| `piments_2` | libre | -0.601 13.350 2.869 | -0.64 13.23 2.41 | -0.56 13.47 3.32 | 3378 | — | 0,3 kg | végétal | corde_alfa, piment_sec |
-| `akufi_1` | fixe | 0 0 0 | -2.62 17.40 0.63 | -1.92 18.10 1.75 | 11600 | — | 140 kg | terre | argile_ikufan |
+| `ail_1` | libre | 0.899 13.350 2.841 | 0.85 13.23 2.36 | 0.95 13.47 3.32 | 3957 | — | 0,9 kg | végétal | ail_tresse, corde_alfa |
+| `ail_2` | libre | 2.400 13.350 2.901 | 2.35 13.23 2.48 | 2.45 13.47 3.32 | 3129 | — | 0,8 kg | végétal | ail_tresse, corde_alfa |
+| `piments_1` | libre | 1.149 13.350 2.823 | 1.11 13.23 2.32 | 1.19 13.47 3.32 | 2610 | — | 0,3 kg | végétal | corde_alfa, piment_sec |
+| `piments_2` | libre | -0.601 13.350 2.869 | -0.64 13.23 2.42 | -0.56 13.47 3.32 | 2300 | — | 0,3 kg | végétal | corde_alfa, piment_sec |
+| `akufi_1` | fixe | 0 0 0 | -2.60 17.43 0.63 | -1.94 18.08 1.76 | 10900 | — | 140 kg | terre | argile_ikufan, ikufan_releves |
 | `akufi_1_bonde` | libre | -1.996 17.763 0.757 | -2.05 17.73 0.72 | -1.94 17.79 0.79 | 648 | — | 0,08 kg | bois | bois_fume, jute |
 | `akufi_1_couvercle` | libre | -2.264 17.744 1.775 | -2.47 17.53 1.75 | -2.06 17.96 1.80 | 1100 | — | 1,6 kg | bois | cedre |
-| `akufi_2` | fixe | 0 0 0 | -2.63 16.57 0.63 | -1.90 17.32 1.85 | 11598 | — | 140 kg | terre | argile_ikufan |
+| `akufi_2` | fixe | 0 0 0 | -2.61 16.60 0.63 | -1.92 17.30 1.85 | 10900 | — | 140 kg | terre | argile_ikufan, ikufan_releves |
 | `akufi_2_bonde` | libre | -1.979 16.939 0.768 | -2.03 16.91 0.74 | -1.93 16.97 0.80 | 648 | — | 0,08 kg | bois | bois_fume, jute |
 | `akufi_2_couvercle` | libre | -2.264 16.948 1.870 | -2.49 16.72 1.85 | -2.04 17.17 1.89 | 1100 | — | 1,6 kg | bois | cedre |
-| `akufi_3` | fixe | 0 0 0 | -2.61 13.67 0.63 | -1.94 14.33 1.75 | 11600 | — | 140 kg | terre | argile_ikufan |
+| `akufi_3` | fixe | 0 0 0 | -2.58 13.69 0.63 | -1.96 14.31 1.76 | 10900 | — | 140 kg | terre | argile_ikufan, ikufan_releves |
 | `akufi_3_bonde` | libre | -2.004 14.008 0.757 | -2.06 13.98 0.72 | -1.95 14.04 0.79 | 648 | — | 0,08 kg | bois | bois_fume, jute |
-| `akufi_4` | fixe | 0 0 0 | -2.59 12.98 0.63 | -1.95 13.62 1.56 | 11600 | — | 140 kg | terre | argile_ikufan |
+| `akufi_4` | fixe | 0 0 0 | -2.56 13.01 0.63 | -1.97 13.60 1.56 | 10900 | — | 140 kg | terre | argile_ikufan, ikufan_releves |
 | `akufi_4_bonde` | libre | -2.022 13.288 0.734 | -2.07 13.26 0.70 | -1.97 13.32 0.77 | 648 | — | 0,08 kg | bois | bois_fume, jute |
 | `akufi_4_couvercle` | libre | -2.265 13.295 1.580 | -2.45 13.10 1.56 | -2.08 13.49 1.60 | 1100 | — | 1,6 kg | bois | cedre |
 | `axxam_banquette` | fixe | 0 0 0 | 2.58 15.36 -0.21 | 3.22 18.21 0.27 | 6500 | — | — | terre | argile_ikufan |
 | `axxam_charpente` | fixe | 0 0 0 | -4.51 11.48 2.40 | 3.41 18.62 4.22 | 7396 | — | — | bois | bois_fume |
-| `axxam_mur_fond` | fixe | 0 0 0 | -4.32 18.49 -0.74 | 3.20 18.95 2.63 | 13790 | — | — | terre | argile_ikufan, axxam_haut, axxam_mur, moellons |
-| `axxam_mur_porte` | fixe | 0 0 0 | -4.31 11.54 -0.74 | 3.20 11.61 2.63 | 13148 | — | — | terre | argile_ikufan, axxam_haut, axxam_mur, moellons |
+| `axxam_mur_fond` | fixe | 0 0 0 | -4.32 18.49 -0.74 | 3.20 18.95 2.63 | 16316 | — | — | terre | argile_ikufan, axxam_haut, axxam_mur, moellons |
+| `axxam_mur_porte` | fixe | 0 0 0 | -4.31 11.54 -0.74 | 3.20 11.61 2.63 | 15258 | — | — | terre | argile_ikufan, axxam_haut, axxam_mur, moellons |
 | `axxam_muret` | fixe | 0 0 0 | -2.47 13.09 -0.72 | -2.06 18.51 0.65 | 9974 | — | — | terre | axxam_mur, bois_fume, moellons |
-| `axxam_pignon` | fixe | 0 0 0 | 3.14 11.60 -0.22 | 3.70 18.50 4.28 | 8688 | — | — | terre | argile_ikufan, axxam_haut, axxam_mur, bois_fume, moellons |
+| `axxam_pignon` | fixe | 0 0 0 | 3.14 11.60 -0.22 | 3.70 18.50 4.28 | 11841 | — | — | terre | argile_ikufan, axxam_haut, axxam_mur, bois_fume, moellons |
 | `axxam_pignon_etable` | fixe | 0 0 0 | -4.80 11.60 -0.72 | -4.26 18.50 4.23 | 12511 | — | — | pierre | moellons |
 | `axxam_sol` | fixe | 0 0 0 | -2.11 11.05 -0.26 | 3.23 18.53 -0.12 | 11000 | — | — | terre | axxam_sol |
 | `axxam_sol_etable` | fixe | 0 0 0 | -4.33 11.57 -0.73 | -2.06 18.53 -0.64 | 14499 | — | — | pierre | pave_etable |
@@ -489,21 +495,21 @@ Notes :
 | `bol_3` | libre | 1.850 14.351 -0.118 | 1.74 14.24 -0.15 | 1.96 14.46 -0.08 | 2160 | — | 0,5 kg | terre cuite | terre_cuite |
 | `bougie_axxam_1` | libre | 2.720 16.097 0.330 | 2.69 16.07 0.27 | 2.75 16.12 0.39 | 5834 | — | 0,06 kg | cire | cire_use, meche_brulee |
 | `bougie_axxam_2` | libre | 2.773 16.023 0.305 | 2.75 16.00 0.27 | 2.80 16.05 0.34 | 5834 | — | 0,04 kg | cire | cire_use, meche_brulee |
-| `coffre` | fixe | 0 0 0 | 2.52 14.18 -0.15 | 2.98 15.32 0.49 | 14184 | — | 34 kg | bois | cedre, coffre_sculpte, fer_rouille, noir_use |
-| `coffre_couvercle` | ouvrant | 3.000 14.750 0.509 | 2.48 14.13 0.48 | 3.01 15.37 0.53 | 1638 | tourne autour de -y, de 0 à -100° | 9 kg | bois | cedre, fer_rouille |
+| `coffre` | fixe | 0 0 0 | 2.52 14.18 -0.15 | 2.98 15.32 0.49 | 12102 | — | 34 kg | bois | cedre, coffre_sculpte, fer_rouille, noir_use |
+| `coffre_couvercle` | ouvrant | 3.000 14.750 0.509 | 2.48 14.13 0.48 | 3.01 15.37 0.53 | 1396 | tourne autour de -y, de 0 à -100° | 9 kg | bois | cedre, fer_rouille |
 | `echelle_axxam` | libre | -1.772 12.350 1.147 | -2.02 12.09 -0.16 | -1.52 12.61 2.45 | 5048 | — | 9 kg | bois | bois_fume, corde_alfa |
-| `echeveaux` | fixe | 0 0 0 | -0.97 17.27 1.77 | 1.03 17.43 2.21 | 5040 | — | — | tissu | laine_filee, laine_rouge |
-| `metier` | fixe | 0 0 0 | -1.39 17.21 -0.19 | 1.39 17.43 2.40 | 7688 | — | — | bois | bois_fume, corde_alfa, tissage_axxam |
-| `metier_tissage` | fixe | 0 0 0 | -1.05 17.22 0.08 | 1.05 17.36 2.05 | 8694 | — | — | tissu | corde_alfa, laine_filee, laine_rouge, tissage_axxam |
-| `foyer` | fixe | 0 0 0 | 0.83 14.29 -0.31 | 1.69 15.12 -0.03 | 9542 | — | — | terre | argile_ikufan, cendre_fine, charbon_bois |
+| `echeveaux` | fixe | 0 0 0 | -0.97 17.27 1.77 | 1.03 17.43 2.21 | 4116 | — | — | tissu | laine_filee, laine_rouge |
+| `metier` | fixe | 0 0 0 | -1.39 17.21 -0.19 | 1.39 17.43 2.40 | 6280 | — | — | bois | bois_fume, corde_alfa, tissage_axxam |
+| `metier_tissage` | fixe | 0 0 0 | -1.05 17.22 0.08 | 1.05 17.36 2.05 | 7101 | — | — | tissu | corde_alfa, laine_filee, laine_rouge, tissage_axxam |
+| `foyer` | fixe | 0 0 0 | 0.83 14.29 -0.31 | 1.69 15.12 -0.03 | 8437 | — | — | terre | argile_ikufan, cendre_fine, charbon_bois |
 | `foyer_braises` | fixe | 0 0 0 | 0.95 14.42 -0.25 | 1.47 14.93 -0.16 | 3395 | — | — | gravier | braise_vive, charbon_bois |
-| `foyer_buches` | fixe | 0 0 0 | 0.78 14.27 -0.18 | 1.72 15.19 -0.07 | 1200 | — | — | bois | bois_fume, charbon_bois |
-| `grain_repandu` | fixe | 0 0 0 | -1.09 15.04 -0.17 | -0.24 15.87 -0.10 | 12346 | — | — | gravier | grain_orge |
-| `jarre_9` | libre | -0.925 15.570 -0.029 | -1.12 15.44 -0.16 | -0.73 15.70 0.10 | 4250 | — | 2,4 kg | terre cuite | poterie_kabyle |
+| `foyer_buches` | fixe | 0 0 0 | 0.78 14.27 -0.18 | 1.72 15.19 -0.07 | 1060 | — | — | bois | bois_fume, charbon_bois |
+| `grain_repandu` | fixe | 0 0 0 | -0.98 15.19 -0.17 | -0.24 15.77 -0.10 | 8866 | — | — | gravier | grain_orge |
+| `jarre_9` | libre | -0.927 15.571 -0.027 | -1.12 15.44 -0.16 | -0.73 15.71 0.11 | 4250 | — | 2,4 kg | terre cuite | poterie_kabyle |
 | `gravats_axxam` | fixe | 0 0 0 | -1.88 11.64 -0.19 | 3.18 18.49 -0.10 | 4000 | — | — | gravier | argile_ikufan, pierre_meule |
-| `jarre_1` | libre | -2.501 12.498 2.338 | -2.67 12.33 2.09 | -2.33 12.67 2.58 | 4250 | — | 3,2 kg | terre cuite | poterie_kabyle |
-| `jarre_2` | libre | -2.446 15.900 2.388 | -2.62 15.73 2.09 | -2.28 16.07 2.68 | 5080 | — | 5 kg | terre cuite | poterie_jarre |
-| `jarre_3` | libre | -2.620 16.398 2.288 | -2.78 16.26 2.09 | -2.46 16.54 2.48 | 4444 | — | 3,6 kg | terre cuite | terre_cuite |
+| `jarre_1` | libre | -2.501 12.498 2.341 | -2.67 12.33 2.09 | -2.33 12.67 2.59 | 3856 | — | 3,2 kg | terre cuite | poterie_kabyle |
+| `jarre_2` | libre | -2.448 15.900 2.391 | -2.62 15.73 2.10 | -2.28 16.07 2.69 | 4610 | — | 5 kg | terre cuite | poterie_jarre |
+| `jarre_3` | libre | -2.620 16.398 2.288 | -2.78 16.26 2.09 | -2.46 16.54 2.48 | 4032 | — | 3,6 kg | terre cuite | terre_cuite |
 | `jarre_4` | libre | 2.867 17.801 0.501 | 2.70 17.64 0.27 | 3.04 17.96 0.73 | 4250 | — | 2,8 kg | terre cuite | poterie_kabyle |
 | `jarre_5` | libre | 2.852 17.250 0.549 | 2.69 17.06 0.27 | 3.02 17.44 0.83 | 5080 | — | 4,6 kg | terre cuite | poterie_jarre |
 | `jarre_6` | libre | 2.901 15.750 0.442 | 2.77 15.61 0.27 | 3.03 15.89 0.62 | 4444 | — | 2,9 kg | terre cuite | terre_cuite |
@@ -511,18 +517,18 @@ Notes :
 | `jarre_8` | libre | 2.331 12.050 0.112 | 2.13 11.83 -0.16 | 2.53 12.27 0.38 | 4444 | — | 6,8 kg | terre cuite | poterie_jarre |
 | `lampe_huile_1` | libre | 2.769 16.350 0.375 | 2.66 16.24 0.27 | 2.88 16.46 0.48 | 3840 | — | 0,8 kg | terre cuite | meche_brulee, poterie_kabyle, the |
 | `lampe_huile_2` | libre | 0.611 14.756 -0.100 | 0.55 14.69 -0.17 | 0.68 14.82 -0.03 | 3728 | — | 0,35 kg | terre cuite | meche_brulee, poterie_kabyle, the |
-| `marche_etable` | fixe | 0 0 0 | -2.56 11.61 -0.69 | -1.77 13.14 -0.14 | 6596 | — | — | pierre | pierre_meule |
-| `marmite` | libre | 1.349 15.360 -0.066 | 1.21 15.22 -0.17 | 1.49 15.50 0.03 | 2788 | — | 2,6 kg | terre cuite | charbon_bois |
-| `marmite_couvercle` | libre | 1.350 15.360 0.056 | 1.25 15.26 0.02 | 1.45 15.46 0.09 | 1266 | — | 0,6 kg | terre cuite | terre_cuite |
-| `meule_dormante` | fixe | 0 0 0 | 2.19 13.32 -0.19 | 2.73 13.86 0.00 | 2356 | — | 28 kg | pierre | fer_rouille, pierre_meule |
-| `meule_farine` | fixe | 0 0 0 | 2.12 13.27 -0.17 | 2.78 13.93 -0.15 | 1016 | — | — | terre | farine |
-| `meule_tournante` | ouvrant | 2.450 13.600 -0.074 | 2.22 13.38 -0.08 | 2.68 13.82 0.16 | 3924 | tourne autour de +z, de 0 à 360° | 22 kg | pierre | cedre, fer_rouille, pierre_meule |
+| `marche_etable` | fixe | 0 0 0 | -2.56 11.58 -0.69 | -1.74 13.16 -0.14 | 6960 | — | — | pierre | argile_ikufan, pierre_marche |
+| `marmite` | libre | 1.349 15.360 -0.064 | 1.21 15.22 -0.16 | 1.48 15.50 0.04 | 2788 | — | 2,6 kg | terre cuite | charbon_bois |
+| `marmite_couvercle` | libre | 1.350 15.359 0.055 | 1.25 15.26 0.02 | 1.45 15.46 0.09 | 1266 | — | 0,6 kg | terre cuite | terre_cuite |
+| `meule_dormante` | fixe | 0 0 0 | 2.18 13.34 -0.18 | 2.72 13.86 0.00 | 3156 | — | 28 kg | pierre | fer_rouille, pierre_meule |
+| `meule_farine` | fixe | 0 0 0 | 2.11 13.27 -0.18 | 2.79 13.94 -0.13 | 2600 | — | — | terre | farine |
+| `meule_tournante` | ouvrant | 2.450 13.600 -0.074 | 2.22 13.38 -0.08 | 2.68 13.83 0.16 | 4024 | tourne autour de +z, de 0 à 360° | 22 kg | pierre | cedre, fer_rouille, pierre_meule |
 | `paille_ecartee` | rechange | 0 0 0 | -4.28 16.20 -0.70 | -2.48 18.48 -0.29 | 16265 | — | 12 kg | paille | paille, paille_brins, paille_litiere |
 | `paille_etable` | fixe | 0 0 0 | -4.28 16.31 -0.70 | -2.57 18.47 -0.23 | 14939 | — | 12 kg | paille | paille, paille_brins, paille_litiere |
 | `peigne_tisser` | libre | 0.753 16.877 -0.153 | 0.64 16.80 -0.16 | 0.87 16.95 -0.15 | 396 | — | 0,45 kg | métal | fer_rouille |
 | `pelote_1` | libre | 0.573 16.897 -0.132 | 0.41 16.85 -0.18 | 0.73 16.95 -0.09 | 1664 | — | 0,12 kg | tissu | laine_rouge |
 | `pelote_2` | libre | 0.456 16.733 -0.143 | 0.30 16.69 -0.18 | 0.61 16.78 -0.10 | 1664 | — | 0,12 kg | tissu | laine_filee |
-| `plat_bois` | libre | 0.451 14.098 -0.117 | 0.18 13.83 -0.17 | 0.72 14.37 -0.06 | 2966 | — | 1,9 kg | bois | cedre, fer_rouille, noir_use |
+| `plat_bois` | libre | 0.450 14.098 -0.118 | 0.18 13.83 -0.17 | 0.72 14.37 -0.06 | 2966 | — | 1,9 kg | bois | cedre, fer_rouille, noir_use |
 | `poteau_etable` | fixe | 0 0 0 | -2.30 14.71 -0.72 | -1.80 15.40 3.99 | 5708 | — | — | bois | bois_fume, pierre_meule |
 | `poteau_foyer` | fixe | 0 0 0 | 1.65 14.70 -0.22 | 2.16 15.39 3.99 | 5708 | — | — | bois | bois_fume, pierre_meule |
 | `sac_laine_1` | libre | -2.686 13.420 2.277 | -3.02 13.17 2.10 | -2.35 13.67 2.45 | 3026 | — | 9 kg | tissu | corde_alfa, jute |
@@ -596,7 +602,7 @@ Notes :
 
 ## Cuisine
 
-`game/assets/models/cuisine/` : 178 fichiers, 424 394 triangles (sans les pièces de rechange : 1800). Limites et origines en mètres, axes de Blender, repère de la maison, à droite du couloir : x de 1,26 à 4,56, y de 0 à 3,60, sol à z = 0, plafond à 2,85 m.
+`game/assets/models/cuisine/` : 178 fichiers, 399 862 triangles (sans les pièces de rechange : 1800). Limites et origines en mètres, axes de Blender, repère de la maison, à droite du couloir : x de 1,26 à 4,56, y de 0 à 3,60, sol à z = 0, plafond à 2,85 m.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
@@ -627,12 +633,12 @@ Notes :
 | `fenetre_cuisine` | fixe | 0 0 0 | 2.95 3.57 1.16 | 3.95 3.87 2.18 | 11420 | — | — | bois | bois_creme, fer_rouille, granito_coule |
 | `battant_cuisine_d` | ouvrant | 3.904 3.740 1.688 | 3.45 3.73 1.24 | 3.91 3.77 2.13 | 1523 | tourne autour de +z, de 0 à 92° | 4 kg | bois | bois_creme, carton, fer_rouille, verre_vitre |
 | `battant_cuisine_g` | ouvrant | 2.997 3.740 1.688 | 2.99 3.69 1.24 | 3.48 3.77 2.13 | 1572 | tourne autour de +z, de 0 à -92° | 4 kg | bois | bois_creme, fer_rouille, verre_vitre |
-| `oignons` | fixe | 0 0 0 | 4.21 1.52 0.01 | 4.48 1.86 0.23 | 7640 | — | 2 kg | légumes | oignon, pousse_verte |
+| `oignons` | fixe | 0 0 0 | 4.20 1.52 0.01 | 4.48 1.86 0.23 | 5880 | — | 2 kg | légumes | oignon, pousse_verte |
 | `sac_semoule` | fixe | 0 0 0 | 4.11 0.81 0.00 | 4.51 1.21 0.52 | 5938 | — | 18 kg | sac de grain | jute, pochoirs, semoule_grain |
 | `bidon_huile` | libre | 4.420 1.345 0.164 | 4.35 1.26 0.00 | 4.49 1.43 0.33 | 540 | — | 3,2 kg | fer-blanc plein | boites_fer, zinc_galva |
 | `bidon_huile_bouchon` | libre | 4.448 1.309 0.309 | 4.43 1.29 0.30 | 4.47 1.33 0.32 | 182 | — | 0,01 kg | plastique | bakelite_rouge |
 | `cageot` | libre | 4.360 1.690 0.100 | 4.21 1.48 0.00 | 4.51 1.90 0.20 | 1284 | — | 0,8 kg | bois léger | bois_blanc, fer_rouille |
-| `mesure_semoule` | libre | 4.238 1.075 0.383 | 4.18 1.02 0.31 | 4.29 1.13 0.45 | 1260 | — | 0,12 kg | tôle | zinc_galva |
+| `mesure_semoule` | libre | 4.238 1.075 0.383 | 4.18 1.02 0.31 | 4.29 1.13 0.45 | 968 | — | 0,12 kg | tôle | zinc_galva |
 | `boite_cafe` | libre | 4.460 1.755 1.434 | 4.41 1.70 1.36 | 4.51 1.81 1.51 | 1517 | — | 0,2 kg | fer-blanc | boites_fer |
 | `boite_cafe_couvercle` | libre | 4.460 1.755 1.499 | 4.40 1.70 1.49 | 4.52 1.81 1.51 | 696 | — | 0,05 kg | fer-blanc | boites_fer |
 | `boite_sucre` | libre | 4.448 1.905 1.446 | 4.38 1.84 1.36 | 4.51 1.97 1.53 | 1540 | — | 0,2 kg | fer-blanc | boites_fer |
@@ -675,15 +681,15 @@ Notes :
 | `couscoussier_marmite` | libre | 4.380 2.853 0.961 | 4.25 2.69 0.87 | 4.51 3.01 1.06 | 4128 | — | 0,9 kg | aluminium | alu_cuisine |
 | `miettes_pain` | fixe | 0 0 0 | 2.80 1.73 0.76 | 3.13 2.02 0.78 | 680 | — | — | pain | pain_rassis |
 | `couteau_pain` | libre | 3.018 1.774 0.784 | 2.89 1.74 0.77 | 3.15 1.81 0.79 | 1144 | — | 0,14 kg | métal | acier_bleui, laiton, teck |
-| `morceau_pain` | libre | 2.858 1.689 0.768 | 2.81 1.61 0.76 | 2.91 1.77 0.78 | 3198 | — | 0,1 kg | pain dur | galette, pain_rassis |
-| `pain` | libre | 3.037 1.895 0.786 | 2.91 1.77 0.78 | 3.16 2.02 0.80 | 9000 | — | 0,7 kg | pain dur | galette, pain_rassis |
+| `morceau_pain` | libre | 2.858 1.689 0.768 | 2.81 1.61 0.76 | 2.91 1.77 0.78 | 2544 | — | 0,1 kg | pain dur | galette, pain_rassis |
+| `pain` | libre | 3.037 1.895 0.786 | 2.91 1.77 0.78 | 3.16 2.02 0.80 | 7160 | — | 0,7 kg | pain dur | galette, pain_rassis |
 | `planche_pain` | libre | 3.005 1.880 0.766 | 2.81 1.72 0.76 | 3.20 2.04 0.78 | 4200 | — | 0,9 kg | bois | bois_blanc |
 | `couverts_tiroir` | ouvrant | 2.672 0.436 0.764 | 2.51 0.16 0.70 | 2.94 0.38 0.73 | 6592 | glisse le long de +y, de 0 à 28 cm | 0,9 kg | métal | acier_bleui, alu_brosse, laiton, teck |
-| `cuisine_mur_couloir` | fixe | 0 0 0 | 1.23 0.00 0.00 | 1.27 3.60 2.85 | 3600 | — | — | plâtre | brique_creuse, carreau_ciment, cuisine_bas, cuisine_haut, platre_casse |
-| `cuisine_mur_cour` | fixe | 0 0 0 | 1.26 3.59 0.00 | 4.56 3.88 2.85 | 2339 | — | — | plâtre | brique_creuse, carreau_ciment, cuisine_bas, cuisine_haut, platre_casse |
-| `cuisine_mur_droit` | fixe | 0 0 0 | 4.55 0.00 0.00 | 4.76 3.60 2.85 | 4248 | — | — | plâtre | brique_creuse, carreau_ciment, cuisine_bas, cuisine_haut, platre_casse |
-| `cuisine_mur_rue` | fixe | 0 0 0 | 1.26 -0.20 0.00 | 4.56 0.01 2.85 | 5183 | — | — | plâtre | brique_creuse, carreau_ciment, cuisine_bas, cuisine_haut, platre_casse |
-| `cuisine_plafond` | fixe | 0 0 0 | 1.26 0.00 2.84 | 4.56 3.60 3.02 | 4385 | — | — | plâtre | brique_creuse, cuisine_plafond, fer_rouille, platre_casse |
+| `cuisine_mur_couloir` | fixe | 0 0 0 | 1.23 0.00 0.00 | 1.27 3.60 2.85 | 4634 | — | — | plâtre | brique_creuse, carreau_ciment, cuisine_bas, cuisine_haut, platre_casse |
+| `cuisine_mur_cour` | fixe | 0 0 0 | 1.26 3.59 0.00 | 4.56 3.88 2.85 | 3164 | — | — | plâtre | brique_creuse, carreau_ciment, cuisine_bas, cuisine_haut, platre_casse |
+| `cuisine_mur_droit` | fixe | 0 0 0 | 4.55 0.00 0.00 | 4.76 3.60 2.85 | 5433 | — | — | plâtre | brique_creuse, carreau_ciment, cuisine_bas, cuisine_haut, platre_casse |
+| `cuisine_mur_rue` | fixe | 0 0 0 | 1.26 -0.20 0.00 | 4.56 0.01 2.85 | 6881 | — | — | plâtre | brique_creuse, carreau_ciment, cuisine_bas, cuisine_haut, platre_casse |
+| `cuisine_plafond` | fixe | 0 0 0 | 1.26 0.00 2.84 | 4.56 3.60 3.02 | 5685 | — | — | plâtre | brique_creuse, cuisine_plafond, fer_rouille, platre_casse |
 | `cuisine_sol` | fixe | 0 0 0 | 1.26 0.00 -0.12 | 4.56 3.60 0.00 | 4558 | — | — | carrelage | carreau_ciment, platre_casse |
 | `cuisiniere` | fixe | 0 0 0 | 3.96 2.43 0.00 | 4.56 2.99 1.32 | 11479 | — | 46 kg | tôle émaillée | alu_cuisine, bakelite, chrome, email_blanc, email_bleu, fer_rouille, fonte_grasse, laiton, noir_use, tole_gaz |
 | `cuisiniere_bouton_1` | ouvrant | 3.960 2.915 0.806 | 3.93 2.90 0.79 | 3.96 2.93 0.82 | 358 | tourne autour de -x, de 0 à -90° | 0,04 kg | plastique | bakelite, email_jauni |
@@ -695,7 +701,7 @@ Notes :
 | `cuisiniere_grille_d` | libre | 4.252 2.580 0.852 | 4.00 2.46 0.84 | 4.50 2.70 0.87 | 756 | — | 1,1 kg | fonte | fonte_grasse |
 | `cuisiniere_grille_g` | libre | 4.252 2.850 0.852 | 4.00 2.73 0.84 | 4.50 2.97 0.87 | 756 | — | 1,1 kg | fonte | fonte_grasse |
 | `cuisiniere_tiroir` | ouvrant | 3.962 2.715 0.132 | 3.94 2.44 0.05 | 4.42 2.99 0.22 | 928 | glisse le long de -x, de 0 à 36 cm | 2,5 kg | tôle | chrome, email_blanc, fer_rouille |
-| `tableau_fusibles` | fixe | 0 0 0 | 1.24 0.23 1.20 | 1.32 0.63 2.83 | 13330 | — | 3 kg | bois | bakelite, caoutchouc, cuivre, email_jauni, email_vert, fer_rouille, laiton, noir_use, noyer_verni, platre_casse, porcelaine |
+| `tableau_fusibles` | fixe | 0 0 0 | 1.24 0.23 1.20 | 1.32 0.63 2.83 | 11758 | — | 3 kg | bois | bakelite, caoutchouc, cuivre, email_jauni, email_vert, fer_rouille, laiton, noir_use, noyer_verni, platre_casse, porcelaine |
 | `disjoncteur` | ouvrant | 1.311 0.430 1.782 | 1.30 0.40 1.77 | 1.44 0.46 1.83 | 454 | tourne autour de +y, de 0 à -62° | 0,2 kg | métal | bakelite, cuivre |
 | `fusible_chambres` | libre | 1.312 0.430 1.615 | 1.29 0.41 1.59 | 1.34 0.45 1.64 | 1296 | — | 0,06 kg | porcelaine | alu, laiton, porcelaine |
 | `fusible_pompe` | libre | 1.312 0.322 1.615 | 1.29 0.31 1.59 | 1.34 0.34 1.64 | 1296 | — | 0,06 kg | porcelaine | alu, laiton, porcelaine |
@@ -720,32 +726,32 @@ Notes :
 | `encadrement_cuisine` | fixe | 0 0 0 | 0.92 1.00 -0.04 | 1.29 2.00 2.13 | 7928 | — | — | bois | bois_creme, laiton, noir_use, pierre |
 | `etagere_cuisine` | fixe | 0 0 0 | 4.34 0.78 1.17 | 4.56 2.02 1.73 | 9724 | — | 6 kg | bois | bois_creme, chrome, fer_rouille, laiton, noir_use, vichy_rouge |
 | `faience_cuisine` | fixe | 0 0 0 | 2.46 1.95 0.71 | 4.56 3.60 1.46 | 2498 | — | — | carrelage | faience, faience_frise, platre_casse |
-| `gobelet_1` | libre | 2.885 0.181 1.579 | 2.85 0.14 1.54 | 2.92 0.22 1.62 | 880 | — | 0,16 kg | verre | verre_the |
-| `gobelet_2` | libre | 2.793 0.181 1.579 | 2.75 0.14 1.54 | 2.83 0.22 1.62 | 880 | — | 0,16 kg | verre | verre_the |
-| `gobelet_3` | libre | 2.701 0.181 1.579 | 2.66 0.14 1.54 | 2.74 0.22 1.62 | 880 | — | 0,16 kg | verre | verre_the |
-| `gobelet_4` | libre | 2.885 0.089 1.579 | 2.85 0.05 1.54 | 2.92 0.13 1.62 | 880 | — | 0,16 kg | verre | verre_the |
-| `gobelet_5` | libre | 2.793 0.089 1.579 | 2.75 0.05 1.54 | 2.83 0.13 1.62 | 880 | — | 0,16 kg | verre | verre_the |
-| `gobelet_6` | libre | 2.701 0.089 1.579 | 2.66 0.05 1.54 | 2.74 0.13 1.62 | 880 | — | 0,16 kg | verre | verre_the |
-| `pile_assiettes` | libre | 2.805 0.136 1.276 | 2.69 0.02 1.23 | 2.92 0.25 1.32 | 5888 | — | 2,6 kg | porcelaine | email_bleu, porcelaine |
-| `pile_bols` | libre | 2.585 0.116 1.294 | 2.51 0.05 1.23 | 2.66 0.19 1.35 | 4482 | — | 1 kg | porcelaine | porcelaine |
-| `plat_buffet` | libre | 2.080 0.096 1.667 | 1.95 0.07 1.54 | 2.21 0.13 1.79 | 1622 | — | 0,7 kg | porcelaine | email_bleu, porcelaine |
-| `soupiere` | libre | 2.305 0.136 1.292 | 2.17 0.03 1.23 | 2.44 0.24 1.35 | 3098 | — | 1,3 kg | porcelaine | email_bleu, porcelaine |
-| `soupiere_couvercle` | libre | 2.305 0.136 1.379 | 2.21 0.04 1.34 | 2.40 0.23 1.41 | 1718 | — | 0,5 kg | porcelaine | porcelaine |
-| `tasse_1` | libre | 2.115 0.191 1.262 | 2.05 0.13 1.23 | 2.17 0.25 1.29 | 1412 | — | 0,25 kg | porcelaine | porcelaine |
-| `tasse_2` | libre | 1.980 0.191 1.262 | 1.92 0.13 1.23 | 2.04 0.25 1.29 | 1412 | — | 0,25 kg | porcelaine | porcelaine |
-| `tasse_3` | libre | 2.095 0.066 1.262 | 2.03 0.01 1.23 | 2.15 0.13 1.29 | 1412 | — | 0,25 kg | porcelaine | porcelaine |
-| `tasse_4` | libre | 1.960 0.066 1.262 | 1.90 0.01 1.23 | 2.02 0.13 1.29 | 1412 | — | 0,25 kg | porcelaine | porcelaine |
-| `verre_buffet_1` | libre | 2.545 0.171 1.575 | 2.52 0.14 1.54 | 2.57 0.20 1.61 | 918 | — | 0,09 kg | verre | dorure_usee, verre_the |
-| `verre_buffet_2` | libre | 2.479 0.171 1.575 | 2.45 0.14 1.54 | 2.51 0.20 1.61 | 918 | — | 0,09 kg | verre | dorure_usee, verre_the |
-| `verre_buffet_3` | libre | 2.413 0.171 1.575 | 2.39 0.14 1.54 | 2.44 0.20 1.61 | 918 | — | 0,09 kg | verre | dorure_usee, verre_the |
-| `verre_buffet_4` | libre | 2.545 0.101 1.575 | 2.52 0.07 1.54 | 2.57 0.13 1.61 | 918 | — | 0,09 kg | verre | dorure_usee, verre_the |
-| `verre_buffet_5` | libre | 2.479 0.101 1.575 | 2.45 0.07 1.54 | 2.51 0.13 1.61 | 918 | — | 0,09 kg | verre | dorure_usee, verre_the |
-| `verre_buffet_6` | libre | 2.413 0.101 1.575 | 2.39 0.07 1.54 | 2.44 0.13 1.61 | 918 | — | 0,09 kg | verre | dorure_usee, verre_the |
+| `gobelet_1` | libre | 2.885 0.181 1.579 | 2.85 0.14 1.54 | 2.92 0.22 1.62 | 660 | — | 0,16 kg | verre | verre_the |
+| `gobelet_2` | libre | 2.793 0.181 1.579 | 2.75 0.14 1.54 | 2.83 0.22 1.62 | 660 | — | 0,16 kg | verre | verre_the |
+| `gobelet_3` | libre | 2.701 0.181 1.579 | 2.66 0.14 1.54 | 2.74 0.22 1.62 | 660 | — | 0,16 kg | verre | verre_the |
+| `gobelet_4` | libre | 2.885 0.089 1.579 | 2.85 0.05 1.54 | 2.92 0.13 1.62 | 660 | — | 0,16 kg | verre | verre_the |
+| `gobelet_5` | libre | 2.793 0.089 1.579 | 2.75 0.05 1.54 | 2.83 0.13 1.62 | 660 | — | 0,16 kg | verre | verre_the |
+| `gobelet_6` | libre | 2.701 0.089 1.579 | 2.66 0.05 1.54 | 2.74 0.13 1.62 | 660 | — | 0,16 kg | verre | verre_the |
+| `pile_assiettes` | libre | 2.805 0.136 1.276 | 2.69 0.02 1.23 | 2.92 0.25 1.32 | 4426 | — | 2,6 kg | porcelaine | email_bleu, porcelaine |
+| `pile_bols` | libre | 2.585 0.116 1.294 | 2.51 0.05 1.23 | 2.66 0.19 1.35 | 3370 | — | 1 kg | porcelaine | porcelaine |
+| `plat_buffet` | libre | 2.080 0.096 1.667 | 1.95 0.07 1.54 | 2.21 0.13 1.79 | 1218 | — | 0,7 kg | porcelaine | email_bleu, porcelaine |
+| `soupiere` | libre | 2.305 0.136 1.292 | 2.17 0.03 1.23 | 2.44 0.24 1.35 | 2328 | — | 1,3 kg | porcelaine | email_bleu, porcelaine |
+| `soupiere_couvercle` | libre | 2.305 0.136 1.379 | 2.21 0.04 1.34 | 2.40 0.23 1.41 | 1290 | — | 0,5 kg | porcelaine | porcelaine |
+| `tasse_1` | libre | 2.115 0.191 1.262 | 2.05 0.13 1.23 | 2.17 0.25 1.29 | 1060 | — | 0,25 kg | porcelaine | porcelaine |
+| `tasse_2` | libre | 1.980 0.191 1.262 | 1.92 0.13 1.23 | 2.04 0.25 1.29 | 1060 | — | 0,25 kg | porcelaine | porcelaine |
+| `tasse_3` | libre | 2.095 0.066 1.262 | 2.03 0.01 1.23 | 2.15 0.13 1.29 | 1060 | — | 0,25 kg | porcelaine | porcelaine |
+| `tasse_4` | libre | 1.960 0.066 1.262 | 1.90 0.01 1.23 | 2.02 0.13 1.29 | 1060 | — | 0,25 kg | porcelaine | porcelaine |
+| `verre_buffet_1` | libre | 2.545 0.171 1.575 | 2.52 0.14 1.54 | 2.57 0.20 1.61 | 690 | — | 0,09 kg | verre | dorure_usee, verre_the |
+| `verre_buffet_2` | libre | 2.479 0.171 1.575 | 2.45 0.14 1.54 | 2.51 0.20 1.61 | 690 | — | 0,09 kg | verre | dorure_usee, verre_the |
+| `verre_buffet_3` | libre | 2.413 0.171 1.575 | 2.39 0.14 1.54 | 2.44 0.20 1.61 | 690 | — | 0,09 kg | verre | dorure_usee, verre_the |
+| `verre_buffet_4` | libre | 2.545 0.101 1.575 | 2.52 0.07 1.54 | 2.57 0.13 1.61 | 690 | — | 0,09 kg | verre | dorure_usee, verre_the |
+| `verre_buffet_5` | libre | 2.479 0.101 1.575 | 2.45 0.07 1.54 | 2.51 0.13 1.61 | 690 | — | 0,09 kg | verre | dorure_usee, verre_the |
+| `verre_buffet_6` | libre | 2.413 0.101 1.575 | 2.39 0.07 1.54 | 2.44 0.13 1.61 | 690 | — | 0,09 kg | verre | dorure_usee, verre_the |
 | `interrupteur_cuisine` | fixe | 0 0 0 | 1.26 0.86 1.21 | 1.27 0.94 1.29 | 1980 | — | — | plastique | email_jauni, laiton, noir_use |
 | `interrupteur_cuisine_touche` | ouvrant | 1.267 0.900 1.250 | 1.26 0.89 1.23 | 1.28 0.91 1.27 | 188 | tourne autour de +y, de 0 à -16° | 0,01 kg | plastique | email_jauni |
 | `lampe_petrole` | libre | 2.680 0.201 0.974 | 2.62 0.14 0.88 | 2.74 0.26 1.07 | 3172 | — | 0,7 kg | verre | laiton, meche_brulee, verre_vert |
 | `lampe_petrole_verre` | libre | 2.680 0.201 1.126 | 2.64 0.16 1.04 | 2.72 0.24 1.21 | 1558 | — | 0,12 kg | verre | verre_lampe |
-| `moulin_cafe` | libre | 2.200 0.226 0.966 | 2.12 0.14 0.88 | 2.28 0.31 1.05 | 4130 | — | 0,9 kg | bois | fer_rouille, laiton, teck |
+| `moulin_cafe` | libre | 2.200 0.226 0.966 | 2.12 0.14 0.88 | 2.28 0.31 1.05 | 2791 | — | 0,9 kg | bois | fer_rouille, laiton, teck |
 | `moulin_cafe_manivelle` | ouvrant | 2.200 0.226 1.053 | 2.19 0.16 1.05 | 2.30 0.23 1.11 | 494 | tourne autour de +z, de 0 à 360° | 0,1 kg | fer | fer_rouille, teck |
 | `moulin_cafe_tiroir` | ouvrant | 2.200 0.226 0.914 | 2.14 0.17 0.89 | 2.25 0.30 0.94 | 1752 | glisse le long de (-0.30 0.96 0.00), de 0 à 8 cm | 0,1 kg | bois | laiton, teck |
 | `nappe_ciree` | fixe | 0 0 0 | 2.59 1.06 0.63 | 3.32 2.17 0.76 | 5998 | — | 0,5 kg | toile cirée | toile_ciree |
@@ -754,30 +760,30 @@ Notes :
 | `paillasse` | fixe | 0 0 0 | 2.49 3.01 0.00 | 4.55 3.61 1.15 | 16359 | — | — | ciment | ciment_use, cuisine_bas, faience, fer_rouille, granito_coule, laiton, noir_use, plastique_gris_use, platre_casse, zinc_galva |
 | `robinet_evier` | ouvrant | 3.360 3.512 1.151 | 3.33 3.48 1.15 | 3.39 3.54 1.17 | 495 | tourne autour de +z, de 0 à 270° | 0,1 kg | métal | laiton |
 | `porte_cuisine` | ouvrant | 1.266 1.915 1.040 | 1.16 1.08 0.01 | 1.32 1.92 2.05 | 8720 | tourne autour de +z, de 0 à 100° | 19 kg | bois | bois_creme, laiton, noir_use, verre_martele |
-| `radio_cuisine` | libre | 4.472 1.140 1.445 | 4.42 1.00 1.36 | 4.52 1.28 1.53 | 19416 | — | 1,1 kg | bois creux | alu_brosse, bakelite, caoutchouc, chrome, dorure_usee, email_jauni, noyer_verni, plastique_noir, plastique_rouge |
+| `radio_cuisine` | libre | 4.472 1.140 1.445 | 4.42 1.00 1.36 | 4.52 1.28 1.53 | 11833 | — | 1,1 kg | bois creux | alu_brosse, bakelite, caoutchouc, chrome, dorure_usee, email_jauni, noyer_verni, plastique_noir, plastique_rouge |
 | `radio_cuisine_antenne` | ouvrant | 4.477 1.255 1.531 | 4.47 1.25 1.53 | 4.48 1.33 1.67 | 108 | tourne autour de (0.99 0.16 0.00), de 0 à 60° | 0,02 kg | métal | chrome |
 | `radio_cuisine_bouton_stations` | ouvrant | 4.458 1.036 1.418 | 4.44 1.02 1.40 | 4.46 1.05 1.44 | 429 | tourne autour de (-0.99 -0.16 0.00), de 0 à -270° | 0,01 kg | plastique | alu_brosse, plastique_noir, plastique_rouge |
 | `radio_cuisine_bouton_volume` | ouvrant | 4.450 1.084 1.418 | 4.44 1.06 1.40 | 4.45 1.10 1.44 | 429 | tourne autour de (-0.99 -0.16 0.00), de 0 à -270° | 0,01 kg | plastique | alu_brosse, plastique_noir, plastique_rouge |
 | `radio_cuisine_poignee` | ouvrant | 4.474 1.140 1.504 | 4.45 1.00 1.50 | 4.50 1.28 1.56 | 192 | tourne autour de (0.16 -0.99 0.00), de 0 à 85° | 0,05 kg | métal | chrome, plastique_noir |
-| `refrigerateur` | fixe | 0 0 0 | 3.98 0.08 0.00 | 4.51 0.65 1.30 | 8104 | — | 52 kg | tôle émaillée | alu_brosse, bakelite, chrome, email_blanc, gros_sel, plastique_creme |
+| `refrigerateur` | fixe | 0 0 0 | 3.98 0.08 0.00 | 4.51 0.65 1.30 | 6320 | — | 52 kg | tôle émaillée | alu_brosse, bakelite, chrome, email_blanc, gros_sel, plastique_creme |
 | `refrigerateur_clayette_1` | libre | 4.210 0.365 0.470 | 4.04 0.13 0.47 | 4.38 0.60 0.47 | 460 | — | 0,5 kg | fil d'acier | chrome |
 | `refrigerateur_clayette_2` | libre | 4.210 0.365 0.660 | 4.04 0.13 0.66 | 4.38 0.60 0.66 | 460 | — | 0,5 kg | fil d'acier | chrome |
 | `refrigerateur_clayette_3` | libre | 4.210 0.365 0.860 | 4.04 0.13 0.86 | 4.38 0.60 0.86 | 460 | — | 0,5 kg | fil d'acier | chrome |
-| `refrigerateur_porte` | ouvrant | 3.978 0.091 0.700 | 3.88 0.08 0.11 | 4.05 0.65 1.30 | 9724 | tourne autour de +z, de 0 à 92° | 11 kg | tôle émaillée | caoutchouc, chrome, email_blanc, plastique_creme |
+| `refrigerateur_porte` | ouvrant | 3.978 0.091 0.700 | 3.88 0.08 0.11 | 4.05 0.65 1.30 | 7583 | tourne autour de +z, de 0 à 92° | 11 kg | tôle émaillée | caoutchouc, chrome, email_blanc, plastique_creme |
 | `refrigerateur_volet` | ouvrant | 4.052 0.365 1.201 | 4.04 0.16 1.06 | 4.05 0.57 1.20 | 216 | tourne autour de -y, de 0 à -85° | 0,3 kg | aluminium | alu_brosse, bakelite |
 | `tringles_paillasse` | fixe | 0 0 0 | 2.58 3.05 0.74 | 3.84 3.06 0.75 | 408 | — | — | métal | fer_rouille |
 | `rideau_paillasse_c` | ouvrant | 3.075 3.056 0.745 | 3.07 3.03 0.06 | 3.44 3.09 0.76 | 1956 | glisse le long de +x, de 0 à -18 cm | 0,15 kg | tissu | vichy_rouge |
 | `rideau_paillasse_d` | ouvrant | 3.830 3.056 0.745 | 3.42 3.03 0.06 | 3.83 3.08 0.76 | 2276 | glisse le long de +x, de 0 à 18 cm | 0,15 kg | tissu | vichy_rouge |
 | `rideau_paillasse_g` | ouvrant | 2.600 3.056 0.745 | 2.60 3.03 0.06 | 2.76 3.09 0.76 | 1636 | glisse le long de +x, de 0 à -10 cm | 0,15 kg | tissu | vichy_rouge |
-| `rideau_perles` | fixe | 0 0 0 | 1.52 3.54 0.15 | 2.38 3.57 2.14 | 21198 | — | 1,2 kg | perles | plastique_creme, plastique_rouge, plastique_vert, teck |
-| `tringle_perles` | fixe | 0 0 0 | 1.50 3.55 2.13 | 2.40 3.60 2.17 | 684 | — | 0,5 kg | bois | fer_rouille, teck |
+| `rideau_perles` | fixe | 0 0 0 | 1.52 3.54 0.15 | 2.38 3.57 2.14 | 16467 | — | 1,2 kg | perles | plastique_creme, plastique_rouge, plastique_vert, teck |
+| `tringle_perles` | fixe | 0 0 0 | 1.50 3.55 2.13 | 2.40 3.60 2.17 | 530 | — | 0,5 kg | bois | fer_rouille, teck |
 | `seau_evier` | libre | 3.340 3.345 0.129 | 3.21 3.21 0.00 | 3.47 3.48 0.26 | 1954 | — | 1,1 kg | zinc | zinc_galva |
 | `seau_evier_anse` | ouvrant | 3.340 3.345 0.231 | 3.20 3.28 0.23 | 3.46 3.48 0.26 | 248 | tourne autour de (0.88 0.48 0.00), de 0 à 78° | 0,1 kg | métal | zinc_galva |
 | `serpilliere` | libre | 3.397 3.264 0.132 | 3.31 3.19 0.00 | 3.49 3.34 0.26 | 7160 | — | 0,3 kg | tissu | coton |
 | `table_cuisine` | fixe | 0 0 0 | 2.61 1.06 0.00 | 3.30 2.14 0.75 | 1976 | — | 17 kg | bois creux | alu_brosse, caoutchouc, chrome, fer_rouille, formica_creme, formica_jaune |
 | `table_cuisine_tiroir` | ouvrant | 2.955 1.122 0.691 | 2.69 1.10 0.66 | 3.22 1.44 0.72 | 332 | glisse le long de -y, de 0 à 22 cm | 0,9 kg | bois | alu_brosse, bois_blanc, formica_creme |
 | `tabouret` | libre | 1.560 0.660 0.220 | 1.36 0.48 0.00 | 1.76 0.84 0.44 | 2052 | — | 2,4 kg | bois | bois_creme |
-| `torchon` | libre | 4.538 2.228 1.347 | 4.52 2.12 1.04 | 4.56 2.33 1.65 | 2728 | — | 0,12 kg | tissu | fer_rouille, vichy_rouge |
+| `torchon` | libre | 4.523 2.225 1.326 | 4.48 2.18 1.00 | 4.56 2.27 1.65 | 4276 | — | 0,12 kg | tissu | coton, fer_rouille, vichy_rouge |
 
 Notes :
 
@@ -928,7 +934,7 @@ Notes :
 
 ## Cour
 
-`game/assets/models/cour/` : 89 fichiers, 414 044 triangles. Limites et origines en mètres, axes de Blender, repère de la maison : x de 1,27 à 7,25, y de 3,90 à 11,08, sol vers z = -0,15 ; à ciel ouvert.
+`game/assets/models/cour/` : 89 fichiers, 399 223 triangles. Limites et origines en mètres, axes de Blender, repère de la maison : x de 1,27 à 7,25, y de 3,90 à 11,08, sol vers z = -0,15 ; à ciel ouvert.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
@@ -973,39 +979,39 @@ Notes :
 | `collier_chien` | libre | 3.084 9.164 -0.111 | 3.01 9.10 -0.13 | 3.16 9.23 -0.09 | 1268 | — | 0,08 kg | cuir | chrome, cuir_use, laiton |
 | `citerne_toit` | fixe | 0 0 0 | 0.34 8.62 3.02 | 1.07 9.32 4.28 | 3036 | — | — | métal creux | beton_coffre, zinc_galva |
 | `tuyaux_cour` | fixe | 0 0 0 | 1.04 8.51 -3.60 | 2.76 8.99 4.12 | 3384 | — | — | métal | fer_rouille, zinc_galva |
-| `puits` | fixe | 0 0 0 | 2.45 7.66 -3.95 | 3.75 8.94 1.58 | 17525 | — | — | pierre | bois_gris, ciment_use, fer_rouille, moellons_cour |
+| `puits` | fixe | 0 0 0 | 2.45 7.66 -3.95 | 3.75 8.94 1.58 | 15702 | — | — | pierre | bois_gris, ciment_use, fer_rouille, moellons_cour |
 | `puits_eau` | fixe | 0 0 0 | 2.63 7.83 -3.38 | 3.57 8.77 -3.38 | 30 | — | — | eau | eau_noire |
 | `corde_puits` | libre | 3.225 8.371 1.360 | 3.21 8.35 0.91 | 3.25 8.40 1.36 | 406 | — | 0,6 kg | corde | corde_alfa |
-| `treuil_puits` | ouvrant | 3.100 8.300 1.360 | 2.48 8.22 1.28 | 3.77 8.38 1.44 | 3192 | tourne autour de +x, de 0 à 360° | 11 kg | bois | bois_gris, corde_alfa, fer_rouille |
+| `treuil_puits` | ouvrant | 3.100 8.300 1.360 | 2.48 8.22 1.28 | 3.78 8.38 1.44 | 2860 | tourne autour de +x, de 0 à 360° | 11 kg | bois | bois_gris, corde_alfa, fer_rouille |
 | `cour_mur_axxam` | fixe | 0 0 0 | 1.25 10.93 -0.19 | 3.72 11.41 2.46 | 12769 | — | — | pierre | moellons_cour, pierre_meule |
 | `cour_mur_est` | fixe | 0 0 0 | 7.17 3.90 -0.20 | 7.53 11.08 2.64 | 4896 | — | — | ciment | beton_coffre, ciment_use, cour_parpaing |
 | `tessons_est` | fixe | 0 0 0 | 7.28 3.96 2.27 | 7.43 11.05 2.41 | 4048 | — | — | verre | verre_the, verre_vert, verre_vitre |
 | `cour_mur_nord` | fixe | 0 0 0 | 3.70 11.06 -0.15 | 7.45 11.30 2.30 | 1108 | — | — | ciment | ciment_use, cour_parpaing |
 | `tessons_nord` | fixe | 0 0 0 | 3.74 11.11 2.27 | 7.40 11.25 2.41 | 2596 | — | — | verre | verre_the, verre_vert, verre_vitre |
-| `cour_mur_ouest` | fixe | 0 0 0 | 1.23 3.90 -0.15 | 1.38 11.10 2.86 | 9725 | — | — | ciment | brique_creuse, ciment_use, cour_crepi, cour_crepi_bas, platre_casse |
-| `cour_mur_sud` | fixe | 0 0 0 | 1.25 3.86 -0.15 | 7.25 4.01 2.86 | 8751 | — | — | ciment | brique_creuse, ciment_use, cour_crepi, cour_crepi_bas, platre_casse |
+| `cour_mur_ouest` | fixe | 0 0 0 | 1.23 3.90 -0.15 | 1.38 11.10 2.86 | 12685 | — | — | ciment | brique_creuse, ciment_use, cour_crepi, cour_crepi_bas, platre_casse |
+| `cour_mur_sud` | fixe | 0 0 0 | 1.25 3.86 -0.15 | 7.25 4.01 2.86 | 11861 | — | — | ciment | brique_creuse, ciment_use, cour_crepi, cour_crepi_bas, platre_casse |
 | `cour_sol` | fixe | 0 0 0 | 1.22 4.52 -0.22 | 7.30 11.14 -0.08 | 12681 | — | — | terre | cour_terre, moellons_cour |
 | `cour_trottoir` | fixe | 0 0 0 | 1.28 3.90 -0.20 | 7.24 4.97 -0.03 | 2897 | — | — | ciment | cour_dalle |
-| `fil_linge` | fixe | 0 0 0 | 1.25 5.42 2.02 | 7.28 6.02 2.14 | 734 | — | — | métal | fer_rouille |
+| `fil_linge` | fixe | 0 0 0 | 1.25 5.42 2.02 | 7.28 6.02 2.14 | 638 | — | — | métal | fer_rouille |
 | `pinces_linge` | fixe | 0 0 0 | 2.01 5.48 1.99 | 6.66 5.98 2.16 | 1672 | — | — | bois | bois_gris, fer_rouille |
-| `drap_linge_1` | libre | 3.524 5.578 1.294 | 3.08 5.46 0.47 | 3.97 5.70 2.12 | 10756 | — | 0,9 kg | tissu | drap_lave |
-| `drap_linge_2` | libre | 5.651 5.801 1.292 | 5.08 5.68 0.54 | 6.22 5.93 2.05 | 11664 | — | 0,9 kg | tissu | drap_lave |
+| `drap_linge_1` | libre | 3.524 5.578 1.293 | 3.08 5.46 0.47 | 3.97 5.70 2.12 | 9358 | — | 0,9 kg | tissu | drap_lave |
+| `drap_linge_2` | libre | 5.651 5.801 1.292 | 5.08 5.68 0.54 | 6.22 5.93 2.05 | 10148 | — | 0,9 kg | tissu | drap_lave |
 | `perche_linge` | libre | 4.183 5.919 0.982 | 4.04 5.70 -0.22 | 4.32 6.14 2.19 | 342 | — | 1,4 kg | bois | bois_gris |
-| `robe_linge` | libre | 4.634 5.753 1.389 | 4.25 5.56 0.69 | 5.02 5.94 2.09 | 11560 | — | 0,5 kg | tissu | laine_rouge, robe_fleurie |
+| `robe_linge` | libre | 4.634 5.753 1.389 | 4.25 5.56 0.69 | 5.02 5.94 2.09 | 10057 | — | 0,5 kg | tissu | laine_rouge, robe_fleurie |
 | `echelle` | libre | 2.300 10.280 -0.172 | 1.51 10.01 -0.18 | 2.33 10.55 3.50 | 2272 | — | 9 kg | bois | bois_gris, fer_rouille |
 | `empreintes_cour` | fixe | 0 0 0 | 1.79 3.93 -0.19 | 4.60 5.75 -0.04 | 448 | — | — |  | empreintes_boue |
 | `encadrement_salle_eau` | fixe | 0 0 0 | 5.60 3.60 -0.07 | 6.30 3.95 2.03 | 1340 | — | — | bois | bois_bleu, ciment_use, fer_rouille |
 | `porte_salle_eau` | ouvrant | 5.650 3.894 0.045 | 5.64 3.84 0.05 | 6.24 3.91 1.97 | 3864 | tourne autour de +z, de 0 à 105° | 13 kg | bois | bois_bleu, fer_rouille |
 | `fers_attente` | fixe | 0 0 0 | 0.81 -0.20 2.97 | 7.49 11.00 3.90 | 6336 | — | — | métal | beton_coffre, fer_rouille |
 | `feuilles_mortes` | fixe | 0 0 0 | 1.27 4.89 -0.21 | 7.27 11.13 0.01 | 4176 | — | — | feuilles | feuilles_figue |
-| `figuier` | fixe | 0 0 0 | 1.51 5.37 -0.77 | 8.64 12.43 5.67 | 27999 | — | — | bois | ecorce_vieux_figuier |
+| `figuier` | fixe | 0 0 0 | 1.51 5.37 -0.77 | 8.64 12.43 5.67 | 21868 | — | — | bois | ecorce_vieux_figuier |
 | `figuier_feuilles` | fixe | 0 0 0 | 0.80 4.64 -0.23 | 8.93 13.11 6.55 | 16688 | — | — | feuillage | feuilles_figue |
-| `figuier_rameaux` | fixe | 0 0 0 | 1.00 4.86 -0.32 | 8.84 12.95 6.44 | 31932 | — | — | bois | ecorce_vieux_figuier |
-| `figuier_barbarie` | fixe | 0 0 0 | 7.30 5.60 -0.35 | 8.35 8.49 3.19 | 18238 | — | — | plante | raquette |
+| `figuier_rameaux` | fixe | 0 0 0 | 1.00 4.86 -0.32 | 8.84 12.95 6.44 | 24941 | — | — | bois | ecorce_vieux_figuier |
+| `figuier_barbarie` | fixe | 0 0 0 | 7.30 5.60 -0.35 | 8.35 8.49 3.19 | 16500 | — | — | plante | raquette |
 | `flaque` | fixe | 0 0 0 | 4.23 5.45 -0.19 | 5.67 6.45 -0.19 | 38 | — | — | eau | eau_flaque |
-| `four_pain` | fixe | 0 0 0 | 5.58 6.68 -0.22 | 7.11 8.03 0.90 | 14475 | — | — | terre | cendre_fine, charbon_bois, four_dome, moellons_cour, pierre_meule, suie |
+| `four_pain` | fixe | 0 0 0 | 5.58 6.68 -0.22 | 7.11 8.03 0.90 | 14476 | — | — | terre | cendre_fine, charbon_bois, four_dome, moellons_cour, pierre_meule, suie |
 | `porte_four` | libre | 5.703 6.973 0.012 | 5.61 6.79 -0.16 | 5.80 7.16 0.18 | 976 | — | 2,4 kg | métal | fer_rouille |
-| `herbes_cour` | fixe | 0 0 0 | 1.28 4.86 -0.18 | 7.24 11.08 0.23 | 1984 | — | — |  | herbes_seches |
+| `herbes_cour` | fixe | 0 0 0 | 1.28 4.80 -0.23 | 7.24 11.08 0.37 | 2620 | — | — |  | plantes_sauvages |
 | `houe` | libre | 1.601 5.225 0.358 | 1.32 5.15 -0.13 | 1.88 5.30 0.85 | 692 | — | 1,7 kg | métal | bois_gris, fer_rouille |
 | `peigne_olives` | libre | 1.498 5.336 0.545 | 1.28 5.17 -0.12 | 1.71 5.50 1.21 | 548 | — | 0,7 kg | bois | bois_gris |
 | `pelle` | libre | 1.494 5.013 0.583 | 1.25 4.91 -0.16 | 1.74 5.12 1.32 | 1276 | — | 1,9 kg | métal | bois_gris, fer_rouille |
@@ -1097,7 +1103,7 @@ Notes :
 - `flaque` : plan d'eau immobile ; reflète le ciel ; à remplacer si possible par une matière d'eau.
 - `four_pain` : creux : on peut y cacher un objet, au fond de la cendre.
 - `porte_four` : plaque de tôle qui ferme la bouche ; ici posée contre le four.
-- `herbes_cour` : cartes à deux faces ; sans collision ; vent léger possible.
+- `herbes_cour` : touffes d'herbe et orties, cartes à deux faces ; sans collision ; vent léger possible.
 - `houe` : aggelzim, la houe kabyle.
 - `peigne_olives` : peigne pour la cueillette des olives.
 - `pelle` : contre le mur.
@@ -1116,20 +1122,20 @@ Notes :
 
 ## Chambre de Nna Tassadit
 
-`game/assets/models/chambre/` : 115 fichiers, 430 281 triangles (sans les pièces de rechange : 44618). Limites et origines en mètres, axes de Blender, repère de la maison, à gauche du couloir : x de -5,35 à -1,15, y de 7,80 à 10,85, sol à z = 0, plafond à 2,85 m.
+`game/assets/models/chambre/` : 115 fichiers, 397 946 triangles (sans les pièces de rechange : 44618). Limites et origines en mètres, axes de Blender, repère de la maison, à gauche du couloir : x de -5,35 à -1,15, y de 7,80 à 10,85, sol à z = 0, plafond à 2,85 m.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
-| `fil_plafond_chambre` | fixe | 0 0 0 | -3.20 9.32 2.84 | -1.16 9.33 2.85 | 2988 | — | — | métal | fer_rouille, noir_use |
-| `plafonnier_chambre` | fixe | 0 0 0 | -3.30 9.27 2.29 | -3.20 9.38 2.85 | 2720 | — | 0,4 kg | porcelaine | laiton, noir_use, porcelaine |
-| `abat_jour_chambre` | libre | -3.250 9.325 2.850 | -3.45 9.13 2.20 | -3.05 9.52 2.32 | 4320 | — | 0,8 kg | verre | porcelaine |
-| `ampoule_chambre` | libre | -3.250 9.325 2.260 | -3.28 9.30 2.22 | -3.22 9.35 2.30 | 3600 | — | 0,03 kg | verre | ampoule_poudree |
-| `armoire` | fixe | 0 0 0 | -4.88 10.24 0.00 | -3.32 10.86 2.24 | 13642 | — | 96 kg | bois creux | bois_blanc, laiton, noyer_use, noyer_verni |
+| `fil_plafond_chambre` | fixe | 0 0 0 | -3.20 9.32 2.84 | -1.16 9.33 2.85 | 2739 | — | — | métal | fer_rouille, noir_use |
+| `plafonnier_chambre` | fixe | 0 0 0 | -3.30 9.27 2.29 | -3.20 9.38 2.85 | 2494 | — | 0,4 kg | porcelaine | laiton, noir_use, porcelaine |
+| `abat_jour_chambre` | libre | -3.250 9.325 2.850 | -3.45 9.13 2.20 | -3.05 9.52 2.32 | 3962 | — | 0,8 kg | verre | porcelaine |
+| `ampoule_chambre` | libre | -3.250 9.325 2.260 | -3.28 9.30 2.22 | -3.22 9.35 2.30 | 3302 | — | 0,03 kg | verre | ampoule_poudree |
+| `armoire` | fixe | 0 0 0 | -4.88 10.24 0.00 | -3.32 10.86 2.24 | 12212 | — | 96 kg | bois creux | bois_blanc, laiton, noyer_use, noyer_verni |
 | `armoire_double_fond` | ouvrant | -3.905 10.813 0.322 | -4.40 10.35 0.31 | -3.41 10.82 0.33 | 110 | tourne autour de +x, de 0 à -62° | 2,4 kg | bois | bois_blanc, noir_use |
-| `armoire_porte_c` | ouvrant | -4.397 10.288 1.114 | -4.40 10.24 0.34 | -3.80 10.31 1.89 | 2952 | tourne autour de +z, de 0 à -100° | 16 kg | bois | bois_blanc, laiton, noir_use, noyer_verni |
-| `armoire_porte_d` | ouvrant | -3.411 10.316 1.114 | -3.77 10.31 0.34 | -3.41 10.34 1.89 | 4424 | tourne autour de +z, de 0 à 105° | 7 kg | bois | laiton, noir_use, noyer_verni |
-| `armoire_porte_g` | ouvrant | -4.789 10.316 1.114 | -4.79 10.31 0.34 | -4.43 10.34 1.89 | 4424 | tourne autour de +z, de 0 à -105° | 7 kg | bois | laiton, noir_use, noyer_verni |
-| `armoire_tiroir` | ouvrant | -4.100 10.286 0.230 | -4.40 10.26 0.15 | -3.80 10.81 0.31 | 3952 | glisse le long de -y, de 0 à 36 cm | 4 kg | bois | bois_blanc, laiton, noyer_verni |
+| `armoire_porte_c` | ouvrant | -4.397 10.288 1.114 | -4.40 10.24 0.34 | -3.80 10.31 1.89 | 2642 | tourne autour de +z, de 0 à -100° | 16 kg | bois | bois_blanc, laiton, noir_use, noyer_verni |
+| `armoire_porte_d` | ouvrant | -3.411 10.316 1.114 | -3.77 10.31 0.34 | -3.41 10.34 1.89 | 3960 | tourne autour de +z, de 0 à 105° | 7 kg | bois | laiton, noir_use, noyer_verni |
+| `armoire_porte_g` | ouvrant | -4.789 10.316 1.114 | -4.79 10.31 0.34 | -4.43 10.34 1.89 | 3960 | tourne autour de +z, de 0 à -105° | 7 kg | bois | laiton, noir_use, noyer_verni |
+| `armoire_tiroir` | ouvrant | -4.100 10.286 0.230 | -4.40 10.26 0.15 | -3.80 10.81 0.31 | 3538 | glisse le long de -y, de 0 à 36 cm | 4 kg | bois | bois_blanc, laiton, noyer_verni |
 | `glace_armoire` | ouvrant | -4.397 10.288 1.114 | -4.32 10.30 0.41 | -3.88 10.30 1.82 | 73 | tourne autour de +z, de 0 à -100° | 4 kg | verre | glace_armoire |
 | `fenetre_chambre` | fixe | 0 0 0 | -5.52 9.35 0.96 | -5.32 10.31 2.12 | 304 | — | — | bois | bois_creme, granito_coule |
 | `battant_chambre_d` | ouvrant | -5.425 10.254 1.558 | -5.46 9.83 1.04 | -5.42 10.26 2.07 | 932 | tourne autour de +z, de 0 à 95° | 4,5 kg | bois | bois_creme, fer_rouille, verre_vitre |
@@ -1149,41 +1155,41 @@ Notes :
 | `cuvette_eau` | fixe | 0 0 0 | -2.63 7.91 0.92 | -2.35 8.18 0.92 | 185 | — | — |  | eau_flaque |
 | `broc` | libre | -2.500 8.030 1.026 | -2.58 7.94 0.88 | -2.42 8.12 1.17 | 4120 | — | 0,9 kg | tôle | email_blanc, email_bleu |
 | `cuvette` | libre | -2.490 8.048 0.918 | -2.69 7.85 0.87 | -2.29 8.24 0.96 | 3886 | — | 0,7 kg | tôle | email_blanc, email_bleu |
-| `patere` | fixe | 0 0 0 | -2.31 10.75 1.67 | -1.45 10.85 1.80 | 3516 | — | 2 kg | bois | fer_laque, fer_rouille, noir_use, noyer_use, porcelaine |
-| `burnous` | libre | -1.990 10.759 1.786 | -2.23 10.56 0.33 | -1.75 10.85 1.79 | 46728 | — | 2,2 kg | tissu | laine_burnous, soie_burnous |
-| `canne_nna` | libre | -1.618 10.805 0.831 | -1.67 10.78 0.01 | -1.56 10.83 1.65 | 1152 | — | 0,4 kg | bois | bois_vieux, caoutchouc |
+| `patere` | fixe | 0 0 0 | -2.31 10.75 1.67 | -1.45 10.85 1.80 | 3120 | — | 2 kg | bois | fer_laque, fer_rouille, noir_use, noyer_use, porcelaine |
+| `burnous` | libre | -1.990 10.759 1.786 | -2.23 10.56 0.33 | -1.75 10.85 1.79 | 31855 | — | 2,2 kg | tissu | laine_burnous, soie_burnous |
+| `canne_nna` | libre | -1.618 10.805 0.831 | -1.67 10.78 0.01 | -1.56 10.83 1.65 | 1021 | — | 0,4 kg | bois | bois_vieux, caoutchouc |
 | `cahier_ouvert` | rechange | 0 0 0 | -3.80 10.39 0.15 | -3.43 10.64 0.16 | 180 | — | 0,12 kg | papier | cahier_nna |
-| `chaise_chambre` | libre | -2.620 10.441 0.460 | -2.90 10.14 0.00 | -2.34 10.74 0.92 | 11796 | — | 3,4 kg | bois | bois_verni, paille |
-| `fouta_chaise` | libre | -2.706 10.622 0.717 | -2.85 10.52 0.55 | -2.56 10.73 0.88 | 4412 | — | 0,4 kg | tissu | fouta_rayee |
-| `chambre_mur_axxam` | fixe | 0 0 0 | -5.35 10.84 0.00 | -1.15 11.05 2.85 | 3557 | — | — | plâtre | chambre_bas, chambre_haut, ciment_rouge, moellons, platre_casse |
-| `chambre_mur_couloir` | fixe | 0 0 0 | -1.16 7.80 0.00 | -1.12 10.85 2.85 | 2936 | — | — | plâtre | brique_creuse, chambre_bas, chambre_haut, ciment_rouge, platre_casse |
-| `chambre_mur_fenetre` | fixe | 0 0 0 | -5.60 7.80 0.00 | -5.34 10.85 2.85 | 3071 | — | — | plâtre | brique_creuse, chambre_bas, chambre_haut, ciment_rouge, platre_casse |
-| `chambre_mur_salon` | fixe | 0 0 0 | -5.35 7.77 0.00 | -1.15 7.82 2.85 | 3834 | — | — | plâtre | brique_creuse, chambre_bas, chambre_haut, ciment_rouge, fer_rouille, platre_casse |
-| `chambre_plafond` | fixe | 0 0 0 | -5.35 7.80 2.84 | -1.15 10.85 3.02 | 4140 | — | — | plâtre | brique_creuse, fer_rouille, platre_casse, salon_plafond |
+| `chaise_chambre` | libre | -2.620 10.441 0.460 | -2.90 10.14 0.00 | -2.34 10.74 0.92 | 10551 | — | 3,4 kg | bois | bois_verni, paille |
+| `fouta_chaise` | libre | -2.706 10.622 0.717 | -2.85 10.52 0.55 | -2.56 10.73 0.88 | 3946 | — | 0,4 kg | tissu | fouta_rayee |
+| `chambre_mur_axxam` | fixe | 0 0 0 | -5.35 10.84 0.00 | -1.15 11.05 2.85 | 4784 | — | — | plâtre | chambre_bas, chambre_haut, ciment_rouge, moellons, platre_casse |
+| `chambre_mur_couloir` | fixe | 0 0 0 | -1.16 7.80 0.00 | -1.12 10.85 2.85 | 3882 | — | — | plâtre | brique_creuse, chambre_bas, chambre_haut, ciment_rouge, platre_casse |
+| `chambre_mur_fenetre` | fixe | 0 0 0 | -5.60 7.80 0.00 | -5.34 10.85 2.85 | 4062 | — | — | plâtre | brique_creuse, chambre_bas, chambre_haut, ciment_rouge, platre_casse |
+| `chambre_mur_salon` | fixe | 0 0 0 | -5.35 7.77 0.00 | -1.15 7.82 2.85 | 4974 | — | — | plâtre | brique_creuse, chambre_bas, chambre_haut, ciment_rouge, fer_rouille, platre_casse |
+| `chambre_plafond` | fixe | 0 0 0 | -5.35 7.80 2.84 | -1.15 10.85 3.02 | 5304 | — | — | plâtre | brique_creuse, fer_rouille, platre_casse, salon_plafond |
 | `chambre_sol` | fixe | 0 0 0 | -5.35 7.80 -0.12 | -1.15 10.85 0.00 | 4594 | — | — | ciment | ciment_rouge, platre_casse |
 | `cheveux_peigne` | fixe | 0 0 0 | -2.71 8.21 0.65 | -2.52 8.32 0.88 | 3280 | — | — |  | noir_use |
 | `peigne` | libre | -2.599 8.241 0.873 | -2.67 8.21 0.87 | -2.52 8.27 0.88 | 1276 | — | 0,05 kg | os | os_vieux |
 | `cintre_vide` | libre | -3.580 10.589 1.777 | -3.65 10.42 1.62 | -3.52 10.74 1.80 | 318 | — | 0,15 kg | bois | bois_vieux, fer_rouille |
-| `robe_fete_1` | libre | -4.315 10.589 1.777 | -4.41 10.36 0.55 | -4.21 10.82 1.80 | 6410 | — | 0,8 kg | tissu | bois_vieux, fer_rouille, laine_rouge, robe_fete |
-| `robe_fete_2` | libre | -4.025 10.589 1.777 | -4.11 10.35 0.53 | -3.92 10.82 1.80 | 6410 | — | 0,8 kg | tissu | bois_vieux, fer_rouille, laine_rouge, robe_fete |
-| `robe_maison` | libre | -4.205 10.589 1.777 | -4.30 10.35 0.58 | -4.12 10.82 1.80 | 6410 | — | 0,8 kg | tissu | bois_vieux, fer_rouille, laine_rouge, robe_fleurie |
-| `robe_maison_2` | libre | -3.770 10.589 1.777 | -3.86 10.35 0.60 | -3.67 10.82 1.80 | 6410 | — | 0,8 kg | tissu | bois_vieux, fer_rouille, laine_rouge, robe_fleurie |
-| `robe_velours` | libre | -3.900 10.589 1.777 | -4.00 10.36 0.50 | -3.80 10.82 1.80 | 5470 | — | 0,8 kg | tissu | bois_vieux, fer_rouille, velours_uni |
+| `robe_fete_1` | libre | -4.315 10.589 1.777 | -4.41 10.36 0.55 | -4.21 10.82 1.80 | 5085 | — | 0,8 kg | tissu | bois_vieux, fer_rouille, laine_rouge, robe_fete |
+| `robe_fete_2` | libre | -4.025 10.589 1.777 | -4.11 10.35 0.53 | -3.92 10.82 1.80 | 5084 | — | 0,8 kg | tissu | bois_vieux, fer_rouille, laine_rouge, robe_fete |
+| `robe_maison` | libre | -4.205 10.589 1.777 | -4.30 10.35 0.58 | -4.12 10.82 1.80 | 5085 | — | 0,8 kg | tissu | bois_vieux, fer_rouille, laine_rouge, robe_fleurie |
+| `robe_maison_2` | libre | -3.770 10.589 1.777 | -3.86 10.35 0.60 | -3.67 10.82 1.80 | 5085 | — | 0,8 kg | tissu | bois_vieux, fer_rouille, laine_rouge, robe_fleurie |
+| `robe_velours` | libre | -3.900 10.589 1.777 | -4.00 10.36 0.50 | -3.80 10.82 1.80 | 4338 | — | 0,8 kg | tissu | bois_vieux, fer_rouille, velours_uni |
 | `cle_moulin` | rechange | -3.570 7.810 1.722 | -3.60 7.80 1.54 | -3.53 7.82 1.72 | 3528 | — | 0,35 kg | fer | bois_vieux, fer_rouille, laine_rouge, noir_use |
-| `coffret_bijoux` | libre | -2.855 8.078 0.891 | -2.97 7.99 0.87 | -2.74 8.17 0.91 | 1628 | — | 0,6 kg | bois | cedre, velours_uni |
+| `coffret_bijoux` | libre | -2.855 8.078 0.892 | -2.97 7.99 0.87 | -2.74 8.17 0.91 | 1628 | — | 0,6 kg | bois | cedre, velours_uni |
 | `coffret_bijoux_couvercle` | ouvrant | -2.870 8.010 0.915 | -2.97 7.99 0.91 | -2.74 8.17 0.93 | 432 | tourne autour de (-0.98 0.22 0.00), de 0 à -102° | 0,2 kg | bois | cedre, velours_uni |
 | `collier_corail` | libre | -2.850 8.107 0.882 | -2.90 8.08 0.88 | -2.79 8.13 0.88 | 2208 | — | 0,05 kg | métal | argent_use, corail |
 | `fibules` | libre | -2.859 8.080 0.883 | -2.92 8.03 0.88 | -2.80 8.13 0.89 | 4868 | — | 0,12 kg | métal | argent_emaille, argent_use, corail |
-| `commode` | fixe | 0 0 0 | -3.03 7.82 0.00 | -2.02 8.29 0.97 | 9148 | — | 62 kg | bois creux | bois_blanc, marbre_gris, noyer_verni |
-| `commode_tiroir_b` | ouvrant | -2.525 8.273 0.273 | -2.96 7.86 0.16 | -2.09 8.29 0.39 | 3320 | glisse le long de +y, de 0 à 32 cm | 3 kg | bois | bois_blanc, laiton, noir_use, noyer_verni |
-| `commode_tiroir_hd` | ouvrant | -2.751 8.273 0.737 | -2.96 7.86 0.66 | -2.54 8.29 0.81 | 1276 | glisse le long de +y, de 0 à 30 cm | 1,2 kg | bois | bois_blanc, laiton, noyer_verni |
-| `commode_tiroir_hg` | ouvrant | -2.299 8.273 0.737 | -2.51 7.86 0.66 | -2.09 8.29 0.81 | 1276 | glisse le long de +y, de 0 à 30 cm | 1,2 kg | bois | bois_blanc, laiton, noyer_verni |
-| `commode_tiroir_m` | ouvrant | -2.525 8.273 0.525 | -2.96 7.86 0.41 | -2.09 8.29 0.64 | 3320 | glisse le long de +y, de 0 à 32 cm | 3 kg | bois | bois_blanc, laiton, noir_use, noyer_verni |
+| `commode` | fixe | 0 0 0 | -3.03 7.82 0.00 | -2.02 8.29 0.97 | 8229 | — | 62 kg | bois creux | bois_blanc, marbre_gris, noyer_verni |
+| `commode_tiroir_b` | ouvrant | -2.525 8.273 0.273 | -2.96 7.86 0.16 | -2.09 8.29 0.39 | 2986 | glisse le long de +y, de 0 à 32 cm | 3 kg | bois | bois_blanc, laiton, noir_use, noyer_verni |
+| `commode_tiroir_hd` | ouvrant | -2.751 8.273 0.737 | -2.96 7.86 0.66 | -2.54 8.29 0.81 | 1146 | glisse le long de +y, de 0 à 30 cm | 1,2 kg | bois | bois_blanc, laiton, noyer_verni |
+| `commode_tiroir_hg` | ouvrant | -2.299 8.273 0.737 | -2.51 7.86 0.66 | -2.09 8.29 0.81 | 1146 | glisse le long de +y, de 0 à 30 cm | 1,2 kg | bois | bois_blanc, laiton, noyer_verni |
+| `commode_tiroir_m` | ouvrant | -2.525 8.273 0.525 | -2.96 7.86 0.41 | -2.09 8.29 0.64 | 2986 | glisse le long de +y, de 0 à 32 cm | 3 kg | bois | bois_blanc, laiton, noir_use, noyer_verni |
 | `couloir_mur_g_ouvert` | rechange | 0 0 0 | -1.16 0.00 -0.01 | -0.94 11.06 2.85 | 1548 | — | — | plâtre | mur_c |
 | `couloir_plinthe_g_ouverte` | rechange | 0 0 0 | -0.95 0.00 0.00 | -0.93 11.00 0.10 | 324 | — | — | bois | bois_vieux |
-| `couverture_lit` | fixe | 0 0 0 | -4.34 7.89 0.22 | -3.28 9.26 0.71 | 17648 | — | 4 kg | tissu | couverture_laine |
+| `couverture_lit` | fixe | 0 0 0 | -4.34 7.89 0.22 | -3.28 9.26 0.71 | 15000 | — | 4 kg | tissu | couverture_laine |
 | `descente_lit` | libre | -4.061 9.727 0.017 | -4.81 9.33 0.00 | -3.31 10.13 0.04 | 9740 | — | 1,6 kg | tissu | coton_file, tapis_brun |
-| `drap_glace` | libre | -4.085 10.319 1.215 | -4.68 10.19 0.18 | -3.49 10.45 2.25 | 12544 | — | 1 kg | tissu | drap_lave |
+| `drap_glace` | libre | -4.085 10.319 1.215 | -4.68 10.19 0.18 | -3.49 10.45 2.25 | 11000 | — | 1 kg | tissu | drap_lave |
 | `drap_lit` | fixe | 0 0 0 | -5.22 7.92 0.42 | -3.35 9.20 0.64 | 12500 | — | 0,9 kg | tissu | drap_lave |
 | `drap_tombe` | rechange | 0 0 0 | -4.42 9.41 0.01 | -3.33 10.10 0.23 | 15684 | — | 1 kg | tissu | drap_lave |
 | `eau_fleur_oranger` | libre | -2.135 8.013 0.958 | -2.17 7.98 0.87 | -2.10 8.04 1.05 | 1635 | — | 0,4 kg | verre | eau_flaque, ecorce_olivier, papiers_chambre, verre_the |
@@ -1197,8 +1203,8 @@ Notes :
 | `interrupteur_chambre` | fixe | 0 0 0 | -1.18 8.82 1.16 | -1.15 9.33 2.84 | 4284 | — | — | porcelaine | email_jauni, fer_rouille, laiton, noir_use |
 | `interrupteur_chambre_levier` | ouvrant | -1.174 8.860 1.200 | -1.19 8.86 1.20 | -1.17 8.86 1.21 | 176 | tourne autour de +y, de 0 à -50° | 0,01 kg | porcelaine | email_jauni |
 | `lettres_valise` | libre | -3.700 8.621 0.025 | -3.78 8.53 0.01 | -3.62 8.71 0.04 | 1182 | — | 0,1 kg | papier | laine_rouge, papiers_chambre |
-| `lit_fer` | fixe | 0 0 0 | -5.28 7.88 0.00 | -3.29 9.17 1.39 | 16164 | — | 42 kg | métal | fer_laque, laiton, noir_use |
-| `pommeau_lit` | libre | -3.315 9.145 0.886 | -3.34 9.12 0.83 | -3.29 9.17 0.92 | 704 | — | 0,18 kg | laiton | laiton |
+| `lit_fer` | fixe | 0 0 0 | -5.28 7.88 0.00 | -3.29 9.17 1.39 | 14372 | — | 42 kg | métal | fer_laque, laiton, noir_use |
+| `pommeau_lit` | libre | -3.315 9.145 0.886 | -3.34 9.12 0.83 | -3.29 9.17 0.92 | 626 | — | 0,18 kg | laiton | laiton |
 | `mains_glace` | rechange | 0 0 0 | -4.34 10.28 0.94 | -3.86 10.28 1.46 | 2 | — | — | bois | mains_glace |
 | `matelas` | fixe | 0 0 0 | -5.24 7.89 0.44 | -3.33 9.16 0.63 | 11239 | — | 14 kg | tissu | coton_file, toile_matelas |
 | `mercerie` | ouvrant | -2.299 8.273 0.737 | -2.45 7.98 0.67 | -2.13 8.18 0.72 | 5404 | glisse le long de +y, de 0 à 30 cm | 0,4 kg | bois | acier_bleui, bois_blanc, carton, corail, cordon, coton_file, email_blanc, email_bleu, laine_rouge, laiton, noir_use, os_vieux, velours_uni |
@@ -1207,7 +1213,7 @@ Notes :
 | `traversin` | libre | -5.095 8.534 0.711 | -5.20 7.97 0.64 | -4.99 9.10 0.79 | 5200 | — | 1,2 kg | tissu | drap_lave |
 | `pantoufle_d` | libre | -4.204 9.485 0.028 | -4.26 9.36 -0.01 | -4.15 9.61 0.06 | 2960 | — | 0,12 kg | tissu | cordon, laine_ballot, velours_uni |
 | `pantoufle_g` | libre | -4.310 9.470 0.028 | -4.36 9.34 -0.01 | -4.26 9.60 0.06 | 2960 | — | 0,12 kg | tissu | cordon, laine_ballot, velours_uni |
-| `photo_datee` | libre | -2.737 7.877 0.953 | -2.78 7.86 0.87 | -2.69 7.90 1.04 | 32 | — | 0,01 kg | papier | tirage_date |
+| `photo_datee` | libre | -2.737 7.877 0.931 | -2.78 7.86 0.87 | -2.69 7.89 0.99 | 32 | — | 0,01 kg | papier | tirage_date |
 | `pile_linge_1` | libre | -4.612 10.535 0.453 | -4.78 10.35 0.33 | -4.44 10.72 0.58 | 872 | — | 1,5 kg | tissu | couverture_laine |
 | `pile_linge_2` | libre | -4.606 10.534 0.720 | -4.77 10.36 0.63 | -4.44 10.71 0.81 | 2360 | — | 1,5 kg | tissu | drap, drap_lave |
 | `pile_linge_3` | libre | -4.605 10.542 0.984 | -4.78 10.36 0.93 | -4.43 10.72 1.04 | 1504 | — | 1,5 kg | tissu | amendil, fouta_rayee, vichy_rouge |
@@ -1227,7 +1233,7 @@ Notes :
 | `rideau_dentelle_g` | fixe | 0 0 0 | -5.30 9.22 0.79 | -5.23 9.81 2.29 | 3716 | — | — | tissu | dentelle, laiton |
 | `tringle_chambre` | fixe | 0 0 0 | -5.35 9.13 2.26 | -5.25 10.59 2.31 | 1406 | — | — | métal | laiton |
 | `sel_seuil` | fixe | 0 0 0 | -1.44 9.03 0.00 | -1.21 9.87 0.01 | 8400 | — | — | gravier | gros_sel |
-| `sommier` | fixe | 0 0 0 | -5.24 7.92 0.40 | -3.33 9.12 0.43 | 14636 | — | — | métal | fer_rouille |
+| `sommier` | fixe | 0 0 0 | -5.24 7.92 0.40 | -3.33 9.13 0.43 | 12499 | — | — | métal | fer_rouille |
 | `table_nuit` | fixe | 0 0 0 | -5.28 9.26 0.00 | -4.93 9.63 0.64 | 3464 | — | 13 kg | bois creux | bois_blanc, laiton, marbre_gris, noyer_verni |
 | `table_nuit_porte` | ouvrant | -4.950 9.302 0.294 | -4.98 9.30 0.12 | -4.93 9.59 0.47 | 3780 | tourne autour de +z, de 0 à -105° | 1,1 kg | bois | laiton, noir_use, noyer_verni |
 | `table_nuit_tiroir` | ouvrant | -4.941 9.445 0.548 | -5.23 9.30 0.49 | -4.92 9.59 0.60 | 1528 | glisse le long de +x, de 0 à 21 cm | 1 kg | bois | bois_blanc, laiton, noyer_verni |
@@ -1339,7 +1345,7 @@ Notes :
 
 ## Salle d'eau
 
-`game/assets/models/salle_eau/` : 62 fichiers, 190 758 triangles (sans les pièces de rechange : 9696). Limites et origines en mètres, axes de Blender, repère de la maison, au fond de la cour à droite : x de 4,76 à 7,05, y de 1,55 à 3,60, sol à z = 0 en pente vers la grille, plafond à 2,80 m.
+`game/assets/models/salle_eau/` : 62 fichiers, 195 644 triangles (sans les pièces de rechange : 9696). Limites et origines en mètres, axes de Blender, repère de la maison, au fond de la cour à droite : x de 4,76 à 7,05, y de 1,55 à 3,60, sol à z = 0 en pente vers la grille, plafond à 2,80 m.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
@@ -1355,23 +1361,23 @@ Notes :
 | `poudre_riz` | libre | 6.992 2.968 1.151 | 6.95 2.93 1.13 | 7.03 3.00 1.17 | 400 | — | 0,09 kg | tôle | papiers_eau |
 | `verre_dentier` | libre | 6.990 3.065 1.180 | 6.96 3.03 1.14 | 7.02 3.10 1.23 | 456 | — | 0,16 kg | verre | verre_vitre |
 | `cabinet_turc` | fixe | 0 0 0 | 4.77 2.85 0.00 | 5.51 3.59 0.16 | 10032 | — | 60 kg | carrelage | ciment_use, faience_eau, gres_turc, noir_use, platre_casse |
-| `caillebotis` | libre | 6.498 2.625 0.010 | 6.18 2.43 -0.01 | 6.81 2.82 0.03 | 5292 | — | 3,2 kg | bois | bois_gris, fer_rouille |
+| `caillebotis` | libre | 6.498 2.624 0.010 | 6.19 2.43 -0.01 | 6.81 2.82 0.03 | 5292 | — | 3,2 kg | bois | bois_mouille, fer_rouille |
 | `sabot_bain_d` | libre | 6.613 2.637 0.068 | 6.57 2.52 0.03 | 6.66 2.75 0.11 | 1876 | — | 0,3 kg | bois | bois_vieux, caoutchouc, laiton |
 | `sabot_bain_g` | libre | 6.507 2.613 0.068 | 6.46 2.50 0.03 | 6.55 2.73 0.11 | 1876 | — | 0,3 kg | bois | bois_vieux, caoutchouc, laiton |
 | `chasse_eau` | fixe | 0 0 0 | 4.75 3.01 0.16 | 4.96 3.44 2.29 | 7628 | — | 17 kg | fonte | email_blanc, fer_rouille, fonte_grasse, laiton, zinc_galva |
 | `tirette_chasse` | ouvrant | 4.864 3.060 2.255 | 4.85 3.04 1.16 | 4.88 3.08 2.26 | 5600 | glisse le long de -z, de 0 à 5.5 cm | 0,15 kg | métal | fer_rouille, laiton, porcelaine |
-| `chauffe_bain` | fixe | 0 0 0 | 4.80 1.56 0.00 | 5.66 1.99 2.85 | 22158 | — | 48 kg | cuivre | caoutchouc, cendre_fine, charbon_bois, cuivre_bain, email_jauni, fonte_grasse, laiton, noir_use, os_vieux, tole_noire |
+| `chauffe_bain` | fixe | 0 0 0 | 4.80 1.56 0.00 | 5.66 1.99 2.85 | 20083 | — | 48 kg | cuivre | caoutchouc, cendre_fine, charbon_bois, cuivre_bain, email_jauni, fonte_grasse, laiton, noir_use, os_vieux, tole_noire |
 | `chauffe_bain_porte` | ouvrant | 4.999 1.993 0.250 | 4.99 1.89 0.18 | 5.17 2.00 0.32 | 1068 | tourne autour de +z, de 0 à 112° | 1,3 kg | fonte | fonte_grasse |
 | `robinet_bain_chaud` | ouvrant | 5.465 1.869 0.800 | 5.43 1.86 0.77 | 5.50 1.88 0.83 | 461 | tourne autour de -y, de 0 à 220° | 0,1 kg | métal | email_blanc, laiton |
 | `robinet_bain_froid` | ouvrant | 5.465 2.001 0.800 | 5.43 1.99 0.77 | 5.50 2.01 0.83 | 461 | tourne autour de +y, de 0 à 220° | 0,1 kg | métal | email_blanc, laiton |
 | `cheveux_bonde` | fixe | 0 0 0 | 5.71 1.98 -0.02 | 6.01 2.74 0.61 | 11134 | — | — | mou | cheveux_mouilles, cheveux_trempes |
-| `eau_mur_baignoire` | fixe | 0 0 0 | 4.76 1.35 0.00 | 7.06 1.56 2.85 | 6470 | — | — | carrelage | brique_creuse, ciment_use, eau_haut, faience_eau, platre_casse |
-| `eau_mur_cuisine` | fixe | 0 0 0 | 4.73 1.55 0.00 | 4.77 3.60 2.85 | 5453 | — | — | carrelage | brique_creuse, ciment_use, eau_haut, faience_eau, platre_casse |
-| `eau_mur_fenetre` | fixe | 0 0 0 | 7.05 1.55 0.00 | 7.26 3.60 2.85 | 4661 | — | — | carrelage | brique_creuse, ciment_use, eau_haut, faience_eau, platre_casse |
-| `eau_mur_porte` | fixe | 0 0 0 | 4.76 3.59 0.00 | 7.06 3.88 2.85 | 4449 | — | — | carrelage | brique_creuse, ciment_use, eau_haut, faience_eau, platre_casse |
-| `eau_plafond` | fixe | 0 0 0 | 4.76 1.55 2.80 | 7.06 3.60 3.02 | 9007 | — | — | plâtre | brique_creuse, eau_plafond, fer_rouille, platre_casse |
+| `eau_mur_baignoire` | fixe | 0 0 0 | 4.76 1.35 0.00 | 7.06 1.56 2.85 | 7693 | — | — | carrelage | brique_creuse, ciment_use, eau_haut, faience_eau, platre_casse |
+| `eau_mur_cuisine` | fixe | 0 0 0 | 4.73 1.55 0.00 | 4.77 3.60 2.85 | 6500 | — | — | carrelage | brique_creuse, ciment_use, eau_haut, faience_eau, platre_casse |
+| `eau_mur_fenetre` | fixe | 0 0 0 | 7.05 1.55 0.00 | 7.26 3.60 2.85 | 5298 | — | — | carrelage | brique_creuse, ciment_use, eau_haut, faience_eau, platre_casse |
+| `eau_mur_porte` | fixe | 0 0 0 | 4.76 3.59 0.00 | 7.06 3.88 2.85 | 5164 | — | — | carrelage | brique_creuse, ciment_use, eau_haut, faience_eau, platre_casse |
+| `eau_plafond` | fixe | 0 0 0 | 4.76 1.55 2.80 | 7.06 3.60 3.02 | 10310 | — | — | plâtre | brique_creuse, eau_plafond, fer_rouille, platre_casse |
 | `eau_sol` | fixe | 0 0 0 | 4.76 1.55 -0.12 | 7.06 3.60 0.00 | 4448 | — | — | carrelage | fonte_grasse, gres_casse, laiton, noir_use, platre_casse |
-| `etagere_bain` | fixe | 0 0 0 | 6.46 3.44 1.42 | 6.99 3.60 1.66 | 1196 | — | 2 kg | bois | bois_bleu, fer_rouille, zinc_galva |
+| `etagere_bain` | fixe | 0 0 0 | 6.45 3.44 1.42 | 6.98 3.60 1.66 | 1196 | — | 2 kg | bois | bois_bleu, fer_rouille, zinc_galva |
 | `fouta_bain` | libre | 6.645 3.529 1.265 | 6.48 3.50 1.09 | 6.81 3.56 1.45 | 4572 | — | 0,3 kg | tissu | fouta_rayee |
 | `javel_clairval` | libre | 6.766 3.517 1.777 | 6.71 3.47 1.66 | 6.82 3.56 1.90 | 1470 | — | 0,9 kg | plastique | bakelite_rouge, papiers_eau, plastique_vert |
 | `lessive_neigeol` | libre | 6.570 3.514 1.758 | 6.49 3.47 1.65 | 6.65 3.55 1.86 | 60 | — | 0,5 kg | carton | papiers_eau |
@@ -1382,12 +1388,12 @@ Notes :
 | `lame_fenestron_5` | ouvrant | 7.165 2.060 2.199 | 7.13 1.80 2.15 | 7.20 2.32 2.24 | 60 | tourne autour de +y, de 0 à -34° | 0,3 kg | verre | verre_martele |
 | `ghassoul` | libre | 5.406 2.356 0.338 | 5.36 2.31 0.28 | 5.45 2.40 0.39 | 140 | — | 0,2 kg | papier | papiers_eau |
 | `savon_bain` | libre | 5.437 2.483 0.298 | 5.40 2.45 0.28 | 5.47 2.52 0.31 | 700 | — | 0,09 kg | mou | papiers_eau |
-| `tabouret_bain` | libre | 5.375 2.415 0.141 | 5.23 2.26 0.00 | 5.52 2.57 0.29 | 2040 | — | 1,8 kg | bois | bois_gris |
+| `tabouret_bain` | libre | 5.375 2.415 0.141 | 5.23 2.26 0.00 | 5.52 2.57 0.29 | 3140 | — | 1,8 kg | bois | bois_mouille |
 | `tassa_cuivre` | libre | 5.330 2.455 0.312 | 5.25 2.37 0.28 | 5.41 2.54 0.34 | 1508 | — | 0,32 kg | cuivre | cuivre_grave |
 | `gravats_eau` | fixe | 0 0 0 | 4.77 2.23 -0.01 | 6.03 2.78 0.04 | 2642 | — | — | gravier | eau_plafond, faience_eau, platre_casse |
 | `griffures_porte` | ouvrant | 5.650 3.894 0.045 | 5.67 3.87 0.78 | 6.23 3.87 1.38 | 2 | tourne autour de +z, de 0 à 105° | — |  | griffures |
-| `hublot` | fixe | 0 0 0 | 5.87 3.48 2.26 | 6.03 3.60 2.85 | 2871 | — | — | céramique | bakelite, caoutchouc, fer_rouille, noir_use, porcelaine |
-| `hublot_ampoule` | libre | 5.950 3.529 2.345 | 5.93 3.50 2.32 | 5.97 3.56 2.37 | 308 | — | 0,03 kg | verre | ampoule_poudree |
+| `hublot` | fixe | 0 0 0 | 5.87 3.48 2.26 | 6.03 3.60 2.85 | 3687 | — | — | céramique | bakelite, caoutchouc, fer_rouille, noir_use, porcelaine |
+| `hublot_ampoule` | libre | 5.950 3.532 2.345 | 5.93 3.50 2.32 | 5.97 3.56 2.37 | 428 | — | 0,03 kg | verre | ampoule_poudree, laiton |
 | `hublot_verre` | libre | 5.950 3.532 2.345 | 5.89 3.50 2.29 | 6.01 3.57 2.40 | 775 | — | 0,2 kg | verre | verre_martele |
 | `ibrik` | libre | 5.365 3.444 0.265 | 5.27 3.35 0.16 | 5.46 3.54 0.37 | 3288 | — | 0,35 kg | tôle | zinc_galva |
 | `ibrik_couvercle` | libre | 5.375 3.455 0.383 | 5.32 3.40 0.36 | 5.43 3.51 0.41 | 713 | — | 0,06 kg | tôle | zinc_galva |
@@ -1397,7 +1403,7 @@ Notes :
 | `robinet_lavabo` | ouvrant | 7.011 2.950 0.909 | 6.98 2.92 0.91 | 7.05 2.98 0.92 | 460 | tourne autour de +z, de 0 à 270° | 0,1 kg | métal | laiton |
 | `plomberie` | fixe | 0 0 0 | 4.77 1.56 0.45 | 7.05 3.58 2.85 | 6887 | — | — | métal | corde_alfa, fer_rouille, laiton, zinc_galva |
 | `robinet_bas` | ouvrant | 4.819 3.532 0.548 | 4.80 3.51 0.55 | 4.84 3.55 0.55 | 108 | tourne autour de +z, de 0 à 90° | 0,05 kg | métal | laiton |
-| `raclette` | libre | 6.862 3.474 0.658 | 6.68 3.36 0.00 | 7.04 3.59 1.32 | 556 | — | 0,7 kg | bois | bois_gris, caoutchouc |
+| `raclette` | libre | 6.862 3.474 0.658 | 6.68 3.36 0.00 | 7.04 3.59 1.32 | 556 | — | 0,7 kg | bois | bois_mouille, caoutchouc |
 | `seau_bain` | libre | 6.490 3.412 0.119 | 6.35 3.27 0.00 | 6.63 3.55 0.24 | 2670 | — | 1,1 kg | tôle | fer_rouille, zinc_galva |
 | `seau_bain_anse` | ouvrant | 6.490 3.412 0.214 | 6.41 3.30 0.19 | 6.63 3.55 0.21 | 272 | tourne autour de (-0.57 0.82 0.00), de 0 à -80° | 0,05 kg | métal | fer_rouille |
 | `serpilliere` | libre | 6.411 3.351 0.155 | 6.34 3.27 0.06 | 6.48 3.44 0.25 | 3344 | — | 0,25 kg | tissu | linceul |
@@ -1451,7 +1457,7 @@ Notes :
 
 ## Façade et rue
 
-`game/assets/models/facade/` : 58 fichiers, 420 169 triangles. Limites et origines en mètres, axes de Blender, repère de la maison : façade en y = -0,24, rue de x = -13,2 à 18,6 et de y = -6,2 à -0,24, vers z = -0,40 ; ruelle du portail à droite, jusqu'à y = 13,4.
+`game/assets/models/facade/` : 59 fichiers, 394 024 triangles. Limites et origines en mètres, axes de Blender, repère de la maison : façade en y = -0,24, rue de x = -13,2 à 18,6 et de y = -6,2 à -0,24, vers z = -0,40 ; ruelle du portail à droite, jusqu'à y = 13,4.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
@@ -1459,9 +1465,9 @@ Notes :
 | `cordes_bache` | fixe | 0 0 0 | -9.67 -5.29 -0.23 | -7.46 -3.45 0.71 | 1336 | — | — |  | corde_alfa |
 | `voiture_bachee` | fixe | 0 0 0 | -10.38 -5.26 -0.50 | -5.92 -3.44 0.92 | 16088 | — | 1100 kg | tôle | bakelite_rouge, caoutchouc, chrome, email_blanc, fer_rouille, noir_use, papiers_facade, verre_vitre |
 | `bache_voiture` | libre | -8.193 -4.395 0.222 | -10.67 -5.50 -0.51 | -5.72 -3.29 0.95 | 17873 | — | 9 kg | toile | bache, laiton, noir_use |
-| `banc_pierre` | fixe | 0 0 0 | 2.21 -0.72 -0.45 | 4.43 -0.23 0.06 | 9360 | — | — | pierre | pierre_meule |
+| `banc_pierre` | fixe | 0 0 0 | 2.21 -0.72 -0.45 | 4.43 -0.23 0.06 | 7522 | — | — | pierre | pierre_meule |
 | `verre_cafe` | libre | 2.860 -0.440 0.086 | 2.83 -0.47 0.05 | 2.89 -0.41 0.12 | 477 | — | 0,11 kg | verre | noir_use, verre_vitre |
-| `barriere_rue` | fixe | 0 0 0 | 16.15 -6.08 -0.58 | 16.40 -0.57 1.10 | 4616 | — | — | bois | bois_gris, fer_rouille, linceul |
+| `barriere_rue` | fixe | 0 0 0 | 15.28 -6.18 -0.60 | 16.72 -0.47 1.20 | 14776 | — | — | bois | bois_coupe, bois_gris, ecorce_ancienne, fer_rouille, linceul |
 | `boite_lettres` | fixe | 0 0 0 | 0.98 -0.38 1.12 | 1.28 -0.25 1.48 | 828 | — | 1,6 kg | tôle | fer_rouille, tole_bleue |
 | `boite_lettres_porte` | ouvrant | 0.993 -0.360 1.120 | 0.99 -0.39 1.12 | 1.27 -0.35 1.45 | 1163 | tourne autour de +z, de 0 à -112° | 0,4 kg | tôle | fer_rouille, laiton, noir_use, papiers_facade, tole_bleue |
 | `lettre_boite_1` | libre | 1.075 -0.266 1.204 | 1.02 -0.27 1.12 | 1.13 -0.26 1.29 | 700 | — | 0,012 kg | papier | papiers_facade |
@@ -1469,49 +1475,50 @@ Notes :
 | `lettre_boite_3` | libre | 1.150 -0.294 1.176 | 1.08 -0.30 1.12 | 1.22 -0.29 1.23 | 348 | — | 0,012 kg | papier | papiers_facade |
 | `lettre_boite_4` | libre | 1.100 -0.306 1.183 | 1.01 -0.31 1.12 | 1.19 -0.30 1.24 | 304 | — | 0,012 kg | papier | papiers_facade |
 | `lettre_fente` | libre | 1.142 -0.368 1.386 | 1.06 -0.42 1.37 | 1.22 -0.32 1.40 | 212 | — | 0,012 kg | papier | papiers_facade |
-| `cailloux_rue` | fixe | 0 0 0 | -10.49 -6.14 -0.58 | 18.05 12.89 -0.03 | 9361 | — | — | pierre | rocher |
-| `chaise_pliante_1` | libre | -3.050 2.572 0.011 | -3.27 2.49 -0.41 | -2.83 2.66 0.43 | 2800 | — | 3,4 kg | métal et bois | bois_verni, caoutchouc, metal_peint |
-| `chaise_pliante_2` | libre | -3.000 2.498 0.007 | -3.22 2.41 -0.41 | -2.78 2.59 0.43 | 2800 | — | 3,4 kg | métal et bois | bois_verni, caoutchouc, metal_peint |
-| `chaise_pliante_3` | libre | -3.079 2.424 0.001 | -3.30 2.33 -0.42 | -2.86 2.52 0.42 | 2800 | — | 3,4 kg | métal et bois | bois_verni, caoutchouc, metal_peint |
-| `chaise_pliante_4` | libre | -2.892 2.350 -0.002 | -3.11 2.24 -0.42 | -2.67 2.46 0.42 | 2800 | — | 3,4 kg | métal et bois | bois_verni, caoutchouc, metal_peint |
-| `chaise_pliante_5` | libre | -4.978 2.015 -0.048 | -5.28 1.71 -0.47 | -4.67 2.32 0.37 | 3198 | — | 3,4 kg | métal et bois | bois_verni, caoutchouc, fer_rouille, metal_peint |
-| `chaise_pliante_6` | libre | -2.886 0.728 -0.157 | -3.37 0.32 -0.43 | -2.40 1.13 0.12 | 3198 | — | 3,4 kg | métal et bois | bois_verni, caoutchouc, fer_rouille, metal_peint |
-| `coulures_facade` | fixe | 0 0 0 | -5.65 -0.25 -0.44 | 7.48 9.50 2.85 | 7754 | — | — |  | coulures_facade |
+| `cailloux_rue` | fixe | 0 0 0 | -10.45 -6.10 -0.58 | 18.02 12.87 -0.03 | 14106 | — | — | pierre | rocher |
+| `chaise_pliante_1` | libre | -3.050 2.572 0.011 | -3.27 2.49 -0.41 | -2.83 2.66 0.43 | 2226 | — | 3,4 kg | métal et bois | bois_verni, caoutchouc, metal_peint |
+| `chaise_pliante_2` | libre | -3.000 2.498 0.007 | -3.22 2.41 -0.41 | -2.78 2.59 0.43 | 2226 | — | 3,4 kg | métal et bois | bois_verni, caoutchouc, metal_peint |
+| `chaise_pliante_3` | libre | -3.079 2.424 0.001 | -3.30 2.33 -0.42 | -2.86 2.52 0.42 | 2226 | — | 3,4 kg | métal et bois | bois_verni, caoutchouc, metal_peint |
+| `chaise_pliante_4` | libre | -2.892 2.350 -0.002 | -3.11 2.24 -0.42 | -2.67 2.46 0.42 | 2226 | — | 3,4 kg | métal et bois | bois_verni, caoutchouc, metal_peint |
+| `chaise_pliante_5` | libre | -4.978 2.015 -0.048 | -5.28 1.71 -0.47 | -4.67 2.32 0.37 | 2544 | — | 3,4 kg | métal et bois | bois_verni, caoutchouc, fer_rouille, metal_peint |
+| `chaise_pliante_6` | libre | -2.886 0.728 -0.157 | -3.37 0.32 -0.43 | -2.40 1.13 0.12 | 2544 | — | 3,4 kg | métal et bois | bois_verni, caoutchouc, fer_rouille, metal_peint |
+| `coulures_facade` | fixe | 0 0 0 | -5.65 -0.25 -0.44 | 7.48 9.50 2.85 | 12706 | — | — |  | coulures_facade |
 | `descente_pluie` | fixe | 0 0 0 | -1.58 0.26 0.60 | -1.27 0.38 2.88 | 1956 | — | — | tôle | fer_rouille, noir_use, zinc_galva |
 | `fut_eau_eau` | fixe | 0 0 0 | -1.90 0.08 0.36 | -1.33 0.64 0.36 | 40 | — | — | eau | eau_noire |
 | `fut_eau` | libre | -1.614 0.360 0.031 | -1.91 0.06 -0.41 | -1.32 0.66 0.47 | 4180 | — | 160 kg | tôle | tole_bleue |
-| `eboulis_rue` | fixe | 0 0 0 | -13.47 -5.92 -0.81 | -10.19 2.86 0.86 | 14575 | — | — | pierre | poteau_bois, rocher |
-| `facade_mur_couloir` | fixe | 0 0 0 | -1.28 -0.24 -0.45 | -1.13 2.76 2.86 | 3657 | — | — | ciment | brique_creuse, facade_bleu, facade_chaux, platre_casse |
-| `facade_mur_est` | fixe | 0 0 0 | 7.23 -0.24 -0.45 | 7.57 3.90 2.86 | 5347 | — | — | ciment | brique_creuse, ciment_use, cour_parpaing, facade_bleu, facade_chaux, platre_casse |
-| `facade_mur_ouest` | fixe | 0 0 0 | -5.74 2.76 -0.45 | -5.51 11.08 2.86 | 8547 | — | — | ciment | brique_creuse, ciment_use, facade_bleu, facade_chaux, platre_casse |
-| `facade_mur_rue` | fixe | 0 0 0 | -1.27 -0.25 -0.45 | 7.47 -0.08 2.86 | 10201 | — | — | ciment | brique_creuse, facade_bleu, facade_chaux, platre_casse |
-| `facade_mur_salon` | fixe | 0 0 0 | -5.64 2.75 -0.45 | -1.27 2.90 2.86 | 6039 | — | — | ciment | brique_creuse, facade_bleu, facade_chaux, platre_casse |
-| `facade_pignon` | fixe | 0 0 0 | -4.68 11.07 -0.72 | -4.36 18.95 4.52 | 9024 | — | — | pierre | moellons_cour, noir_use |
+| `eboulis_rue` | fixe | 0 0 0 | -13.20 -6.22 -0.71 | -9.39 2.88 0.82 | 17232 | — | — | pierre | rocher, rue_terre |
+| `poteau_tombe` | fixe | 0 0 0 | -12.63 -5.86 -0.53 | -10.21 1.77 0.35 | 2881 | — | — | bois | bois_gris, bois_vieux, caoutchouc, fer_rouille, porcelaine, poteau_bois |
+| `facade_mur_couloir` | fixe | 0 0 0 | -1.28 -0.24 -0.45 | -1.13 2.76 2.86 | 4870 | — | — | ciment | brique_creuse, facade_bleu, facade_chaux, platre_casse |
+| `facade_mur_est` | fixe | 0 0 0 | 7.23 -0.24 -0.45 | 7.57 3.90 2.86 | 7019 | — | — | ciment | brique_creuse, ciment_use, cour_parpaing, facade_bleu, facade_chaux, platre_casse |
+| `facade_mur_ouest` | fixe | 0 0 0 | -5.74 2.76 -0.45 | -5.51 11.08 2.86 | 9000 | — | — | ciment | brique_creuse, ciment_use, facade_bleu, facade_chaux, platre_casse |
+| `facade_mur_rue` | fixe | 0 0 0 | -1.27 -0.25 -0.45 | 7.47 -0.08 2.86 | 12000 | — | — | ciment | brique_creuse, facade_bleu, facade_chaux, platre_casse |
+| `facade_mur_salon` | fixe | 0 0 0 | -5.64 2.75 -0.45 | -1.27 2.90 2.86 | 8078 | — | — | ciment | brique_creuse, facade_bleu, facade_chaux, platre_casse |
+| `facade_pignon` | fixe | 0 0 0 | -4.68 11.07 -0.72 | -4.36 18.95 4.52 | 7500 | — | — | pierre | moellons_cour, noir_use |
 | `facade_toit` | fixe | 0 0 0 | -5.78 2.62 2.86 | -1.25 11.08 3.02 | 4044 | — | — | ciment | beton_coffre, fer_rouille |
-| `fil_telephone_coupe` | fixe | 0 0 0 | -1.79 -5.67 -0.44 | -0.92 -4.61 3.76 | 694 | — | — | caoutchouc | caoutchouc, laiton |
-| `poteau_rue` | fixe | 0 0 0 | -34.12 -6.40 -1.65 | 37.19 -0.21 6.62 | 13552 | — | — | bois | bois_gris, caoutchouc, email_blanc, fer_rouille, porcelaine, poteau_bois, zinc_galva |
+| `fil_telephone_coupe` | fixe | 0 0 0 | -1.79 -5.67 -0.44 | -0.92 -4.61 3.76 | 569 | — | — | caoutchouc | caoutchouc, laiton |
+| `poteau_rue` | fixe | 0 0 0 | -34.12 -6.40 -1.65 | 37.19 -0.21 6.62 | 11118 | — | — | bois | bois_gris, caoutchouc, email_blanc, fer_rouille, porcelaine, poteau_bois, zinc_galva |
 | `lampadaire_ampoule` | libre | -1.895 -4.100 4.747 | -1.93 -4.13 4.68 | -1.86 -4.07 4.81 | 312 | — | 0,05 kg | verre | ampoule_poudree |
 | `flaques_rue` | fixe | 0 0 0 | -5.05 -3.86 -0.48 | 9.11 0.46 -0.32 | 864 | — | — | eau | eau_flaque |
-| `herbes_rue` | fixe | 0 0 0 | -14.25 -15.27 -3.68 | 20.71 19.50 4.01 | 4768 | — | — |  | herbes_seches |
+| `herbes_rue` | fixe | 0 0 0 | -13.67 -16.78 -4.14 | 21.44 17.69 3.55 | 5736 | — | — |  | plantes_sauvages |
 | `lierre_rue` | fixe | 0 0 0 | 5.50 -0.26 -0.26 | 11.51 12.46 2.86 | 4792 | — | — | bois | ecorce_ancienne |
 | `lierre_rue_feuilles` | fixe | 0 0 0 | 5.31 -0.54 -0.52 | 12.18 12.65 3.23 | 9114 | — | — | feuillage | lierre |
-| `mur_jardin` | fixe | 0 0 0 | -13.39 2.78 -0.95 | -5.65 3.56 1.05 | 9056 | — | — | pierre | pierre_seche, rocher |
-| `mur_ruelle` | fixe | 0 0 0 | 7.14 -0.48 -0.96 | 12.16 14.00 1.94 | 16283 | — | — | pierre | pierre_seche, rocher |
-| `mur_talus` | fixe | 0 0 0 | 11.37 -0.60 -0.95 | 18.65 0.21 1.62 | 8290 | — | — | pierre | pierre_seche, rocher |
-| `muret_rue_est` | fixe | 0 0 0 | 1.74 -6.86 -0.95 | 18.60 -6.04 0.83 | 14646 | — | — | pierre | pierre_seche, rocher |
-| `muret_rue_ouest` | fixe | 0 0 0 | -13.26 -6.88 -0.95 | 2.18 -6.02 0.63 | 13486 | — | — | pierre | pierre_seche, rocher |
+| `mur_jardin` | fixe | 0 0 0 | -13.32 2.83 -0.95 | -5.65 3.44 1.06 | 8499 | — | — | pierre | pierre_seche, rocher |
+| `mur_ruelle` | fixe | 0 0 0 | 7.17 -0.48 -0.96 | 12.03 13.95 1.97 | 17500 | — | — | pierre | pierre_seche, rocher |
+| `mur_talus` | fixe | 0 0 0 | 11.40 -0.53 -0.95 | 18.62 0.05 1.64 | 8500 | — | — | pierre | pierre_seche, rocher |
+| `muret_rue_est` | fixe | 0 0 0 | 1.89 -6.73 -0.96 | 18.60 -6.08 0.83 | 15499 | — | — | pierre | pierre_seche, rocher |
+| `muret_rue_ouest` | fixe | 0 0 0 | -13.24 -6.72 -0.96 | 2.17 -6.08 0.65 | 14500 | — | — | pierre | pierre_seche, rocher |
 | `numero_maison` | fixe | 0 0 0 | -0.91 -0.25 1.73 | -0.75 -0.24 1.85 | 570 | — | 0,15 kg | métal | fer_rouille, laiton, noir_use, papiers_facade |
-| `olivier` | fixe | 0 0 0 | 2.51 -8.26 -0.71 | 8.10 -2.95 5.20 | 27000 | — | — | bois | ecorce_ancienne |
+| `olivier` | fixe | 0 0 0 | 2.51 -8.26 -0.71 | 8.09 -2.95 5.20 | 12270 | — | — | bois | ecorce_ancienne |
 | `olivier_feuilles` | fixe | 0 0 0 | 1.41 -9.36 1.82 | 9.62 -2.10 6.57 | 13808 | — | — | feuillage | feuilles_olivier |
-| `olivier_rameaux` | fixe | 0 0 0 | 1.84 -9.14 2.21 | 9.29 -2.42 6.43 | 27328 | — | — | bois | ecorce_ancienne |
+| `olivier_rameaux` | fixe | 0 0 0 | 1.84 -9.14 2.21 | 9.29 -2.42 6.43 | 12420 | — | — | bois | ecorce_ancienne |
 | `perron` | fixe | 0 0 0 | -1.02 -1.46 -0.56 | 1.02 -0.06 0.09 | 8224 | — | — | ciment | ciment_use, fer_rouille, granito |
 | `plantes_rue` | fixe | 0 0 0 | -14.68 -12.97 -2.61 | 22.00 14.81 3.91 | 8576 | — | — |  | plantes_sauvages |
 | `pot_fleurs_1` | libre | -1.023 -0.487 -0.180 | -1.16 -0.61 -0.42 | -0.89 -0.37 0.06 | 1590 | — | 5,5 kg | tôle | bois_gris, cour_terre, herbes_seches, tole_bleue |
 | `pot_fleurs_2` | libre | -1.049 -0.802 -0.212 | -1.17 -0.93 -0.42 | -0.93 -0.68 0.00 | 1590 | — | 3,5 kg | tôle | bois_gris, cour_terre, fer_rouille, herbes_seches |
-| `rue_sol` | fixe | 0 0 0 | -13.20 -6.32 -0.62 | 18.60 13.55 -0.10 | 22000 | — | — | boue | rue_terre |
-| `terrain_proche` | fixe | 0 0 0 | -24.00 -17.00 -4.28 | 30.00 27.00 6.60 | 9000 | — | — | terre | cour_terre |
-| `treille` | fixe | 0 0 0 | -1.93 -2.67 -0.84 | 5.48 -0.17 2.65 | 32022 | — | — | bois | bois_coupe, bois_gris, ecorce_ancienne, fer_rouille |
-| `vigne` | fixe | 0 0 0 | -1.96 -2.70 -0.58 | 5.45 -0.37 2.85 | 11254 | — | — | bois | ecorce_ancienne |
+| `rue_sol` | fixe | 0 0 0 | -13.20 -6.32 -0.62 | 18.60 13.55 -0.10 | 15000 | — | — | boue | rue_terre |
+| `terrain_proche` | fixe | 0 0 0 | -24.00 -17.00 -4.28 | 30.00 27.00 6.60 | 9000 | — | — | terre | versant |
+| `treille` | fixe | 0 0 0 | -1.93 -2.67 -0.85 | 5.48 -0.17 2.65 | 19993 | — | — | bois | bois_coupe, bois_gris, ecorce_ancienne, fer_rouille |
+| `vigne` | fixe | 0 0 0 | -1.96 -2.70 -0.58 | 5.45 -0.37 2.85 | 7025 | — | — | bois | ecorce_ancienne |
 | `vigne_feuilles` | fixe | 0 0 0 | -2.05 -3.76 -0.44 | 5.76 -0.15 2.82 | 2480 | — | — | feuillage | feuilles_vigne |
 
 Notes :
@@ -1542,6 +1549,7 @@ Notes :
 - `fut_eau_eau` : surface de l'eau, sans collision.
 - `fut_eau` : bidon de 200 litres, plein d'eau de pluie : trop lourd pour bouger ; vide, 15 kg.
 - `eboulis_rue` : ferme la rue côté village : on ne repart pas par là.
+- `poteau_tombe` : poteau du téléphone arraché par l'éboulement : traverse, deux isolateurs sur trois, fils cassés.
 - `facade_mur_couloir` : face extérieure du mur gauche du couloir.
 - `facade_mur_est` : mur de la salle d'eau, le long de la ruelle du portail.
 - `facade_mur_ouest` : côté du soleil couchant : fenêtres du salon et de la chambre.
@@ -1553,7 +1561,7 @@ Notes :
 - `poteau_rue` : poteau, lampadaire, fils jusqu'à la façade et aux deux poteaux suivants.
 - `lampadaire_ampoule` : rendre la matière lumineuse quand la rue est éclairée ; grésille, puis s'éteint.
 - `flaques_rue` : surface de l'eau, sans collision ; reflète la lune et le lampadaire.
-- `herbes_rue` : cartes à deux faces, sans collision ; vent.
+- `herbes_rue` : touffes d'herbe, cartes à deux faces, sans collision ; vent.
 - `lierre_rue` : tiges du lierre, sans collision.
 - `lierre_rue_feuilles` : deux faces, découpe par l'alpha ; à peine bouger au vent.
 - `mur_jardin` : muret du jardin, contre le salon.
@@ -1577,11 +1585,13 @@ Notes :
 
 ## Dehors
 
-`game/assets/models/dehors/` : 5 fichiers, 42 198 triangles. Limites et origines en mètres, axes de Blender, repère de la maison ; commun à la rue, à la cour et aux fenêtres : pente, arbres, montagnes, ciel.
+`game/assets/models/dehors/` : 7 fichiers, 103 720 triangles. Limites et origines en mètres, axes de Blender, repère de la maison ; commun à la rue, à la cour et aux fenêtres : pente, arbres, montagnes, ciel.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
-| `arbres_versant` | fixe | 0 0 0 | -122.88 -126.55 -49.83 | 124.74 118.51 54.41 | 23176 | — | — |  | arbres_loin |
+| `arbres_versant` | fixe | 0 0 0 | -121.99 -126.66 -49.38 | 124.68 118.17 52.83 | 18400 | — | — |  | arbres_loin |
+| `broussailles_versant` | fixe | 0 0 0 | -114.31 -121.63 -47.73 | 113.98 112.83 45.12 | 32254 | — | — |  | arbres_loin, rocher |
+| `herbes_versant` | fixe | 0 0 0 | -58.67 -64.02 -21.74 | 62.14 53.80 14.74 | 34044 | — | — |  | plantes_sauvages |
 | `ciel_nuit` | fixe | 0 0 0 | -858.16 -863.66 -177.05 | 861.16 855.66 861.75 | 5760 | — | — |  | ciel_nuit |
 | `fond_montagnes` | fixe | 0 0 0 | -418.24 -423.74 -169.08 | 421.24 415.74 198.93 | 2880 | — | — |  | fond_montagnes |
 | `lune` | fixe | 0 0 0 | 654.69 -201.54 496.50 | 668.42 -183.21 509.68 | 2 | — | — |  | lune |
@@ -1590,6 +1600,8 @@ Notes :
 Notes :
 
 - `arbres_versant` : décor ; cartes à deux faces, découpe par l'alpha ; ombre portée utile, sans collision.
+- `broussailles_versant` : décor ; cartes à deux faces, découpe par l'alpha, et rochers ; ombre portée utile, sans collision.
+- `herbes_versant` : décor ; touffes d'herbe sèche et fenouil, cartes à deux faces ; ni collision ni Lumen.
 - `ciel_nuit` : dôme ; matière non éclairée (Unlit), couleur divisée par 3.0 ; ni ombre ni collision ni Lumen.
 - `fond_montagnes` : le Djurdjura, la vallée, les villages ; matière non éclairée, transparente par l'alpha, couleur divisée par 3.0 ; ni ombre ni collision ni Lumen.
 - `lune` : disque ; matière non éclairée, découpée par l'alpha ; la lumière directionnelle vient de là.
@@ -1617,114 +1629,114 @@ Notes :
 
 ## Sous-sol
 
-`game/assets/models/sous_sol/` : 104 fichiers, 713 439 triangles, soit escalier, silos et galerie 244 977 ; ossuaire 161 009 ; descente et garde-manger 307 453. Limites et origines en mètres, axes de Blender, repère de la maison, sous l'étable de l'axxam.
+`game/assets/models/sous_sol/` : 104 fichiers, 742 866 triangles, soit escalier, silos et galerie 220 125 ; ossuaire 159 856 ; descente et garde-manger 362 885. Limites et origines en mètres, axes de Blender, repère de la maison, sous l'étable de l'axxam.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
-| `ballot_1` | libre | -0.550 27.450 -7.109 | -0.76 27.22 -9.20 | -0.32 27.63 -7.03 | 3384 | — | 38 kg | tissu | corde_alfa, laine_ballot |
-| `ballot_2` | libre | -1.150 26.550 -6.691 | -1.37 26.31 -9.13 | -0.90 26.75 -6.61 | 4452 | — | 38 kg | tissu | corde_alfa, laine_ballot, os_ancien |
-| `ballot_3` | libre | -0.250 26.350 -7.189 | -0.47 26.18 -9.35 | -0.05 26.55 -7.11 | 3420 | — | 38 kg | tissu | corde_alfa, laine_ballot |
-| `ballot_4` | libre | -4.750 27.250 -7.237 | -5.02 27.09 -9.30 | -4.50 27.47 -7.16 | 3372 | — | 38 kg | tissu | corde_alfa, laine_ballot |
-| `ballot_5` | libre | -3.050 24.350 -7.105 | -3.25 24.13 -9.29 | -2.83 24.53 -7.03 | 4440 | — | 38 kg | tissu | corde_alfa, laine_ballot, os_ancien |
+| `ballot_1` | libre | -0.550 27.450 -7.107 | -0.76 27.22 -9.19 | -0.32 27.63 -7.03 | 3384 | — | 38 kg | tissu | corde_alfa, laine_ballot |
+| `ballot_2` | libre | -1.150 26.550 -6.683 | -1.37 26.31 -9.12 | -0.90 26.75 -6.60 | 4452 | — | 38 kg | tissu | corde_alfa, laine_ballot, os_ancien |
+| `ballot_3` | libre | -0.250 26.350 -7.192 | -0.47 26.18 -9.36 | -0.05 26.55 -7.11 | 3420 | — | 38 kg | tissu | corde_alfa, laine_ballot |
+| `ballot_4` | libre | -4.750 27.250 -7.229 | -5.02 27.09 -9.29 | -4.50 27.47 -7.15 | 3372 | — | 38 kg | tissu | corde_alfa, laine_ballot |
+| `ballot_5` | libre | -3.050 24.350 -7.102 | -3.25 24.13 -9.29 | -2.83 24.53 -7.02 | 4440 | — | 38 kg | tissu | corde_alfa, laine_ballot, os_ancien |
 | `ballot_6` | libre | -1.450 25.150 -7.066 | -1.63 24.97 -8.85 | -1.26 25.30 -6.99 | 3396 | — | 38 kg | tissu | corde_alfa, laine_ballot |
-| `billot` | fixe | 0 0 0 | -3.25 23.22 -10.24 | -2.67 23.81 -9.54 | 1086 | — | 60 kg | bois | bois_coupe, bois_fume, os_ancien |
-| `couperet` | libre | -2.969 23.604 -9.648 | -3.11 23.43 -9.73 | -2.83 23.77 -9.56 | 578 | — | 1,1 kg | metal | bois_vieux, fer_rouille |
-| `bougie_ossuaire_1` | libre | 3.484 35.350 -5.647 | 3.45 35.31 -5.69 | 3.51 35.39 -5.61 | 5834 | — | 0,06 kg | cire | cire_use, meche_brulee |
-| `bougie_ossuaire_2` | libre | 3.387 35.451 -5.654 | 3.35 35.41 -5.72 | 3.42 35.49 -5.59 | 5834 | — | 0,06 kg | cire | cire_use, meche_brulee |
-| `bougie_ossuaire_3` | libre | 2.991 35.374 -5.699 | 2.96 35.34 -5.73 | 3.02 35.41 -5.67 | 5834 | — | 0,06 kg | cire | cire_use, meche_brulee |
-| `bougie_ossuaire_4` | libre | 2.870 35.436 -5.645 | 2.84 35.40 -5.70 | 2.90 35.47 -5.59 | 5834 | — | 0,06 kg | cire | cire_use, meche_brulee |
-| `bougie_ossuaire_5` | libre | 3.579 35.465 -5.655 | 3.54 35.43 -5.68 | 3.62 35.50 -5.63 | 5834 | — | 0,06 kg | cire | cire_use, meche_brulee |
-| `crane_autel` | libre | 3.188 35.445 -5.620 | 3.12 35.34 -5.73 | 3.26 35.55 -5.51 | 3700 | — | 0,8 kg | os | crane_ancien, os_ancien |
-| `lampe_ossuaire` | libre | 3.200 35.708 -5.539 | 3.15 35.64 -5.60 | 3.25 35.77 -5.48 | 1628 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
-| `bracelet_suspendu_1` | libre | -3.350 28.620 -7.184 | -3.39 28.59 -9.06 | -3.31 28.65 -7.15 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
-| `bracelet_suspendu_2` | libre | -3.020 28.800 -7.274 | -3.05 28.76 -8.90 | -2.99 28.84 -7.24 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
-| `bracelet_suspendu_3` | libre | -2.720 28.550 -7.137 | -2.76 28.52 -8.72 | -2.68 28.58 -7.11 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
-| `bracelet_suspendu_4` | libre | -2.420 28.860 -7.238 | -2.46 28.85 -9.08 | -2.38 28.87 -7.21 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
-| `bracelet_suspendu_5` | libre | -2.100 28.600 -7.196 | -2.13 28.56 -8.87 | -2.08 28.64 -7.17 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
-| `bracelet_suspendu_6` | libre | -1.780 28.780 -7.186 | -1.80 28.74 -9.06 | -1.76 28.82 -7.16 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
-| `bracelet_suspendu_7` | libre | -1.420 28.520 -7.280 | -1.46 28.50 -8.85 | -1.38 28.54 -7.25 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
-| `bracelet_suspendu_8` | libre | -2.880 27.950 -7.134 | -2.90 27.91 -8.89 | -2.85 27.99 -7.10 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
-| `bracelet_suspendu_9` | libre | -1.950 27.850 -6.730 | -1.99 27.84 -9.06 | -1.91 27.86 -6.70 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
-| `braises_ogresse` | fixe | 0 0 0 | -4.19 25.11 -10.17 | -3.71 25.59 -10.10 | 98 | — | — | braise | braise_vive |
-| `foyer_ogresse` | fixe | 0 0 0 | -4.77 24.46 -10.32 | -3.04 26.24 -9.92 | 5514 | — | — | pierre | cendre_fine, cendre_fine_bord, charbon_bois, moellons |
-| `chaudron` | fixe | 0 0 0 | -4.50 24.84 -9.98 | -3.39 25.84 -9.34 | 4954 | — | 90 kg | metal | fer_rouille |
+| `billot` | fixe | 0 0 0 | -3.24 23.22 -10.25 | -2.67 23.81 -9.55 | 1086 | — | 60 kg | bois | bois_coupe, bois_fume, os_ancien |
+| `couperet` | libre | -2.969 23.604 -9.658 | -3.11 23.43 -9.74 | -2.83 23.77 -9.58 | 578 | — | 1,1 kg | metal | bois_vieux, fer_rouille |
+| `bougie_ossuaire_1` | libre | 3.525 35.362 -5.657 | 3.50 35.33 -5.70 | 3.55 35.40 -5.62 | 5834 | — | 0,06 kg | cire | cire_use, meche_brulee |
+| `bougie_ossuaire_2` | libre | 3.436 35.463 -5.641 | 3.40 35.43 -5.70 | 3.47 35.50 -5.58 | 5834 | — | 0,06 kg | cire | cire_use, meche_brulee |
+| `bougie_ossuaire_3` | libre | 3.031 35.393 -5.684 | 3.00 35.36 -5.71 | 3.06 35.43 -5.66 | 5834 | — | 0,06 kg | cire | cire_use, meche_brulee |
+| `bougie_ossuaire_4` | libre | 2.916 35.456 -5.654 | 2.88 35.42 -5.71 | 2.95 35.49 -5.60 | 5834 | — | 0,06 kg | cire | cire_use, meche_brulee |
+| `bougie_ossuaire_5` | libre | 3.620 35.478 -5.668 | 3.58 35.44 -5.69 | 3.66 35.51 -5.65 | 5834 | — | 0,06 kg | cire | cire_use, meche_brulee |
+| `crane_autel` | libre | 3.232 35.465 -5.644 | 3.16 35.36 -5.75 | 3.30 35.57 -5.54 | 3700 | — | 0,8 kg | os | crane_ancien, os_ancien |
+| `lampe_ossuaire` | libre | 3.200 35.708 -5.536 | 3.15 35.64 -5.60 | 3.25 35.77 -5.47 | 1628 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
+| `bracelet_suspendu_1` | libre | -3.350 28.620 -7.182 | -3.39 28.59 -9.06 | -3.31 28.65 -7.15 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
+| `bracelet_suspendu_2` | libre | -3.020 28.800 -7.273 | -3.05 28.76 -8.90 | -2.99 28.84 -7.24 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
+| `bracelet_suspendu_3` | libre | -2.720 28.550 -7.134 | -2.76 28.52 -8.72 | -2.68 28.58 -7.10 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
+| `bracelet_suspendu_4` | libre | -2.420 28.860 -7.237 | -2.46 28.85 -9.10 | -2.38 28.87 -7.21 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
+| `bracelet_suspendu_5` | libre | -2.100 28.600 -7.194 | -2.13 28.56 -8.87 | -2.08 28.64 -7.16 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
+| `bracelet_suspendu_6` | libre | -1.780 28.780 -7.185 | -1.80 28.74 -9.06 | -1.76 28.82 -7.15 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
+| `bracelet_suspendu_7` | libre | -1.420 28.520 -7.266 | -1.46 28.50 -8.86 | -1.38 28.54 -7.24 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
+| `bracelet_suspendu_8` | libre | -2.880 27.950 -7.133 | -2.90 27.91 -8.90 | -2.85 27.99 -7.10 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
+| `bracelet_suspendu_9` | libre | -1.950 27.850 -6.725 | -1.99 27.84 -9.06 | -1.91 27.86 -6.69 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
+| `braises_ogresse` | fixe | 0 0 0 | -4.19 25.11 -10.18 | -3.71 25.59 -10.10 | 98 | — | — | braise | braise_vive |
+| `foyer_ogresse` | fixe | 0 0 0 | -4.77 24.46 -10.33 | -3.04 26.24 -9.92 | 5514 | — | — | pierre | cendre_fine, cendre_fine_bord, charbon_bois, moellons |
+| `chaudron` | fixe | 0 0 0 | -4.50 24.83 -9.98 | -3.39 25.84 -9.35 | 4954 | — | 90 kg | metal | fer_rouille |
 | `chaudron_contenu` | fixe | 0 0 0 | -4.41 24.88 -9.68 | -3.48 25.80 -9.35 | 2302 | — | — | eau | crane_ancien, eau_noire, os_ancien |
-| `louche` | libre | -3.801 25.939 -9.357 | -3.91 25.67 -9.58 | -3.69 26.21 -9.14 | 126 | — | 1,2 kg | bois | bois_vieux |
-| `chaussure_enfant` | libre | 0.460 26.333 -10.114 | 0.37 26.26 -10.16 | 0.55 26.41 -10.08 | 12654 | — | 0,16 kg | caoutchouc | coton_file, gomme_blanche, laiton, linceul, toile_rouge |
-| `chaussures_1` | libre | 0.505 28.350 -10.146 | 0.36 28.23 -10.17 | 0.65 28.47 -10.12 | 1365 | — | 0,7 kg | cuir | cuir_brut, cuir_use, paille |
-| `chaussures_2` | libre | 0.527 28.014 -10.169 | 0.40 27.88 -10.20 | 0.66 28.15 -10.13 | 1500 | — | 0,7 kg | bois | bois_vieux, cuir_use, fer_rouille |
-| `chaussures_3` | libre | 0.600 27.680 -10.125 | 0.46 27.57 -10.15 | 0.74 27.79 -10.10 | 1365 | — | 0,7 kg | cuir | cuir_brut, cuir_use, paille |
-| `chaussures_4` | libre | 0.599 27.345 -10.108 | 0.45 27.22 -10.13 | 0.75 27.47 -10.08 | 1365 | — | 0,7 kg | cuir | cuir_brut, cuir_use, paille |
-| `chaussures_5` | libre | 0.601 27.011 -10.198 | 0.49 26.90 -10.23 | 0.72 27.12 -10.17 | 1500 | — | 0,7 kg | bois | bois_vieux, cuir_use, fer_rouille |
-| `chaussures_6` | libre | 0.600 26.675 -10.192 | 0.48 26.58 -10.21 | 0.72 26.77 -10.17 | 1365 | — | 0,7 kg | cuir | cuir_brut, cuir_use, paille |
-| `corde_silo` | fixe | 0 0 0 | -2.67 25.23 -10.12 | -0.89 26.00 -4.03 | 1860 | — | — | corde | corde_alfa |
-| `couvercle_silo_1` | ouvrant | -4.550 25.050 -4.372 | -4.99 24.61 -4.44 | -4.13 25.47 -4.31 | 1500 | glisse le long de (0.80 0.60 0.00), de 0 à 62 cm | 68 kg | pierre | pierre_meule |
-| `couvercle_silo_2a` | libre | -1.880 26.190 -4.373 | -2.27 25.80 -4.44 | -1.49 26.57 -4.30 | 900 | — | 36 kg | pierre | pierre_meule |
-| `couvercle_silo_2b` | libre | -2.511 26.708 -4.444 | -2.89 26.38 -4.52 | -2.14 27.04 -4.37 | 900 | — | 32 kg | pierre | pierre_meule |
-| `couvercle_silo_3` | ouvrant | -1.590 23.100 -4.337 | -2.04 22.68 -4.40 | -1.15 23.56 -4.27 | 1500 | glisse le long de (-0.92 0.40 0.00), de 0 à 50 cm | 68 kg | pierre | pierre_meule |
-| `descente_parois` | fixe | 0 0 0 | -3.04 29.87 -9.87 | 1.32 34.11 -5.00 | 13084 | — | — | pierre | roche_taillee |
-| `descente_plafond` | fixe | 0 0 0 | -2.86 29.77 -8.43 | 1.41 33.91 -4.91 | 3343 | — | — | pierre | roche_taillee |
-| `descente_sol` | fixe | 0 0 0 | -3.04 28.62 -10.18 | 2.29 34.07 -6.53 | 6167 | — | — | terre | roche_taillee |
-| `escalier_parois` | fixe | 0 0 0 | -3.94 16.49 -4.25 | -2.23 22.30 -0.75 | 11907 | — | — | pierre | roche_taillee |
-| `escalier_plafond` | fixe | 0 0 0 | -3.80 17.70 -2.75 | -2.36 22.50 -0.75 | 2235 | — | — | pierre | roche_taillee |
-| `escalier_sol` | fixe | 0 0 0 | -3.92 16.49 -4.33 | -2.31 21.78 -0.78 | 4387 | — | — | terre | roche_taillee |
-| `etai_1` | fixe | 0 0 0 | 1.39 24.46 -4.55 | 1.97 25.60 -3.30 | 540 | — | — | bois | bois_fume |
-| `etai_2` | fixe | 0 0 0 | 3.34 26.05 -4.96 | 4.29 27.10 -3.82 | 616 | — | — | bois | bois_fume |
-| `etai_3` | fixe | 0 0 0 | 4.68 28.56 -5.56 | 5.80 29.19 -4.57 | 540 | — | — | bois | bois_fume |
-| `lampe_galerie` | libre | 0.184 25.980 -3.317 | 0.13 25.93 -3.38 | 0.24 26.03 -3.25 | 1628 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
-| `galerie_parois` | fixe | 0 0 0 | 0.46 23.45 -6.40 | 6.40 32.36 -3.06 | 21436 | — | — | pierre | roche_taillee |
-| `galerie_plafond` | fixe | 0 0 0 | 0.38 23.48 -5.40 | 6.36 32.26 -2.93 | 10619 | — | — | pierre | roche_taillee |
-| `galerie_sol` | fixe | 0 0 0 | -0.39 24.08 -6.48 | 6.34 32.35 -4.33 | 7915 | — | — | terre | sol_caverne |
-| `garde_manger_parois` | fixe | 0 0 0 | -6.46 21.73 -10.28 | 4.18 30.56 -6.51 | 41208 | — | — | pierre | roche_caverne |
-| `garde_manger_plafond` | fixe | 0 0 0 | -6.24 21.82 -9.74 | 4.12 30.40 -6.50 | 30955 | — | — | pierre | roche_caverne |
-| `garde_manger_sol` | fixe | 0 0 0 | -6.31 21.98 -10.43 | 4.11 30.46 -9.14 | 28146 | — | — | terre | sol_caverne |
+| `louche` | libre | -3.801 25.939 -9.361 | -3.91 25.67 -9.58 | -3.69 26.21 -9.14 | 126 | — | 1,2 kg | bois | bois_vieux |
+| `chaussure_enfant` | libre | 0.460 26.333 -10.110 | 0.37 26.26 -10.16 | 0.55 26.41 -10.08 | 12654 | — | 0,16 kg | caoutchouc | coton_file, gomme_blanche, laiton, linceul, toile_rouge |
+| `chaussures_1` | libre | 0.509 28.348 -10.156 | 0.36 28.23 -10.19 | 0.66 28.47 -10.12 | 6665 | — | 0,7 kg | cuir | cuir_brut, cuir_use, paille |
+| `chaussures_2` | libre | 0.531 28.015 -10.172 | 0.40 27.88 -10.21 | 0.66 28.15 -10.13 | 5000 | — | 0,7 kg | bois | bois_vieux, cuir_use, fer_rouille |
+| `chaussures_3` | libre | 0.600 27.681 -10.141 | 0.46 27.58 -10.17 | 0.74 27.79 -10.11 | 6665 | — | 0,7 kg | cuir | cuir_brut, cuir_use, paille |
+| `chaussures_4` | libre | 0.600 27.343 -10.133 | 0.45 27.22 -10.17 | 0.75 27.47 -10.09 | 6665 | — | 0,7 kg | cuir | cuir_brut, cuir_use, paille |
+| `chaussures_5` | libre | 0.603 27.008 -10.217 | 0.49 26.89 -10.25 | 0.72 27.12 -10.18 | 5000 | — | 0,7 kg | bois | bois_vieux, cuir_use, fer_rouille |
+| `chaussures_6` | libre | 0.602 26.676 -10.223 | 0.49 26.59 -10.26 | 0.72 26.77 -10.19 | 6665 | — | 0,7 kg | cuir | cuir_brut, cuir_use, paille |
+| `corde_silo` | fixe | 0 0 0 | -2.67 25.26 -10.13 | -0.90 26.00 -4.03 | 1836 | — | — | corde | corde_alfa |
+| `couvercle_silo_1` | ouvrant | -4.550 25.050 -4.385 | -4.99 24.61 -4.45 | -4.13 25.47 -4.32 | 1500 | glisse le long de (0.80 0.60 0.00), de 0 à 62 cm | 68 kg | pierre | pierre_meule |
+| `couvercle_silo_2a` | libre | -1.880 26.190 -4.397 | -2.27 25.80 -4.47 | -1.49 26.57 -4.33 | 900 | — | 36 kg | pierre | pierre_meule |
+| `couvercle_silo_2b` | libre | -2.511 26.708 -4.443 | -2.89 26.38 -4.51 | -2.14 27.04 -4.37 | 900 | — | 32 kg | pierre | pierre_meule |
+| `couvercle_silo_3` | ouvrant | -1.590 23.100 -4.352 | -2.04 22.68 -4.42 | -1.15 23.56 -4.29 | 1500 | glisse le long de (-0.92 0.40 0.00), de 0 à 50 cm | 68 kg | pierre | pierre_meule |
+| `descente_parois` | fixe | 0 0 0 | -2.95 29.88 -9.91 | 1.33 34.12 -5.02 | 9159 | — | — | pierre | roche_taillee |
+| `descente_plafond` | fixe | 0 0 0 | -2.86 29.75 -8.43 | 1.42 33.89 -4.85 | 3457 | — | — | pierre | roche_taillee |
+| `descente_sol` | fixe | 0 0 0 | -3.04 28.62 -10.17 | 2.31 34.07 -6.53 | 5730 | — | — | terre | roche_taillee |
+| `escalier_parois` | fixe | 0 0 0 | -3.94 16.48 -4.23 | -2.23 21.92 -0.75 | 7945 | — | — | pierre | roche_taillee |
+| `escalier_plafond` | fixe | 0 0 0 | -3.81 17.69 -2.84 | -2.36 22.52 -0.75 | 2569 | — | — | pierre | roche_taillee |
+| `escalier_sol` | fixe | 0 0 0 | -3.92 16.50 -4.33 | -2.28 21.82 -0.77 | 3686 | — | — | terre | roche_taillee |
+| `etai_1` | fixe | 0 0 0 | 1.39 24.46 -4.55 | 1.97 25.60 -3.31 | 540 | — | — | bois | bois_fume |
+| `etai_2` | fixe | 0 0 0 | 3.34 26.05 -4.95 | 4.29 27.09 -3.75 | 616 | — | — | bois | bois_fume |
+| `etai_3` | fixe | 0 0 0 | 4.68 28.56 -5.55 | 5.80 29.19 -4.48 | 540 | — | — | bois | bois_fume |
+| `lampe_galerie` | libre | 0.184 25.980 -3.337 | 0.13 25.93 -3.40 | 0.24 26.03 -3.27 | 1628 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
+| `galerie_parois` | fixe | 0 0 0 | 0.50 23.45 -6.40 | 6.42 32.36 -3.08 | 18471 | — | — | pierre | roche_taillee |
+| `galerie_plafond` | fixe | 0 0 0 | 0.38 23.48 -5.37 | 6.39 32.27 -2.94 | 11556 | — | — | pierre | roche_taillee |
+| `galerie_sol` | fixe | 0 0 0 | -0.42 24.05 -6.46 | 6.33 32.29 -4.36 | 6513 | — | — | terre | sol_caverne |
+| `garde_manger_parois` | fixe | 0 0 0 | -6.45 21.73 -10.28 | 4.19 30.55 -6.49 | 54015 | — | — | pierre | roche_caverne |
+| `garde_manger_plafond` | fixe | 0 0 0 | -6.24 21.84 -9.73 | 4.10 30.40 -6.49 | 42595 | — | — | pierre | roche_caverne |
+| `garde_manger_sol` | fixe | 0 0 0 | -6.30 21.99 -10.44 | 4.10 30.47 -9.17 | 38501 | — | — | terre | sol_caverne |
 | `grain_1` | fixe | 0 0 0 | -5.35 24.25 -5.64 | -3.75 25.85 -5.42 | 978 | — | — | grain | orge_moisie |
 | `grain_2` | fixe | 0 0 0 | -2.85 22.50 -5.38 | -1.25 24.10 -5.16 | 978 | — | — | grain | orge_moisie |
-| `grain_renverse` | fixe | 0 0 0 | -1.39 22.71 -4.47 | 0.32 24.21 -4.22 | 3406 | — | — | grain | orge_moisie, orge_moisie_bord |
+| `grain_renverse` | fixe | 0 0 0 | -1.39 22.71 -4.45 | 0.32 24.21 -4.23 | 3406 | — | — | grain | orge_moisie, orge_moisie_bord |
 | `grain_effondre` | fixe | 0 0 0 | -3.47 24.84 -10.28 | -1.69 26.59 -9.98 | 3602 | — | — | grain | orge_moisie, orge_moisie_bord |
-| `refus_os` | fixe | 0 0 0 | -4.45 24.06 -10.27 | -1.76 26.59 -9.89 | 14132 | — | — | os | crane_ancien, os_ancien |
-| `jarre_ogresse_1` | libre | -5.239 24.750 -9.721 | -5.48 24.45 -10.15 | -5.00 25.05 -9.30 | 2248 | — | 13,95 kg | terre cuite | poterie_jarre |
-| `jarre_ogresse_2` | libre | -5.032 24.140 -9.739 | -5.35 23.83 -10.17 | -4.71 24.45 -9.31 | 2068 | — | 15,75 kg | terre cuite | terre_cuite |
-| `jarre_ogresse_3` | libre | -4.538 23.797 -9.757 | -4.74 23.56 -10.10 | -4.34 24.04 -9.41 | 2248 | — | 11,25 kg | terre cuite | poterie_jarre |
-| `jarre_silo_1` | libre | -5.049 24.305 -4.164 | -5.21 24.18 -4.39 | -4.89 24.43 -3.94 | 2248 | — | 4,1 kg | terre cuite | poterie_jarre |
-| `jarre_silo_2` | libre | -4.724 24.018 -4.271 | -4.83 23.89 -4.42 | -4.62 24.14 -4.12 | 2068 | — | 3 kg | terre cuite | terre_cuite |
-| `lampe_silos` | libre | -4.981 22.271 -3.289 | -5.03 22.21 -3.35 | -4.93 22.33 -3.23 | 1628 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
-| `pic` | libre | -5.490 23.550 -3.886 | -5.65 23.30 -4.32 | -5.33 23.80 -3.45 | 844 | — | 2,8 kg | metal | bois_vieux, fer_rouille |
-| `main_courante` | fixe | 0 0 0 | -3.95 17.53 -3.76 | -3.27 21.72 -0.99 | 2744 | — | — | metal | corde_alfa, fer_rouille |
-| `lampe_escalier` | libre | -2.867 19.600 -2.006 | -2.93 19.55 -2.07 | -2.80 19.65 -1.94 | 1628 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
-| `lit_vide` | fixe | 0 0 0 | 3.86 25.65 -5.13 | 5.46 27.08 -4.50 | 15742 | — | — | tissu | corde_alfa, linceul |
-| `mains_henne` | fixe | 0 0 0 | 3.82 33.77 -5.18 | 5.16 35.25 -4.30 | 3808 | — | — | pierre | mains_roche |
-| `mare` | fixe | 0 0 0 | -2.00 24.00 -10.24 | 0.94 26.02 -10.24 | 2599 | — | — | eau | eau_mare |
-| `mare_berge` | fixe | 0 0 0 | -2.00 23.27 -10.37 | 1.09 26.20 -9.99 | 10999 | — | — | boue | vase_mare |
-| `mort_1` | fixe | 0 0 0 | 0.69 23.71 -4.09 | 2.16 24.44 -3.90 | 7298 | — | — | tissu | corde_alfa, linceul |
-| `mort_2` | fixe | 0 0 0 | 1.58 25.68 -4.33 | 2.83 26.75 -4.11 | 12276 | — | — | tissu | corde_alfa, crane_ancien, linceul, os_ancien |
-| `mort_3` | fixe | 0 0 0 | 4.01 28.17 -5.31 | 4.96 29.61 -4.80 | 20046 | — | — | os | corde_alfa, crane_ancien, linceul, os_ancien |
-| `mort_4` | fixe | 0 0 0 | 5.54 29.98 -5.60 | 6.21 31.48 -5.42 | 7298 | — | — | tissu | corde_alfa, linceul |
-| `nid` | fixe | 0 0 0 | -5.93 27.45 -10.30 | -3.53 29.54 -9.75 | 31692 | — | — | tissu | cheveux_feutres, cheveux_meches, crane_ancien, jute, laine_burnous, linceul, os_ancien, robe_fleurie, tissage_axxam |
-| `ossements_eboules` | fixe | 0 0 0 | 1.97 31.88 -6.63 | 3.35 33.23 -6.40 | 17430 | — | — | os | crane_ancien, os_ancien |
-| `ossuaire_cranes_1` | fixe | 0 0 0 | 1.48 32.73 -6.23 | 5.12 35.47 -5.12 | 33160 | — | — | os | crane_ancien |
-| `ossuaire_cranes_2` | fixe | 0 0 0 | 1.50 31.64 -6.22 | 3.69 32.92 -5.14 | 15400 | — | — | os | crane_ancien |
-| `ossuaire_mur_1` | fixe | 0 0 0 | 1.09 32.50 -6.75 | 5.52 35.88 -4.54 | 28399 | — | — | os | os_ancien, ossuaire_os, sol_caverne |
-| `ossuaire_mur_2` | fixe | 0 0 0 | 1.13 31.24 -6.74 | 3.80 32.94 -4.52 | 14188 | — | — | os | os_ancien, ossuaire_os, sol_caverne |
-| `ossuaire_parois` | fixe | 0 0 0 | 1.11 31.49 -6.63 | 5.27 35.89 -4.55 | 14300 | — | — | pierre | roche_taillee |
-| `ossuaire_plafond` | fixe | 0 0 0 | 1.28 31.68 -5.23 | 5.10 35.48 -3.97 | 8030 | — | — | pierre | roche_taillee |
-| `ossuaire_sol` | fixe | 0 0 0 | 1.19 31.54 -6.67 | 5.20 35.64 -6.49 | 8645 | — | — | terre | sol_caverne |
-| `panier_1` | libre | -0.619 22.879 -4.218 | -0.86 22.64 -4.38 | -0.38 23.11 -4.06 | 3556 | — | 6 kg | végétal | corde_alfa, orge_moisie |
-| `panier_2` | libre | -1.097 22.551 -4.220 | -1.29 22.35 -4.35 | -0.91 22.75 -4.09 | 2872 | — | 0,7 kg | végétal | corde_alfa |
-| `panier_3` | libre | -0.768 23.556 -4.239 | -0.91 23.33 -4.47 | -0.63 23.78 -4.01 | 3180 | — | 0,7 kg | végétal | corde_alfa |
-| `poterie_tombe_1` | libre | 0.782 23.994 -4.058 | 0.70 23.91 -4.09 | 0.86 24.07 -4.03 | 900 | — | 0,4 kg | terre cuite | terre_cuite |
-| `poterie_tombe_2` | libre | 0.930 24.317 -4.361 | 0.87 24.24 -4.44 | 0.99 24.39 -4.29 | 1028 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
-| `poterie_tombe_3` | libre | 1.969 25.526 -4.420 | 1.89 25.46 -4.52 | 2.05 25.60 -4.32 | 1274 | — | 0,4 kg | terre cuite | poterie_kabyle |
-| `poterie_tombe_4` | libre | 4.553 28.282 -5.292 | 4.46 28.19 -5.32 | 4.64 28.37 -5.26 | 900 | — | 0,4 kg | terre cuite | terre_cuite |
-| `poterie_tombe_5` | libre | 4.475 28.675 -4.940 | 4.40 28.61 -5.04 | 4.55 28.74 -4.84 | 1274 | — | 0,4 kg | terre cuite | poterie_kabyle |
-| `poterie_tombe_6` | libre | 5.812 30.155 -5.511 | 5.73 30.10 -5.58 | 5.89 30.21 -5.44 | 1028 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
-| `poterie_tombe_7` | libre | 5.534 31.203 -5.566 | 5.46 31.13 -5.59 | 5.61 31.27 -5.54 | 900 | — | 0,4 kg | terre cuite | terre_cuite |
-| `racines` | fixe | 0 0 0 | -3.86 18.29 -2.34 | -2.84 21.03 -0.96 | 4052 | — | — | bois | bois_vieux |
-| `silos_parois` | fixe | 0 0 0 | -5.89 21.55 -7.00 | 0.75 27.35 -2.07 | 46730 | — | — | pierre | roche_taillee |
-| `silos_plafond` | fixe | 0 0 0 | -5.80 21.60 -5.23 | 0.69 27.29 -1.90 | 19873 | — | — | pierre | roche_taillee |
-| `silos_sol` | fixe | 0 0 0 | -5.80 21.69 -6.32 | 0.69 27.19 -4.21 | 20831 | — | — | terre | sol_caverne |
-| `stalactites` | fixe | 0 0 0 | -5.59 23.12 -9.08 | 0.89 28.24 -6.67 | 10810 | — | — | pierre | calcite |
-| `stalagmites` | fixe | 0 0 0 | -5.75 23.12 -10.49 | 0.74 27.75 -8.87 | 4022 | — | — | pierre | calcite |
+| `refus_os` | fixe | 0 0 0 | -4.45 24.06 -10.28 | -1.76 26.59 -9.90 | 14132 | — | — | os | crane_ancien, os_ancien |
+| `jarre_ogresse_1` | libre | -5.237 24.750 -9.716 | -5.48 24.45 -10.14 | -5.00 25.05 -9.29 | 2248 | — | 13,95 kg | terre cuite | poterie_jarre |
+| `jarre_ogresse_2` | libre | -5.032 24.144 -9.745 | -5.35 23.83 -10.17 | -4.71 24.45 -9.31 | 2068 | — | 15,75 kg | terre cuite | terre_cuite |
+| `jarre_ogresse_3` | libre | -4.533 23.797 -9.762 | -4.73 23.56 -10.11 | -4.34 24.04 -9.42 | 2248 | — | 11,25 kg | terre cuite | poterie_jarre |
+| `jarre_silo_1` | libre | -5.049 24.306 -4.172 | -5.21 24.18 -4.40 | -4.89 24.44 -3.95 | 2248 | — | 4,1 kg | terre cuite | poterie_jarre |
+| `jarre_silo_2` | libre | -4.724 24.018 -4.289 | -4.83 23.89 -4.44 | -4.62 24.14 -4.14 | 2068 | — | 3 kg | terre cuite | terre_cuite |
+| `lampe_silos` | libre | -4.981 22.271 -3.297 | -5.03 22.21 -3.36 | -4.93 22.33 -3.23 | 1628 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
+| `pic` | libre | -5.519 23.552 -3.901 | -5.68 23.30 -4.34 | -5.35 23.81 -3.47 | 844 | — | 2,8 kg | metal | bois_vieux, fer_rouille |
+| `main_courante` | fixe | 0 0 0 | -3.96 17.53 -3.76 | -3.29 21.72 -0.99 | 2744 | — | — | metal | corde_alfa, fer_rouille |
+| `lampe_escalier` | libre | -2.867 19.600 -2.026 | -2.93 19.55 -2.09 | -2.80 19.65 -1.96 | 1628 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
+| `lit_vide` | fixe | 0 0 0 | 3.86 25.65 -5.15 | 5.46 27.08 -4.52 | 15743 | — | — | tissu | corde_alfa, linceul |
+| `mains_henne` | fixe | 0 0 0 | 3.84 33.77 -5.18 | 5.14 35.27 -4.30 | 3808 | — | — | pierre | mains_roche |
+| `mare` | fixe | 0 0 0 | -2.00 23.99 -10.24 | 0.97 26.01 -10.24 | 2599 | — | — | eau | eau_mare |
+| `mare_berge` | fixe | 0 0 0 | -2.00 23.27 -10.38 | 1.10 26.20 -9.99 | 11000 | — | — | boue | vase_mare |
+| `mort_1` | fixe | 0 0 0 | 0.69 23.71 -4.10 | 2.16 24.44 -3.92 | 7298 | — | — | tissu | corde_alfa, linceul |
+| `mort_2` | fixe | 0 0 0 | 1.58 25.68 -4.35 | 2.83 26.75 -4.12 | 12276 | — | — | tissu | corde_alfa, crane_ancien, linceul, os_ancien |
+| `mort_3` | fixe | 0 0 0 | 4.01 28.17 -5.32 | 4.96 29.61 -4.82 | 20046 | — | — | os | corde_alfa, crane_ancien, linceul, os_ancien |
+| `mort_4` | fixe | 0 0 0 | 5.54 29.98 -5.61 | 6.21 31.48 -5.43 | 7298 | — | — | tissu | corde_alfa, linceul |
+| `nid` | fixe | 0 0 0 | -5.93 27.45 -10.31 | -3.53 29.54 -9.75 | 31692 | — | — | tissu | cheveux_feutres, cheveux_meches, crane_ancien, jute, laine_burnous, linceul, os_ancien, robe_fleurie, tissage_axxam |
+| `ossements_eboules` | fixe | 0 0 0 | 1.95 31.86 -6.65 | 3.33 33.21 -6.42 | 17430 | — | — | os | crane_ancien, os_ancien |
+| `ossuaire_cranes_1` | fixe | 0 0 0 | 1.41 32.72 -6.22 | 5.14 35.49 -5.13 | 33160 | — | — | os | crane_ancien |
+| `ossuaire_cranes_2` | fixe | 0 0 0 | 1.49 31.61 -6.22 | 3.73 32.91 -5.17 | 16160 | — | — | os | crane_ancien |
+| `ossuaire_mur_1` | fixe | 0 0 0 | 1.07 32.48 -6.74 | 5.54 35.90 -4.54 | 28625 | — | — | os | os_ancien, ossuaire_os, sol_caverne |
+| `ossuaire_mur_2` | fixe | 0 0 0 | 1.14 31.21 -6.74 | 3.81 32.93 -4.52 | 14290 | — | — | os | os_ancien, ossuaire_os, sol_caverne |
+| `ossuaire_parois` | fixe | 0 0 0 | 1.09 31.50 -6.59 | 5.29 35.88 -4.69 | 11541 | — | — | pierre | roche_taillee |
+| `ossuaire_plafond` | fixe | 0 0 0 | 1.28 31.69 -5.25 | 5.16 35.55 -3.97 | 8548 | — | — | pierre | roche_taillee |
+| `ossuaire_sol` | fixe | 0 0 0 | 1.14 31.56 -6.65 | 5.20 35.64 -6.42 | 5346 | — | — | terre | sol_caverne |
+| `panier_1` | libre | -0.616 22.881 -4.224 | -0.86 22.64 -4.39 | -0.37 23.12 -4.06 | 3556 | — | 6 kg | végétal | corde_alfa, orge_moisie |
+| `panier_2` | libre | -1.097 22.550 -4.233 | -1.30 22.35 -4.36 | -0.90 22.75 -4.10 | 2872 | — | 0,7 kg | végétal | corde_alfa |
+| `panier_3` | libre | -0.762 23.554 -4.256 | -0.90 23.33 -4.47 | -0.62 23.78 -4.04 | 3180 | — | 0,7 kg | végétal | corde_alfa |
+| `poterie_tombe_1` | libre | 0.558 24.108 -4.406 | 0.48 24.03 -4.44 | 0.64 24.19 -4.38 | 900 | — | 0,4 kg | terre cuite | terre_cuite |
+| `poterie_tombe_2` | libre | 0.943 24.287 -4.363 | 0.89 24.21 -4.44 | 1.00 24.36 -4.29 | 1028 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
+| `poterie_tombe_3` | libre | 1.990 25.502 -4.434 | 1.91 25.43 -4.53 | 2.07 25.57 -4.33 | 1274 | — | 0,4 kg | terre cuite | poterie_kabyle |
+| `poterie_tombe_4` | libre | 4.571 28.316 -5.310 | 4.48 28.23 -5.34 | 4.66 28.40 -5.28 | 900 | — | 0,4 kg | terre cuite | terre_cuite |
+| `poterie_tombe_5` | libre | 4.642 28.503 -5.259 | 4.57 28.43 -5.36 | 4.72 28.57 -5.16 | 1274 | — | 0,4 kg | terre cuite | poterie_kabyle |
+| `poterie_tombe_6` | libre | 5.850 30.041 -5.532 | 5.77 29.98 -5.61 | 5.93 30.10 -5.46 | 1028 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
+| `poterie_tombe_7` | libre | 5.533 31.203 -5.580 | 5.46 31.13 -5.61 | 5.60 31.27 -5.55 | 900 | — | 0,4 kg | terre cuite | terre_cuite |
+| `racines` | fixe | 0 0 0 | -3.86 18.29 -2.26 | -2.84 21.03 -0.89 | 4052 | — | — | bois | bois_vieux |
+| `silos_parois` | fixe | 0 0 0 | -5.88 21.51 -6.98 | 0.75 27.39 -2.11 | 34941 | — | — | pierre | roche_taillee |
+| `silos_plafond` | fixe | 0 0 0 | -5.83 21.60 -5.12 | 0.71 27.34 -1.89 | 21671 | — | — | pierre | roche_taillee |
+| `silos_sol` | fixe | 0 0 0 | -5.79 21.67 -6.32 | 0.71 27.19 -4.23 | 13728 | — | — | terre | sol_caverne |
+| `stalactites` | fixe | 0 0 0 | -5.59 23.12 -9.09 | 0.89 28.24 -6.39 | 10810 | — | — | pierre | calcite |
+| `stalagmites` | fixe | 0 0 0 | -5.75 23.12 -10.49 | 0.74 27.75 -8.88 | 4022 | — | — | pierre | calcite |
 
 Notes :
 

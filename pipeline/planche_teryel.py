@@ -5,14 +5,14 @@ usage: planche_teryel.py        (needs build/teryel_v3.blend; each movement is i
 import os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.path.join(ROOT, "build/planche"); RES = (520, 780)
-POSES = (("attente", 2.0, 18, 3.25, .92, "attente"), ("ecoute", 3.4, 25, 3.25, .92, "écoute"), ("traque", 1.0, 40, 3.2, .74, "traque"), ("cherche", 4.2, 25, 3.3, .84, "cherche"), ("quatre_pattes", .4, 55, 3.1, .52, "à quatre pattes"),
+POSES = (("attente", 2.0, 18, 3.25, .92, "attente"), ("ecoute", 3.4, 25, 3.25, .92, "écoute"), ("traque", 1.0, 40, 3.3, .74, "traque", -.24), ("cherche", 4.2, 25, 3.4, .84, "cherche", -.26), ("quatre_pattes", .4, 55, 3.3, .52, "à quatre pattes", -.46),
          ("cri", 2.0, 20, 3.3, .78, "cri"), ("saisie", .9, 15, 3.4, .92, "saisie"), ("se_deplie", 4.0, 30, 2.8, .56, "se déplie"), ("tissage_vu", 6.5, 30, 3.0, .66, "tisse, et t'a vu"), ("berce", 2.5, 25, 3.25, .92, "berce"))
 
 
 def prendre(k):
-    nom, t, a, d, h, _ = POSES[k]; f = os.path.join(D, "%02d.png" % k)
+    nom, t, a, d, h, _, *c = POSES[k]; f = os.path.join(D, "%02d.png" % k)
     if not os.path.exists(f):
-        subprocess.run([sys.executable, os.path.join(ROOT, "pipeline/teryel_v3.py"), "planche", f, nom, str(t), str(a)], env=dict(os.environ, RES="%dx%d" % RES, SPP="36", HAUT=str(h), DIST=str(d)), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, check=True)
+        subprocess.run([sys.executable, os.path.join(ROOT, "pipeline/teryel_v3.py"), "planche", f, nom, str(t), str(a)], env=dict(os.environ, RES="%dx%d" % RES, SPP="36", HAUT=str(h), DIST=str(d), COTE=str(c[0] if c else 0)), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, check=True)
     return f
 
 
