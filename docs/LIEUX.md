@@ -400,3 +400,4 @@ Ce que disent les traditions sur Settut, Bou Berrak et la mariée de la source v
 7. Qui a cloué la porte de la chambre, et qui a posé le sel derrière ?
 8. Quel objet est noué dans les cheveux de la baignoire ? Il n'est pas encore modélisé.
 9. Qui a écrit les deux lettres de France, et de quand date la dernière que Nna Tassadit a ouverte ?
+10. Qui a tenu la plume pour la **lettre du salon** ? Elle est signée Nna Tassadit et écrite en français, alors que son cahier montre qu'elle ne savait pas écrire. Proposition : elle l'a dictée à l'écrivain public ou à l'institutrice du village, qui en saurait donc long. La lettre reste en français parce que le joueur doit pouvoir la lire.

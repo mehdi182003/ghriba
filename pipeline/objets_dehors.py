@@ -52,7 +52,7 @@ def fond_montagnes():
 def versant():
     """The hill itself, to 125 m from the door; further, it is painted."""
     e = lambda a, b, n, k: [a + (b - a) * (i / n) ** k for i in range(n + 1)]; X = sorted(set([round(-v, 3) for v in e(20, 128, 30, 1.4)] + [round(v, 3) for v in np.linspace(-20, 26, 18)] + [round(v, 3) for v in e(26, 128, 28, 1.4)])); Y = sorted(set([round(-v, 3) for v in e(13, 132, 44, 1.3)] + [round(v, 3) for v in np.linspace(-13, 23, 14)] + [round(v, 3) for v in e(23, 128, 28, 1.4)]))
-    f = lambda x, y: paysage.sol(x, y) - .30 * ((x > -23) & (x < 29) & (y > -16) & (y < 26)); g = lambda x, y: not (-20 < x < 26 and -13 < y < 23) and math.hypot(x, y) < 127; return [Piece("versant", [nappe("versant", f, X, Y, "versant", g, 12000)], son="", note="pente autour de la maison ; décor, sans collision")]
+    f = lambda x, y: paysage.sol(x, y) - .30 * ((x > -23) & (x < 29) & (y > -16) & (y < 26)); g = lambda x, y: not (-20 < x < 26 and -13 < y < 23) and math.hypot(x, y) < 127; return [Piece("versant", [talus(nappe("versant", f, X, Y, "versant", g, 12000))], son="", note="pente autour de la maison ; décor, sans collision")]
 
 
 @objet((-140, -140, -80), (140, 135, 75), (1.5, -3.2, 1.62), (6, -60, -14), "lune", angle=78, expo=.6)
@@ -96,7 +96,7 @@ def broussailles_versant():
         d = 15 + 95 * r.random() ** .8; a = r.uniform(-PI, PI); x, y = 1.5 - math.sin(a) * d, -4 - math.cos(a) * d; t = min(1.5, max(.16, r.lognormvariate(-.95, .60)))
         if not clair(x, y) or B(x, y, 31.0, .06) < -.05 or any(math.hypot(x - p, y - q) < (t + w) * .7 for p, q, w in P):
             continue
-        P.append((x, y, t)); b = bloc(t, 9100 + k, .62, 30 + int(50 * min(1, t))); o += poser([b], M=Tr(x, y, z_(x, y) + t * .06) @ Rz(r.uniform(0, 6.28)) @ Rx(r.uniform(-.35, .35))); k += 1
+        P.append((x, y, t)); b = bloc(t, 9100 + k, .62, 60 + int(110 * min(1, t))); o += poser([b], M=Tr(x, y, z_(x, y) + t * .06) @ Rz(r.uniform(0, 6.28)) @ Rx(r.uniform(-.35, .35))); k += 1
     print("broussailles :", n, k); return [Piece("broussailles_versant", o, son="", note="décor ; cartes à deux faces, découpe par l'alpha, et rochers ; ombre portée utile, sans collision"), Piece("herbes_versant", [g.objet("herbes")], son="", note="décor ; touffes d'herbe sèche et fenouil, cartes à deux faces ; ni collision ni Lumen")]
 
 

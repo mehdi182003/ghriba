@@ -858,31 +858,31 @@ def chaine_chien():
     P.append(Piece("collier_chien", poser(q, M=Tr(x, y, h + .001) @ Rz(.55) @ Rx(.10)), "libre", masse=.08, son="cuir", note="bouclé, et vide : la bête n'a pas été détachée")); return P
 
 
-@objet((CX0 - .02, 3.95, -.36), (CX1 + .02, CY1 + .06, .34), (4.75, 9.35, .62), (6.7, 10.95, -.02), (4.6, 8.6, 1.8), angle=36, expo=.5, fond=("cour_sol", "cour_mur_nord", "cour_mur_est", "cour_mur_ouest", "cour_mur_axxam", "puits", "figuier"))
+@objet((CX0 - .02, 3.95, -.36), (CX1 + .02, CY1 + .06, .40), (5.75, 8.95, .66), (6.55, 10.95, .02), (5.2, 8.4, 1.8), angle=44, expo=.5, fond=("cour_sol", "cour_mur_nord", "cour_mur_est", "cour_mur_ouest", "cour_mur_axxam", "puits", "figuier"))
 def herbes_cour():
     """Dead grass where nobody treads: foot of the walls, round the well, along the edge of the walk."""
-    r = random.Random(9); V, F_, U = [], [], []; L = []
-    def rang(x, y, a, l, h, b, pen):
-        """One card, l long, h high, along direction a, leaning by pen; b: 0 thick row, 1 thin."""
-        n = max(2, round(l / .13)); d, k = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0)); u0 = r.random(); m = len(V)
-        for i in range(n + 1):
-            p = Vector((x, y, 0)) + d * l * (i / n - .5) + k * .012 * math.sin(i * 1.7 + u0 * 9); z = float(sol(p.x, p.y)) - .012
-            for j, t in enumerate((0, .5, 1)):
-                e = p + k * pen * h * t * t; V.append((min(max(e.x, CX0 + .012), CX1 - .012), min(e.y, CY1 - .004 - .02 * (e.x > XA)), z + h * t)); U.append((u0 + l * i / n / .62, (.5 if b == 0 else 0) + .006 + .488 * t))
-        for i in range(n):
-            for j in range(2):
-                F_.append((m + i * 3 + j, m + i * 3 + 3 + j, m + i * 3 + 4 + j, m + i * 3 + 1 + j))
+    r = random.Random(9); f = Feuillage("plantes_sauvages"); n = 0
+    def touffe(x, y, h, c, pen=.0, dx=0, dy=0):
+        """Two crossed cards; near a wall they lean away from it and stay on this side."""
+        a = r.uniform(0, 3.14)
+        for k in range(2):
+            M = Tr(x, y, float(sol(x, y)) - .014) @ Matrix.Rotation(pen, 4, Vector((-dy, dx, 0)) if dx or dy else Vector((1, 0, 0))) @ Rz(a + k * PI / 2) @ Rx(PI / 2) @ Matrix.Diagonal((r.uniform(.9, 1.35), 1, 1, 1)); m = len(f.V); f.feuille(M, c, h, .10, .10, n=2 if h > .24 else 1)
+            for q in range(m, len(f.V)):
+                p = f.V[q]; f.V[q] = (min(max(p[0], CX0 + .012), CX1 - .012), min(p[1], CY1 - .004 - .02 * (p[0] > XA)), p[2])
     libre = lambda x, y: not (CX1 - .5 < x and PORTAIL[0] - .1 < y < PORTAIL[1] + .1) and not (x > 6.7 and y < 6.6) and not (x < 2.15 and 8.05 < y < 9.05) and not (5.2 < x < 6.95 and y > 10.2) and not (1.6 < x < 2.6 and y > 10.7)
-    for _ in range(120):                                                       # at the foot of the walls
-        c = r.randrange(4); x, y, a = ((CX1 - r.uniform(.05, .14), r.uniform(6.7, 10.9), PI / 2), (r.uniform(3.8, 7.1), CY1 - r.uniform(.05, .14), 0), (CX0 + r.uniform(.04, .12), r.uniform(5.5, 10.8), PI / 2), (r.uniform(1.4, 3.6), CY1 - .06 - r.uniform(.05, .12), 0))[c]
-        if libre(x, y):
-            for q in range(2):
-                rang(x + r.uniform(-.03, .03), y + r.uniform(-.03, .03), a + r.uniform(-.25, .25) + (q * .5), r.uniform(.24, .56), r.uniform(.13, .36), r.choice((0, 0, 1)), r.uniform(-.35, .35))
-    for i in range(14):                                                        # round the well and the tree
-        t = r.uniform(0, 6.28); R_, cx, cy = (.74, PUITS[0], PUITS[1]) if i < 9 else (.30, AR[0], AR[1]); rang(cx + R_ * math.cos(t), cy + R_ * math.sin(t), t + PI / 2 + r.uniform(-.2, .2), r.uniform(.18, .34), r.uniform(.08, .17), r.choice((0, 1)), r.uniform(-.3, .3))
-    for i in range(14):                                                        # edge of the cement walk
-        x = r.choice((r.uniform(2.9, 5.2), r.uniform(6.4, 7.1))); rang(x, 4.875 + r.uniform(0, .02), r.uniform(-.12, .12), r.uniform(.18, .36), r.uniform(.05, .13), 1, r.uniform(.1, .5))
-    return [Piece("herbes_cour", [lisser(maille("herbes", V, F_, ["herbes_seches"], [0] * len(F_), [[U[i] for i in f] for f in F_]), 80)], son="", note="cartes à deux faces ; sans collision ; vent léger possible")]
+    for _ in range(330):                                                       # at the foot of the walls: thick, a few nettles where it is damp
+        t = abs(r.gauss(0, .11)) + .05; x, y, dx, dy = ((CX1 - t, r.uniform(6.7, 10.9), -1, 0), (r.uniform(3.8, 7.1), CY1 - t, 0, -1), (CX0 + t, r.uniform(5.5, 10.8), 1, 0), (r.uniform(1.4, 3.6), CY1 - .06 - t, 0, -1))[r.randrange(4)]; k = bruit(np.array([x]), np.array([y]), np.array([5.0]), 1.1)[0]
+        if libre(x, y) and k > -.22:
+            o = r.random() < .16 and k > .10; touffe(x, y, r.uniform(.22, .46) if o else r.uniform(.12, .38) * (1.25 if k > .2 else .9), 1 if o else 0, r.uniform(.05, .30), dx, dy)
+    for i in range(46):                                                        # round the well and the tree
+        t = r.uniform(0, 6.28); R_, cx, cy = (.74 + abs(r.gauss(0, .06)), PUITS[0], PUITS[1]) if i < 30 else (.40 + abs(r.gauss(0, .12)), AR[0], AR[1]); touffe(cx + R_ * math.cos(t), cy + R_ * math.sin(t), r.uniform(.07, .19), 0, r.uniform(0, .25), math.cos(t), math.sin(t))
+    for i in range(60):                                                        # edge of the cement walk
+        touffe(r.choice((r.uniform(2.9, 5.2), r.uniform(6.4, 7.1))), 4.89 + abs(r.gauss(0, .035)), r.uniform(.05, .15), 0, r.uniform(0, .3), 0, 1)
+    for i in range(70):                                                        # a few in the open
+        x, y = r.uniform(1.6, 7.0), r.uniform(5.4, 10.7)
+        if libre(x, y) and math.hypot(x - PUITS[0], y - PUITS[1]) > .8 and bruit(np.array([x]), np.array([y]), np.array([9.0]), .8)[0] > .14:
+            touffe(x, y, r.uniform(.05, .13), 0)
+    return [Piece("herbes_cour", [f.objet("herbes")], son="", note="touffes d'herbe et orties, cartes à deux faces ; sans collision ; vent léger possible")]
 
 
 @objet((1.50, 3.90, -.30), (5.0, 6.2, .02), (3.35, 6.15, 1.30), (2.45, 4.45, -.08), (3.4, 5.6, 2.2), angle=48, expo=.5, fond=("cour_sol", "cour_trottoir", "cour_mur_sud", "cour_mur_ouest"))

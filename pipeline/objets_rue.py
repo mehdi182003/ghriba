@@ -21,8 +21,14 @@ AUTOUR_F.update({k: ("muret_rue_ouest", "muret_rue_est", "mur_ruelle", "mur_talu
 
 
 def bloc(t, g, plat=.6, tris=90):
-    """Loose stone of bare rock, its drawing taken anywhere on the sheet."""
-    q = gravat(t, g, "rocher", plat, tris); r = random.Random(g * 7 + 3); boxuv(q, SIZE["rocher"], (r.random(), r.random())); q["uv"] = 1; return q
+    """Loose stone of bare rock: broken along a few planes, edges knocked off by the years, a chip or two gone. Its drawing is taken anywhere on the sheet."""
+    r = random.Random(g); N_ = [Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1) * .8)).normalized() for _ in range(11)] + [Vector((r.gauss(0, .10), r.gauss(0, .10), s_)).normalized() for s_ in (1, -1)]; D = [r.uniform(.62, 1.0) for _ in range(11)] + [plat * r.uniform(.85, 1.1), plat]; ry = r.uniform(.62, .95); C = [(Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1))).normalized() * r.uniform(.85, 1.05), r.uniform(.16, .34)) for _ in range(3)]; k = .050
+    def f(x, y, z):
+        X, Y, Z = x / t, y / (t * ry), z / t; e = np.stack([X * a.x + Y * a.y + Z * a.z - b for a, b in zip(N_, D)]); m = e.max(0); d = np.maximum(m + k * np.log(np.exp((e - m) / k).sum(0)), np.sqrt(X * X + Y * Y * 1.1 + Z * Z) - 1.12)            # never beyond the box it is cut in
+        for c, q in C:
+            d = np.maximum(d, q - np.sqrt((X - c.x) ** 2 + (Y - c.y) ** 2 + (Z - c.z) ** 2))
+        return t * (.80 * d + .060 * bruit(x + g * t, y, z, 2.0 / t) + .022 * bruit(x, y + g * t, z, 6.5 / t))
+    m = t * 1.45; q = solide(f, (-m, -m, -m), (m, m, m), t * (.125 if tris < 130 else .085), "rocher", tris, "bloc"); boxuv(q, SIZE["rocher"], (r.random(), r.random())); q["uv"] = 1; return q
 
 
 def rampe(t):
@@ -35,6 +41,17 @@ def terrain(x, y):
     route = -.46 + .012 * np.clip(x, -30, 30); w = rampe((x - 4) / 3); nord = (-.35 + .30 * np.maximum(0, y - 19.2)) * (1 - w) + (1.12 + .05 * np.clip(x - XR, 0, 14) + .045 * np.maximum(0, y - 2) + .26 * np.maximum(0, y - YR) + .22 * (y > YR)) * w; nord = nord - .06 * np.clip(-7 - x, 0, 40)
     lar = .02 + 1.8 * np.maximum(rampe((x - XA1 + .2) / 2), rampe((XA0 + .2 - x) / 2)) + .5 * np.maximum(0, np.maximum(x - XA1 - 2, XA0 - 2 - x)); bas = np.where(x > 4, YT, YJ - .02); k = rampe((y - bas) / lar); z = np.where(s > 0, sud + route + .46, route * (1 - k) + nord * k)
     loin = rampe(np.maximum.reduce([s - 1, x - XA1, XA0 - x, y - 20]) / 25); return z + .10 * bz(b, .35, 51) + .045 * bz(b, 1.3, 53) + loin * (2.6 * bz(b, .022, 55) + .9 * bz(b, .07, 57)) + .012 * bz(b, 5, 59)
+
+
+def talus(o):
+    """Where the ground is too steep to be painted from above, the drawing is laid from the side: no more streaks."""
+    me = o.data; T = SIZE[o.data.materials[0].name.split(".")[0]]; uv = me.uv_layers.active.data
+    for p in me.polygons:
+        if p.normal.z < .62:
+            k = 1 if abs(p.normal.x) > abs(p.normal.y) else 0
+            for l in p.loop_indices:
+                c = me.vertices[me.loops[l].vertex_index].co; uv[l].uv = (c[k] / T, c.z / T + .37)
+    return o
 
 
 def dehors(x, y):
@@ -68,7 +85,7 @@ def flaques_rue():
 
 @objet((-26, -18, -9), (32, 29, 9), (-6.5, -2.2, 2.9), (10, -12, -1.5), "lune", angle=74, expo=.6)
 def terrain_proche():
-    X, Y = lignes(-24, 30, .60, [XA0, XA1, FXW - .02, XR, -4.7, 3.6]), lignes(-17, 27, .60, [MR - .02, YT, YJ, YR, CY1, 18.9]); f = lambda x, y: terrain(x, y); return [Piece("terrain_proche", [nappe("terrain", f, X, Y, "versant", dehors, 9000)], son="terre", note="derrière les murets : le joueur n'y va pas")]
+    X, Y = lignes(-24, 30, .60, [XA0, XA1, FXW - .02, XR, -4.7, 3.6]), lignes(-17, 27, .60, [MR - .02, YT, YJ, YR, CY1, 18.9]); f = lambda x, y: terrain(x, y); return [Piece("terrain_proche", [talus(nappe("terrain", f, X, Y, "versant", dehors, 9000))], son="terre", note="derrière les murets : le joueur n'y va pas")]
 
 
 # ------------------------------------------------------------------ dry-stone walls
@@ -79,9 +96,9 @@ def murette(M, L, haut_, graine, tris, breches_=(), pas=.062, ep=.42, bosse=.040
     while s < L - .06:                                                         # coping
         t = r.uniform(.085, .165); h = float(np.interp(s, S, T))
         if r.random() < .93:
-            q = bloc(t, graine * 100 + int(s * 50), .60, 46); o += poser([q], M=M @ Tr(s, h + t * .20, -r.uniform(.05, .30)) @ Rx(-PI / 2) @ Rz(r.uniform(0, 6.28)) @ Rx(r.uniform(-.25, .25)))
+            q = bloc(t, graine * 100 + int(s * 50), .60, 110); o += poser([q], M=M @ Tr(s, h + t * .20, -r.uniform(.05, .30)) @ Rx(-PI / 2) @ Rz(r.uniform(0, 6.28)) @ Rx(r.uniform(-.25, .25)))
             if r.random() < .8:
-                q = bloc(t * r.uniform(.8, 1.05), graine * 100 + 50000 + int(s * 50), .60, 34); o += poser([q], M=M @ Tr(s + r.uniform(-.06, .06), h + t * .15, -r.uniform(.28, .40)) @ Rx(-PI / 2) @ Rz(r.uniform(0, 6.28)))
+                q = bloc(t * r.uniform(.8, 1.05), graine * 100 + 50000 + int(s * 50), .60, 80); o += poser([q], M=M @ Tr(s + r.uniform(-.06, .06), h + t * .15, -r.uniform(.28, .40)) @ Rx(-PI / 2) @ Rz(r.uniform(0, 6.28)))
         s += t * r.uniform(1.25, 1.75)
     return o
 
@@ -129,7 +146,7 @@ def eboulis_rue():
         P.append((t, x, y))
     P.sort(reverse=True); H = []
     for i, (t, x, y) in enumerate(P):                                          # big ones first, the others settle on them
-        z = float(sol(x, y)); lit = [h + math.sqrt(max(0, (T + t * .7) ** 2 - (math.hypot(x - a, y - b)) ** 2)) * .72 for T, a, b, h in H if math.hypot(x - a, y - b) < T + t * .7]; zc = max([z + t * .28] + [v for v in lit if v < z + 1.05]); H.append((t * .85, x, y, zc)); q = bloc(t, 7300 + i, .7, 40 + int(130 * min(1, t / .35))); o += poser([q], M=Tr(x, y, zc) @ Rz(r.uniform(0, 6.28)) @ Rx(r.uniform(-.5, .5)))
+        z = float(sol(x, y)); lit = [h + math.sqrt(max(0, (T + t * .7) ** 2 - (math.hypot(x - a, y - b)) ** 2)) * .72 for T, a, b, h in H if math.hypot(x - a, y - b) < T + t * .7]; zc = max([z + t * .28] + [v for v in lit if v < z + 1.05]); H.append((t * .85, x, y, zc)); q = bloc(t, 7300 + i, .7, 90 + int(540 * min(1, t / .35))); o += poser([q], M=Tr(x, y, zc) @ Rz(r.uniform(0, 6.28)) @ Rx(r.uniform(-.5, .5)))
     a, b = Vector((-10.35, -5.55, float(sol(-10.35, -5.55)) + .10)), Vector((-12.55, 1.75, .78)); o.append(rondin(a, b, .100, .078, 9, "poteau_bois", 26, 14, .15, 0)); return [Piece("eboulis_rue", o, son="pierre", note="ferme la rue côté village : on ne repart pas par là")]
 
 
@@ -313,7 +330,7 @@ def cailloux_rue():
         t = min(.17, max(.022, r.lognormvariate(-3.0, .55))); t = t if k < .72 else min(t, .05)
         if math.hypot(x - OL[0], y - OL[1]) < .95 or math.hypot(x - PO[0], y - PO[1]) < .3 or (abs(x - VX) < 2.4 and abs(y - VY) < 1.0) or (1.9 < x < 4.7 and y > -1.0 and y < 0):
             continue
-        q = bloc(t, 7700 + i, .6, 50 + int(300 * t)); q.data.transform(Rz(r.uniform(0, 6.28)) @ Rx(r.uniform(-.3, .3))); lo = min(v.co.z for v in q.data.vertices); q.data.transform(Tr(x, y, float(sol(x, y)) - lo - t * .35)); poser([q]); o.append(q)
+        q = bloc(t, 7700 + i, .6, 80 + int(900 * t)); q.data.transform(Rz(r.uniform(0, 6.28)) @ Rx(r.uniform(-.3, .3))); lo = min(v.co.z for v in q.data.vertices); q.data.transform(Tr(x, y, float(sol(x, y)) - lo - t * .35)); poser([q]); o.append(q)
     return [Piece("cailloux_rue", o, son="pierre", note="pierres tombées des murets ; sans collision sous 5 cm")]
 
 
