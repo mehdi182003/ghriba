@@ -5,7 +5,7 @@ Everything comes from the same mesh, so neighbouring parts share their border ex
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
-from champ import noise, cells, ss, F
+from champ import noise, facettes, ss, F
 
 A = lambda *a: np.array(a, np.float64)
 CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../build/caverne.npz")
@@ -79,8 +79,9 @@ def vide(x, y, z, fin=True):
     n2 = noise(p, .9, 13, 3); n3 = noise(p, 3.4, 14, 3); g = salle(x, y, z + .10 * n1, E, 2.0, .72, .18) + .34 * n2 + .13 * n1 + .05 * n3; g = smin(g, (np.sqrt(((x + 4.9) / 1.5) ** 2 + ((y - 28.6) / 1.4) ** 2 + ((z + 9.3) / 1.3) ** 2) - 1) * 1.3 + .20 * n2, .35); g = smax(g, E["z"] + .10 * n1 + .05 * n3 - .30 * np.exp(-(((x - POUDRE[0]) / 1.15) ** 2 + ((y - POUDRE[1]) / 1.0) ** 2) ** 2) - z, .12)
     fi = smax(np.abs((x - .4) * .45 - (y - 23.4) * .89 + .18 * n2) - (.26 - .045 * np.clip(x - .2, 0, 5)), smax(np.abs(z + 9.0) - 1.25 + .28 * np.clip(x - .2, 0, 9), smax(x - 4.2, -x - .4, .1), .2), .10) + .05 * n3; g = smin(g, fi, .15)                 # crack where the draught comes from
     la = np.minimum.reduce([(np.sqrt(((x - a - dx * .06) / .15) ** 2 + ((y - e - dy * .06) / .15) ** 2 + (np.maximum(z - h, 0) / .20) ** 2 + (np.minimum(z - h, 0) / .06) ** 2) - 1) * .09 for a, e, h, dx, dy in lampes()]); q = np.stack([esc, b, c, o, de, g]); zone = q.argmin(0); f = smin(smin(esc, b, .10), smin(c, smin(o, de, .10), .10), .10); f = smin(smin(f, si, .04), g, .12); f = smin(f, la, .02); zone = np.where((si < q.min(0) + .02), 1, zone)
-    if fin:                                                                         # facets left by the pick, not on the treads nor in the larder
-        k = np.abs(f) < .20; pk = p[k]; w = pk + np.stack([noise(pk, 5, 15), noise(pk, 5, 16), noise(pk, 5, 17)], 1) * .035; f1, f2, _ = cells(w, (7.5, 7.5, 9.5), 18); m = np.where(zone[k] == 5, .25, np.where((zone[k] == 0) & (z[k] > -1.2) & (np.maximum(np.abs(x[k] - TX), np.abs(y[k] - TY)) < .52), .15, 1.0)); f[k] = f[k] + (np.minimum(f1, .75) - .42) * .085 * m + noise(pk, 11, 19, 2) * .010
+    if fin:                                                                         # flat flakes left by the pick, shallow on the treads and in the larder
+        k = np.abs(f) < .20; pk = p[k]                                              # floors are trodden: fewer edges there
+        w = pk + np.stack([noise(pk, 4, 15), noise(pk, 4, 16), noise(pk, 4, 17)], 1) * .012; zk = zone[k]; h1 = facettes(w, (5.2, 5.2, 4.4), 18); bas = np.select([zk == 1, zk == 3, zk == 2], [np.full(len(pk), B["z"]), np.full(len(pk), D["z"]), fil(x[k], y[k], GALERIE)[3]], -99.0); sol_ = 1 - .72 * ss((.20 - (z[k] - bas)).astype(F), .0, .14); m = np.where(zk == 5, .25, np.where((zk == 0) & (z[k] > -1.2) & (np.maximum(np.abs(x[k] - TX), np.abs(y[k] - TY)) < .52), .15, np.where((zk == 0) | (zk == 4), .60, 1.0))) * sol_; f[k] = f[k] + (h1 - .10) * .085 * m + noise(pk, 11, 19, 2) * .006
     return f, zone
 
 

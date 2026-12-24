@@ -498,7 +498,7 @@ def coulures_facade():
                 for a in range(0, k + 1, max(1, k // 4)):
                     for b in range(0, k + 1, max(1, k // 4)):
                         m = mur(i + a, j + b); f, g = a / k, b / k
-                        if m is None or abs((m - (A * (1 - f) + B_ * f) * (1 - g) - (D_ * (1 - f) + C_ * f) * g) @ n) > .0009:
+                        if m is None or abs((m - (A * (1 - f) + B_ * f) * (1 - g) - (D_ * (1 - f) + C_ * f) * g) @ n) > .0013:
                             plat = False
             if plat:
                 F_.append(tuple(c))

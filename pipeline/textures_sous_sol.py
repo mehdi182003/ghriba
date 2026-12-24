@@ -36,12 +36,21 @@ def piques(n, seed, nb, lon, large, taille, champ_dir=2.6, devie=.30):
     return np.clip(T, 0, 1.2), blur(B, .8)
 
 
+def eclats(n, seed, nb, taille, off=.30, pente=.75, creux=.45, plis=.010):
+    """Flakes broken off by the pick: shallow scoops of all slopes that meet in sharp ridges. Tiles. nb: flakes on the sheet, taille: metres. Returns the height in metres for flakes as deep as a tenth of their width, and a number per flake."""
+    from scipy.spatial import cKDTree
+    m = n // 2; r = np.random.default_rng(seed); C = r.random((nb, 2)); G = r.uniform(-1, 1, (nb, 3)); l = 1 / math.sqrt(nb); u, v = np.meshgrid((np.arange(m) + .5) / m, (np.arange(m) + .5) / m); u = (u + spectral(m, seed + 1, 1.8, 3, 40) * plis * .35) % 1; v = (v + spectral(m, seed + 2, 1.8, 3, 40) * plis * .35) % 1
+    P_ = np.stack([u.ravel(), v.ravel()], 1); P_ = np.clip(P_, 0, 1 - 1e-9); _, i = cKDTree(C, boxsize=1.0).query(P_, k=6, workers=2); d = P_[:, None] - C[i]; d = (d - np.round(d)) / l; h = off * G[i, 2] + pente * (d * G[i, :2]).sum(2) + creux * (d ** 2).sum(2); j = h.argmin(1); q = np.arange(len(j))
+    H = h[q, j].reshape(m, m).astype(np.float32); I = r.random(nb)[i[q, j]].reshape(m, m).astype(np.float32); up = lambda z: np.repeat(np.repeat(z, 2, 0), 2, 1); return blur(up(H), 1.2) * taille * l * .10, blur(up(I), 1.0)
+
+
 @mat(2.0, "roche taillée (escalier, silos, galerie, ossuaire)", 2048)
 def roche_taillee():
     """Soft limestone opened with a pick a long time ago: strokes in patches, soot of lamps, damp, dust on every ledge."""
     n = 2048; h1, br = piques(n, 9001, 850, .165, .0185, 2.0, 2.6, .55); h2, _ = piques(n, 9011, 2600, .060, .0075, 2.0, 2.2, 1.6); r = np.random.default_rng(9012).random((60, 3)).astype(np.float32)[voronoi(n, 60, 9013, 1, wobble=.02)[1]]; a = norm01(spectral(n, 9021, 1.9, 2)); b = norm01(spectral(n, 9022, 1.6, 8)); g_ = spectral(n, 9023, .8, 90); gros = norm01(spectral(n, 9024, 2.6, 2, 14)); lit = norm01(spectral(n, 9025, 2.0, 2, 60, (.12, 1)))
-    ecl = norm01(spectral(n, 9026, 2.3, 7, 70)); casse = smooth(gros * .6 + ecl * .4, .56, .70); h = -(h1 * .0130 * (.45 + .8 * r[..., 0]) + h2 * .0022) * (1 - casse * .80) + gros * .030 + casse * (ecl * .016 - .006) + b * .0022 + g_ * .00010; trou = smooth(norm01(spectral(n, 9027, 1.0, 40, 260)), .74, .84); h = h - trou * .0016; crq = cracks(n, 22, 9028, .0016, .02, .55); h = h - crq * .008
-    c = mix(rgb(150, 135, 110), rgb(112, 101, 85), a) * (.80 + .22 * b + g_ * .045 + (r[..., 1] - .5) * .10)[..., None]; c = mix(c, rgb(158, 118, 72), smooth(lit, .66, .84) * .45); c = mix(c, rgb(186, 172, 146), br * .38 * (1 - casse)); c = mix(c, rgb(96, 88, 78), trou * .6 + crq * .8); bas = 1 - norm01(blur(h, 7)); c = mix(c, rgb(58, 47, 36), smooth(bas, .52, .86) * .55); eau = smooth(norm01(spectral(n, 9029, 2.4, 1)), .56, .74); c = c * (1 - .42 * eau)[..., None]; sui = smooth(norm01(spectral(n, 9030, 2.2, 1)), .55, .95); c = mix(c, rgb(30, 26, 23), sui * .42); c = mix(c, rgb(86, 92, 66), smooth(b, .72, .9) * eau * .35)
+    ecl = norm01(spectral(n, 9026, 2.3, 7, 70)); casse = smooth(gros * .6 + ecl * .4, .56, .70); e1, i1 = eclats(n, 9031, 300, 2.0); e2, i2 = eclats(n, 9035, 2600, 2.0); fr_ = smooth(norm01(spectral(n, 9039, 2.0, 2, 24)), .40, .62)
+    h = -(h1 * .0042 * (.45 + .8 * r[..., 0]) + h2 * .0010) * (1 - fr_ * .85) + e1 * .85 + e2 * (.35 + .75 * fr_) + gros * .010 + b * .0010 + g_ * .00012; trou = smooth(norm01(spectral(n, 9027, 1.0, 40, 260)), .74, .84); h = h - trou * .0016; crq = cracks(n, 22, 9028, .0016, .02, .55); h = h - crq * .008
+    c = mix(rgb(150, 135, 110), rgb(112, 101, 85), a) * (.80 + .22 * b + g_ * .045 + (r[..., 1] - .5) * .10)[..., None]; c = mix(c, rgb(158, 118, 72), smooth(lit, .66, .84) * .45); c = c * (.90 + .20 * i1 * .6 + .20 * i2 * .4)[..., None]; c = mix(c, rgb(186, 172, 146), br * .30 * (1 - fr_)); ar = smooth(norm01(h - blur(h, 5)), .60, .86); c = mix(c, rgb(176, 162, 136), ar * .34); c = mix(c, rgb(96, 88, 78), trou * .6 + crq * .8); bas = 1 - norm01(blur(h, 7)); c = mix(c, rgb(58, 47, 36), smooth(bas, .52, .86) * .55); eau = smooth(norm01(spectral(n, 9029, 2.4, 1)), .56, .74); c = c * (1 - .42 * eau)[..., None]; sui = smooth(norm01(spectral(n, 9030, 2.2, 1)), .55, .95); c = mix(c, rgb(30, 26, 23), sui * .42); c = mix(c, rgb(86, 92, 66), smooth(b, .72, .9) * eau * .35)
     releve("roche_taillee", h); save("roche_taillee", c, h, .93 - eau * .38 - br * .05, size=2.0, ao_k=.8)
 
 

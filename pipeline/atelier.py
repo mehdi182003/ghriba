@@ -123,6 +123,32 @@ def croisements(faits):
     return out
 
 
+# Triangles kept for the heaviest props, so that every place stays under 400 000. The flat parts pay first, the shading stays that of the dense mesh.
+BUDGET = dict(television=44000, banquette_fond=31000, banquette_fenetre=22000, rideau_salon_g=17500, rideau_salon_d=17500, theiere=15000,
+              chapelets=12500, toison=14000, jarre_renversee=13000, coffre=13500, metier=19000, foyer=12500, jarres_soupente=12500,
+              vaisselle_buffet=25000, rideau_perles=17000, pain_table=14500, provisions=14500, refrigerateur=17000, tableau_fusibles=14500,
+              figuier=66000, linge=28000, puits=19000, figuier_barbarie=16500,
+              patere=36000, robes_armoire=25000, armoire=26500, couverture_lit=15000, commode=16500, drap_glace=11000, lit_fer=15000, sommier=12500, chaise_chambre=14500, plafonnier_chambre=12500,
+              olivier=44000, eboulis_rue=32000, treille=32000, voiture_bachee=24000, mur_ruelle=19500, muret_rue_est=17500, muret_rue_ouest=16500, rue_sol=17000, cailloux_rue=8000, chaises_veillee=14000, poteau_rue=12000, mur_jardin=10000, mur_talus=10000,
+              facade_mur_rue=12000, banc_pierre=8000, facade_mur_ouest=9000, facade_pignon=7500)
+
+
+def amincir(o, garde):
+    """Thins a prop to that share of its triangles, then gives it back the shading it had."""
+    src = o.copy(); src.data = o.data.copy(); bpy.context.scene.collection.objects.link(src); m = o.modifiers.new("d", "DECIMATE"); m.ratio = garde; m.use_collapse_triangulate = True; apply(o)
+    m = o.modifiers.new("n", "DATA_TRANSFER"); m.object = src; m.use_loop_data = True; m.data_types_loops = {"CUSTOM_NORMAL"}; m.loop_mapping = "NEAREST_POLYNOR"; apply(o); bpy.data.objects.remove(src)
+    me = o.data; n = np.empty(len(me.loops) * 3, np.float32); me.corner_normals.foreach_get("vector", n); n = n.reshape(-1, 3); f = np.empty(len(me.polygons) * 3, np.float32); me.polygons.foreach_get("normal", f); k = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get("loop_total", k); f = np.repeat(f.reshape(-1, 3), k, 0); faux = (n * f).sum(1) < .25; n[faux] = f[faux]      # never the shading of the other side of a thin sheet
+    me.normals_split_custom_set(n.astype(float).tolist()); return o
+
+
+def tenir_budget(nom, O):
+    """O: joined pieces of one prop. Leaves and other cut-out cards are left alone."""
+    if nom in BUDGET:
+        n = [sum(len(p.vertices) - 2 for p in o.data.polygons) for o in O]; k = [i for i, o in enumerate(O) if n[i] > 600 and not any(m and m.name.split(".")[0] in DECOUPES for m in o.data.materials)]; gros = sum(n[i] for i in k); g = (BUDGET[nom] - (sum(n) - gros)) / max(gros, 1)
+        if g < 1:
+            [amincir(O[i], max(g, .3)) for i in k]
+
+
 def fabriquer(nom, img, res, spp, dessus=None):
     q = ATELIER[nom]; preparer(); room(q["lieu"]); random.seed(nom); R.seed(nom); np.random.seed(abs(hash_(nom)) % 2 ** 31); t0 = time.time()
     P = q["f"](); P = P if isinstance(P[0], Piece) else [Piece(nom, P)]; faits, bon, tot = [], True, 0
@@ -131,7 +157,10 @@ def fabriquer(nom, img, res, spp, dessus=None):
         for o in p.objs:
             if not o.get("uv") and not o.data.uv_layers:
                 boxuv(o)
-        o = join(p.objs, p.nom)
+        p.objs = [join(p.objs, p.nom)]
+    tenir_budget(nom, [p.objs[0] for p in P])
+    for p in P:
+        o = p.objs[0]
         for i, m in enumerate(o.data.materials):
             if m and m.name in VRAIES:
                 o.data.materials[i] = material(VRAIES[m.name])

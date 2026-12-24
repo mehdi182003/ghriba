@@ -17,12 +17,26 @@ def dist_poly(p, poly):
 
 
 def breche(cx, cy, rx, ry, graine, pas=.022, angles=1.0):
-    """Ragged outline of a piece of plaster that fell: long straight breaks, sharp corners, small bites. Counter-clockwise."""
-    r = random.Random(graine); m = r.randint(8, 11); A = sorted((i + r.uniform(-.32, .32)) * 2 * PI / m for i in range(m)); S = [(cx + rx * k * math.cos(a), cy + ry * k * math.sin(a)) for a in A for k in (r.uniform(.72, 1.08),)]; P = []
-    for i in range(m):
-        a, b = Vector(S[i]), Vector(S[(i + 1) % m]); n = max(2, int((b - a).length / pas)); t = (b - a).normalized(); w = Vector((-t.y, t.x)); d = 0
-        for j in range(n):
-            d = d * .55 + r.uniform(-1, 1) * pas * .42 * angles; P.append(tuple(a.lerp(b, j / n) + w * d * math.sin(PI * min(1, (j + .4) / n)) + t * r.uniform(-.15, .15) * pas))
+    """Ragged outline of a piece of plaster that fell: a few long breaks, each broken again at every scale, bays where a second flake followed the first. Counter-clockwise."""
+    r = random.Random(graine); m = r.randint(8, 11); A = sorted((i + r.uniform(-.32, .32)) * 2 * PI / m for i in range(m)); S = [(cx + rx * k * math.cos(a), cy + ry * k * math.sin(a)) for a in A for k in (r.uniform(.72, 1.08),)]
+    for i in range(m):                                                         # no spike: a corner far outside its neighbours is brought back
+        a, b, c = Vector(S[i - 1]), Vector(S[i]), Vector(S[(i + 1) % m]); S[i] = tuple(b.lerp((a + c) / 2, .45 * max(0, (a - b).normalized().dot((c - b).normalized()) + .55)))
+    def casse(a, b, k, n):
+        l = (b - a).length
+        if l < pas * .62 or n > 9:
+            return [a]
+        t = (b - a) / l; w = Vector((-t.y, t.x)); c = a.lerp(b, r.uniform(.34, .66)) + w * l * max(-.27, min(.27, r.gauss(0, k))); return casse(a, c, k * .93, n + 1) + casse(c, b, k * .93, n + 1)
+    def croise(P):
+        n = len(P); s_ = lambda a, b, c: (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+        return any(s_(P[i], P[(i + 1) % n], P[j]) * s_(P[i], P[(i + 1) % n], P[(j + 1) % n]) <= 0 and s_(P[j], P[(j + 1) % n], P[i]) * s_(P[j], P[(j + 1) % n], P[(i + 1) % n]) <= 0 for i in range(n) for j in range(i + 2, n if i else n - 1))
+    k = .135 * angles
+    for essai in range(40):
+        P = [tuple(q) for i in range(m) for q in casse(Vector(S[i]), Vector(S[(i + 1) % m]), k, 0)]
+        if not croise(P):
+            break
+        k *= .94
+    for _ in range(3):                                                         # plaster does not keep a needle
+        Q = [Vector(p) for p in P]; P = [tuple(Q[i].lerp((Q[i - 1] + Q[(i + 1) % len(Q)]) / 2, .6) if (Q[i - 1] - Q[i]).normalized().dot((Q[(i + 1) % len(Q)] - Q[i]).normalized()) > .10 else Q[i]) for i in range(len(Q))]
     return P
 
 

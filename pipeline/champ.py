@@ -89,6 +89,29 @@ def _cells(p, f, s):
     return out
 
 
+@njit(parallel=True, cache=True)
+def _facettes(p, f, s, off, pente, creux):
+    out = np.zeros(p.shape[0], np.float32)
+    for q in prange(p.shape[0]):
+        x, y, z = p[q, 0] * f[0], p[q, 1] * f[1], p[q, 2] * f[2]
+        i, j, k = int(np.floor(x)), int(np.floor(y)), int(np.floor(z)); b = 99.0
+        for u in range(-1, 2):
+            for v in range(-1, 2):
+                for w in range(-1, 2):
+                    I, J, K = i + u, j + v, k + w
+                    dx, dy, dz = x - I - _h(I, J, K, s), y - J - _h(I, J, K, s + 1), z - K - _h(I, J, K, s + 2)
+                    h = off * (2 * _h(I, J, K, s + 3) - 1) + pente * ((2 * _h(I, J, K, s + 4) - 1) * dx + (2 * _h(I, J, K, s + 5) - 1) * dy + (2 * _h(I, J, K, s + 6) - 1) * dz) + creux * (dx * dx + dy * dy + dz * dz)
+                    if h < b:
+                        b = h
+        out[q] = b
+    return out
+
+
+def facettes(p, f, s=0, off=.25, pente=.55, creux=.60):
+    """Hewn stone: shallow scoops, each with its own slope and depth, meeting in straight sharp ridges (in cells)."""
+    return _facettes(p, np.broadcast_to(np.asarray(f, np.float64), 3).copy(), s, off, pente, creux)
+
+
 def cells(p, f, s=0):
     """Worley: distance to the nearest and second feature (in cells), and a random id."""
     r = _cells(p, np.broadcast_to(np.asarray(f, np.float64), 3).copy(), s)
