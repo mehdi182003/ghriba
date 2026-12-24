@@ -32,7 +32,7 @@ DECOUPES = ("pochoirs", "toison_poil", "toison_meche", "paille_brins", "cheveux_
 
 FEUILLAGE = ("feuilles_olivier", "feuilles_figue", "plantes_sauvages", "lierre", "arbres_loin", "feuilles_vigne", "herbes_seches", "oliviers_loin", "capillaire", "laurier_rose", "voile_mariee")
 
-EAUX = ("eau_source",)                                                          # clear water: what floats on it is painted, the rest lets the bottom through
+EAUX = ("eau_source", "filet_source")                                                          # clear water: what floats on it is painted, the rest lets the bottom through
 
 
 LUMINEUX = {"ciel_nuit": .36, "fond_montagnes": .36, "lune": 2.2}               # painted sky and far country: they give their own light, by how much
@@ -62,7 +62,7 @@ def preparer():
             m = bpy.data.materials.new(k); m.use_nodes = True; t = m.node_tree; o = next(n for n in t.nodes if n.type == "OUTPUT_MATERIAL"); i, e, x, tr = (t.nodes.new("ShaderNode" + n) for n in ("TexImage", "Emission", "MixShader", "BsdfTransparent")); i.image = bpy.data.images.load(p); i.extension = "EXTEND"; e.inputs[1].default_value = f; t.links.new(i.outputs[0], e.inputs[0]); t.links.new(i.outputs[1], x.inputs[0]); t.links.new(tr.outputs[0], x.inputs[1]); t.links.new(e.outputs[0], x.inputs[2]); t.links.new(x.outputs[0], o.inputs[0])
     for k in EAUX:
         if os.path.exists(os.path.join(TEX, k + "_albedo.webp")):                # tinted clear sheet + mirror by the angle of view (no refraction: lamps would leave the bottom black)
-            T = material(k).node_tree; a = next(q for q in T.nodes if q.type == "TEX_IMAGE" and "albedo" in q.image.name); o = next(q for q in T.nodes if q.type == "OUTPUT_MATERIAL"); pb = T.nodes["Principled BSDF"]; tr, gl, fr, m1, m2 = (T.nodes.new("ShaderNode" + q) for q in ("BsdfTransparent", "BsdfGlossy", "Fresnel", "MixShader", "MixShader")); L = T.links.new; tr.inputs[0].default_value = (.50, .64, .55, 1); gl.inputs[1].default_value = .015; fr.inputs[0].default_value = 1.33
+            T = material(k).node_tree; a = next(q for q in T.nodes if q.type == "TEX_IMAGE" and "albedo" in q.image.name); o = next(q for q in T.nodes if q.type == "OUTPUT_MATERIAL"); pb = T.nodes["Principled BSDF"]; tr, gl, fr, m1, m2 = (T.nodes.new("ShaderNode" + q) for q in ("BsdfTransparent", "BsdfGlossy", "Fresnel", "MixShader", "MixShader")); L = T.links.new; tr.inputs[0].default_value = (.66, .77, .70, 1) if k == "eau_source" else (.93, .96, .95, 1); gl.inputs[1].default_value = .015; fr.inputs[0].default_value = 1.33
             nm = pb.inputs["Normal"].links[0].from_socket if pb.inputs["Normal"].links else None; [L(nm, q.inputs["Normal"]) for q in (gl, fr) if nm]; L(a.outputs[1], m1.inputs[0]); L(tr.outputs[0], m1.inputs[1]); L(pb.outputs[0], m1.inputs[2]); L(fr.outputs[0], m2.inputs[0]); L(m1.outputs[0], m2.inputs[1]); L(gl.outputs[0], m2.inputs[2]); L(m2.outputs[0], o.inputs[0])
     for k in DECOUPES:
         if os.path.exists(os.path.join(TEX, k + "_albedo.webp")):

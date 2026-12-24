@@ -9,6 +9,7 @@ import textures_source
 
 AVANT = set(ATELIER)
 SIZE.update(TAILLE_M)
+BUDGET.update(bords_parvis=22600, murs_parvis=21200)
 lieu("source")
 HX, HY = 3.60, 4.20                                            # vaulted room: half width, depth
 ZV, CV = 1.85, 3.15                                            # springing and crown of the vault
@@ -170,7 +171,7 @@ CHAUX = [(99, "voute_source", 0.0, 2.0)]
 @objet((-4.40, -.66, 1.30), (4.40, .12, 3.72), (-2.4, -4.6, 1.6), (0, -.4, 2.3), (-2.6, -3.4, 3.4), angle=62, fond=("source_voute",))
 def source_tympan():
     """Lime over the rubble above the arches, front and back, scaled off where the rain gets in; a drip course of flat stones along the top."""
-    H = HF - AZ; M = Matrix(((1, 0, 0, -XO), (0, 0, -1, -.50), (0, 1, 0, AZ), (0, 0, 0, 1))); br = [breche(4.05, 1.52, .62, .21, 3101, .16), breche(7.86, 1.70, .60, .24, 3102, .16), breche(.30, .92, .40, .62, 3103, .16), breche(6.02, 1.97, .50, .13, 3106, .10)]; fi = [fissure((2.52, 1.56), (3.05, 2.02), 3104, .0030), fissure((5.90, 1.60), (6.35, 2.00), 3105, .0026)]
+    H = HF - AZ; M = Matrix(((1, 0, 0, -XO), (0, 0, -1, -.50), (0, 1, 0, AZ), (0, 0, 0, 1))); br = [breche(1.75, 1.93, .46, .13, 3101, .16), breche(7.86, 1.70, .60, .24, 3102, .16), breche(.30, .92, .40, .62, 3103, .16), breche(6.02, 1.97, .50, .13, 3106, .10)]; fi = [fissure((2.52, 1.56), (3.05, 2.02), 3104, .0030), fissure((5.90, 1.60), (6.35, 2.00), 3105, .0026)]
     o = paroi("tympan", M, 2 * XO, H, CHAUX, br, (), .20, 3110, onde=.014, pas=.15, fond="moellons", epais=.028, fissures=fi, contour=arcs(-XO, XO, 0, [(2 * XO, H), (0, H)]), tranche="argile_ikufan")
     e = HX + .04; T_ = [(e + e - 2 * e * i / 26, float(voute_z(e - 2 * e * i / 26)) + .03 - AZ) for i in range(27)]; Mi = Matrix(((-1, 0, 0, e), (0, 0, 1, -.004), (0, 1, 0, AZ), (0, 0, 0, 1))); o += paroi("tympan_d", Mi, 2 * e, H, CHAUX, [breche(3.70, 1.42, .26, .20, 3121, .05)], (), .04, 3120, onde=.012, pas=.17, fond="moellons", epais=.028, contour=arcs(-e, e, 0, T_), tranche="argile_ikufan")
     r = random.Random(33); x = -XO - .10
@@ -350,13 +351,13 @@ def ter_s(x, y):
 
 
 betes = lambda x: -6.55 - .16 * np.maximum(0, np.asarray(x, float) - 5)      # middle of the path the beasts took
-bati_s = lambda x, y: abs(x) < 4.10 and y > -5.25 or -5.32 < x < 1 and -6.44 < y < -4.96 or -1.28 < x < 4.12 and -7.78 < y < -5.20 or abs(x) < 7.8 and y > .35 + 1.7 * float(smooth_(abs(x), 4.9, 7.0))
+bati_s = lambda x, y: abs(x) < 4.10 and y > -5.25 or -5.32 < x < 1 and -6.44 < y < -4.96 or -1.28 < x < 4.12 and -7.78 < y < -5.20 or abs(x) < 7.8 and y > .95 + 1.3 * float(smooth_(abs(x), 4.9, 7.0))
 
 
 @objet((-24, -26, -13), (28, 14, 12), (-1.2, -2.6, 1.6), (6.0, -7.2, -.4), (0, -3, 3.6), angle=62, expo=.45)
 def source_terrain():
     """The fold of the hill: banks that hide the village, and the little valley the overflow runs down."""
-    X, Y = lignes(-20, 24, .42, [-5.32, -4.10, 4.10, 4.12, 1.0, -1.28]), lignes(-23, 11, .42, [-7.78, -6.44, -5.25, -5.20, -4.96, .35]); f = nappe("terrain", ter_s, X, Y, "versant", lambda x, y: not bati_s(x, y), 9000); return [Piece("source_terrain", [talus_s(f)], son="terre", note="derrière les murs : le joueur n'y va pas")]
+    X, Y = lignes(-20, 24, .42, [-5.32, -4.10, 4.10, 4.12, 1.0, -1.28]), lignes(-23, 11, .42, [-7.78, -6.44, -5.25, -5.20, -4.96, .95]); f = nappe("terrain", ter_s, X, Y, "versant", lambda x, y: not bati_s(x, y), 9000); return [Piece("source_terrain", [talus_s(f)], son="terre", note="derrière les murs : le joueur n'y va pas")]
 
 
 def talus_s(o):
@@ -432,10 +433,10 @@ def escalier_source():
 @objet((-5.8, -5.40, -.2), (-.55, -4.45, 3.25), (-.2, -2.2, 1.6), (-3.2, -4.8, 1.2), (-1.6, -1.8, 3.0), angle=62)
 def mur_ecran():
     """The wall that keeps the washing place out of sight of the path: stones without mortar, two faces, a flat stone sticking out for a lamp."""
-    L = 4.62; x0 = -5.50; H = lambda s: 2.98 - .20 * s + .04 * math.sin(s * 2.2); r = random.Random(62); n = 15; S = np.linspace(0, L, n); T_ = [H(s) + r.uniform(-.03, .03) for s in S]
-    c = [(0, 0), (L, 0)] + [(float(s), float(t)) for s, t in list(zip(S, T_))[::-1]]; o = mur_nu("mur", Matrix(((-1, 0, 0, x0 + L), (0, 0, 1, -4.82), (0, 1, 0, -.10), (0, 0, 0, 1))), [(L - a, b) for a, b in c[::-1]], .16, 6400, "pierre_seche", .045, 63, .052)
-    b0 = lambda s: max(0, float(marche_z(x0 + s)) - .30); c2 = [(float(s), b0(s)) for s in S] + [(float(s), float(t)) for s, t in list(zip(S, T_))[::-1]]; o += mur_nu("mur", Matrix(((1, 0, 0, x0), (0, 0, -1, -5.13), (0, 1, 0, -.10), (0, 0, 0, 1))), c2, .16, 3600, "pierre_seche", .045, 64, .062)
-    couvre(Matrix(((1, 0, 0, x0), (0, 0, -1, -5.13), (0, 1, 0, -.10), (0, 0, 0, 1))), S, T_, .31, o); o += chaine(x0 + L - .30, x0 + L + .06, -5.175, -4.785, -.06, T_[-1] - .08, 65)
+    L = 4.62; x0 = -5.50; H = lambda s: 2.98 - .20 * s + .04 * math.sin(s * 2.2); r = random.Random(62); n = 15; S = np.linspace(0, L, n); T_ = [H(s) + r.uniform(-.03, .03) for s in S]; S = np.minimum(S, L - .17)
+    c = [(0, 0), (L - .17, 0)] + [(float(s), float(t) - .055) for s, t in list(zip(S, T_))[::-1]]; o = mur_nu("mur", Matrix(((-1, 0, 0, x0 + L), (0, 0, 1, -4.82), (0, 1, 0, -.10), (0, 0, 0, 1))), [(L - a, b) for a, b in c[::-1]], .16, 6400, "pierre_seche", .045, 63, .052)
+    b0 = lambda s: max(0, float(marche_z(x0 + s)) - .30); c2 = [(float(s), b0(s)) for s in S] + [(float(s), float(t) - .055) for s, t in list(zip(S, T_))[::-1]]; o += mur_nu("mur", Matrix(((1, 0, 0, x0), (0, 0, -1, -5.13), (0, 1, 0, -.10), (0, 0, 0, 1))), c2, .16, 3600, "pierre_seche", .045, 64, .062)
+    couvre(Matrix(((1, 0, 0, x0), (0, 0, -1, -5.13), (0, 1, 0, -.10), (0, 0, 0, 1))), S, T_, .31, o); o += chaine(x0 + L - .30, x0 + L + .06, -5.215, -4.745, -.06, T_[-1] - .08, 65)
     o.append(dresse((-2.15, -4.74, 1.30), (.17, .15, .034), 66, 360, .012, 4, mat="pierre_marche")); return [Piece("mur_ecran", o, son="pierre", note="cache la fontaine à qui vient du village ; pierre plate en saillie pour une lampe à x = -2,15")]
 
 

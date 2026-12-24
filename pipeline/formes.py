@@ -257,7 +257,8 @@ def tissu(o, colliders, pin, frames=50, masse=.35, pli=.6, amorti=2.0, tris=1100
     n = sum(len(p.vertices) - 2 for p in o.data.polygons)
     if n > tris:
         m = o.modifiers.new("d", "DECIMATE"); m.ratio = tris / n; apply(o)
-    m = o.modifiers.new("e", "SOLIDIFY"); m.thickness, m.offset = ep, 0; apply(o)
+    if ep:
+        m = o.modifiers.new("e", "SOLIDIFY"); m.thickness, m.offset = ep, 0; apply(o)
     return lisser(o, 80)
 
 

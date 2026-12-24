@@ -139,9 +139,29 @@ def moulin(opt):
         point("feu", (8.98, 5.18, .20), (1, .36, .08), 14, .08)
 
 
+LUNE_S = Vector((2.05, 3.60, -2.50)).normalized()              # moon of the spring: over the left shoulder of whoever comes down, through the left arch
+
+
+def source(opt):
+    """The moon on the front of the fountain and on the paving; under the vault, only what the water sends back. --lampes=1,2,..: lamps lit on those places. --dehors: sky and mountains."""
+    l = bpy.data.lights.new("lune", "SUN"); l.energy, l.color, l.angle = float(opt.get("lune", 1.6)), (.58, .72, 1), math.radians(.6); o = bpy.data.objects.new("lune", l); o.rotation_euler = LUNE_S.to_track_quat("-Z", "Y").to_euler(); bpy.context.scene.collection.objects.link(o)
+    if "dehors" in opt:
+        a = set(bpy.data.objects); charger("dehors", [k for k in ("ciel_nuit", "fond_montagnes") if k in carnet("dehors")])
+        for o in set(bpy.data.objects) - a:
+            o.visible_shadow = False; o.location = Vector((4.5, -6, -1.0)); o.rotation_mode = "XYZ"; o.rotation_euler = (0, 0, math.radians(float(opt.get("horizon", 40)))) if o.parent is None else o.rotation_euler
+    J = carnet("source")
+    for k in [k for k in str(opt.get("lampes", "")).split(",") if k]:
+        p = J["place_lampe_" + k]["origine"]; q = Vector((p[0], p[1], p[2] + .055)); point("lampe_" + k, q, (1, .58, .24), 20, .008); f = make("flamme", *flamme(q), "noir"); f.data.materials.clear(); m = bpy.data.materials.get("_flamme_vive") or bpy.data.materials.new("_flamme_vive"); m.use_nodes = True; t = m.node_tree; e = t.nodes.new("ShaderNodeEmission"); e.inputs[0].default_value = (1, .52, .16, 1); e.inputs[1].default_value = 26; t.links.new(e.outputs[0], next(n for n in t.nodes if n.type == "OUTPUT_MATERIAL").inputs[0]); f.data.materials.append(m)
+
+
+def flamme(q):
+    """Small tear of light, seen in the water as well."""
+    P = [(0, -.012), (.0035, -.008), (.0046, -.001), (.0036, .008), (.0018, .016), (0, .024)]; n = 8; V = [(q.x + r * math.cos(2 * math.pi * i / n), q.y + r * math.sin(2 * math.pi * i / n), q.z + z) for r, z in P for i in range(n)]; return V, [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(len(P) - 1) for i in range(n)]
+
+
 def main():
     noms = [a for a in sys.argv[1:] if not a.startswith("--")]; opt = {a[2:].split("=")[0]: a.split("=")[1] if "=" in a else True for a in sys.argv[1:] if a.startswith("--")}; v3 = lambda k: Vector(tuple(float(x) for x in opt[k].split(",")))
-    l, img = noms; importlib.import_module("objets_" + {"salle_eau": "bain", "facade": "rue", "moulin": "olives"}.get(l, l)); preparer(); room("vue"); sauf = str(opt.get("sauf", "")).split(","); pose = dict(q.split(":") for q in str(opt.get("pose", "")).split(",") if q); [charger(l, [k], float(t)) for k, t in pose.items()]; charger(l, [k for k, v in carnet(l).items() if k not in sauf and k not in pose and (v["genre"] != "rechange" or k in str(opt.get("avec", "")).split(","))], "ouvert" in opt); sc = bpy.context.scene; cam, c = v3("cam"), v3("cible"); d = (c - cam).normalized(); s = d.cross(Vector((0, 0, 1))).normalized()
+    l, img = noms; importlib.import_module("objets_" + {"salle_eau": "bain", "facade": "rue", "moulin": "olives", "source": "tala"}.get(l, l)); preparer(); room("vue"); sauf = str(opt.get("sauf", "")).split(","); pose = dict(q.split(":") for q in str(opt.get("pose", "")).split(",") if q); [charger(l, [k], float(t)) for k, t in pose.items()]; charger(l, [k for k, v in carnet(l).items() if k not in sauf and k not in pose and (v["genre"] != "rechange" or k in str(opt.get("avec", "")).split(","))], "ouvert" in opt); sc = bpy.context.scene; cam, c = v3("cam"), v3("cible"); d = (c - cam).normalized(); s = d.cross(Vector((0, 0, 1))).normalized()
     w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; b = w.node_tree.nodes["Background"]; b.inputs[0].default_value = (.25, .36, .60, 1); b.inputs[1].default_value = .02 if "jour" not in opt else .15
     if l == "salon":
         neige(); q = make("noir", [(-1.10, 3.8, -.1), (-1.10, 5.1, -.1), (-1.10, 5.1, 2.3), (-1.10, 3.8, 2.3)], [(0, 1, 2, 3)], "noir")
@@ -165,6 +185,8 @@ def main():
         facade(opt)
     if l == "moulin":
         moulin(opt)
+    if l == "source":
+        source(opt)
     if "jour" in opt:
         point("jour", cam + Vector((0, 0, .5)), (1, .95, .88), 160, .5); point("jour2", (cam + c) / 2 + Vector((0, 0, .6)), (1, .95, .88), 60, .5)
     if "torche" in opt:
