@@ -519,6 +519,10 @@ def bois_peint():
 
 
 # ------------------------------------------------------------------ the old house. Heights are kept in build/ so that the masonry can be modelled from the same drawing
+def champ_(n, seed, b=2.0, lo=2, hi=None, st=(1, 1)):
+    return norm01(spectral(n, seed, b, lo, hi, st))
+
+
 def releve(nom, h):
     d = os.path.join(os.path.dirname(OUT.rstrip("/")), "..", "..", "build"); os.makedirs(d, exist_ok=True); np.save(os.path.join(d, "relief_%s.npy" % nom), h.astype(np.float32))
 
@@ -645,6 +649,20 @@ def argile_ikufan():
     n = N; a = norm01(spectral(n, 3181, 2.3, 1)); doigt = spectral(n, 3182, 3.0, 8, 46, (1, .45)); g_ = spectral(n, 3183, .9, 70); c = mix(rgb(150, 121, 88), rgb(114, 88, 62), a) * (1 + doigt * .025 + g_ * .04)[..., None]; pa = brins(n, 3184, 900, .022, .0014, .8); emp = smooth(norm01(spectral(n, 3187, 1.5, 12)), .3, .8)
     c = mix(c, mix(rgb(176, 144, 90), rgb(84, 60, 40), emp), pa * .75); crq = cracks(n, 46, 3188, .0022, .02, .60); fin = cracks(n, 520, 3189, .0014, .008, .45); c = mix(c, rgb(52, 37, 25), np.clip(crq + fin * .6, 0, 1) * .9); sal = smooth(norm01(spectral(n, 3190, 2.0, 2)), .50, .95); c = mix(c, rgb(62, 46, 33), sal * .5); us = smooth(norm01(spectral(n, 3191, 1.8, 4)), .72, .90); c = mix(c, rgb(180, 150, 112), us * .30)
     save("argile_ikufan", c, doigt * .0006 + g_ * .00005 + norm01(spectral(n, 3192, 2.4, 24, 160)) * .0006 + a * .0012 + pa * (.0008 - emp * .0016) - crq * .0030 - fin * .0010, .90 - sal * .16, size=.8, ao_k=.9)
+
+
+@mat(2.24, "nouvelle matière : jarres à grain, décor en relief blanchi au kaolin et peint", 2048, pose=True)
+def ikufan_releves():
+    """The four tall jars: clay strips and pellets on a ground of white kaolin, red ochre and smoke black on the strips, rubbed to the clay where hands and shoulders pass; bare clay above and below."""
+    import akufi
+    n = 2048; T = akufi.TOUR; H, (rou, noi, pas_, cor) = akufi.tracer(n); u, v = grid(n); y = (1 - (np.arange(n) + .5) / n)[:, None] * T % akufi.HAUT + 0 * u; a = norm01(spectral(n, 6401, 2.3, 2)); doigt = spectral(n, 6402, 2.6, 6, 70, (.30, 1)); g_ = spectral(n, 6403, .9, 150); fin_ = norm01(spectral(n, 6404, 1.5, 20)); gros = norm01(spectral(n, 6405, 2.0, 4))
+    c = mix(rgb(166, 136, 100), rgb(126, 99, 70), a) * (1 + doigt * .035 + g_ * .045 + (fin_ - .5) * .16)[..., None]; pa = brins(n, 6406, 5200, .020, .0013, T); emp = smooth(fin_, .3, .8); c = mix(c, mix(rgb(186, 152, 94), rgb(88, 62, 41), emp), pa * .70); crq = cracks(n, 300, 6407, .0011, .010, .50); fin = cracks(n, 3600, 6408, .0006, .004, .45)
+    bord = smooth(y + .006 * spectral(n, 6409, 1.6, 6, 80), akufi.BAS - .004, akufi.BAS + .010) * (1 - smooth(y + .006 * spectral(n, 6410, 1.6, 6, 80), akufi.SOMMET - .010, akufi.SOMMET + .004)); r = blur(H, 5.0); creux = np.clip((r - H) / .0035, 0, 1)                                       # kaolin stays in the corners along the strips
+    use = smooth(gros * .55 + fin_ * .45 - creux * .35 + .10 * np.clip(np.abs(y - .60) / .3, 0, 1) - .10, .46, .60); badi = norm01(spectral(n, 6411, 1.7, 30, 500, (1, .06))); blanc = bord * (1 - use) * (.72 + .28 * badi) * (1 - pa * .5); c = mix(c, rgb(214, 202, 178) * (.93 + .10 * a[..., None]), np.clip(blanc, 0, 1) * .93)
+    crete = np.clip(H / .0125, 0, 1); frot = smooth(fin_ * .5 + gros * .3 + crete * .38, .66, .86)                                                             # tops of the strips rubbed bare
+    c = mix(c, mix(rgb(142, 58, 34), rgb(112, 42, 26), fin_), rou * (1 - frot * .75) * .94); c = mix(c, mix(rgb(52, 38, 30), rgb(34, 26, 22), fin_), noi * (1 - frot * .70) * .92); c = mix(c, mix(rgb(222, 208, 180), rgb(182, 148, 108), smooth(fin_, .5, .7)), pas_ * .85); c = mix(c, mix(rgb(142, 58, 34), rgb(156, 116, 78), frot), cor * .80)
+    c = mix(c, rgb(54, 38, 26), np.clip(crq + fin * .55, 0, 1) * .88); c = mix(c, rgb(70, 50, 34), creux * .30); terre_ = smooth(.20 - y + .06 * (gros - .5) + .03 * (fin_ - .5), 0, .16); c = mix(c, rgb(84, 60, 41), terre_ * .55); fum = smooth(y - .93 + .10 * (gros - .5), 0, .22); c = mix(c, rgb(58, 44, 33), fum * .55); c = mix(c, rgb(66, 48, 34), smooth(norm01(spectral(n, 6412, 2.0, 3)), .62, .95) * .35)
+    bas = blur(H, 4.0); releve("ikufan_releves", bas); h = H - .72 * bas + doigt * .0011 + g_ * .00006 + a * .0010 + (fin_ - .5) * .0009 + pa * (.0009 - emp * .0018) - crq * .0030 - fin * .0010 + blanc * .00025; save("ikufan_releves", c, h, .90 - .10 * blanc - .12 * frot * crete - .10 * fum, size=T, ao_k=.8)
 
 
 COFFRE = (1.06, .400)                                        # carved front of the chest, in metres
@@ -809,6 +827,15 @@ def ail_tresse():
 def piment_sec():
     """Dried pepper: dark, leathery, wrinkled lengthwise, still glossy."""
     n = N; r_ = spectral(n, 3491, 1.7, 5, 120, (1, .14)); a = norm01(spectral(n, 3492, 2.0, 2)); c = mix(rgb(104, 20, 14), rgb(48, 11, 9), a) * (1 + r_ * .12)[..., None]; t = smooth(norm01(spectral(n, 3493, 1.5, 10)), .75, .9); c = mix(c, rgb(120, 78, 44), t * .35); save("piment_sec", c, r_ * .0006, .34 + a * .16 + t * .2, size=.10, ao_k=.7)
+
+
+@mat(1.0, "nouvelle matière : pierre taillée des marches de l'étable", 1024)
+def pierre_marche():
+    """Blue-grey limestone dressed with a point: slanting strokes, chipped edges, a polish where feet and hooves pass, dung and mud ground into the lows."""
+    n = 1024; u, v = grid(n); a = champ_(n, 3551, 2.2, 2); b = champ_(n, 3552, 1.8, 9); g_ = spectral(n, 3553, .9, 90); w = spectral(n, 3554, 2.4, 3, 40) * .010; q = ((u * .82 + v * .57) + w) * 46; ligne = np.floor(q); f = q % 1; r = np.random.default_rng(3555).random(257).astype(np.float32); long_ = ((v * .82 - u * .57) * 9 + r[ligne.astype(int) % 257] * 7); coup = np.random.default_rng(3556).random((257, 64)).astype(np.float32)[ligne.astype(int) % 257, np.floor(long_).astype(int) % 64]; fl = long_ % 1
+    trait = np.exp(-((f - .5) / .20) ** 2) * smooth(fl, .02, .12) * (1 - smooth(fl, .70, .96)) * (coup > .30) * (.45 + .55 * coup); ecl = smooth(champ_(n, 3557, 2.3, 5, 40), .60, .74); us = smooth(a * .6 + b * .4, .50, .68); veine = np.clip(1 - np.abs(spectral(n, 3558, 2.4, 1, 14)) / .035, 0, 1) * smooth(champ_(n, 3559, 2.2, 2), .55, .7)
+    c = mix(rgb(132, 128, 118), rgb(98, 97, 94), a) * (1 + g_ * .05 + (b - .5) * .16)[..., None]; c = mix(c, rgb(150, 128, 98), smooth(champ_(n, 3560, 2.0, 3), .60, .85) * .45); c = mix(c, rgb(186, 178, 162), veine * .55); c = mix(c, rgb(162, 155, 140), trait * (1 - us) * .35); boue = smooth(champ_(n, 3561, 1.9, 4) * .7 + (1 - us) * .12 + trait * .10 + ecl * .12, .56, .78); c = mix(c, rgb(70, 52, 36), boue * .72)
+    h = -trait * .0008 * (1 - .75 * us) - ecl * .0012 + (b - .5) * .0014 + g_ * .00005 + a * .0022; save("pierre_marche", c, h, .80 - .30 * us * (1 - boue) + boue * .10, size=1.0, ao_k=.8)
 
 
 @mat(.6, "pierre (meule, trépied du foyer)")

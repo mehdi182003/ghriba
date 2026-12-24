@@ -625,13 +625,17 @@ def tabouret():
 
 @objet((KX1 - .12, 2.06, 1.00), (KX1 + .01, 2.40, 1.72), (3.45, 1.75, 1.50), (KX1 - .03, 2.23, 1.36), (3.5, 2.6, 2.0), haut=True, expo=.5, fond=("etagere_cuisine",))
 def torchon():
-    """Tea towel on its nail."""
-    M = mur_d(2.230, 1.640); n, m = 34, 18; V, UV = [], []; W, H_ = .46, .56
-    for j in range(m + 1):
-        v = j / m; k = .10 + .90 * min(1, v * 1.7) ** .6
-        for i in range(n + 1):
-            u = i / n; s = 2 * u - 1; w = .012 + .098 * k ** 1.3 * (.8 + .2 * v); f = .017 * k; z = .012 + f * (1 + math.sin(s * 11 + 1.2 * v + .6)) * (1 - .3 * abs(s)) * .8 + .004 * math.sin(s * 23 + 3 * v); x = s * w + .006 * math.sin(v * 4 + s * 2); y = -v * H_ * (1 - .12 * abs(s) ** 2 * (1 - v) ** .5) - .030 * abs(s) * min(1, v * 3) - .012 * math.sin(s * 5 + 1) * v; V.append((x, y, z)); UV.append((u * W / .20, (1 - v) * H_ / .20))
-    o = make("torchon", V, [(j * (n + 1) + i, (j + 1) * (n + 1) + i, (j + 1) * (n + 1) + i + 1, j * (n + 1) + i + 1) for j in range(m) for i in range(n)], "vichy_rouge", True, UV); k = o.modifiers.new("s", "SOLIDIFY"); k.thickness, k.offset = .0016, 0; apply(o); c = [tube([(0, .002, 0), (0, .002, .030), (0, .012, .036)], .0024, "fer_rouille", 8), tour(arrondi([(.0055, 0), (.0055, .0015), (0, .002)], .0005, 1), "fer_rouille", 10)]; return [Piece("torchon", poser([lisser(o, 80)] + c, M=M), "libre", masse=.12, son="tissu", note="à simuler comme un tissu fixé au clou, ou à laisser fixe")]
+    """Tea towel hung on its nail by the loop sewn at one corner: it falls on the bias, in deep uneven folds, against the wall."""
+    from drapes import tomber, garder, drape, laisses
+    M = mur_d(2.230, 1.640); W, H_ = .42, .47
+    def chute(graine=3, v=2):
+        nu, nv = 62, 70; U, T_ = np.meshgrid(np.linspace(0, W, nu), np.linspace(0, H_, nv), indexing="ij"); a = math.radians(41); x = U * math.cos(a) - T_ * math.sin(a); z = -U * math.sin(a) - T_ * math.cos(a); p = np.hypot(U, T_); k = np.clip(p / .10, 0, 1); q = np.arctan2(x, -z); r = np.random.default_rng(graine); x = p * np.sin(q * .52) + .010 * k * np.sin(q * 9 + 4 * p); y = -.030 - k * (.013 + .017 * np.cos(q * 8.6 + .7 + 2.2 * p) + .007 * np.sin(q * 15 + 5 * p)) - .10 * np.abs(q) * k * p
+        X = np.stack([x, y, -p * np.cos(q * .52)], 2); T0 = np.array([0, 1, nv, nv + 1]); C = [((-3., 60., -.3), (3., 60., -.3), 60. - .0035, 60. - .0035), ((0, .004, .002), (0, -.034, .004), .0030, .0030)]
+        return tomber(X, np.stack([U, T_], 2), cones=C, fixes=T0, duree=2.4, raide=1.6e-4, ep=.0028, soi=.0062, sous=18, laisse=laisses(np.dstack([U, T_, U * 0]), T0, 1.01), graine=graine, bavard="torchon")
+    x = garder("torchon", chute); nu, nv = x.shape[:2]; U, V_ = np.meshgrid(np.linspace(0, W, nu), np.linspace(0, H_, nv), indexing="ij"); print("torchon", x.reshape(-1, 3).min(0).round(3), x.reshape(-1, 3).max(0).round(3)); T = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))
+    k = drape("torchon", x, "vichy_rouge", SIZE["vichy_rouge"], 1900, .0018, (U, V_)); c = [tube([(0, .002, 0), (0, .002, .030), (0, .012, .036)], .0024, "fer_rouille", 8), tour(arrondi([(.0055, 0), (.0055, .0015), (0, .002)], .0005, 1), "fer_rouille", 10)]; z0 = -.030
+    k.data.transform(T); b = tube(spline([(-.004, -.012, .026), (-.006, .004, .027), (0, .0075, .028), (.006, .004, .029), (.004, -.012, .030)], 4), .0011, "coton", 6)
+    return [Piece("torchon", poser([k, b] + c, M=M), "libre", masse=.12, son="tissu", note="à simuler comme un tissu fixé au clou, ou à laisser fixe")]
 
 
 if __name__ == "__main__":

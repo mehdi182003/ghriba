@@ -519,9 +519,9 @@
   "objet": "echelle_axxam",
   "genre": "libre",
   "origine": [
-   -1.7721,
+   -1.7723,
    12.35,
-   1.1466
+   1.1465
   ],
   "axe": null,
   "course": null,
@@ -823,9 +823,9 @@
   "objet": "marmite",
   "genre": "libre",
   "origine": [
-   1.3495,
+   1.349,
    15.3599,
-   -0.066
+   -0.0641
   ],
   "axe": null,
   "course": null,
@@ -839,9 +839,9 @@
   "objet": "marmite",
   "genre": "libre",
   "origine": [
-   1.3496,
-   15.3595,
-   0.056
+   1.3504,
+   15.3594,
+   0.0552
   ],
   "axe": null,
   "course": null,
@@ -1051,9 +1051,9 @@
   "objet": "plat_bois",
   "genre": "libre",
   "origine": [
-   0.4507,
-   14.0981,
-   -0.1168
+   0.4499,
+   14.0976,
+   -0.1178
   ],
   "axe": null,
   "course": null,

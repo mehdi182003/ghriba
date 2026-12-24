@@ -69,12 +69,12 @@ def axxam_pignon_etable():
 def terre(x, y):
     """Beaten earth: worn hollow between the door, the hearth and the loom, a soft cove along the walls, the hearth pit."""
     n = np.vectorize(lambda a, b: .016 * noise.noise(Vector((a, b, 0))) + .009 * noise.noise(Vector((a * 3, b * 3, 4))) + .004 * noise.noise(Vector((a * 9, b * 9, 7))))(x, y); d = np.hypot(x - HX, y - HY); z = FZ + n - .105 * np.maximum(0, 1 - (d / .335) ** 4) ** .8
-    t = np.clip((y - 11.6) / 5.2, 0, 1); z = z - .014 * np.exp(-((x - .55 * np.sin(t * 2.6)) / .38) ** 2) * (y < 17.2); m = np.minimum(np.minimum(AX1 - x, AY1 - y), np.where(np.abs(x) > .75, y - AY0, 9)); return z + .030 * np.exp(-np.clip(m, 0, 9) / .05)
+    t = np.clip((y - 11.6) / 5.2, 0, 1); z = z - .014 * np.exp(-((x - .55 * np.sin(t * 2.6)) / .38) ** 2) * (y < 17.2); m = np.minimum(np.minimum(AX1 - x, AY1 - y), np.where(np.abs(x) > .75, y - AY0, 9)); q = np.clip((-1.790 - x) / .055, 0, 1) * np.clip((YM + .05 - y) / .05, 0, 1); return z + .030 * np.exp(-np.clip(m, 0, 9) / .05) * (1 - q) - .034 * q * q * (3 - 2 * q)      # the earth stops against the kerb stones
 
 
 @objet((XL - .06, AY0 - .60, FZ - .20), (AX1 + .04, AY1 + .04, FZ + .10), (-1.5, 11.9, 1.75), (1.0, 15.0, -.16), (.3, 12.6, 2.2), angle=60)
 def axxam_sol():
-    X, Y = lignes(XL - .03, AX1 + .03, .055, (-.62, .62)), lignes(AY0 - .55, AY1 + .03, .055, (AY0 - .02,)); o = [nappe("sol", terre, X, Y, "axxam_sol", lambda x, y: y > AY0 - .02 or abs(x) < .62, 11000)]
+    X, Y = lignes(XL - .03, AX1 + .03, .055, (-1.95, -1.86, -1.79, -.62, .62)), lignes(AY0 - .55, AY1 + .03, .055, (AY0 - .02, YM + .02)); o = [nappe("sol", terre, X, Y, "axxam_sol", lambda x, y: (y > AY0 - .02 or abs(x) < .62) and (x > -1.95 or y > YM + .02), 11000)]
     return [Piece("axxam_sol", o, son="terre", note="creux du foyer compris")]
 
 
@@ -91,21 +91,28 @@ def axxam_sol_etable():
 def taille(c, h, graine, r=.020, mat="pierre_meule", tris=500, creux=0.0):
     """Hewn stone: a box knocked about, worn in the middle."""
     c, h = np.array(c, float), np.array(h, float)
+    g_ = random.Random(graine * 7 + 1); coins = []
+    for q in range(7 if mat == "pierre_marche" else 0):                         # corners and edges knocked off with the hammer
+        s = np.array([g_.choice((-1, 1)) for _ in range(3)], float); n = s * np.array([g_.uniform(.15, 1), g_.uniform(.15, 1), g_.uniform(.10, .8)]); n /= np.linalg.norm(n); coins.append((n, float(np.dot(n, s * h)) - g_.uniform(.014, .040)))
     def f(x, y, z):
-        d = rbox(x, y, z, c, h, r) + .010 * bruit(x + graine, y, z, 5) + .005 * bruit(x, y + graine, z, 13, 1) + .0025 * bruit(x, y, z + graine, 34, 2); return d if not creux else np.maximum(d, z - (c[2] + h[2] - creux * np.exp(-((x - c[0]) / (h[0] * .9)) ** 2 - ((y - c[1]) / (h[1] * .55)) ** 2)))
+        d = rbox(x, y, z, c, h, r)
+        for n, l in coins:
+            d = sinter(d, (x - c[0]) * n[0] + (y - c[1]) * n[1] + (z - c[2]) * n[2] - l, .006)
+        d = d + .010 * bruit(x + graine, y, z, 5) + .005 * bruit(x, y + graine, z, 13, 1) + .0025 * bruit(x, y, z + graine, 34, 2); return d if not creux else np.maximum(d, z - (c[2] + h[2] - creux * np.exp(-((x - c[0]) / (h[0] * .9)) ** 2 - ((y - c[1]) / (h[1] * .55)) ** 2)))
     return solide(f, c - h - .02, c + h + .02, max(.008, float(h.min()) / 8), mat, tris, "pierre")
 
 
 @objet((-2.72, AY0, SZ - .06), (-1.76, YM + .06, FZ + .06), (-3.75, 11.85, .55), (-2.2, 12.5, -.38), (-3.6, 12.9, 1.3), expo=.5)
 def marche_etable():
     """Kerb of the living floor and the step down to the animals."""
-    o, y, k = [], AY0 + .01, 0
+    o, y, k = [], AY0 + .01, 0; m = "pierre_marche"; H_ = (0, .010, -.006, .006, -.010, .004)
     while y < YM - .02:
-        l = min((.34, .27, .41, .25, .36, .3)[k % 6], YM + .04 - y); l = l if YM + .04 - y - l > .12 else YM + .04 - y; o.append(taille((-1.945 + .012 * (-1) ** k, y + l / 2, FZ - .115), (.150, l / 2 - .006, .125), k + 1)); y += l; k += 1
+        l = min((.34, .27, .41, .25, .36, .3)[k % 6], YM + .04 - y); l = l if YM + .04 - y - l > .12 else YM + .04 - y; o.append(taille((-1.945 + .012 * (-1) ** k, y + l / 2, FZ - .113 + H_[k % 6] / 2), (.150, l / 2 - .005, .125 + H_[k % 6] / 2), k + 1, .016 + .006 * (k % 3), m, 500, .010)); y += l; k += 1
     y, k = AY0 + .02, 9
     while y < YM - .02:
-        l = min((.29, .38, .24, .35, .31, .4)[k % 6], YM + .03 - y); l = l if YM + .03 - y - l > .12 else YM + .03 - y; o.append(taille((-1.96, y + l / 2, FZ - .375), (.150, l / 2 - .008, .135), k + 1)); y += l; k += 1
-    o += [taille((-2.335, 12.18, SZ + .115), (.215, .275, .135), 31, .026, tris=900, creux=.022), taille((-2.315, 12.70, SZ + .108), (.200, .225, .128), 32, .026, tris=700, creux=.016)]
+        l = min((.29, .38, .24, .35, .31, .4)[k % 6], YM + .03 - y); l = l if YM + .03 - y - l > .12 else YM + .03 - y; o.append(taille((-1.955, y + l / 2, FZ - .372), (.150, l / 2 - .006, .138), k + 1, .022, m, 320)); y += l; k += 1
+    o += [taille((-2.335, 12.18, SZ + .115), (.215, .275, .135), 31, .024, m, 1100, .024), taille((-2.315, 12.70, SZ + .108), (.200, .225, .128), 32, .028, m, 860, .018)]
+    c = solide(lambda x, y, z: np.maximum(rbox(x, y, z, (-1.905, (AY0 + YM) / 2 + .02, (FZ + SZ) / 2 - .03), (.150, (YM - AY0) / 2 + .10, (FZ - SZ) / 2 - .010), .02) + .012 * bruit(x, y, z, 7) + .005 * bruit(x, y, z, 21, 1), np.maximum(AY0 - .015 - y, y - YM - .055)), (-2.10, AY0 - .06, SZ - .06), (-1.72, YM + .12, FZ + .01), .022, "argile_ikufan", 900, "terre"); uv_dominant(c, lambda a, x, y, z, n: ((y if a != 1 else x) / .8, (z if a != 2 else x) / .8)); o.append(c)      # earth packed behind and between them
     return [Piece("marche_etable", o, son="pierre", note="deux marches de 25 cm entre la maison et l'étable")]
 
 
@@ -299,45 +306,39 @@ def seg2(u, v, a, b):
     dx, dy = b[0] - a[0], b[1] - a[1]; t = np.clip(((u - a[0]) * dx + (v - a[1]) * dy) / (dx * dx + dy * dy), 0, 1); return np.hypot(u - a[0] - dx * t, v - a[1] - dy * t)
 
 
-def decor_akufi(style, w, h):
-    """Raised clay strips of one face: list of polylines, and the breasts. u across the face, v up, in metres."""
-    a, l = w * .46, []; z = lambda k: k * h
-    l += [[(-a, z(.80)), (a, z(.80))], [(-a, z(.27)), (a, z(.27))]]
-    if style == 0:
-        l += [[(0, z(.32)), (a * .62, z(.535)), (0, z(.75)), (-a * .62, z(.535)), (0, z(.32))], [(0, z(.42)), (a * .33, z(.535)), (0, z(.65)), (-a * .33, z(.535)), (0, z(.42))]]
-    elif style == 1:
-        for d in (0, .085, .17):
-            l.append([(-a * .92, z(.33 + d)), (-a * .46, z(.50 + d)), (0, z(.33 + d)), (a * .46, z(.50 + d)), (a * .92, z(.33 + d))])
-    elif style == 2:
-        l += [[(-a * .70, z(.32)), (-a * .70, z(.75))], [(a * .70, z(.32)), (a * .70, z(.75))]] + [[(-a * .70, z(.36 + .13 * k)), (a * .70, z(.44 + .13 * k))] for k in range(3)] + [[(a * .70, z(.36 + .13 * k)), (-a * .70, z(.44 + .13 * k))] for k in range(3)]
-    else:                                                                       # the snake, guardian of the house
-        l += [[(a * .52 * math.sin(t * 9.5) * (1 - .25 * t), z(.31 + .43 * t)) for t in np.linspace(0, 1, 22)]]
-    return l
-
-
-def akufi(k, y, w, h, rot, styles, couvercle):
-    """Coil-built and smoothed by hand; hollow, with a bung hole at the foot, on the side of the house."""
-    zp = [0, .03, .10, .33, .70, .885, .955, .975, 1.0]; rp = [.300, .325, .390, .490, .500, .435, .315, .300, .325]; mot = [decor_akufi(q, w, h) for q in styles]; zb = .115 * h; rb = .030
-    def f(x, y_, z):
-        x, y_, z = np.broadcast_arrays(x, y_, z); t = np.clip(z / h, 0, 1); R_ = np.interp(t, zp, rp).astype(F) * w; e = np.interp(t, [0, .06, .80, .95, 1], [2.6, 4.6, 4.6, 2.1, 2.0]).astype(F); ax_, ay_ = np.abs(x) + 1e-5, np.abs(y_) + 1e-5; q = (ax_ ** e + ay_ ** e) ** (1 / e); b = .013 * bruit(x + k, y_, z, 2.6) + .005 * bruit(x, y_ + k, z, 7.5, 1) + .0016 * bruit(x, y_, z + k, 24, 2)
-        dq = (q - R_ + b) * .93; rel = np.zeros_like(dq); proche = dq < .05
-        for face, (cu, cv, s) in enumerate(((x, y_, 1), (y_, x, 1), (x, y_, -1), (y_, x, -1))):
-            m = proche & (cu * s > 0) & (np.abs(cu) >= np.abs(cv) * .98)
-            if not m.any():
-                continue
-            U, V_ = cv[m], z[m]; d = np.full(U.shape, 9., F)
-            for L in mot[face]:
-                for a, b_ in zip(L, L[1:]):
-                    d = np.minimum(d, seg2(U, V_, a, b_))
-            r_ = np.clip(1 - (d / .0190) ** 2, 0, 1) ** .85 * (.0105 + .0022 * np.sin((U * .7 + V_) * 150))          # strips pressed with the fingertips
-            for su in (-1, 1):
-                g = np.hypot(U - su * w * .24, V_ - .715 * h); r_ = np.maximum(r_, .034 * np.exp(-(g / .026) ** 2) + .010 * np.exp(-((g - .010) / .010) ** 2) * 0)
-            rel[m] = np.maximum(rel[m], r_)
-        d = np.maximum(dq - rel, np.maximum(-z, z - h + .004 * bruit(x, y_, 0 * z, 8))); d = scut(d, np.maximum(q - np.maximum(R_ - .036, .12 * w), .045 - z), .012); d = scut(d, np.maximum(np.sqrt(y_ * y_ + (z - zb) ** 2) - rb, -x), .010)
-        for c_, z0, z1, g0 in ((.13 * w, .55, .93, k), (-.27 * w, .30, .62, k + 4)):                                 # drying cracks
-            u = np.where(k % 2, y_, x) - c_ - .016 * np.sin(z * 14 + g0) - .006 * np.sin(z * 43 + g0); m = np.clip((z / h - z0) / .08, 0, 1) * np.clip((z1 - z / h) / .20, 0, 1); d = scut(d, np.maximum(np.abs(u) - .0030 * m + (m <= 0) * .02, -(dq + .012)), .0016)
-        return d
-    P = Matrix.Translation((-2.27, y, HM - .012)) @ Matrix.Rotation(rot, 4, "Z"); m = w * .53 + .03; o = [solide(f, (-m, -m, 0), (m, m, h), .0095, "argile_ikufan", 11600, "akufi")]; uv_dominant(o[0], lambda a, x, y_, z, n: ((y_ if a == 0 else x) / .8 + k * .37, (z if a != 2 else y_) / .8)); out = [Piece("akufi_%d" % k, poser(o, M=P), masse=140, son="terre", note="creux, vide : on peut y cacher un objet" + ("" if couvercle else " ; ouvert, son couvercle a disparu"))]
+def akufi(k, y, w, h, rot, quart, jeu, couvercle):
+    """Coil-built and smoothed by hand; hollow, with a bung hole at the foot, on the side of the house. quart, jeu: which face of which drawing (akufi.py) looks at the room."""
+    import akufi as dessin
+    T_ = dessin.TOUR; zp = [0, .03, .10, .33, .70, .885, .955, .975, 1.0]; rp = [.300, .325, .390, .490, .500, .435, .315, .300, .325]; zb = .115 * h; rb = .030; NU, NV = 336, 206
+    a = np.linspace(-PI, PI, 7201); r_ = (np.abs(np.cos(a)) ** 4.6 + np.abs(np.sin(a)) ** 4.6) ** (-1 / 4.6); l = np.r_[0, np.cumsum(np.hypot(np.diff(r_ * np.cos(a)), np.diff(r_ * np.sin(a))))]; S = np.linspace(0, 1, NU + 1); A = np.interp(S * l[-1], l, a); C_, S_ = np.cos(A), np.sin(A); C_[[0, -1]], S_[[0, -1]] = -1, 0
+    t = np.interp(np.linspace(0, 1, NV), [0, .06, .94, 1], [0, .045, .945, 1]); R_ = np.interp(t, zp, rp); R_ = np.convolve(np.pad(R_, 4, mode="edge"), np.ones(9) / 9, "valid") * w; e = np.interp(t, [0, .06, .80, .95, 1], [2.6, 4.6, 4.6, 2.1, 2.0])
+    ray = lambda q: q[:, None] * (np.abs(C_)[None] ** e[:, None] + np.abs(S_)[None] ** e[:, None]) ** (-1 / e[:, None]); r = ray(R_); x, y_, z = r * C_, r * S_, np.repeat((t * h)[:, None], NU + 1, 1)
+    b = .011 * bruit(x + k, y_, z, 2.6) + .0045 * bruit(x, y_ + k, z, 7.5, 1) + .0012 * bruit(x, y_, z + k, 24, 2); U = S[None] * T_ + dessin.FACE / 2 + quart * dessin.FACE; V_ = np.repeat((t * dessin.HAUT)[:, None], NU + 1, 1); d = relief("ikufan_releves", U + 0 * V_, V_ + jeu * dessin.HAUT) * 1.0
+    p = (U + dessin.FACE / 2) % dessin.FACE - dessin.FACE / 2; p = (U % dessin.FACE) - dessin.FACE / 2
+    for su in (-1, 1):                                                          # the breasts, on the shoulder
+        g = np.hypot(p - su * dessin.SEIN[0], V_ - dessin.SEIN[1]); d = d + .036 * np.exp(-(g / .027) ** 2) + .006 * np.exp(-(g / .010) ** 2)
+    r = r + (d - b) * np.clip(np.minimum(t / .03, 1), 0, 1)[:, None]; r[:, -1] = r[:, 0]; X = np.stack([r * C_, r * S_, z + (.004 * bruit(x, y_, 0 * z, 8)) * (t[:, None] > .97)], -1); X[:, -1] = X[:, 0]
+    ri = np.maximum(ray(R_) - .036, .12 * w) - b * .8; ri[:, -1] = ri[:, 0]; I_ = np.stack([ri * C_, ri * S_, np.maximum(X[..., 2], .045)], -1); I_[:, -1] = I_[:, 0]
+    m_ = (C_[None] > .5) & (np.hypot(X[..., 1], X[..., 2] - zb) < rb * 1.02); trou = np.zeros((NV - 1, NU), bool); trou[:] = m_[:-1, :-1] & m_[1:, :-1] & m_[:-1, 1:] & m_[1:, 1:]; bord = np.zeros((NV, NU + 1), bool)
+    for i, j in np.argwhere(trou):
+        bord[i:i + 2, j:j + 2] = True
+    dedans = bord.copy(); ii, jj = np.nonzero(bord)
+    for i, j in zip(ii, jj):                                                    # the rim of the hole is a true circle, a little chewed
+        if not trou[max(i - 1, 0):i + 1, max(j - 1, 0):j + 1].all():
+            a_ = math.atan2(X[i, j, 2] - zb, X[i, j, 1]); q = rb * (1 + .05 * math.sin(a_ * 5 + k)); X[i, j, 1:] = q * math.cos(a_), zb + q * math.sin(a_); I_[i, j, 1:] = q * .96 * math.cos(a_), zb + q * .96 * math.sin(a_)
+    n = NU + 1; q4 = lambda i, j: (i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j); pleins = [(i, j) for i in range(NV - 1) for j in range(NU) if not trou[i, j]]
+    ext = make("akufi", X.reshape(-1, 3), [q4(i, j) for i, j in pleins], "ikufan_releves", True, np.stack([(U + 0 * V_) / T_, (V_ + jeu * dessin.HAUT) / T_], -1).reshape(-1, 2).tolist())
+    N_ = NV * n; milieu = (X[-1] + I_[-1]) / 2 + np.array((0, 0, .007)); W = list(I_.reshape(-1, 3)) + list(X.reshape(-1, 3)) + list(milieu) + [np.array((0, 0, 0.)), np.array((0, 0, .045))]; UV = [(S[j % n] * 2.4 + k * .37, float(I_[j // n, j % n, 2]) / .8) for j in range(N_)] * 2 + [(S[j] * 2.4 + k * .37, h / .8 + .03) for j in range(n)] + [(.5, -.3), (.5, -.2)]; M_ = 2 * N_
+    F_ = [q4(i, j)[::-1] for i, j in pleins if I_[i + 1, j, 2] > .0451] + [f for j in range(NU) for f in ((N_ + (NV - 1) * n + j, N_ + (NV - 1) * n + j + 1, M_ + j + 1, M_ + j), (M_ + j, M_ + j + 1, (NV - 1) * n + j + 1, (NV - 1) * n + j))]; bas = max(i for i in range(NV) if I_[i, 0, 2] <= .0451)
+    F_ += [(M_ + n, N_ + j + 1, N_ + j) for j in range(NU)] + [(M_ + n + 1, bas * n + j, bas * n + j + 1) for j in range(NU)]
+    for i, j in np.argwhere(trou):
+        for (a_, b_), (c, e_) in (((i, j), (i, j + 1)), ((i, j + 1), (i + 1, j + 1)), ((i + 1, j + 1), (i + 1, j)), ((i + 1, j), (i, j))):
+            u, v = (i - 1, j) if a_ == c == i else (i + 1, j) if a_ == c else (i, j + 1) if b_ == e_ == j + 1 else (i, j - 1)
+            if not trou[u, v]:
+                F_.append((N_ + a_ * n + b_, N_ + c * n + e_, c * n + e_, a_ * n + b_))
+    inte = make("dedans", W, F_, "argile_ikufan", True, UV); bm = bmesh.new(); bm.from_mesh(inte.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS"); bm.to_mesh(inte.data); bm.free()
+    bpy.ops.object.select_all(action="DESELECT"); inte.select_set(True); ext.select_set(True); bpy.context.view_layer.objects.active = ext; bpy.ops.object.join(); souder(ext, 2e-6); lisser(ext, 60); amincir(ext, .22); amincir(ext, 10900 / sum(len(p.vertices) - 2 for p in ext.data.polygons)); o = [ext]
+    P = Matrix.Translation((-2.27, y, HM - .012)) @ Matrix.Rotation(rot, 4, "Z"); out = [Piece("akufi_%d" % k, poser(o, M=P), masse=140, son="terre", note="creux, vide : on peut y cacher un objet" + ("" if couvercle else " ; ouvert, son couvercle a disparu"))]
     g = arrondi([(0, .062), (.012, .062), (.0215, .055), (.0200, .030), (.0270, 0), (.0245, -.040), (0, -.040)], [0, .004, .006, .008, .003, .003, 0], 2); b = tour(g, "bois_fume", 16); M = P @ Matrix.Translation((w * .425, 0, zb)) @ Ry(PI / 2); lin = tube([(math.cos(a) * (.0265 + .002 * math.sin(a * 5)), math.sin(a) * .0265, .003 + .003 * math.sin(a * 3)) for a in np.linspace(0, 2 * PI, 15)], .0055, "jute", 6, cap=False)
     out.append(Piece("akufi_%d_bonde" % k, poser([b, lin], M=M), "libre", masse=.08, son="bois", note="bonde du trou de vidange : tirée, le grain coule"))
     if couvercle:
@@ -353,22 +354,22 @@ def akufi(k, y, w, h, rot, styles, couvercle):
 
 @objet((-2.64, 17.42, HM - .06), (-1.90, 18.10, 1.90), (-.45, 16.55, 1.25), (-2.27, 17.70, 1.15), (-.7, 17.9, 2.0), haut=True, angle=44, fond=("akufi_2",))
 def akufi_1():
-    return akufi(1, 17.75, .62, 1.12, .05, (0, 1, 3, 2), True)
+    return akufi(1, 17.75, .62, 1.12, .05, 2, 0, True)
 
 
 @objet((-2.66, 16.59, HM - .06), (-1.88, 17.32, 1.95), (-.35, 15.75, 1.25), (-2.27, 16.95, 1.18), (-.6, 17.3, 2.0), haut=True, angle=44)
 def akufi_2():
-    return akufi(2, 16.95, .66, 1.215, -.04, (3, 0, 1, 2), True)
+    return akufi(2, 16.95, .66, 1.215, -.04, 3, 1, True)
 
 
 @objet((-2.64, 13.66, HM - .06), (-1.92, 14.34, 1.86), (-.45, 12.85, 1.35), (-2.27, 14.00, 1.10), (-.5, 14.4, 2.1), haut=True, angle=46)
 def akufi_3():
-    return akufi(3, 14.0, .60, 1.12, .03, (1, 2, 0, 3), False)
+    return akufi(3, 14.0, .60, 1.12, .03, 2, 1, False)
 
 
 @objet((-2.60, 12.98, HM - .06), (-1.94, 13.62, 1.72), (-.75, 12.10, 1.35), (-2.27, 13.30, 1.08), (-.5, 13.4, 2.1), haut=True, angle=46)
 def akufi_4():
-    return akufi(4, 13.3, .56, .925, -.05, (2, 0, 3, 1), True)
+    return akufi(4, 13.3, .56, .925, -.05, 0, 0, True)
 
 
 # ------------------------------------------------------------------ clay bench with two niches
@@ -563,16 +564,16 @@ MX, MY = 2.45, 13.60
 def meule():
     z = sol(MX, MY) - .004; q = lambda x, y: np.hypot(x - MX, y - MY)
     def bas(x, y, z_):
-        x, y, z_ = np.broadcast_arrays(x, y, z_); a = np.arctan2(y - MY, x - MX); r = .262 + .010 * np.sin(a * 3 + 1) + .006 * np.sin(a * 7); d = np.maximum(q(x, y) - r, np.abs(z_ - z - .045) - .045 - .012 * (1 - np.clip(q(x, y) / .23, 0, 1))); return -sunion(-d, -(q(x, y) - r + .004), .018) * .0 + d + .0045 * bruit(x, y, z_, 13) + .0022 * bruit(x, y, z_, 40, 1)
+        x, y, z_ = np.broadcast_arrays(x, y, z_); a = np.arctan2(y - MY, x - MX); r = .262 + .0035 * np.sin(a * 2 + 1) + .0018 * np.sin(a * 7) - .012 * np.exp(-((a - 1.9) / .16) ** 2) * np.clip((z_ - z - .040) / .04, 0, 1) - .009 * np.exp(-((a + .75) / .12) ** 2); d = np.maximum(q(x, y) - r, np.abs(z_ - z - .045) - .045 - .012 * (1 - np.clip(q(x, y) / .23, 0, 1))); return -sunion(-d, -(q(x, y) - r + .004), .018) * .0 + d + .0022 * bruit(x, y, z_, 13) + .0015 * bruit(x, y, z_, 40, 1)
     zt = z + .0985
     def haut(x, y, z_):
-        x, y, z_ = np.broadcast_arrays(x, y, z_); a = np.arctan2(y - MY, x - MX); Q = q(x, y); r = .222 + .007 * np.sin(a * 2 + 2) + .004 * np.sin(a * 6); t = zt + .098 - .016 * np.clip((Q - .05) / .17, 0, 1); d = sinter(Q - r, np.maximum(zt + .010 * (1 - np.clip(Q / .22, 0, 1)) - z_, z_ - t), .014); d = scut(d, Q - .031 - .030 * np.clip((z_ - zt - .062) / .035, 0, 1), .006); hx, hy = MX + .165, MY; d = scut(d, np.maximum(np.hypot(x - hx, y - hy) - .0165, zt + .035 - z_), .003); return d + .0035 * bruit(x, y, z_, 14) + .0018 * bruit(x, y, z_, 44, 1)
-    A = [solide(bas, (MX - .29, MY - .29, z), (MX + .29, MY + .29, z + .11), .0085, "pierre_meule", 2200, "gisante"), tour(arrondi([(.0100, z + .08), (.0100, zt + .060), (.0070, zt + .070), (0, zt + .071)], .003, 2), "fer_rouille", 12, (MX, MY, 0))]
-    B = [solide(haut, (MX - .24, MY - .24, zt), (MX + .24, MY + .24, zt + .105), .0068, "pierre_meule", 3600, "tournante"), box((.060, .016, .010), (MX, MY, zt + .0545), "fer_rouille", bev=.002)]; h = rondin((MX + .165, MY, zt + .036), (MX + .168, MY + .004, zt + .232), .0150, .0135, 6, "cedre", n=8, seg=12, coude=.12, noeuds=0); B.append(h); r = random.Random(4); fa = []
+        x, y, z_ = np.broadcast_arrays(x, y, z_); a = np.arctan2(y - MY, x - MX); Q = q(x, y); r = .226 + .0025 * np.sin(a * 2 + 2) + .0012 * np.sin(a * 6) - .010 * np.exp(-((a + 1.35) / .14) ** 2) * np.clip((z_ - zt - .045) / .03, 0, 1); t = zt + .098 - .016 * np.clip((Q - .05) / .17, 0, 1); d = sinter(Q - r, np.maximum(zt + .010 * (1 - np.clip(Q / .22, 0, 1)) - z_, z_ - t), .014); d = scut(d, Q - .031 - .030 * np.clip((z_ - zt - .062) / .035, 0, 1), .006); hx, hy = MX + .165, MY; d = scut(d, np.maximum(np.hypot(x - hx, y - hy) - .0165, zt + .035 - z_), .003); return d + .0018 * bruit(x, y, z_, 14) + .0013 * bruit(x, y, z_, 44, 1)
+    A = [solide(bas, (MX - .29, MY - .29, z), (MX + .29, MY + .29, z + .11), .0075, "pierre_meule", 3000, "gisante"), tour(arrondi([(.0100, z + .08), (.0100, zt + .060), (.0070, zt + .070), (0, zt + .071)], .003, 2), "fer_rouille", 12, (MX, MY, 0))]
+    B = [solide(haut, (MX - .24, MY - .24, zt), (MX + .24, MY + .24, zt + .105), .0062, "pierre_meule", 3700, "tournante"), box((.060, .016, .010), (MX, MY, zt + .0545), "fer_rouille", bev=.002)]; h = rondin((MX + .165, MY, zt + .036), (MX + .168, MY + .004, zt + .232), .0150, .0135, 6, "cedre", n=8, seg=12, coude=.12, noeuds=0); B.append(h); r = random.Random(4); fa = []
     for v in B[1].data.vertices:
         pass
-    X = np.linspace(-.40, .40, 46)                                               # flour fallen all round
-    f = np.vectorize(lambda x, y: sol(x, y) + .0075 * math.exp(-((math.hypot(x - MX, y - MY) - .285) / .030) ** 2) * max(0, .55 + .9 * noise.noise(Vector((x * 8, y * 8, 3)))) - .0016); fa = nappe("farine", f, X + MX, X + MY, "farine", lambda x, y: float(f(x, y)) > sol(x, y) - .0012 and x < 3.1)
+    X = np.linspace(-.42, .42, 100)                                               # flour fallen all round
+    f = np.vectorize(lambda x, y: sol(x, y) + .0300 * math.exp(-((math.hypot(x - MX, y - MY) - .272) / (.040 + .018 * noise.noise(Vector((x * 5, y * 5, 8))))) ** 2) * max(0, .50 + .85 * noise.noise(Vector((x * 6, y * 6, 3))) + .45 * noise.noise(Vector((x * 19, y * 19, 5))) + .22 * noise.noise(Vector((x * 47, y * 47, 9)))) - .0080); fa = nappe("farine", f, X + MX, X + MY, "farine", lambda x, y: float(f(x, y)) > sol(x, y) - .0066 and x < 3.1 and math.hypot(x - MX, y - MY) > .225, 2600)
     return [Piece("meule_dormante", A, masse=28, son="pierre"), Piece("meule_tournante", B, "ouvrant", (MX, MY, zt), (0, 0, 1), 360, masse=22, son="pierre", note="se tourne à la main par la poignée ; tours illimités", contact=("meule_dormante",)), Piece("meule_farine", [fa], son="terre", note="farine tombée")]
 
 

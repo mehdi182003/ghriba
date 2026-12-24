@@ -71,6 +71,12 @@ def du_couloir(nom):
             k = m.name.lstrip("_").split(".")[0]; m.name = "_" + k; o.data.materials[i] = material(k)
 
 
+def coques_voisines():
+    """What stands behind the openings of the courtyard: the dark shells of the kitchen and of the washroom, with their windows and doors."""
+    for l, obj in (("cuisine", ("cuisine_mur_couloir", "cuisine_mur_cour", "cuisine_mur_droit", "cuisine_mur_rue", "cuisine_plafond", "cuisine_sol", "fenetre_cuisine", "claustra", "porte_cour")), ("salle_eau", ("eau_mur_baignoire", "eau_mur_cuisine", "eau_mur_fenetre", "eau_mur_porte", "eau_plafond", "eau_sol"))):
+        importlib.import_module("objets_" + {"salle_eau": "bain"}.get(l, l)); charger(l, [k for k, v in carnet(l).items() if v["objet"] in obj and v["genre"] != "rechange"])
+
+
 def cour(opt):
     """Moon over the east wall, a dark blue sky; the lamp over the kitchen door when the power is back (--courant)."""
     du_couloir("fenetre")
@@ -78,7 +84,7 @@ def cour(opt):
     w = bpy.context.scene.world.node_tree; b = w.nodes["Background"]; g, m, x, c = (w.nodes.new("ShaderNode" + k) for k in ("TexGradient", "Mapping", "TexCoord", "ValToRGB")); w.links.new(x.outputs["Generated"], m.inputs[0]); m.inputs["Rotation"].default_value = (0, math.pi / 2, 0); w.links.new(m.outputs[0], g.inputs[0]); w.links.new(g.outputs[0], c.inputs[0]); w.links.new(c.outputs[0], b.inputs[0]); e = c.color_ramp.elements; e[0].color, e[1].color = (.16, .24, .42, 1), (.05, .09, .22, 1); e[1].position = .7; b.inputs[1].default_value = .16
     J = carnet("dehors"); charger("dehors", [k for k in J if k not in opt.get("sauf", "").split(",")])
     if "courant" in opt:
-        point("applique", (1.95, 3.985, 2.42), (1, .72, .38), 34, .045)
+        point("applique", (1.95, 3.985, 2.42), (1, .72, .38), 120, .045)
 
 
 def facade(opt):
@@ -133,7 +139,7 @@ def main():
     if l == "cuisine":
         cuisine(opt)
     if l == "cour":
-        cour(opt)
+        coques_voisines(); cour(opt)
     if l == "chambre":
         chambre(opt)
     if l == "salle_eau":

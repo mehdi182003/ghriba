@@ -5,8 +5,8 @@ usage: planche_teryel.py        (needs build/teryel_v3.blend; each movement is i
 import os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.path.join(ROOT, "build/planche"); RES = (520, 780)
-POSES = (("attente", 2.0, 18, 4.6, 1.0, "attente"), ("ecoute", 3.4, 25, 4.6, 1.0, "écoute"), ("traque", 1.0, 40, 4.6, .95, "traque"), ("cherche", 4.2, 25, 4.6, .9, "cherche"), ("quatre_pattes", .4, 55, 4.2, .55, "à quatre pattes"),
-         ("cri", 2.0, 20, 4.2, 1.1, "cri"), ("saisie", .9, 15, 3.6, 1.1, "saisie"), ("se_deplie", 4.0, 30, 4.6, .9, "se déplie"), ("tissage_vu", 6.5, 30, 3.8, .7, "tisse, et t'a vu"), ("berce", 2.5, 25, 3.8, .7, "berce"))
+POSES = (("attente", 2.0, 18, 3.25, .92, "attente"), ("ecoute", 3.4, 25, 3.25, .92, "écoute"), ("traque", 1.0, 40, 3.2, .74, "traque"), ("cherche", 4.2, 25, 3.3, .84, "cherche"), ("quatre_pattes", .4, 55, 3.1, .52, "à quatre pattes"),
+         ("cri", 2.0, 20, 3.3, .78, "cri"), ("saisie", .9, 15, 3.4, .92, "saisie"), ("se_deplie", 4.0, 30, 2.8, .56, "se déplie"), ("tissage_vu", 6.5, 30, 3.0, .66, "tisse, et t'a vu"), ("berce", 2.5, 25, 3.25, .92, "berce"))
 
 
 def prendre(k):
@@ -18,7 +18,11 @@ def prendre(k):
 
 if __name__ == "__main__":
     from PIL import Image, ImageDraw, ImageFont
+    try:
+        POLICE = ImageFont.truetype("DejaVuSans.ttf", 24)                       # captions of this sheet only: nothing of it goes into the game
+    except OSError:
+        POLICE = ImageFont.load_default(24)
     os.makedirs(D, exist_ok=True); o = Image.new("RGB", (RES[0] * 5, RES[1] * 2))
     for k in range(len(POSES)):
-        m = Image.open(prendre(k)).convert("RGB"); ImageDraw.Draw(m).text((16, RES[1] - 40), POSES[k][5], fill=(214, 208, 196), font=ImageFont.load_default(22)); o.paste(m, (k % 5 * RES[0], k // 5 * RES[1])); print(POSES[k][0], flush=True)
+        m = Image.open(prendre(k)).convert("RGB"); m.paste(m.crop((0, 24, RES[0], 48)), (0, 0)); ImageDraw.Draw(m).text((18, RES[1] - 44), POSES[k][5], fill=(224, 216, 200), font=POLICE); o.paste(m, (k % 5 * RES[0], k // 5 * RES[1])); print(POSES[k][0], flush=True)
     o.save(os.path.join(ROOT, "media/teryel/mouvements.png")); print("FINI")

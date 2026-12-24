@@ -6,7 +6,18 @@ from skimage.measure import marching_cubes
 from mathutils import Matrix, Vector
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
-from bl import make, boxuv, apply, place, SIZE, lathe, tube, box
+from bl import make, boxuv, apply, place, SIZE, lathe, tube as tube_bl, box
+
+AUTOUR_DU_FIL = ("corde", "laine", "fil", "coton", "cordon", "cheveux", "jute", "paille", "meche", "tuyau", "piment", "pousse", "radio", "moulin", "roseaux", "bois", "ecorce", "teck", "alfa")      # made to go once round what they cover
+
+
+def tube(path, r, mat, *a, **k):
+    """Tube of bl.py; on thin wire the material keeps its real size round the wire, instead of a whole sheet of rust squeezed on 11 mm, which looked like wood."""
+    o = tube_bl(path, r, mat, *a, **k); T = SIZE.get(mat, 1.0); c = 2 * math.pi * (r if isinstance(r, (int, float)) else max(r))
+    if c < .5 * T and not mat.startswith(AUTOUR_DU_FIL) and "corde" not in mat:
+        d = o.data.uv_layers.active.data; uv = np.empty(len(d) * 2, np.float32); d.foreach_get("uv", uv); uv = uv.reshape(-1, 2); p = path[len(path) // 2]; g = math.sin(p[0] * 91.7 + p[1] * 37.3 + p[2] * 53.9) * 43758.5; uv[:, 0] = uv[:, 0] * c / T + g % 1; uv[:, 1] += g * 7.3 % 1; d.foreach_set("uv", uv.ravel())
+    return o
+
 
 F = np.float32
 SUIVI = False
