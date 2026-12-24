@@ -16,19 +16,78 @@ for _c, _n in ((1, "L"), (-1, "R")):
     _q = SQ.tete; CORPS += [("thigh" + _n, _q["thigh" + _n], _q["shin" + _n], .074, .052), ("shin" + _n, _q["shin" + _n], _q["foot" + _n], .052, .036), ("foot" + _n, _q["foot" + _n] - A(0, 0, .035), (_c * .122, -.125, .030), .038, .030), ("arm" + _n, _q["arm" + _n], _q["fore" + _n], .050, .036), ("fore" + _n, _q["fore" + _n], _q["hand" + _n], .036, .024), ("clav" + _n, (_c * .06, .01, 1.60), _q["arm" + _n], .045, .050)]
 
 
+NC, HAUT_D, BAS_D = 72, 1.03, .10                                                # lining: columns, top, bottom
+
+
+def doublure(X):
+    """An unseen closed tube just under the ragged skirt: the rags are so torn that a leg would slip through them, not through this. Returns (points, vertical edges, edges round it, triangles)."""
+    z = np.arange(HAUT_D, BAS_D - .001, -.031); th = np.arange(NC) / NC * 2 * np.pi; c = A(0, .035, 0); P = np.zeros((len(z), NC)); a = np.arctan2(X[:, 1] - c[1], X[:, 0]); rr = np.hypot(X[:, 0], X[:, 1] - c[1])
+    for i, h in enumerate(z):
+        for j, t in enumerate(th):
+            k = (np.abs(X[:, 2] - h) < .05) & (np.abs((a - t + np.pi) % (2 * np.pi) - np.pi) < .16); P[i, j] = np.quantile(rr[k], .15) if k.sum() > 2 else np.nan
+    for i in range(len(z)):
+        k = np.isnan(P[i]); P[i, k] = np.interp(th[k], th[~k], P[i, ~k], period=2 * np.pi)
+    for _ in range(3):
+        P = P * .5 + .25 * (np.roll(P, 1, 1) + np.roll(P, -1, 1)); P[1:-1] = P[1:-1] * .5 + .25 * (P[2:] + P[:-2])
+    P -= .006; jambes = [(np.asarray(u, float), np.asarray(v, float), ra, rb) for b, u, v, ra, rb in CORPS if b[:-1] in ("thigh", "shin")]
+    for _ in range(40):                                                          # wide enough for the whole legs
+        Q = np.stack([P * np.cos(th), P * np.sin(th) + c[1], np.broadcast_to(z[:, None], P.shape)], 2); e = np.full(P.shape, 9.0)
+        for u, v, ra, rb in jambes:
+            d = v - u; t = np.clip(((Q - u) @ d) / (d @ d), 0, 1); e = np.minimum(e, np.linalg.norm(Q - u - t[..., None] * d, axis=2) - (ra + (rb - ra) * t))
+        P = np.where(e < .010, P + .004, P)
+    P = np.maximum(P, .5 * (np.roll(P, 1, 1) + np.roll(P, -1, 1))); P[0] = P[1]; V = np.stack([P * np.cos(th), P * np.sin(th) + c[1], np.broadcast_to(z[:, None], P.shape)], 2).reshape(-1, 3); I = np.arange(len(V)).reshape(len(z), NC); J = np.roll(I, -1, 1)
+    return V, np.stack([I[:-1], I[1:]], 2).reshape(-1, 2), np.concatenate([np.stack([I, J], 2).reshape(-1, 2), np.stack([I[:-1], J[1:]], 2).reshape(-1, 2), np.stack([J[:-1], I[1:]], 2).reshape(-1, 2)]), np.concatenate([np.stack([I[:-1], I[1:], J[1:]], 2).reshape(-1, 3), np.stack([I[:-1], J[1:], J[:-1]], 2).reshape(-1, 3)])
+
+
+def ancrer(X, V, F_d):
+    """Nearest triangle of the lining and place in it, for every point."""
+    from scipy.spatial import cKDTree
+    c = V[F_d].mean(1); k = cKDTree(c).query(X, 8)[1]; best = np.full(len(X), 1e9); t = np.zeros(len(X), int); B = np.zeros((len(X), 3))
+    for q in range(8):
+        a, b, e = (V[F_d[k[:, q], i]] for i in range(3)); u, v, w = b - a, e - a, X - a; uu, uv, vv, wu, wv = ((p * q_).sum(1) for p, q_ in ((u, u), (u, v), (v, v), (w, u), (w, v))); D_ = uu * vv - uv * uv; s, r = (vv * wu - uv * wv) / D_, (uu * wv - uv * wu) / D_; bb = np.clip(np.stack([1 - s - r, s, r], 1), 0, 1); bb /= bb.sum(1, keepdims=True); d = np.linalg.norm(a * bb[:, :1] + b * bb[:, 1:2] + e * bb[:, 2:] - X, axis=1); m = d < best; best[m] = d[m]; t[m] = k[m, q]; B[m] = bb[m]
+    return t, B, best
+
+
+@njit(cache=True, fastmath=True)
+def _doublure(x, w, ed, Lm, qui, F_d, tri, B, dmax, dmin, sens):
+    """The lining may widen up to Lm, no further; the rags stay outside it and within dmax of their place on it."""
+    for g in range(2 * len(ed)):
+        k = g if g < len(ed) else 2 * len(ed) - 1 - g; a, b = ed[k, 0], ed[k, 1]; dx, dy, dz = x[b, 0] - x[a, 0], x[b, 1] - x[a, 1], x[b, 2] - x[a, 2]; l = np.sqrt(dx * dx + dy * dy + dz * dz); s = w[a] + w[b]
+        if l > Lm[k] and s > 0:
+            q = (l - Lm[k]) / l / s * .8; x[a, 0] += dx * q * w[a]; x[a, 1] += dy * q * w[a]; x[a, 2] += dz * q * w[a]; x[b, 0] -= dx * q * w[b]; x[b, 1] -= dy * q * w[b]; x[b, 2] -= dz * q * w[b]
+    for n in range(len(qui)):
+        i = qui[n]; t = tri[n]; a, b, c = F_d[t, 0], F_d[t, 1], F_d[t, 2]; ux, uy, uz = x[b, 0] - x[a, 0], x[b, 1] - x[a, 1], x[b, 2] - x[a, 2]; vx, vy, vz = x[c, 0] - x[a, 0], x[c, 1] - x[a, 1], x[c, 2] - x[a, 2]; nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx; l = np.sqrt(nx * nx + ny * ny + nz * nz) + 1e-12; nx *= sens / l; ny *= sens / l; nz *= sens / l
+        px = x[a, 0] * B[n, 0] + x[b, 0] * B[n, 1] + x[c, 0] * B[n, 2]; py = x[a, 1] * B[n, 0] + x[b, 1] * B[n, 1] + x[c, 1] * B[n, 2]; pz = x[a, 2] * B[n, 0] + x[b, 2] * B[n, 1] + x[c, 2] * B[n, 2]; ex, ey, ez = x[i, 0] - px, x[i, 1] - py, x[i, 2] - pz; d = ex * nx + ey * ny + ez * nz; gx = gy = gz = 0.0
+        if d < dmin[n]:
+            q = dmin[n] - d; gx += nx * q; gy += ny * q; gz += nz * q
+        l = np.sqrt((ex + gx) ** 2 + (ey + gy) ** 2 + (ez + gz) ** 2) + 1e-12
+        if l > dmax[n]:
+            q = dmax[n] / l; gx, gy, gz = (ex + gx) * q - ex, (ey + gy) * q - ey, (ez + gz) * q - ez
+        if w[i] == 0:
+            continue
+        x[i, 0] += gx * .85; x[i, 1] += gy * .85; x[i, 2] += gz * .85
+        for k, j in ((0, a), (1, b), (2, c)):
+            if w[j] > 0:
+                q = .15 * B[n, k]; x[j, 0] -= gx * q; x[j, 1] -= gy * q; x[j, 2] -= gz * q
+
+
 def modele():
     """Light cloth taken from the draped dress: its rest shape is the drape itself, so that standing still she looks exactly as before."""
     import bpy, teryel_v2, robe_v2; from scipy.spatial import cKDTree
     os.makedirs(D, exist_ok=True); d = np.load(robe_v2.CACHE); lots = []
     for nom, n, m in (("robe", 4600, True), ("fouta", 1300, False)):
         x, p, T = d[nom + "_x"].astype(float), d[nom + "_p"], d[nom + "_t"]; bpy.ops.wm.read_factory_settings(use_empty=True); me = bpy.data.meshes.new("m"); me.from_pydata(x.tolist(), [], T.tolist()); o = bpy.data.objects.new("m", me); bpy.context.scene.collection.objects.link(o); bpy.context.view_layer.objects.active = o; k = o.modifiers.new("d", "DECIMATE"); k.ratio = 2 * n / len(T); bpy.ops.object.modifier_apply(modifier="d"); me = o.data; me.calc_loop_triangles(); v = np.array([q.co for q in me.vertices]); t = np.array([q.vertices for q in me.loop_triangles])
-        bs, W = teryel_v2.poids_etoffe(d[nom + "_x"], p, T, m); i = cKDTree(x).query(v)[1]; lots.append((v, t, W[i], p[i], bs))
+        bs, W = teryel_v2.poids_etoffe(d[nom + "_x"], p, T, m); from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components; il = connected_components(coo_matrix((np.ones(2 * len(t)), (np.r_[t[:, 0], t[:, 1]], np.r_[t[:, 1], t[:, 2]])), (len(v),) * 2), False)[1]; gros = np.bincount(il).argmax(); t = t[il[t[:, 0]] == gros]; u, k = np.unique(t, return_inverse=True); v, t = v[u], k.reshape(-1, 3)      # shreds that hold to nothing are left out
+        i = cKDTree(x).query(v)[1]; lots.append((v, t, W[i], p[i], bs))
     n0 = len(lots[0][0]); X = np.vstack([l[0] for l in lots]); T = np.vstack([lots[0][1], lots[1][1] + n0]); W = np.vstack([l[2] for l in lots]); p = np.vstack([l[3] for l in lots]); bs = lots[0][4]; couche = np.r_[np.zeros(n0, int), np.ones(len(X) - n0, int)]; z = X[:, 2]; E = aretes(T); B, _ = plis(T); L = np.linalg.norm(X[E[:, 0]] - X[E[:, 1]], axis=1); LB = np.linalg.norm(X[B[:, 0]] - X[B[:, 1]], axis=1)
     f = np.nonzero((couche == 1) & (z < 1.06))[0]; r = np.nonzero(couche == 0)[0]; dd, j = cKDTree(X[r]).query(X[f]); C = np.stack([f, r[j]], 1); k = dd < .05; C, LC = C[k], dd[k]                     # the fouta lies on the skirt
     man = (couche == 0) & (np.abs(p[:, 0]) > .27) & (p[:, 1] > 1.18)
     # how far each point may go from where plain skinning puts it: nothing at the belt and on the shoulders, freely below and in the sleeves
     lim = np.interp(z, [.98, 1.045, 1.075, 1.105, 1.18, 1.32, 1.46, 1.52], [9, .02, .0, .012, .045, .05, .022, .004]); lim = np.where(z < 1.05, np.interp(z, [.80, .98, 1.05, 1.07], [9, .10, .012, 0]), lim); s_ = np.abs(p[:, 0]); cote_ = ss(np.abs(X[:, 0]), .10, .19) * ss(z, 1.10, 1.17) * (1 - ss(z, 1.40, 1.50)); lim = lim + .22 * cote_; haut = ss(z, 1.44, 1.53); lim = np.where(man, np.interp(s_, [.27, .36, .46, .54], [.22, .28, .8, 9]) * (1 - haut) + np.interp(s_, [.24, .34, .46, .54], [.012, .06, .8, 9]) * haut, lim); lim = np.where(lim > 5, np.where(man, .34, np.interp(z, [.0, .5, .9], [.95, .60, .30])), lim)
-    np.savez_compressed(os.path.join(D, "modele.npz"), X=X, T=T, W=W, p=p, couche=couche, E=np.vstack([E, B, C]), L=np.r_[L, LB, LC], c=np.r_[np.full(len(L), 3e-7), np.full(len(LB), 2.5e-3), np.full(len(LC), 2e-3)], lim=lim, manche=man, bs=np.array(bs))
+    # lining, behind the points that are seen
+    jupe = np.nonzero(~man & (z < 1.04))[0]; V, Ev, Er, Fd = doublure(X[jupe]); nv = len(X); q = cKDTree(X[jupe]).query(V)[1]; W = np.vstack([W, W[jupe[q]]]); limd = np.interp(V[:, 2], [.0, .5, .80, .98, 1.02], [.95, .60, .34, .06, .0]); lim = np.r_[lim, limd]; tri, Ba, e0 = ancrer(X[jupe], V, Fd); zj = X[jupe, 2]; dmax = np.maximum(e0 + .008, np.interp(zj, [0, .15, .5, .9], [.22, .13, .06, .02])); large = np.interp(V[Er, 2].mean(1), [.10, .45, .85, 1.0], [2.3, 2.1, 1.35, 1.03]); N_ = np.cross(V[Fd[:, 1]] - V[Fd[:, 0]], V[Fd[:, 2]] - V[Fd[:, 0]]); sens = np.sign((N_ * (V[Fd].mean(1) - A(0, .035, 0)) * [1, 1, 0]).sum()); an = (V[Fd[tri]] * Ba[:, :, None]).sum(1); nn = N_[tri] * sens; nn /= np.linalg.norm(nn, axis=1, keepdims=True); s0 = ((X[jupe] - an) * nn).sum(1); dmin = np.minimum(.004, s0 - .003); print("dehors de la doublure : %.0f %%, au plus %.0f mm dedans" % ((s0 > 0).mean() * 100, -s0.min() * 1e3))
+    h = np.abs((X[E[:, 0]] - X[E[:, 1]])[:, :2]); h = np.linalg.norm(h, axis=1) / L; souple = np.where(man[E].any(1), 0, ss(1.0 - z[E].mean(1), .10, .55) * h ** 2)                          # pleats: the skirt gives in width, not in length
+    np.savez_compressed(os.path.join(D, "modele.npz"), X=np.vstack([X, V]), T=T, W=W, p=p, couche=np.r_[couche, np.full(len(V), 2)], E=np.vstack([E, B, C, Ev + nv]), L=np.r_[L, LB, LC, np.linalg.norm(V[Ev[:, 0]] - V[Ev[:, 1]], axis=1)], c=np.r_[3e-7 + souple * 6e-6, np.full(len(LB), 2.5e-3), np.full(len(LC), 2e-3), np.full(len(Ev), 3e-7)], lim=lim, manche=np.r_[man, np.zeros(len(V), bool)], nv=nv, ne=len(E), Dqui=jupe, Dtri=tri, DB=Ba, Ddmax=dmax, Ddmin=dmin, DF=Fd + nv, DE=Er + nv, DL=np.hypot(np.linalg.norm((V[Er[:, 0]] - V[Er[:, 1]])[:, :2], axis=1) * large, (V[Er[:, 0]] - V[Er[:, 1]])[:, 2]), Dsens=sens, bs=np.array(bs))
     # colliders thinned until the still cloth is outside them
     print("modele", len(X), "points", len(T), "triangles ; longueur moyenne %.1f mm" % (L.mean() * 1e3))
 
@@ -128,6 +187,9 @@ def rayons(X):
     return _RA
 
 
+RA0, RB0 = np.array([c[3] for c in CORPS]), np.array([c[4] for c in CORPS])
+
+
 def peser(m, G, P, i):
     """Plain skinning of the light cloth at frame i."""
     X = m["X"]; y = np.zeros_like(X)
@@ -159,9 +221,11 @@ class Vue:
         s.P = {b: s.P[b] - av for b in noms}; s.debut += k + h; s.n = len(s.G["hips"]); s.fin = s.n; bouts = [np.linalg.norm(np.diff(s.P[b], axis=0), axis=1).max() * IPS for b in ("handL", "handR", "footL", "footR", "head")]; s.sub = int(np.clip(np.ceil(max(bouts) / IPS / .013 / 4) * 4, 16, 48))
 
 
-def simuler(a, m=None, bavard=False):
+def simuler(a, m=None, bavard=False, entier=False):
     """Positions of the light cloth on every frame of clip a, ground axes."""
-    m = m or dict(np.load(os.path.join(D, "modele.npz"))); V = Vue(a); X = m["X"]; lim = m["lim"].astype(float).copy(); S = Solveur(X, m["E"], m["L"], m["c"], m["couche"], X, np.where(lim < 1e-3, 0.0, 1.0)); rA, rB = rayons(X); out = np.empty((a.n, len(X), 3), F_); t0 = time.time(); y0 = peser(m, V.G, V.P, 0); A0, B0 = cones(V.G, V.P, 0); qui = ranger(m); S.x[:] = y0; S.p[:] = y0; S.v[:] = V.v0; SUB = V.sub; dt = 1 / IPS / SUB; vide = getattr(a, "vide", None)
+    m = m or dict(np.load(os.path.join(D, "modele.npz"))); V = Vue(a); X = m["X"]; lim = m["lim"].astype(float).copy(); S = Solveur(X, m["E"], m["L"], m["c"], m["couche"], X, np.where(lim < 1e-3, 0.0, 1.0)); rA, rB = rayons(X[:int(m["nv"])]); out = np.empty((a.n, int(m["nv"]), 3), F_); t0 = time.time(); y0 = peser(m, V.G, V.P, 0); A0, B0 = cones(V.G, V.P, 0); qui = ranger(m); nv = int(m["nv"]); DD = [m[k] for k in ("DE", "DL", "Dqui", "DF", "Dtri", "DB", "Ddmax", "Ddmin")] + [float(m["Dsens"])]; S.x[:] = y0; S.p[:] = y0; S.v[:] = V.v0; SUB = V.sub; dt = 1 / IPS / SUB; vide = getattr(a, "vide", None)
+    if entier:                                                                   # the run-up as well, to see where things go wrong
+        V.debut0, V.debut = V.debut, 0; a.n, a.boucle = V.n, False; out = np.empty((a.n, len(X), 3), F_)
     if getattr(a, "jupe_serree", False):
         lim = np.where(X[:, 2] < 1.05, np.minimum(lim, .05), lim)
     Rd, Vd, st, tr_, sg = dessus(m); T = m["T"].astype(np.int64); Nf = np.zeros_like(X); rng = np.random.default_rng(3); vt = np.zeros(3); r = 0
@@ -175,22 +239,54 @@ def simuler(a, m=None, bavard=False):
         def borne(S):
             if S.k % 2 == 0:
                 _normales(S.x, T, st, tr_, Nf); _dessus(S.x, S.w, Rd, Vd, Nf * sg, .006)
-            _limite(S.x, borne.y, L_, S.w)
+            _doublure(S.x, S.w, *DD); _limite(S.x, borne.y, L_, S.w)
             if borne.c is not None:
-                _corps_mobile(S.x, S.p, S.w, qui, *borne.c, .006, .30)
+                a_, b_, ra_, rb_, va_, vb_ = borne.c; _corps_mobile(S.x[:nv], S.p[:nv], S.w[:nv], qui[:nv], a_, b_, ra_, rb_, va_, vb_, .006, .30); _corps_mobile(S.x[nv:], S.p[nv:], S.w[nv:], qui[nv:], a_, b_, RA0 * k, RB0 * k, va_, vb_, .003, .10)
             fixe = S.w == 0; S.x[fixe] = borne.y[fixe]; b = S.x[:, 2] < .007; S.x[b, 2] = .007; S.x[b, :2] = S.p[b, :2] + (S.x[b, :2] - S.p[b, :2]) * .25
         for j in range(SUB):
             u0, u1 = j / SUB, (j + 1) / SUB; Aa, Ab = A0 + (A1 - A0) * u0, A0 + (A1 - A0) * u1; Ba, Bb = B0 + (B1 - B0) * u0, B0 + (B1 - B0) * u1; borne.y = y0 + (y1 - y0) * u1
             S.v = vr * (1 - fr) + S.v * fr; borne.c = (Ab, Bb, rA * k + 1e-4, rB * k + 1e-4, Ab - Aa, Bb - Ba) if k > .02 else None; S.pas(dt, None, .006, .30, None, frein=1.0, vmax=16.0, vent=vt, extra=borne, soi=.020 if k < 1 else 0.0, mu_soi=.5); borne(S)
         y0, A0, B0 = y1, A1, B1
         if i >= V.debut and r < a.n:
-            out[r] = S.x; r += 1
+            out[r] = S.x[:out.shape[1]]; r += 1
     if a.boucle:                                                                 # the last instants lean towards the first ones
         n = a.n; pas = a.racine[-1] - a.racine[0]; out = out - (V.P["root"][V.debut] - a.P["root"][0]).astype(F_); q = min(n // 2, 12); e = ss(np.arange(n), n - 1 - q, n - 1)[:, None, None]; d = (out[0] + pas) - out[-1]; out = (out + e * d).astype(F_); ecart = np.linalg.norm(d, axis=1).mean()
     else:
         ecart = 0
     et = np.linalg.norm(out[:, m["E"][:2000, 0]] - out[:, m["E"][:2000, 1]], axis=2) / m["L"][:2000]
     print("%-18s %4d images  %.0f s  raccord %.1f mm  etirement %.3f / max %.2f" % (a.nom, a.n, time.time() - t0, ecart * 1e3, et.mean(), np.quantile(et, .999)), flush=True); return out
+
+
+@njit(parallel=True, cache=True)
+def _perce(x, T, a, b):
+    """Triangles of every frame crossed by the segment a-b (f, 3)."""
+    n = np.zeros(len(x), np.int64)
+    for f in prange(len(x)):
+        d0, d1, d2 = b[f, 0] - a[f, 0], b[f, 1] - a[f, 1], b[f, 2] - a[f, 2]
+        for t in range(len(T)):
+            p, q, r = T[t, 0], T[t, 1], T[t, 2]; o0, o1, o2 = x[f, p, 0], x[f, p, 1], x[f, p, 2]; e0, e1, e2 = x[f, q, 0] - o0, x[f, q, 1] - o1, x[f, q, 2] - o2; g0, g1, g2 = x[f, r, 0] - o0, x[f, r, 1] - o1, x[f, r, 2] - o2; h0, h1, h2 = d1 * g2 - d2 * g1, d2 * g0 - d0 * g2, d0 * g1 - d1 * g0; det = e0 * h0 + e1 * h1 + e2 * h2
+            if abs(det) < 1e-14:
+                continue
+            s0, s1, s2 = a[f, 0] - o0, a[f, 1] - o1, a[f, 2] - o2; u = (s0 * h0 + s1 * h1 + s2 * h2) / det
+            if u < 0 or u > 1:
+                continue
+            k0, k1, k2 = s1 * e2 - s2 * e1, s2 * e0 - s0 * e2, s0 * e1 - s1 * e0; v = (d0 * k0 + d1 * k1 + d2 * k2) / det
+            if v < 0 or u + v > 1:
+                continue
+            w = (g0 * k0 + g1 * k1 + g2 * k2) / det
+            if 0 <= w <= 1:
+                n[f] += 1
+    return n
+
+
+def percees(P, x, m):
+    """How often a limb goes through the cloth it should wear: {limb: crossings on each frame}. The foot end is left out, the hem may lie on it."""
+    T, X = m["T"].astype(np.int64), m["X"]; j = (~m["manche"][T].any(1)) & (X[T][:, :, 2].max(1) < 1.03); out = {}; x = np.ascontiguousarray(x, np.float64)
+    for c in "LR":
+        q = m["manche"][T].any(1) & (np.sign(X[T][:, 0, 0]) == (1 if c == "L" else -1)); e = {b: P[b + c].astype(np.float64) for b in ("thigh", "shin", "foot", "arm", "fore", "hand")}
+        for n, a, b, U in (("cuisse", e["thigh"] * .75 + e["shin"] * .25, e["shin"], j), ("tibia", e["shin"], e["shin"] * .25 + e["foot"] * .75, j), ("bras", e["arm"] * .75 + e["fore"] * .25, e["fore"], q), ("avant-bras", e["fore"], e["fore"] * .3 + e["hand"] * .7, q)):
+            out[n + c] = _perce(x, T[U], np.ascontiguousarray(a), np.ascontiguousarray(b))
+    return out
 
 
 # ---------------------------------------------------------------- extra bones that carry the cloth (smooth skinning decomposition with rigid bones)
@@ -261,10 +357,15 @@ def _poids(M, v, c, K):
     return W
 
 
+def visible(m):
+    """The light cloth without its lining."""
+    n = int(m["nv"]); return dict(m, X=m["X"][:n], W=m["W"][:n], manche=m["manche"][:n], lim=m["lim"][:n], couche=m["couche"][:n])
+
+
 def decomposer(noms, bavard=True):
     """Extra bones for all the clips: weights learnt on samples, turns on every frame."""
     import mouvements; from scipy.spatial import cKDTree
-    m = dict(np.load(os.path.join(D, "modele.npz"))); X0 = m["X"]; n = len(X0); t0 = time.time(); clips = {k: mouvements.jouer(k) for k in noms}; Ys, Rs, ts = [], [], []
+    m = visible(np.load(os.path.join(D, "modele.npz"))); X0 = m["X"]; n = len(X0); t0 = time.time(); clips = {k: mouvements.jouer(k) for k in noms}; Ys, Rs, ts = [], [], []
     for k, a in clips.items():
         i = np.unique(np.linspace(0, a.n - 1, max(4, int(a.n / 26))).round().astype(int)); y = np.load(os.path.join(D, k + ".npz"), mmap_mode="r")["x"][i].astype(F_); r, t = transfos_corps(a, i); Ys.append(y); Rs.append(r); ts.append(t)
     Y, R0, T0 = np.concatenate(Ys).astype(np.float64), np.concatenate(Rs), np.concatenate(ts); f = len(Y); lots = choisir(m); nf, B = len(FIXES), len(FIXES) + len(lots); R, t = np.zeros((f, B, 3, 3)), np.zeros((f, B, 3)); R[:, :nf], t[:, :nf] = R0, T0; C = np.stack([X0[k].mean(0) for k in lots]); print(f, "poses,", B - nf, "os ajoutes")
@@ -284,7 +385,7 @@ def decomposer(noms, bavard=True):
 def appliquer(nom, a=None, m=None, o=None):
     """Turns and shifts of the extra bones on every frame of one clip, and what the cloth becomes."""
     import mouvements
-    m = m or dict(np.load(os.path.join(D, "modele.npz"))); o = o or dict(np.load(os.path.join(D, "os.npz"))); a = a or mouvements.jouer(nom); W, X0 = o["W"], m["X"]; Y = np.load(os.path.join(D, nom + ".npz"))["x"].astype(np.float64); nf = len(FIXES); B = W.shape[1]; R, t = np.zeros((a.n, B, 3, 3)), np.zeros((a.n, B, 3)); R[:, :nf], t[:, :nf] = transfos_corps(a)
+    m = visible(m or np.load(os.path.join(D, "modele.npz"))); o = o or dict(np.load(os.path.join(D, "os.npz"))); a = a or mouvements.jouer(nom); W, X0 = o["W"], m["X"]; Y = np.load(os.path.join(D, nom + ".npz"))["x"].astype(np.float64); nf = len(FIXES); B = W.shape[1]; R, t = np.zeros((a.n, B, 3, 3)), np.zeros((a.n, B, 3)); R[:, :nf], t[:, :nf] = transfos_corps(a)
     for b in range(nf, B):
         w = W[:, b]; k = w > .05; w = w[k] / max(w[k].sum(), 1e-9); p = X0[k]; q = Y[:, k]; pm = w @ p; qm = np.einsum("n,fni->fi", w, q); R[:, b] = kabsch(np.einsum("n,ni,fnj->fij", w, p - pm, q - qm[:, None])); t[:, b] = qm - np.einsum("fij,j->fi", R[:, b], pm)
     R, t, pred = ajuster(X0, Y, W, R, t, nf, 5); e = np.linalg.norm(pred - Y, axis=2); print("%-18s ecart moyen %.1f mm, 99 %% sous %.1f mm" % (nom, e.mean() * 1e3, np.quantile(e, .99) * 1e3), flush=True); return a, R[:, nf:], t[:, nf:], pred
