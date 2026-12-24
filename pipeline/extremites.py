@@ -57,9 +57,23 @@ def allonger(P):
     x, y, z = np.abs(P[:, 0]), P[:, 1], P[:, 2]; bas = 1 - ss(z, .06, .10); t = np.clip((-y - .085 + .55 * (x - .107)) / .055, 0, 1.2) * bas; Q = P.copy(); Q[:, 1] -= .026 * t; Q[:, 0] += np.sign(P[:, 0]) * (x - .125) * .16 * t; Q[:, 2] += .0065 * np.exp(-((t - .48) / .20) ** 2) * ss(z, .008, .020) * bas - .0010 * t; Q[:, 2] = np.maximum(Q[:, 2], .0015); return Q
 
 
-def pieds(bones, n):
+def genoux(P, f, W, bones):
+    """Bare knees of someone who has not eaten for years: kneecap, the two heads of the bones, cords behind, hollows in the thigh. The two legs are parted at the top."""
+    f = np.asarray(f); f = f[~((np.abs(P[f][:, :, 0]) < .026) | (P[f][:, :, 2] > .90)).any(1)]; u, i = np.unique(f, return_inverse=True); P, W, f = P[u].astype(np.float64), W[u], i.reshape(-1, f.shape[1]); N = visage.normals(P.astype(F), f if f.shape[1] == 4 else np.c_[f, f[:, 2]]).astype(np.float64); d = np.zeros(len(P))
+    g = lambda c, r: np.exp(-(((P - c) / r) ** 2).sum(1))
+    for s, c in ((1, "L"), (-1, "R")):
+        k = np.array(bones["shin" + c][0], float); h = np.array(bones["thigh" + c][0], float); m = np.sign(P[:, 0]) == s; av = np.clip(-N[:, 1], 0, 1); ar = np.clip(N[:, 1], 0, 1); lat = np.clip(np.abs(N[:, 0]), 0, 1); y = P[:, 2]
+        d += m * (av * (.0085 * g(k + [0, -.035, .012], [.019, .06, .022]) - .0050 * g(k + [0, -.035, .055], [.030, .06, .020]) + .0050 * g(k + [0, -.035, -.050], [.013, .06, .016])) + lat * (.0060 * g(k + [0, 0, .010], [.09, .030, .020]) + .0045 * g(k + [0, 0, -.034], [.09, .028, .016])) + ar * (.0055 * (g(k + [.020 * s, .035, .02], [.0075, .06, .05]) + g(k + [-.020 * s, .035, .02], [.0075, .06, .05])) - .0060 * g(k + [0, .035, .015], [.012, .06, .035])))
+        t = (h[2] - y) / (h[2] - k[2]); th = np.arctan2(P[:, 1] - np.interp(y, [k[2], h[2]], [k[1], h[1]]), (P[:, 0] - np.interp(y, [k[2], h[2]], [k[0], h[0]])) * s); d += m * np.exp(-((t - .50) / .26) ** 2) * (-.0085 * np.exp(-((th - .15) / .55) ** 2) - .0075 * np.exp(-((np.abs(th) - 2.9) / .45) ** 2) + .0030 * np.exp(-((th + 1.45) / .30) ** 2))
+    return (P + N * d[:, None]).astype(F), f, W
+
+
+def pieds(bones, n, haut=.60, cible=26000, cache="pieds", nom="teryel_pied"):
     import corps
-    P, f, _, noms, W = corps.jambes(bones); P = allonger(P); v, t, uv, W = deplier(P, f, 26000, W); occ = ciel(v, t, .05); np.savez_compressed(CACHE("pieds"), v=v, f=t, uv=uv, W=W, noms=np.array(noms)); c = toile(v, t, uv, n, occ[:, None]); r = c.rest; o = c.extra[:, 0]
+    P, f, _, noms, W = corps.jambes(bones, haut); P = allonger(P)
+    if haut > .7:
+        P, f, W = genoux(P, f, W, bones)
+    v, t, uv, W = deplier(P, f, cible, W); occ = ciel(v, t, .05); np.savez_compressed(CACHE(cache), v=v, f=t, uv=uv, W=W, noms=np.array(noms)); c = toile(v, t, uv, n, occ[:, None]); r = c.rest; o = c.extra[:, 0]
     x, y, z = np.abs(r[:, 0]), r[:, 1], r[:, 2]; n1, n2, n3 = noise(r, 34, 501, 4), noise(r, 95, 502, 4), noise(r, 300, 503, 3); pied = 1 - ss(z, .07, .11); plante = 1 - ss(z, .004, .016); talon = ss(y, .012, .045) * (1 - ss(z, .030, .052)); doigt = np.clip((-y - .098 + .55 * (x - .107)) / .05, 0, 1) * pied
     col = np.broadcast_to(A(.225, .178, .135), (len(r), 3)).copy(); mix(col, .5 + .6 * n1, (.165, .138, .112)); mix(col, ss(n2, .1, .9) * .45, (.290, .220, .155))
     f1, f2, _ = cells(r, (900, 900, 700), 1); h = -np.exp(-((f2 - f1) / .20) ** 2) * .000060; f1, f2, _ = cells(r, 430, 5); h -= np.exp(-((f2 - f1) / .16) ** 2) * .000060; h += noise(r, 420, 34, 3) * .00005; pl = creases(-y * .8 + z * .6 + noise(r, 90, 504, 3) * .0030, .0030, .28, 31); h += pl * ss(noise(r, 60, 505, 2), -.4, .4) * .00022 * np.maximum(pied * .7, doigt); h = h.astype(F); ro = np.full(len(r), .62, F) + n3 * .05
@@ -67,7 +81,7 @@ def pieds(bones, n):
     fe = np.clip(reseau(r, (150, 150, 70), 520, .085, .6) * talon * 1.6 + reseau(r, (240, 240, 150), 525, .08, .6) * pied * (1 - dos) * .7, 0, 1); h -= fe * .0011; corne = np.clip(talon + plante * .8, 0, 1); mix(col, corne * .55 * (.7 + .4 * n2), (.300, .235, .150)); mix(col, fe * .95, (.030, .012, .009))                                   # horny heels, split to the blood
     mix(col, doigt * (.85 + .4 * n1), (.026, .015, .012)); mix(col, doigt * ss(n3, .2, .9) * .4, (.095, .045, .028))                                                                  # henna and frostbite
     cav, cav2 = c.cavity(h * 1e3, .5), c.cavity(h * 1e3, 1.8); voile = pied * np.clip(.62 + .5 * n1 + .35 * n2, 0, 1) * (1 - .35 * np.clip(cav2 * 4, 0, 1)); mix(col, voile * .80, (.058, .043, .031)); boue = np.clip(ss(.036 - z + .016 * n1 + .012 * n2, .0, .024) * .95 + ss(n1 + .5 * n2, -.2, .6) * .70 * (1 - ss(z, .10, .40)) + (1 - ss(o, .30, .75)) * .8, 0, 1); croute = boue * ss(n2 + .6 * n3, -.35, .45); mix(col, boue * .78, (.046, .033, .023)); mix(col, croute * .50, (.092, .070, .050)); f1, f2, _ = cells(r + (n3 * .0009)[:, None], 210, 530); cr = np.exp(-((f2 - f1) / .07) ** 2) * croute; h += croute * .00055 - cr * .00065; mix(col, cr * .7, (.020, .014, .011)); ro += croute * .22   # mud dried and cracked
-    mix(col, np.clip(-cav * 8, 0, 1) * .55, (.022, .016, .013)); mix(col, np.clip(cav * 5 - .1, 0, 1) * .20, (.290, .230, .165)); og = (1 - ss(o, .15, .75)); col *= (1 - .55 * og)[:, None]; ro = np.where(doigt > .5, ro - .06, ro); finir(c, "teryel_pied", col, h, np.clip(.35 + .75 * o, 0, 1) * (1 - .3 * np.clip(-cav2 * 3, 0, 1)), ro, n, 1.2)
+    mix(col, np.clip(-cav * 8, 0, 1) * .55, (.022, .016, .013)); mix(col, np.clip(cav * 5 - .1, 0, 1) * .20, (.290, .230, .165)); og = (1 - ss(o, .15, .75)); col *= (1 - .55 * og)[:, None]; ro = np.where(doigt > .5, ro - .06, ro); finir(c, nom, col, h, np.clip(.35 + .75 * o, 0, 1) * (1 - .3 * np.clip(-cav2 * 3, 0, 1)), ro, n, 1.2)
 
 
 # ---------------------------------------------------------------- nails

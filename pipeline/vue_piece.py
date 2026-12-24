@@ -86,7 +86,7 @@ def facade(opt):
     du_couloir("porte_entree"); importlib.import_module("objets_cour"); J = carnet("cour"); charger("cour", [k for k in ("toit_terrasse", "cour_mur_est", "portail_g", "portail_d", "gonds_portail", "toit_tuiles", "cour_mur_axxam", "figuier", "figuier_rameaux", "figuier_feuilles") if k in J]); cour({}); sc = bpy.context.scene; sc.world.node_tree.nodes["Background"].inputs[1].default_value = .30
     for l in bpy.data.lights:
         if l.name.startswith("lune"):
-            l.energy = 1.5
+            l.energy = .7 if "courant" in opt else 1.2
     def luit(m, f):
         t = m.node_tree; e = t.nodes.new("ShaderNodeEmission"); e.inputs[0].default_value = (1, .62, .25, 1); e.inputs[1].default_value = f; t.links.new(e.outputs[0], next(n for n in t.nodes if n.type == "OUTPUT_MATERIAL").inputs[0])
     for m in bpy.data.materials:

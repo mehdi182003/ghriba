@@ -43,10 +43,10 @@ def corps(bones):
     return P, f, names, w, v
 
 
-def jambes(bones):
+def jambes(bones, haut=.60):
     """Shins and feet, with paint: (vertices, faces, colour, bone names, weights)."""
     P, f, names, w, v = corps(bones)
-    k = (v[f][:, :, 2] < .60).all(1) & (np.abs(v[f][:, :, 0]) < .25).all(1); f = f[k]; u, i = np.unique(f, return_inverse=True)
+    k = (v[f][:, :, 2] < haut).all(1) & (np.abs(v[f][:, :, 0]) < .25).all(1); f = f[k]; u, i = np.unique(f, return_inverse=True)
     P, w, v, f = P[u], w[u], v[u], i.reshape(-1, 4)
     from bl import bpy                                                                         # one more level: toes are seen on the tiles
     P2, f2, _, _ = subdivide(np.hstack([P])[:, :3], f, np.zeros((len(f), 4, 2), F), np.zeros(len(f), int))

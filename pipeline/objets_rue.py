@@ -10,7 +10,7 @@ import textures_vegetal
 AVANT = set(ATELIER)
 lieu("facade")
 formes.FIN = .006
-WOOD.update({"ecorce_ancienne", "poteau_bois"})
+WOOD.update({"ecorce_ancienne", "poteau_bois", "bois_coupe"})
 MR, XR, YR, YT, YJ = -6.20, 11.50, 13.45, -.45, 2.90           # walls: far side of the lane, east of the yard lane, its end, bank of the lane, garden
 XA0, XA1 = -13.2, 18.6                                         # ends of the lane
 OL = (5.45, -5.32)                                             # olive tree
@@ -482,13 +482,16 @@ def coulures_facade():
 @objet((-2.4, -3.9, -.90), (6.4, FY + .16, 3.0), (4.9, -5.2, 1.55), (1.6, -.8, 1.55), (5.6, -3.6, 2.6), angle=72, expo=.5, fond=("banc_pierre", "facade_mur_rue"))
 def treille():
     """Vine as old as the couple, on a frame of poles over the bench and the door: in November it is all rope and claws, with a few red leaves and one bunch gone to raisins."""
-    from arbres import Arbre
-    r = random.Random(1937); o = []; b = "bois_gris"; yf, zw, zf = -2.18, 2.52, 2.30; X = (-1.62, 1.60, 5.05); zr = lambda y: zw + (zf - zw) * (y - FY) / (yf - FY)
+    from arbres import Arbre; from rustique import perche
+    r = random.Random(1937); o = []; yf, zw, zf = -2.18, 2.52, 2.30; X = (-1.62, 1.60, 5.05); zr = lambda y: zw + (zf - zw) * (y - FY) / (yf - FY)
     for k, x in enumerate(X):                                                  # forked posts, front beam, wall plate
-        z0 = float(sol(x, yf)); o.append(rondin((x + r.uniform(-.05, .05), yf + r.uniform(-.04, .04), z0 - .40), (x, yf, zf - .055), .064, .052, 60 + k, b, 16, 11, .30, 2)); a = Vector((x, yf, zf - .20)); o.append(rondin(a, a + Vector((.13 if k < 2 else -.13, 0, .27)), .034, .028, 70 + k, b, 6, 8, .3, 0))
-    o.append(rondin((X[0] - .30, yf, zf), (1.95, yf - .02, zf + .01), .050, .044, 81, b, 20, 9, .35, 3)); o.append(rondin((1.30, yf + .085, zf + .005), (X[2] + .42, yf + .02, zf), .052, .043, 82, b, 20, 9, .35, 3))
+        z0 = float(sol(x, yf)); p0 = Vector((x + r.uniform(-.09, .09), yf + r.uniform(-.06, .06), z0 - .40)); o += perche(p0, (x, yf, zf - .035), .068, .050, 60 + k, noeuds=7, moignons=4, bouts=(False, True)); s_ = -1 if k == 1 else 1
+        for q in (-1, 1):                                                      # the fork that carries the beam, bound with wire
+            a = Vector((x, yf, zf - .22)); o += perche(a, a + Vector((.02 * s_, .105 * q, .31)), .036, .026, 70 + k * 2 + q, noeuds=1, moignons=0, coude=.5, pas=.03, seg=12, bouts=(False, True))
+        o.append(tube([(x + .060 * math.cos(g_ * 1.0) * (1 + .06 * math.sin(g_ * 3)), yf + .078 * math.sin(g_), zf - .085 + .0075 * g_ / 6.28 + .05 * math.cos(g_)) for g_ in np.linspace(0, 6.28 * 5, 90)], .0014, "fer_rouille", 4))
+    o += perche((X[0] - .30, yf, zf), (1.95, yf - .02, zf + .01), .050, .041, 81, noeuds=9, moignons=5, coude=1.1); o += perche((X[2] + .42, yf + .02, zf), (1.30, yf + .095, zf + .005), .052, .040, 82, noeuds=9, moignons=5, coude=1.1)
     for k, x in enumerate(np.linspace(X[0] - .05, X[2] + .1, 8)):              # rafters: one end in the wall
-        x = float(x) + r.uniform(-.07, .07); o.append(rondin((x, FY + .05, zw + .085), (x + r.uniform(-.10, .10), yf - r.uniform(.22, .55), zf + .078), .037, .027, 90 + k, b, 14, 8, .45, 2))
+        x = float(x) + r.uniform(-.09, .09); o += perche((x, FY + .05, zw + .085), (x + r.uniform(-.16, .16), yf - r.uniform(.18, .60), zf + .080), .036, .024, 90 + k, noeuds=5, moignons=3, coude=1.5, seg=12, pas=.055, bouts=(False, True))
     for y in (-.75, -1.25, -1.72):                                             # iron wire
         z = zr(y) + .125; o.append(tube([(x, y + .012 * math.sin(x * 3), z + .010 * math.sin(x * 5) - .012 * math.cos(x * 4.4)) for x in np.linspace(X[0] - .15, X[2] + .2, 34)], .0017, "fer_rouille", 4))
     A = Arbre(1937); g = A.g; x0, y0 = 1.66, FY - .20; z0 = float(sol(x0, y0))
