@@ -50,11 +50,11 @@ Matières unies encore utilisées (sans texture) : `ampoule`, `ampoule_morte`, `
 | `interrupteur_salon` | -0.95 3.58 1.16 | -0.91 3.66 2.82 | 4672 | email_jauni, fer_rouille, laiton, noir |
 | `compteur` | 0.82 0.23 1.74 | 0.95 0.52 2.85 | 19857 | bakelite, bois_verni, cuir_use, email_jauni, fer_rouille, laiton, noir, plastique_gris_use |
 | `fer_a_cheval` | -0.05 10.96 2.25 | 0.05 10.97 2.37 | 6324 | fer_rouille |
-| `porte_entree` | -0.50 -0.08 0.00 | 0.50 0.04 2.12 | 23332 | fer_rouille, laiton, metal_peint, noir, verre |
+| `porte_entree` | -0.50 -0.10 0.00 | 0.50 0.04 2.12 | 22704 | fer_rouille, laiton, metal_peint, noir, verre |
 | `fenetre` | 0.88 6.17 0.97 | 1.24 7.23 2.19 | 17860 | bois_vieux, fer_rouille, granito, verre |
 | `encadrement_salon` | -1.17 3.94 -0.04 | -0.92 5.01 2.15 | 7122 | bois_verni, laiton, noir, pierre |
 | `encadrement_ancien` | -0.75 10.96 -0.05 | 0.75 11.64 2.07 | 28120 | bois_vieux, pierre |
 | `porte_ancienne` | 0.00 -0.05 0.01 | 0.96 0.06 1.80 | 52308 | bois_vieux, fer_rouille, noir, porte_sculptee |
 | `chaise` | -0.06 9.31 0.00 | 0.87 10.06 0.45 | 12180 | bois_verni, paille |
 
-Total : 399325 triangles.
+Total : 398697 triangles.

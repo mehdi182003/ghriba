@@ -87,6 +87,9 @@ def facade_mur_rue():
     L = FXE - FXO; s = lambda x: x - FXO; z = -FZ; T = (s(PORTE_E[0]), z - .005, s(PORTE_E[1]), PORTE_E[2] + z)
     o = paroi("mur", F_S, L, FH, ZF, [breche(s(3.35), .52, .40, .24, 601), breche(s(6.75), 2.72, .30, .26, 602), breche(s(1.42), 2.92, .24, .15, 603), breche(s(5.05), 1.62, .17, .13, 604), breche(s(-1.02), .60, .13, .22, 605)], [T], .16, 61, onde=.008, du=.0,
               fissures=[fissure((T[2] + .01, T[3]), (s(1.32), 2.86), 301, .0040), fissure((T[0] - .01, T[3]), (s(-.98), 3.16), 302, .0036), fissure((s(3.55), .74), (s(4.62), 2.55), 303, .0036), fissure((s(6.62), 2.50), (s(5.75), .95), 304, .0034), fissure((s(5.12), 1.72), (s(4.98), 3.10), 305, .0028)])
+    r = random.Random(77)
+    for x, z0, z1 in ((-.512, .0, 2.13), (.512, .0, 2.13), (None, 0, 0)):      # mortar round the frame of the door, pushed in with the thumb: no daylight through
+        P = [(x, FY + .166 + r.uniform(-.004, .004), z0 + (z1 - z0) * k / 13) for k in range(14)] if x else [(-.52 + 1.04 * k / 7, FY + .166 + r.uniform(-.004, .004), 2.128) for k in range(8)]; o.append(tube(P, [.0215 + r.uniform(-.0025, .0025) for _ in P], "ciment_use", 8))
     return [Piece("facade_mur_rue", coin(o, F_S, 0, L), son="ciment", note="face extérieure du couloir, de la cuisine et de la salle d'eau, côté rue ; la porte d'entrée (couloir/porte_entree) est au fond du renfoncement")]
 
 

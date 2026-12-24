@@ -633,9 +633,12 @@ def porte_entree():
     def tole(x, z):
         c = .0032 * noise.noise(Vector((x * 3.1, z * 3.1, 2))) + .0011 * noise.noise(Vector((x * 9, z * 9, 7))) - .0060 * math.exp(-((x - .13) / .07) ** 2 - ((z - .21) / .05) ** 2) - .0045 * math.exp(-((x + .21) / .05) ** 2 - ((z - .36) / .07) ** 2)
         return yf + c * min(1, min(abs(abs(x) - .436), abs(z - .008), abs(2.05 - z)) / .05)
-    nx, nz = 58, 136; xs, zs = np.linspace(-.436, .436, nx + 1), np.linspace(.008, 2.050, nz + 1); V = [(x, tole(x, z), z) for z in zs for x in xs]
+    nx, nz = 32, 74; xs, zs = np.linspace(-.436, .436, nx + 1), np.linspace(.008, 2.050, nz + 1); V = [(x, tole(x, z), z) for z in zs for x in xs]
     f = [(j * (nx + 1) + i, (j + 1) * (nx + 1) + i, (j + 1) * (nx + 1) + i + 1, j * (nx + 1) + i + 1) for j in range(nz) for i in range(nx) if not (trou[0] < (xs[i] + xs[i + 1]) / 2 < trou[2] and trou[1] < (zs[j] + zs[j + 1]) / 2 < trou[3])]
-    o += [make("tole", V, f, m, True), box((.872, .004, 2.04), (0, -.060, 1.030), m, bev=0)]
+    ye = -.0600; nx, nz = 30, 68; xs, zs = np.linspace(-.436, .436, nx + 1), np.linspace(.008, 2.050, nz + 1); xs[np.abs(xs - trou[0]).argmin()], zs[np.abs(zs - trou[1]).argmin()], xs[np.abs(xs - trou[2]).argmin()], zs[np.abs(zs - trou[3]).argmin()] = trou
+    bosse = lambda x, z: ye - .0030 * noise.noise(Vector((x * 2.7, z * 2.7, 11))) * min(1, min(abs(abs(x) - .436), abs(z - .008), abs(2.05 - z)) / .05) + .0070 * math.exp(-((x + .10) / .06) ** 2 - ((z - .13) / .05) ** 2)
+    W_ = [(x, bosse(x, z), z) for z in zs for x in xs]; h = [(j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i) for j in range(nz) for i in range(nx) if not (trou[0] < (xs[i] + xs[i + 1]) / 2 < trou[2] and trou[1] < (zs[j] + zs[j + 1]) / 2 < trou[3])]
+    o += [make("tole", V, f, m, True), make("tole_dehors", W_, h, m, True)]                                         # both skins, the street side dented too
     for (x0, x1), z0, z1 in (((-.436, .436), .006, .014), ((-.436, -.428), .006, 2.05), ((.428, .436), .006, 2.05), ((-.436, .436), 2.042, 2.050)):
         o.append(box((x1 - x0, .038, z1 - z0), ((x0 + x1) / 2, -.041, (z0 + z1) / 2), m, bev=.0015))
     pr = arrondi([(0, 0), (.003, .0060), (.010, .0095), (.018, .0095), (.024, .0050), (.034, .0040), (.038, -.004)], .0025, 3)
@@ -658,6 +661,25 @@ def porte_entree():
         o += charniere(z, .452, .002, -1)
     o += [box((.250, .0040, .062), (.02, yf + .0070, .985), "laiton", bev=.001), box((.210, .0030, .034), (.02, yf + .0100, .984), "laiton", (math.radians(4), 0, 0), .001)] + vis((-.095, yf + .009, .985), (0, 1, 0), .003) + vis((.135, yf + .009, .985), (0, 1, 0), .003)
     o.append(box((.996, .115, .012), (0, -.020, .003), "fer_rouille", bev=.003))
+    # street side
+    F1 = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))        # XY of the face -> seen from the lane
+    for w, h, z in ((.640, .300, .235), (.640, .400, .680)):
+        o += poser(cadre(w, h, pr, m) + cadre(w, h, arrondi([(-.090, .0170), (-.050, .0120), (-.018, .0035), (-.012, .0)], .004, 2), m) + [box((w - .179, h - .179, .002), (0, 0, .0160), m, bev=0)], M=Matrix.Translation((0, ye, z)) @ F1)
+    o += poser(cadre(W, H_, [(0, -.014)] + pr, m), M=Matrix.Translation((0, ye, zc)) @ F1)
+    o += [box((.860, .030, .004), (0, ye - .013, .060), m, (math.radians(24), 0, 0), .001), box((.860, .004, .034), (0, ye - .002, .080), m, bev=.001)]      # drip board
+    o += [box((.250, .0040, .062), (.02, ye - .0020, .985), "laiton", bev=.001), box((.210, .0030, .038), (.02, ye - .0052, .988), "laiton", (math.radians(-5), 0, 0), .001)] + vis((-.095, ye - .004, .985), (0, -1, 0), .003) + vis((.135, ye - .004, .985), (0, -1, 0), .003)       # letter flap
+    o += [box((.046, .0050, .230), (xh, ye - .0020, 1.045), "laiton", bev=.0015, seg=3), tour(arrondi([(.0085, 0), (.0085, .0022), (0, .0022)], .0006, 2), "laiton", 18, (xh, ye - .0045, 1.000), (PI / 2, 0, 0)), box((.0030, .0006, .0110), (xh, ye - .0070, .997), "noir", bev=0)] + vis((xh, ye - .0045, 1.146), (0, -1, 0), .0036) + vis((xh, ye - .0045, .944), (0, -1, 0), .0036, a=.9)
+    o += [tour(arrondi([(.0130, 0), (.0130, .004), (.0065, .007), (.0060, .016), (.0150, .022), (.0190, .0275), (.0150, .0335), (0, .0355)], .003, 3), "laiton", 20, (xh, ye - .004, 1.085), (PI / 2, 0, 0))]                                  # fixed knob: it opens with the key only
+    def main(x, y, z):                                                          # knocker: a small cast hand, the hand that keeps the evil eye away, closed on a ball
+        q = capsule(x, y, z - .15 * y * y / .06, (0, .030, 0), (0, -.002, .001), .0100, .0165); q = np.maximum(q, np.abs(z - .004) - .0085)
+        for i, (a_, l) in enumerate(((-.0125, .031), (-.0042, .037), (.0042, .037), (.0125, .031))):
+            q = sunion(q, capsule(x, y, z, (a_ * .92, -.010, .002), (a_ * .55, -.010 - l * .72, .012), .0047, .0042), .0022); q = sunion(q, capsule(x, y, z, (a_ * .55, -.010 - l * .72, .012), (a_ * .40, -.010 - l * .95, .004), .0042, .0034), .0014)
+        q = sunion(q, capsule(x, y, z, (.0150, .004, .002), (.0215, -.016, .007), .0050, .0040), .003); q = sunion(q, capsule(x, y, z, (.0215, -.016, .007), (.0120, -.031, .008), .0040, .0034), .002)
+        q = np.minimum(q, np.sqrt(x * x + (y + .040) ** 2 + (z - .001) ** 2) - .0125); q = sunion(q, np.maximum(np.hypot(y - .034, z - .003) - .0075, np.abs(x) - .0155), .002)
+        for k, y0 in enumerate((.0225, .0262)):                                 # its two bracelets
+            q = np.minimum(q, np.sqrt((np.hypot(x, (z - .003) * 1.25) - .0118) ** 2 + (y - y0) ** 2) - .0017)
+        return q
+    k_ = solide(main, (-.026, -.056, -.014), (.027, .044, .022), .00125, "laiton", 1500, "heurtoir"); o += poser([k_, tour(arrondi([(.0165, 0), (.0165, .0025), (.0110, .0045), (0, .0050)], .001, 2), "laiton", 18, (0, .034, -.018)), tour(arrondi([(.0095, 0), (.0095, .0040), (0, .0055)], .001, 2), "laiton", 14, (0, -.040, -.018)), tube([(-.0200, .034, .003), (.0200, .034, .003)], .0028, "laiton", 8)] + [tube([(s * .0190, .034, .003), (s * .0190, .034, -.018)], .0032, "laiton", 8) for s in (-1, 1)], M=Matrix.Translation((.005, ye - .0145, 1.180)) @ F1)
     return o
 
 
