@@ -138,7 +138,7 @@ def cheveux_mouilles():
 @mat(None, "nouvelle matière : mèches noires trempées (découpe alpha), d'après cheveux_meches", 1024)
 def cheveux_trempes():
     from PIL import Image
-    d = lambda k: os.path.join(TEX_, "cheveux_meches_%s.webp" % k); a = Image.open(d("albedo")); c = np.asarray(a.convert("RGB"), float) / 255; g = c.mean(2, keepdims=True); c = np.clip((c * .35 + g * .65) * np.array((.40, .36, .34)), 0, 1); im = Image.fromarray((c * 255).astype("uint8")); im.putalpha(a.split()[-1]) if a.mode == "RGBA" else None; im.save(os.path.join(TEX_, "cheveux_trempes_albedo.webp"), quality=92, method=6)
+    d = lambda k: os.path.join(TEX_, "cheveux_meches_%s.webp" % k); a = Image.open(d("albedo")); c = np.asarray(a.convert("RGB"), float) / 255; g = c.mean(2, keepdims=True); c = np.clip((c * .35 + g * .65) * np.array((.40, .36, .34)), 0, 1); im = Image.fromarray((c * 255).astype("uint8")); im.putalpha(a.split()[-1]) if a.mode == "RGBA" else None; im.save(os.path.join(TEX_, "cheveux_trempes_albedo.webp"), quality=92, method=6, exact=True)
     Image.open(d("normal")).save(os.path.join(TEX_, "cheveux_trempes_normal.webp"), quality=92, method=6); o = np.asarray(Image.open(d("orm")).convert("RGB")).copy(); o[..., 1] = (o[..., 1] * .45).astype("uint8"); Image.fromarray(o).save(os.path.join(TEX_, "cheveux_trempes_orm.webp"), quality=92, method=6)
 
 

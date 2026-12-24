@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image, ImageDraw
 from textures_cuisine import *
-from textures_maison import mat as mat_, brins, ecailles, veines
+from textures_maison import mat as mat_, brins, ecailles, veines, fil
 
 NOMS = []
 
@@ -129,8 +129,11 @@ def tole_bleue():
 
 @mat(.80, "nouvelle matière : bois grisé par la pluie", 1024)
 def bois_gris():
-    """Softwood left outside for years: silver fibres, raised winter grain, splits, nail rust."""
-    n = 1024; ring, pore, soie, e = veines(n, 12381, 9); ring = ring ** 2.2; g_ = spectral(n, 12385, 1.0, 40, None, (1, .012)); a = champ(n, 12386, 2.2, 2); lo = champ(n, 12389, 1.5, 6, None, (1, .03)); c = mix(rgb(152, 144, 130), rgb(92, 84, 73), np.clip(ring * .42 + (lo - .5) * .9 + .18, 0, 1)) * (.98 + .03 * soie + g_ * .10)[..., None]; c = mix(c, rgb(126, 100, 72), smooth(a, .62, .9) * .45); fe = np.clip(spectral(n, 12387, .8, 10, None, (1, .02)) - 2.0, 0, 1); fe = np.clip(fe * 1.6, 0, 1); c = mix(c, rgb(38, 31, 25), fe); al = smooth(champ(n, 12388, 1.9, 4), .68, .90); c = mix(c, rgb(84, 94, 62), al * .4); save("bois_gris", c, ring * .0007 + g_ * .00040 - fe * .0030 - pore * .0003, .90, size=.80, ao_k=.8)
+    """Softwood left outside for years: the soft spring wood is washed out into dark grooves, the winter grain stands up silver; knots the grain flows round, drying splits that follow it, rust under old nails."""
+    n = 1024; hi, fib, fib2, kn, ck, dk, fe, lv = fil(n, 12381, 74, ((.21, .30, .021), (.68, .74, .028), (.86, .16, .012)), 52); us = champ(n, 12387, 2.0, 2, None, (1, .35)); a = champ(n, 12388, 2.2, 2)
+    c = mix(rgb(92, 85, 75), rgb(166, 161, 150), np.clip(hi * .80 + .10 + fib * .11, 0, 1)); c = mix(c, c * np.array([1.02, .86, .68], np.float32), smooth(1 - hi, .45, .95)[..., None].repeat(3, -1).mean(-1) * .38 * (.3 + a)); c = c * (.80 + .34 * us + fib2 * .045)[..., None]; c = mix(c, rgb(132, 106, 78), smooth(a, .62, .88) * .40)
+    c = mix(c, mix(rgb(84, 66, 50), rgb(108, 88, 68), ck), kn * .85); c = mix(c, rgb(46, 38, 31), smooth(np.exp(-((dk - 1.12) / .10) ** 2), .2, .9) * .7); c = mix(c, rgb(60, 52, 44), lv * .30); c = mix(c, rgb(26, 21, 17), fe * .92); al = smooth(champ(n, 12389, 1.9, 4), .66, .90) * (1 - hi * .5); c = mix(c, rgb(86, 94, 62), al * .42)
+    cl = smooth(champ(n, 12390, 1.5, 7, None, (1, .16)), .80, .95); c = mix(c, rgb(98, 58, 34), cl * .35); save("bois_gris", c, hi * .00095 + fib * .00016 + fib2 * .00012 - fe * .0032 + lv * .0002 + kn * .0005, .90 - kn * .10, size=.80, ao_k=.9)
 
 
 @mat(.24, "nouvelle matière : alfa tressé (paniers)", 1024)

@@ -248,7 +248,7 @@ def coulures_facade():
     for q, c in coul:                                                          # each layer laid over the last
         q = np.clip(q, 0, 1); na = q + al * (1 - q); C = np.where((na > 1e-4)[..., None], (c * q[..., None] + C * (al * (1 - q))[..., None]) / np.maximum(na, 1e-4)[..., None], C); al = na
     sec = smooth(gr2 * .5 + gr * .5, .44, .62) * smooth(boue, .12, .5); C = mix(C, rgb(128, 106, 78), sec * .62)                # the mud dries pale where it is thin
-    C = C * (.86 + .20 * b + .04 * f)[..., None] * (1 - boue * .35 * (1 - gr) * 1.6)[..., None]; save("coulures_facade", np.clip(C, 0, 1), -fi * .004 + boue * (.0012 + .0030 * gr) + hum * .0008 * gr, .9 - .25 * hum, size=8.8, ao_k=.2, alpha=np.clip(al, 0, .97))
+    C = C * (.86 + .20 * b + .04 * f)[..., None] * (1 - boue * .35 * (1 - gr) * 1.6)[..., None]; save("coulures_facade", np.clip(C, 0, 1), -fi * .004 + boue * (.0012 + .0030 * gr) + hum * .0008 * gr, .9 - .25 * hum, size=8.8, ao_k=.2, alpha=np.clip(al, 0, .97), etaler=.04)
 
 
 # ------------------------------------------------------------------ trees of the slope, photographed from trees grown for it

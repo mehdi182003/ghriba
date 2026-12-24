@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image, ImageDraw, ImageFilter
 from textures_cuisine import *
-from textures_maison import mat as mat_, ecailles, brins
+from textures_maison import mat as mat_, ecailles, brins, fil
 from textures_eau import texte
 
 NOMS = []
@@ -144,9 +144,11 @@ def ecorce_ancienne():
 
 @mat(1.2, "nouvelle matière : poteau de bois créosoté (V le long du poteau)", 1024)
 def poteau_bois():
-    """Creosoted pole: silver where the rain runs, long splits, holes of the climbing irons, tar weeping."""
-    n = 1024; u, v = grid(n); fi = spectral(n, 15651, 1.2, 40, None, (1, .02)); a, b, g_ = champ(n, 15652, 2.2, 2), champ(n, 15653, 1.7, 8, None, (1, .2)), spectral(n, 15654, .9, 80); c = mix(rgb(88, 74, 58), rgb(56, 44, 34), a * .6 + b * .4) * (1 + fi * .14 + g_ * .04)[..., None]; c = mix(c, rgb(128, 122, 108), smooth(b, .55, .9) * .45); fe = smooth(champ(n, 15655, 1.5, 9, None, (1, .025)), .80, .86); c = mix(c, rgb(20, 16, 13), fe * .92); go = smooth(champ(n, 15656, 1.6, 12, None, (1, .06)), .82, .9) * (1 - fe); c = mix(c, rgb(26, 21, 18), go * .7); d, i = voronoi(n, 120, 15657, 1, wobble=.003); r = np.random.default_rng(15658).random((120, 1)).astype(np.float32)[i]; tr = (r[..., 0] > .7) * (1 - smooth(d[..., 0], .003, .005)); c = mix(c, rgb(20, 16, 13), tr)
-    save("poteau_bois", c, fi * .0007 + b * .0006 - fe * .0060 - tr * .0050, .86 - go * .35, size=1.2, ao_k=.9)
+    """Creosoted pole: tar left in the grooves, silver on the ridges where the rain runs, splits as long as an arm, holes of the climbing irons, tar weeping."""
+    n = 1024; hi, fib, fib2, kn, ck, dk, fe, lv = fil(n, 15651, 96, ((.30, .62, .016), (.79, .21, .020)), 40, .80, .42, .050); a, b = champ(n, 15661, 2.2, 2), champ(n, 15662, 1.7, 6, None, (1, .2)); la = smooth(b * .7 + a * .3, .45, .80)
+    c = mix(rgb(46, 37, 29), mix(rgb(94, 78, 60), rgb(140, 134, 120), la), np.clip(hi * .82 + .06 + fib * .12, 0, 1)); c = c * (.86 + .26 * a + fib2 * .05)[..., None]; c = mix(c, mix(rgb(52, 41, 32), rgb(86, 70, 54), ck), kn * .85); c = mix(c, rgb(34, 27, 21), smooth(np.exp(-((dk - 1.12) / .10) ** 2), .2, .9) * .7); c = mix(c, rgb(38, 31, 25), lv * .40); c = mix(c, rgb(15, 12, 10), fe * .94)
+    go = smooth(champ(n, 15656, 1.6, 12, None, (1, .06)), .80, .92) * (1 - fe); c = mix(c, rgb(24, 19, 16), go * .75); d, i = voronoi(n, 120, 15657, 1, wobble=.004); r = np.random.default_rng(15658).random((120, 1)).astype(np.float32)[i]; tr = (r[..., 0] > .7) * (1 - smooth(d[..., 0], .0025, .0055)); c = mix(c, rgb(20, 16, 13), tr)
+    save("poteau_bois", c, hi * .0012 + fib * .0002 + fib2 * .0002 - fe * .0055 - tr * .0050 + go * .0004 + kn * .0006, .88 - go * .42, size=1.2, ao_k=.9)
 
 
 PAPIERS_F = {"numero": (0, 0, 512, 384), "boite": (540, 0, 600, 220), "plaque": (1170, 0, 860, 230), "avion": (0, 420, 900, 560), "avion_dos": (930, 420, 560, 350), "facture": (0, 1010, 620, 900), "facture_dos": (1526, 262, 500, 726), "avis": (650, 1010, 640, 900), "carte": (1320, 1010, 640, 440), "carte_dos": (1320, 1470, 640, 440)}

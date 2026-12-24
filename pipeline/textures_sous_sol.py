@@ -125,7 +125,7 @@ def _bord(nom, n, grains, fond, taille, h_, rough, k_=2.9, ombre=1.0):
         for ox in (-m, 0, m):
             if -l < x + ox < m + l:
                 d.polygon([(x + ox + p, y + t) for p, t in R], fill=(*[int(z * (1 - .48 * ombre)) for z in col], 255)); d.polygon([(x + ox + p * .80 - .12 * w * ombre, y + t * .72 - .14 * w * ombre) for p, t in R], fill=(*col, 255))
-    im = np.asarray(im.resize((n, n), Image.BOX), np.float32) / 255; al = im[..., 3]; c = im[..., :3] / np.maximum(al, 1e-3)[..., None]; moy = c[al > .5].mean(0); c = np.where((al > .02)[..., None], c, moy); lum = c.mean(2); save(nom, c, lum * al * h_, rough, size=taille, ao_k=.5, alpha=smooth(al, .25, .75))
+    im = np.asarray(im.resize((n, n), Image.BOX), np.float32) / 255; al = im[..., 3]; c = im[..., :3]; moy = c[al > .5].mean(0); c = np.where((al > .02)[..., None], c, moy); lum = c.mean(2); save(nom, c, lum * al * h_, rough, size=taille, ao_k=.5, alpha=smooth(al, .25, .75))
 
 
 @mat(.30, "bord des tas d'orge (découpé)", 1024, True)
@@ -211,11 +211,9 @@ def cheveux_meches():
 
 @mat(.20, "orge moisie", 1024)
 def orge_moisie():
-    """Barley forgotten for years: grains lying every way, brown, some black, grey felt of mould."""
-    n = 1024; b = [brins(n, 9551 + k, q, .0082, .0031, .20) for k, q in enumerate((3300, 3000, 2600, 2000))]; g_ = [norm01(spectral(n, 9561 + k, .9, 14, 60)) for k in range(4)]; c = np.broadcast_to(rgb(44, 32, 20), (n, n, 3)).copy(); h = np.zeros((n, n), np.float32); a = norm01(spectral(n, 9571, 2.0, 1)); mo = smooth(norm01(spectral(n, 9572, 1.9, 2)), .56, .76)
-    for k, q in enumerate(b):
-        d = blur(q, 1.6); t = mix(mix(rgb(128, 92, 52), rgb(166, 132, 84), smooth(g_[k], .3, .7)), rgb(52, 38, 26), smooth(g_[(k + 1) % 4], .56, .68)); c = mix(c, t * (.50 + .15 * k) * (.55 + .5 * d)[..., None], smooth(q, .25, .42)); h = np.maximum(h, smooth(d, .1, .75) * .0010 * (k + 1))
-    c = c * (.78 + .34 * a)[..., None]; c = mix(c, rgb(122, 122, 108), mo * (.35 + .35 * smooth(h, .001, .004))); c = mix(c, rgb(40, 36, 28), smooth(a, .62, .86) * .5); save("orge_moisie", c, h, .86, size=.20, ao_k=1.0)
+    """Barley forgotten for years: brown grains, some black, some hollow, a grey felt of mould binding them."""
+    n = 1024; c, h, i, al = epis(n, 9551, 11000, .20, ((rgb(138, 102, 60), .40), (rgb(164, 128, 80), .24), (rgb(104, 74, 44), .20), (rgb(56, 42, 30), .16))); c = np.where((i == 0)[..., None], rgb(36, 26, 17), c); a = norm01(spectral(n, 9571, 2.0, 1)); mo = smooth(norm01(spectral(n, 9572, 1.9, 2)) * .82 + norm01(spectral(n, 9573, 1.0, 40)) * .18, .54, .72); fil_ = norm01(spectral(n, 9574, .8, 80, 380))
+    c = c * (.80 + .32 * a)[..., None]; gris = mix(rgb(118, 122, 108), rgb(158, 158, 146), fil_); c = mix(c, gris, mo * (.30 + .42 * smooth(h, .0012, .0042)) * (.55 + .6 * fil_)); c = mix(c, rgb(40, 36, 28), smooth(a, .62, .86) * .45); save("orge_moisie", c, h + mo * fil_ * .00025, .86 + mo * .08, size=.20, ao_k=1.0)
 
 
 @mat(.50, "laine des ballots", 1024)

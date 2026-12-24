@@ -489,9 +489,9 @@ def jarre_renversee():
     def grain(p, d, l, e):                                                     # one grain: a small spindle
         d = d.normalized(); x = d.cross(Vector((0, 0, 1)) if abs(d.z) < .9 else Vector((1, 0, 0))).normalized(); y = d.cross(x); k = len(V); V.extend([p - d * l, p + d * l] + [p + x * math.cos(a) * e + y * math.sin(a) * e for a in (0, 2.09, 4.19)]); F_.extend([(k, k + 2 + (i + 1) % 3, k + 2 + i) for i in range(3)] + [(k + 1, k + 2 + i, k + 2 + (i + 1) % 3) for i in range(3)])
     tas = lambda x, y: .050 * math.exp(-(((x - bx - .075) * .90 + (y - by) * -.3) / .088) ** 2 - (((y - by) + .3 * (x - bx - .075)) / .070) ** 2) * (1 + .30 * noise.noise(Vector((x * 26, y * 26, 4)))); k = 0
-    while k < 1320:                                                            # grains thick on the heap, thinner and thinner around it
-        t = abs(r.gauss(0, 1)); a = r.uniform(-PI, PI); q = r.random() ** .5 * .23 if k < 1040 else min(.40, .05 + t * .16); x, y = bx + .075 + math.cos(a) * q * (1.1 if math.cos(a) > 0 else .8), by - .015 + math.sin(a) * q * .85; h_ = tas(x, y)
-        if k < 1040 and r.random() > min(1, (h_ / .0075) ** 1.2):
+    while k < 1320:                                                            # a few grains on the heap, the others thick along its edge, thinner and thinner away from it
+        x, y = bx + .075 + r.uniform(-.36, .40), by + r.uniform(-.34, .32); h_ = tas(x, y); d = math.sqrt(max(0, math.log(.050 / max(h_, 1e-30)))) - 1.70
+        if k < 330 and h_ < .0040 or k >= 330 and (d < -.30 or r.random() > math.exp(-max(0, d) / .34) * (.55 + .9 * noise.noise(Vector((x * 19, y * 19, 8))) + (d < .15) * .4)):
             continue
         grain(Vector((x, y, sol(x, y) + h_ + .0010 + .0016 * r.random())), Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, .35))), r.uniform(.0030, .0042), r.uniform(.0013, .0018)); k += 1
     g = make("grains", V, F_, "grain_orge", True); boxuv(g); X = np.linspace(bx - .16, bx + .36, 46); Y = np.linspace(by - .24, by + .22, 42); n = nappe("tas", np.vectorize(lambda x, y: sol(x, y) + tas(x, y) - .0030), X, Y, "grain_orge", lambda x, y: tas(x, y) > .0022, 1500)

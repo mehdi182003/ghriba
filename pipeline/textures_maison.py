@@ -24,8 +24,16 @@ def assagir(h, size):
     return q * (PENTE / m)
 
 
-def save(nom, c, h, rough, *a, **k):
-    h = assagir(np.asarray(h, np.float32), k.get("size", 1.0)); save_(nom, c, h, np.broadcast_to(np.asarray(rough, np.float32), h.shape), *a, **k)
+def save(nom, c, h, rough, *a, etaler=.5, **k):
+    """etaler: alpha under which the colour is carried out from the nearest solid pixel, so that no dark rim shows in the mips."""
+    h = assagir(np.asarray(h, np.float32), k.get("size", 1.0)); al = k.get("alpha")
+    if al is not None:
+        from scipy.ndimage import distance_transform_edt
+        al = np.asarray(al, np.float32); c = np.clip(np.asarray(c, np.float32), 0, 1); i = distance_transform_edt(al < etaler, return_distances=False, return_indices=True); D = c[i[0], i[1]]; c = np.where((al >= etaler)[..., None], c, np.stack([blur(D[..., q], 3) for q in range(3)], -1))
+    save_(nom, c, h, np.broadcast_to(np.asarray(rough, np.float32), h.shape), *a, **k)
+    if al is not None:                                                         # without exact, WebP throws away the colour under the holes
+        from PIL import Image
+        Image.fromarray((np.dstack([c, np.clip(al, 0, 1)]) * 255 + .5).astype(np.uint8)).save(os.path.join(OUT, nom + "_albedo.webp"), quality=90, method=4, exact=True)
 
 
 N = 1024
@@ -519,6 +527,20 @@ def bois_peint():
 
 
 # ------------------------------------------------------------------ the old house. Heights are kept in build/ so that the masonry can be modelled from the same drawing
+def fil(n, seed, NR, noeuds, nf, longue=.60, large=.10, ondul=.085):
+    """Grain of weathered softwood, V along the fibres: NR year rings across the tile, knots (x, y, radius, in tiles) the grain flows round, nf drying splits that follow it. Returns ridge 0..1, fibres, coarse fibres, knots 0..1, rings of the knots, distance to them, splits 0..1, their lips."""
+    u, v = grid(n); R = np.random.default_rng(seed); w = (champ_(n, seed + 1, 2.6, 1, 6) - .5) * ondul + (champ_(n, seed + 2, 2.2, 2, 30, (1, .10)) - .5) * .020; px = u + w; kn = np.zeros((n, n), np.float32); dk = np.full((n, n), 9., np.float32); ph = px * NR
+    for x, y, r in noeuds:     # knots: in tiles
+        dx, dy = (px - x + .5) % 1 - .5, (v - y + .5) % 1 - .5; e = np.exp(-(dx / (r * 3.4)) ** 2 - (dy / (r * 6.5)) ** 2); ph = ph - dx * NR * e * .86; d = np.hypot(dx, dy * .80) / r * (1 + .10 * (champ_(n, seed + 3, 2, 12) - .5)); dk = np.minimum(dk, d); kn = np.maximum(kn, smooth(1.12 - d, 0, .16))
+    t = ph; k = np.floor(t).astype(int); f = t - k; k = k % NR; rr = R.random((NR, 4)).astype(np.float32)[k]; cr = .50 + .34 * rr[..., 0]; hi = np.where(f < cr, f / cr, np.clip((1 - f) / (1 - cr), 0, 1)); hi = hi ** (1.3 + 1.2 * rr[..., 1])      # slow climb of the spring wood, sharp fall after the winter wood
+    fib0 = spectral(n, seed + 10, 1.4, 20, 200); ck = .5 + .5 * np.cos(np.clip(dk, 0, 2) ** .8 * 26 + fib0 * 1.2); hi = hi * (1 - kn) + kn * (.42 + .22 * ck); fib = spectral(n, seed + 4, .9, 60, None, (1, .012)); fib2 = spectral(n, seed + 5, 1.0, 14, 200, (1, .02))
+    fe, lv = np.zeros((n, n), np.float32), np.zeros((n, n), np.float32)
+    gx = np.clip(np.hypot(*(np.minimum(np.abs(np.roll(ph, -1, k_) - ph), np.abs(np.abs(np.roll(ph, -1, k_) - ph) - NR)) for k_ in (0, 1))), .012, .5); gx = blur(gx, 2)      # grain lines per pixel
+    for _ in range(nf):                                                        # splits along the grain
+        p0, y0, L, l = R.random() * NR, R.random(), float(np.clip(R.lognormal(-1.9, .6), .05, longue)), float(R.lognormal(large, .45)); dy = (v - y0 + .5) % 1 - .5; ta = np.clip(1 - (dy / (L / 2)) ** 2, 0, 1); dp = ((ph + .22 * np.sin(v * 2 * np.pi * 3 + p0) + .10 * np.sin(v * 2 * np.pi * 11 + 2 * p0) - p0 + NR / 2) % NR - NR / 2) / gx; e = np.abs(dp) / (l * ta * (1 + .35 * np.sin(v * 2 * np.pi * 47 + p0)) + .02); fe = np.maximum(fe, (1 - smooth(e, .45, 1.5)) * smooth(ta, 0, .15)); lv = np.maximum(lv, np.exp(-(dp / (l * 3.0 + 1)) ** 2) * ta)
+    return hi, fib, fib2, kn, ck, dk, fe * (1 - kn * .6), lv
+
+
 def champ_(n, seed, b=2.0, lo=2, hi=None, st=(1, 1)):
     return norm01(spectral(n, seed, b, lo, hi, st))
 
@@ -561,6 +583,20 @@ def axxam_sol():
     d, i = voronoi(n, 1500, 3045, 2, wobble=.003); r = np.random.default_rng(9).random((1500, 2)).astype(np.float32)[i]; ca = (r[..., 0] > .80) * (1 - smooth(d[..., 0] * 2.0, .0045, .0085 + .008 * r[..., 1])); c = mix(c, mix(rgb(136, 122, 100), rgb(92, 84, 74), r[..., 1]), ca * .9)
     pa = brins(n, 3046, 2600, .028, .0014, 2.0); c = mix(c, rgb(158, 126, 74), pa * .75); crq = cracks(n, 130, 3050, .0010, .010, .55); fin = cracks(n, 1100, 3051, .0008, .005, .35); c = mix(c, rgb(38, 28, 20), np.clip(crq + fin * .5, 0, 1) * .9)
     ce = smooth(norm01(spectral(n, 3052, 1.9, 2)), .68, .95); c = mix(c, rgb(116, 106, 92), ce * .32); h = blur(b, 9) * .0060 + blur(b, 3) * .0008 + g_ * .000060 * (1 - pol * .7) + blur(ca, 1.5) * .0022 + pa * .0005 - crq * .0030 - fin * .0010; save("axxam_sol", c, h, .86 - pol * .30 - ca * .1 + ce * .08, size=2.0, ao_k=.8)
+
+
+def epis(n, seed, nb, taille, tons, lon=.0082, large=.0032, haut=.0036):
+    """Barley poured in a heap, seen from above: every grain a spindle with its crease, its ribs and its broken awn, the highest laid last. tons: [(colour, share)]. Returns colour, height in metres, grain id, random per grain."""
+    r = np.random.default_rng(seed); Z = np.full((n, n), -1., np.float32); C = np.zeros((n, n, 3), np.float32); I = np.zeros((n, n), np.int32); k = n / taille; pal = np.array([q[0] for q in tons], np.float32); p = np.array([q[1] for q in tons], float); T = pal[r.choice(len(tons), nb, p=p / p.sum())]; al = r.random((nb, 6)).astype(np.float32); al = al[np.argsort(al[:, 5])]
+    for g in range(nb):
+        l, w = lon * k / 2 * (.84 + .32 * al[g, 0]), large * k / 2 * (.84 + .30 * al[g, 1]); a = al[g, 2] * 6.2832; x, y = r.random(2) * n; m = int(l * 1.25) + 2; ox, oy = int(x), int(y); Y, X = np.mgrid[-m:m + 1, -m:m + 1].astype(np.float32); X -= x - ox; Y -= y - oy; s, t = (X * math.cos(a) + Y * math.sin(a)) / l, (Y * math.cos(a) - X * math.sin(a)) / w
+        t = t + .16 * (al[g, 3] - .5) * (1 - s * s); lw = np.clip(1 - np.abs(s) ** 2.3, 0, 1) ** .72 * (1 - .16 * s); lw = np.where((s > .82) & (s < 1.16), np.maximum(lw, .075 * (1.16 - s) / .34 + .03), lw); e = t / np.maximum(lw, 1e-3); dd = np.abs(e) < 1
+        if not dd.any():
+            continue
+        dome = np.sqrt(np.clip(1 - e * e, 0, 1)); cr = np.exp(-(t / .10) ** 2) * (np.abs(s) < .80) * (al[g, 4] > .42); z = al[g, 5] * haut + s * (r.random() - .5) * .0016 + large * .42 * dome * lw - cr * .00040 + .00005 * np.cos(e * 15); cote = .5 + .5 * np.cos(e * 15 + al[g, 0] * 6)
+        ix, iy = (np.arange(-m, m + 1) + ox) % n, (np.arange(-m, m + 1) + oy) % n; G = np.ix_(iy, ix); w_ = dd; f = (.70 + .30 * dome) * (1 - .34 * cr) * (.94 + .10 * cote) * (1 - .30 * smooth(np.abs(s), .72, 1.0)) * (.86 + .28 * al[g, 1]); c = T[g] * f[..., None]
+        q = Z[G]; q[w_] = z[w_]; Z[G] = q; q = C[G]; q[w_] = c[w_]; C[G] = q; q = I[G]; q[w_] = g + 1; I[G] = q
+    Z = np.maximum(Z, 0); pr = smooth(Z, .0002, .0036); return C * (.36 + .64 * pr)[..., None], Z, I, al
 
 
 def brins(n, seed, nb, lon, large, taille):
@@ -866,11 +902,8 @@ def jute():
 
 @mat(.05, "paille (grain répandu, silos)")
 def grain_orge():
-    """Heap of barley seen close: grains lying every way."""
-    n = N; b = [brins(n, 3551 + k, q, .0080, .0030, .05) for k, q in enumerate((520, 480, 360, 200))]; c = np.broadcast_to(rgb(70, 48, 26), (n, n, 3)).copy(); h = np.zeros((n, n), np.float32)
-    for k, q in enumerate(b):
-        d = blur(q, 2.5); c = mix(c, mix(rgb(138, 98, 52), rgb(180, 142, 88), q) * (.42 + .13 * k) * (.6 + .5 * d)[..., None], smooth(q, .25, .4)); h = np.maximum(h, smooth(d, .1, .75) * .0010 * (k + 1))
-    save("grain_orge", c, h, .72, size=.05, ao_k=1.0)
+    """Heap of barley seen close: every grain with its crease, its ribs and its broken awn."""
+    n = N; c, h, i, al = epis(n, 3551, 900, .05, ((rgb(196, 158, 100), .42), (rgb(176, 134, 78), .34), (rgb(208, 178, 124), .16), (rgb(142, 100, 56), .08))); c = np.where((i == 0)[..., None], rgb(52, 36, 20), c); g_ = spectral(n, 3561, 1.0, 60); c = c * (1 + g_ * .05)[..., None]; c = mix(c, rgb(188, 170, 136), smooth(champ_(n, 3562, 1.7, 4), .60, .92) * .22); save("grain_orge", c, h + g_ * .00003, .70, size=.05, ao_k=1.0)
 
 
 @mat(.4, "sel (farine)")

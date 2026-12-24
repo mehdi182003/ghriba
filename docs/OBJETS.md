@@ -504,8 +504,8 @@ Notes :
 | `foyer` | fixe | 0 0 0 | 0.83 14.29 -0.31 | 1.69 15.12 -0.03 | 8437 | — | — | terre | argile_ikufan, cendre_fine, charbon_bois |
 | `foyer_braises` | fixe | 0 0 0 | 0.95 14.42 -0.25 | 1.47 14.93 -0.16 | 3395 | — | — | gravier | braise_vive, charbon_bois |
 | `foyer_buches` | fixe | 0 0 0 | 0.78 14.27 -0.18 | 1.72 15.19 -0.07 | 1060 | — | — | bois | bois_fume, charbon_bois |
-| `grain_repandu` | fixe | 0 0 0 | -0.98 15.19 -0.17 | -0.24 15.77 -0.10 | 8866 | — | — | gravier | grain_orge |
-| `jarre_9` | libre | -0.927 15.571 -0.027 | -1.12 15.44 -0.16 | -0.73 15.71 0.11 | 4250 | — | 2,4 kg | terre cuite | poterie_kabyle |
+| `grain_repandu` | fixe | 0 0 0 | -1.01 15.26 -0.17 | -0.38 15.77 -0.11 | 8866 | — | — | gravier | grain_orge |
+| `jarre_9` | libre | -0.927 15.571 -0.029 | -1.12 15.44 -0.16 | -0.74 15.71 0.10 | 4250 | — | 2,4 kg | terre cuite | poterie_kabyle |
 | `gravats_axxam` | fixe | 0 0 0 | -1.88 11.64 -0.19 | 3.18 18.49 -0.10 | 4000 | — | — | gravier | argile_ikufan, pierre_meule |
 | `jarre_1` | libre | -2.501 12.498 2.341 | -2.67 12.33 2.09 | -2.33 12.67 2.59 | 3856 | — | 3,2 kg | terre cuite | poterie_kabyle |
 | `jarre_2` | libre | -2.448 15.900 2.391 | -2.62 15.73 2.10 | -2.28 16.07 2.69 | 4610 | — | 5 kg | terre cuite | poterie_jarre |
@@ -1457,7 +1457,7 @@ Notes :
 
 ## Façade et rue
 
-`game/assets/models/facade/` : 59 fichiers, 394 144 triangles. Limites et origines en mètres, axes de Blender, repère de la maison : façade en y = -0,24, rue de x = -13,2 à 18,6 et de y = -6,2 à -0,24, vers z = -0,40 ; ruelle du portail à droite, jusqu'à y = 13,4.
+`game/assets/models/facade/` : 59 fichiers, 398 745 triangles. Limites et origines en mètres, axes de Blender, repère de la maison : façade en y = -0,24, rue de x = -13,2 à 18,6 et de y = -6,2 à -0,24, vers z = -0,40 ; ruelle du portail à droite, jusqu'à y = 13,4.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
@@ -1482,7 +1482,7 @@ Notes :
 | `chaise_pliante_4` | libre | -2.892 2.350 -0.002 | -3.11 2.24 -0.42 | -2.67 2.46 0.42 | 2226 | — | 3,4 kg | métal et bois | bois_verni, caoutchouc, metal_peint |
 | `chaise_pliante_5` | libre | -4.978 2.015 -0.048 | -5.28 1.71 -0.47 | -4.67 2.32 0.37 | 2544 | — | 3,4 kg | métal et bois | bois_verni, caoutchouc, fer_rouille, metal_peint |
 | `chaise_pliante_6` | libre | -2.886 0.728 -0.157 | -3.37 0.32 -0.43 | -2.40 1.13 0.12 | 2544 | — | 3,4 kg | métal et bois | bois_verni, caoutchouc, fer_rouille, metal_peint |
-| `coulures_facade` | fixe | 0 0 0 | -5.65 -0.25 -0.44 | 7.48 9.50 2.85 | 12706 | — | — |  | coulures_facade |
+| `coulures_facade` | fixe | 0 0 0 | -5.65 -0.25 -0.44 | 7.48 9.50 2.86 | 17307 | — | — |  | coulures_facade |
 | `descente_pluie` | fixe | 0 0 0 | -1.58 0.26 0.60 | -1.27 0.38 2.88 | 1956 | — | — | tôle | fer_rouille, noir_use, zinc_galva |
 | `fut_eau_eau` | fixe | 0 0 0 | -1.90 0.08 0.36 | -1.33 0.64 0.36 | 40 | — | — | eau | eau_noire |
 | `fut_eau` | libre | -1.614 0.360 0.031 | -1.91 0.06 -0.41 | -1.32 0.66 0.47 | 4180 | — | 160 kg | tôle | tole_bleue |
