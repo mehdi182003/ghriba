@@ -1,6 +1,6 @@
 # Sons de Teryel, de la maison et de la chasse
 
-106 fichiers dans `game/assets/audio/` (`teryel/`, `maison/`, `chasse/`), en plus des 38 sons de la maquette. Tout est calculé par `pipeline/sons_teryel.py` : cordes vocales, gorge, souffle, os, ongles, peau nue sur le carrelage. Aucun enregistrement, aucun échantillon.
+106 fichiers dans `game/assets/audio/` (`teryel/`, `maison/`, `chasse/`), en plus des 35 sons de la maquette. Tout est calculé par `pipeline/sons_teryel.py` : cordes vocales, gorge, souffle, os, ongles, peau nue sur le carrelage. Aucun enregistrement, aucun échantillon.
 
 **Ils n'ont pas été écoutés par la session qui les a faits**, seulement mesurés : niveau, saturation, silence, raccord des boucles, spectres dans `media/sons/`. À écouter au casque avant de les garder. `media/sons/scene_cachette.mp3` donne une idée de l'ensemble : 74 secondes dans l'armoire.
 

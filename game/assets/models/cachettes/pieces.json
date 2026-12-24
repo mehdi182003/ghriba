@@ -1,0 +1,78 @@
+{
+ "placard_crochet": {
+  "objet": "placard_lattes",
+  "genre": "ouvrant",
+  "origine": [
+   0.4735,
+   7.797,
+   1.0165
+  ],
+  "axe": [
+   1,
+   0,
+   0
+  ],
+  "course": 95,
+  "unite": "degres",
+  "masse": 0.02,
+  "son": "metal",
+  "note": "crochet interieur : le joueur le ferme derriere lui ; il ne tient pas si elle tire",
+  "montre": 0.0
+ },
+ "placard_lattes": {
+  "objet": "placard_lattes",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 46,
+  "son": "bois creux",
+  "note": "cachette du couloir : 40 cm de profondeur utiles, l'oeil a 1,50 m derriere la cinquieme fente ; matieres deja livrees",
+  "montre": 0.0
+ },
+ "placard_porte_d": {
+  "objet": "placard_lattes",
+  "genre": "ouvrant",
+  "origine": [
+   0.4228,
+   7.3855,
+   1.0
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 100,
+  "unite": "degres",
+  "masse": 6,
+  "son": "bois",
+  "note": "s'ouvre vers le couloir ; lattes a 11,5 cm, fentes de 25 mm",
+  "montre": 0.0
+ },
+ "placard_porte_g": {
+  "objet": "placard_lattes",
+  "genre": "ouvrant",
+  "origine": [
+   0.4228,
+   8.3245,
+   1.0
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": -100,
+  "unite": "degres",
+  "masse": 6,
+  "son": "bois",
+  "note": "s'ouvre vers le couloir ; lattes a 11,5 cm, fentes de 25 mm",
+  "montre": 0.0
+ }
+}

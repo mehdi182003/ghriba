@@ -165,7 +165,7 @@ def ranger(m):
 def dessus(m):
     """Who lies under what: skirt points and their three nearest fouta points; triangles round every point."""
     from scipy.spatial import cKDTree
-    X, T, c = m["X"], m["T"], m["couche"]; f = np.nonzero(c == 1)[0]; r = np.nonzero((c == 0) & (X[:, 2] < 1.08))[0]; d, j = cKDTree(X[f]).query(X[r], 3); k = d[:, 0] < .045; o = np.argsort(T.ravel(), kind="stable"); st = np.r_[0, np.cumsum(np.bincount(T.ravel(), minlength=len(X)))]; tr_ = o // 3
+    X, T, c = m["X"], m["T"], m["couche"]; f = np.nonzero(c == 1)[0]; r = np.nonzero((c == 0) & (X[:, 2] < 1.08) & ~m["manche"])[0]; d, j = cKDTree(X[f]).query(X[r], 3); k = d[:, 0] < .045; o = np.argsort(T.ravel(), kind="stable"); st = np.r_[0, np.cumsum(np.bincount(T.ravel(), minlength=len(X)))]; tr_ = o // 3
     N = np.zeros_like(X); _normales(X, T, st, tr_, N); s_ = np.sign((N[f] * (X[f] - A(0, .03, 0)) * [1, 1, 0]).sum(1).mean()); return r[k], f[j[k]], st, tr_, s_
 
 
@@ -290,7 +290,7 @@ def percees(P, x, m):
 
 
 # ---------------------------------------------------------------- extra bones that carry the cloth (smooth skinning decomposition with rigid bones)
-NJ, NM = 52, 14                                                                  # bones in the skirt, in each sleeve
+NJ, NM = 80, 30                                                                  # bones in the skirt, in each sleeve
 FIXES = ["hips", "spine", "chest", "clavL", "clavR", "armL", "armR"]              # bones of the body the cloth may also follow
 
 
@@ -362,6 +362,29 @@ def visible(m):
     n = int(m["nv"]); return dict(m, X=m["X"][:n], W=m["W"][:n], manche=m["manche"][:n], lim=m["lim"][:n], couche=m["couche"][:n])
 
 
+@njit(parallel=True, cache=True)
+def _sortir(Y, qui, A, B, rA, rB, D_):
+    """How far each point must move to be out of the limbs. Y (f, n, 3); A, B (f, c, 3)."""
+    for f in prange(len(Y)):
+        for i in range(Y.shape[1]):
+            D_[f, i, 0] = D_[f, i, 1] = D_[f, i, 2] = 0.0; best = 0.0
+            for q in range(qui.shape[1]):
+                k = qui[i, q]
+                if k < 0:
+                    break
+                dx, dy, dz = B[f, k, 0] - A[f, k, 0], B[f, k, 1] - A[f, k, 1], B[f, k, 2] - A[f, k, 2]; ex, ey, ez = Y[f, i, 0] - A[f, k, 0], Y[f, i, 1] - A[f, k, 1], Y[f, i, 2] - A[f, k, 2]; t = min(1.0, max(0.0, (ex * dx + ey * dy + ez * dz) / (dx * dx + dy * dy + dz * dz + 1e-12))); nx, ny, nz = ex - t * dx, ey - t * dy, ez - t * dz; l = np.sqrt(nx * nx + ny * ny + nz * nz) + 1e-9; p = rA[k] + (rB[k] - rA[k]) * t - l
+                if p > best:
+                    best = p; D_[f, i, 0] = nx / l * p; D_[f, i, 1] = ny / l * p; D_[f, i, 2] = nz / l * p
+
+
+def lier(W, m, paires, M, tours):
+    """Weights that change smoothly along the cloth, the same for the skirt and for the fouta lying on it, four bones a point."""
+    W = W.copy()
+    for _ in range(tours):
+        W = .45 * W + .55 * (M @ W); r, v = paires; c = W[v].mean(1); W[r] = c
+    k = np.argsort(-W, 1)[:, 4:]; np.put_along_axis(W, k, 0, 1); W[W < .02] = 0; return W / W.sum(1, keepdims=True)
+
+
 def decomposer(noms, bavard=True):
     """Extra bones for all the clips: weights learnt on samples, turns on every frame."""
     import mouvements; from scipy.spatial import cKDTree
@@ -373,12 +396,14 @@ def decomposer(noms, bavard=True):
         p = X0[k]; q = Y[:, k]; Rn = kabsch(np.einsum("ni,fnj->fij", p - p.mean(0), q - q.mean(1, keepdims=True))); R[:, nf + b] = Rn; t[:, nf + b] = q.mean(1) - np.einsum("fij,j->fi", Rn, p.mean(0))
     man = m["manche"]; cote = np.sign(X0[:, 0]); gr = np.r_[np.zeros(NJ), np.ones(NM), -np.ones(NM)]; d = np.linalg.norm((X0[:, None] - C[None]) * A(1, 1, .8), axis=2); mine = np.where(man, cote, 0); d += 9.0 * ((gr[None] != mine[:, None]) & ~((gr[None] != 0) & (gr[None] == cote[:, None]) & (np.abs(X0[:, :1]) > .13)))
     q = 7; pro = np.argsort(d, 1)[:, :q]; fx = np.array([[0, 1, 2, 3, 5] if c > 0 else [0, 1, 2, 4, 6] for c in cote]); cand = np.concatenate([fx, pro + nf], 1); W = np.zeros((n, B))
+    from scipy.sparse import coo_matrix, diags
+    E = m["E"][:int(m["ne"])]; Ml = coo_matrix((np.ones(2 * len(E)), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), (n, n)).tocsr(); Ml = diags(1 / np.maximum(np.asarray(Ml.sum(1)).ravel(), 1)) @ Ml; paires = dessus(m)[:2]
     for tour in range(4):
         for lo in range(0, n, 900):
             c = cand[lo:lo + 900]; Pp = np.einsum("fbij,nj->fnbi", R, X0[lo:lo + 900], optimize=True) + t[:, None]; Pp = np.take_along_axis(Pp, c[None, :, :, None], 2); Yc = Y[:, lo:lo + 900]; o = Yc.mean(0, keepdims=True) * 0; M = np.einsum("fnai,fnbi->nab", Pp, Pp, optimize=True); v = np.einsum("fnai,fni->na", Pp, Yc, optimize=True)
             # told from the point itself, so that the weights measure errors and not places
             Dp = Pp - Yc[:, :, None]; M = np.einsum("fnai,fnbi->nab", Dp, Dp, optimize=True) + np.eye(c.shape[1]) * 2e-5 * f; loin = np.take_along_axis(np.concatenate([np.full((len(c), nf), .06), d[lo:lo + 900]], 1), c, 1); M += np.eye(c.shape[1]) * (np.minimum(loin, 1.0) ** 2 * 4e-3 * f)[:, None, :]; w = _poids(M, np.zeros((len(c), c.shape[1])), 0.0, 4); W[lo:lo + 900] = 0; np.put_along_axis(W[lo:lo + 900], c, w, 1)
-        R, t, pred = ajuster(X0, Y, W, R, t, nf, 2); e = np.linalg.norm(pred - Y, axis=2); print("  tour %d : ecart moyen %.1f mm, 95 %% sous %.1f mm, 99 %% sous %.1f mm (%.0f s)" % (tour, e.mean() * 1e3, np.quantile(e, .95) * 1e3, np.quantile(e, .99) * 1e3, time.time() - t0), flush=True)
+        W = lier(W, m, paires, Ml, 4 if tour < 3 else 3); R, t, pred = ajuster(X0, Y, W, R, t, nf, 2 if tour < 3 else 5); e = np.linalg.norm(pred - Y, axis=2); print("  tour %d : ecart moyen %.1f mm, 95 %% sous %.1f mm, 99 %% sous %.1f mm (%.0f s)" % (tour, e.mean() * 1e3, np.quantile(e, .95) * 1e3, np.quantile(e, .99) * 1e3, time.time() - t0), flush=True)
     k = W.sum(0) > .5; k[:nf] = True; centre = np.stack([(W[:, b:b + 1] ** 2 * X0).sum(0) / max((W[:, b] ** 2).sum(), 1e-9) for b in range(B)]); np.savez_compressed(os.path.join(D, "os.npz"), W=W, centre=centre[nf:], groupe=gr, garde=k[nf:]); return W
 
 
@@ -388,7 +413,12 @@ def appliquer(nom, a=None, m=None, o=None):
     m = visible(m or np.load(os.path.join(D, "modele.npz"))); o = o or dict(np.load(os.path.join(D, "os.npz"))); a = a or mouvements.jouer(nom); W, X0 = o["W"], m["X"]; Y = np.load(os.path.join(D, nom + ".npz"))["x"].astype(np.float64); nf = len(FIXES); B = W.shape[1]; R, t = np.zeros((a.n, B, 3, 3)), np.zeros((a.n, B, 3)); R[:, :nf], t[:, :nf] = transfos_corps(a)
     for b in range(nf, B):
         w = W[:, b]; k = w > .05; w = w[k] / max(w[k].sum(), 1e-9); p = X0[k]; q = Y[:, k]; pm = w @ p; qm = np.einsum("n,fni->fi", w, q); R[:, b] = kabsch(np.einsum("n,ni,fnj->fij", w, p - pm, q - qm[:, None])); t[:, b] = qm - np.einsum("fij,j->fi", R[:, b], pm)
-    R, t, pred = ajuster(X0, Y, W, R, t, nf, 5); e = np.linalg.norm(pred - Y, axis=2); print("%-18s ecart moyen %.1f mm, 99 %% sous %.1f mm" % (nom, e.mean() * 1e3, np.quantile(e, .99) * 1e3), flush=True); return a, R[:, nf:], t[:, nf:], pred
+    R, t, pred = ajuster(X0, Y, W, R, t, nf, 4); vide = getattr(a, "vide", None); qui = ranger(m); ab = [cones(a.G, a.P, i) for i in range(a.n)]; Aa, Ba = np.stack([q[0] for q in ab]), np.stack([q[1] for q in ab]); rA, rB = rayons(X0); rA, rB = np.maximum(rA, RA0 * .86) + .004, np.maximum(rB, RB0 * .86) + .004; memb = np.array([c[0][:-1] in ("thigh", "shin", "arm", "fore") for c in CORPS]); qui = np.where((qui >= 0) & memb[np.maximum(qui, 0)], qui, -1); qui = -np.sort(-qui, 1); D_ = np.zeros_like(Y); cible = Y.copy(); av = ap_ = 0
+    for tour in range(7 if vide is None else 0):                                 # the error must never let a limb show through: aim further out where it does
+        _sortir(pred, qui, Aa, Ba, rA, rB, D_); q = (np.linalg.norm(D_, axis=2) > .006).mean(); av = q if tour == 0 else av; ap_ = q
+        if tour < 6:
+            cible += D_ * 1.3; R, t, pred = ajuster(X0, cible, W, R, t, nf, 2)
+    e = np.linalg.norm(pred - Y, axis=2); print("%-18s ecart moyen %.1f mm, 99 %% sous %.1f mm ; points dans un membre %.2f %% puis %.2f %%" % (nom, e.mean() * 1e3, np.quantile(e, .99) * 1e3, av * 100, ap_ * 100), flush=True); return a, R[:, nf:], t[:, nf:], pred
 
 
 F_ = np.float32
@@ -404,7 +434,7 @@ if __name__ == "__main__":
     if "planche" in sys.argv:
         i = sys.argv.index("planche"); m = dict(np.load(os.path.join(D, "modele.npz")))
         for nom in sys.argv[i + 2].split(","):
-            a = mouvements.jouer(nom); planche(a, sys.argv[i + 1] % nom, [float(k) for k in sys.argv[i + 3].split(",")] if len(sys.argv) > i + 3 else None, taille=(230, 320), tissu=(np.load(os.path.join(D, nom + ".npz"))["x"], m["T"], m["couche"][m["T"][:, 0]]))
+            a = mouvements.jouer(nom); planche(a, sys.argv[i + 1] % nom, [float(k) for k in sys.argv[i + 3].split(",")] if len(sys.argv) > i + 3 else None, taille=(230, 320), tissu=(np.load(os.path.join(D, ("tours_" if "OS_CUIT" in os.environ else "") + nom + ".npz"))["x"], m["T"], m["couche"][m["T"][:, 0]]))
     if "os" in sys.argv:
         decomposer([k for k in mouvements.CLIPS if os.path.exists(os.path.join(D, k + ".npz"))])
     if "tours" in sys.argv:                                                      # turns on every clip
