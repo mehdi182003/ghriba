@@ -71,11 +71,34 @@ def assembler3():
 
 
 # ---------------------------------------------------------------- posing without Blender's armature
+RETOMBE = dict(s_effondre=None)      # clips whose dress must stay as it fell; the others lean towards rest over their last 0.7 s
+
+
+def _depuis(q):
+    """(w, x, y, z) -> matrix, any shape."""
+    w, x, y, z = np.moveaxis(q, -1, 0); return np.stack([np.stack([1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], -1), np.stack([2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], -1), np.stack([2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)], -1)], -2)
+
+
+_NEUTRE = {}
+def retomber(nom, a, R, t):
+    """A clip that ends standing at ease ends with the dress of `attente`, frame 0: movements can follow one another without a jump of the cloth."""
+    import mouvements
+    if not _NEUTRE:
+        b = mouvements.jouer("attente"); q = np.load(os.path.join(drape.D, "tours_attente.npz")); o = os_drape(); _NEUTRE.update(a=b, R=q["R"][0].astype(float), t=q["t"][0].astype(float), c=o["centre"], par=["hips" if g == 0 else "armL" if g > 0 else "armR" for g in o["groupe"]])
+    N = _NEUTRE; b = N["a"]; loc = lambda q, i: {j: q.G["hips"][i].T @ (q.P[j][i] - q.P["hips"][i]) for j in SQ.noms}; u, v = loc(a, a.n - 1), loc(b, 0); ec = max(np.linalg.norm(u[j] - v[j]) for j in ("kneeL", "kneeR", "foreL", "foreR", "head") if j in u)
+    if a.boucle or RETOMBE.get(nom, 1) is None or ec > .06 and nom not in RETOMBE:
+        return R, t
+    T = np.arange(a.n) / IPS; t0, t1 = RETOMBE.get(nom, (T[-1] - .75, T[-1] - .04)); k = np.clip((T - t0) / (t1 - t0), 0, 1); k = k * k * (3 - 2 * k); R, t = R.astype(float).copy(), t.astype(float).copy(); fr = np.nonzero(k > 0)[0]
+    for j, p in enumerate(N["par"]):
+        r0 = b.G[p][0].T @ N["R"][j]; x0 = b.G[p][0].T @ (N["R"][j] @ N["c"][j] + N["t"][j] - b.P[p][0]); G = a.G[p][fr]; Rb = G @ r0; xb = np.einsum("fij,j->fi", G, x0) + a.P[p][fr]; xa = np.einsum("fij,j->fi", R[fr, j], N["c"][j]) + t[fr, j]; qa, qb = quat(R[fr, j]), quat(Rb); qb = qb * np.where((qa * qb).sum(1) < 0, -1, 1)[:, None]; q = qa + (qb - qa) * k[fr][:, None]; q /= np.linalg.norm(q, axis=1, keepdims=True); m = _depuis(q); R[fr, j] = m; t[fr, j] = xa + (xb - xa) * k[fr][:, None] - np.einsum("fij,j->fi", m, N["c"][j])
+    print(nom, "robe rendue au repos de %.2f a %.2f s" % (t0, t1)); return R, t
+
+
 class Clip:
     """One movement: where every bone is on every frame, as (turn, shift) from the rest pose."""
     def __init__(s, nom, cheveux=False, brut=False):
         import mouvements
-        s.nom, s.a = nom, mouvements.jouer(nom); s.n = s.a.n; t = np.load(os.path.join(drape.D, "tours_" + nom + ".npz")); s.R, s.t = t["R"], t["t"]; s.noms = noms_os(os_drape()); s.ch = None
+        s.nom, s.a = nom, mouvements.jouer(nom); s.n = s.a.n; t = np.load(os.path.join(drape.D, "tours_" + nom + ".npz")); s.R, s.t = retomber(nom, s.a, t["R"], t["t"]); s.noms = noms_os(os_drape()); s.ch = None
         if cheveux:
             import chevelure
             f = os.path.join(drape.D, "ch_" + nom + ".npz")

@@ -52,7 +52,7 @@
   "unite": "degres",
   "masse": 6,
   "son": "bois",
-  "note": "s'ouvre vers le couloir ; lattes a 11,5 cm, fentes de 25 mm",
+  "note": "s'ouvre vers le couloir ; lattes a 11,5 cm, fentes de 34 mm",
   "montre": 0.0
  },
  "placard_porte_g": {
@@ -72,7 +72,7 @@
   "unite": "degres",
   "masse": 6,
   "son": "bois",
-  "note": "s'ouvre vers le couloir ; lattes a 11,5 cm, fentes de 25 mm",
+  "note": "s'ouvre vers le couloir ; lattes a 11,5 cm, fentes de 34 mm",
   "montre": 0.0
  }
 }

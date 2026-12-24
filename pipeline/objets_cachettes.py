@@ -98,7 +98,7 @@ def placard_lattes():
     for n, k0, yh, sens in (("g", 9, FENTE(9) + .0095 + .0, -1), ("d", 13, FENTE(17) - .0095, 1)):          # g: hinged at the far end, d: at the near end
         o = []; ys = []
         for i in range(4):
-            ya, yb = FENTE(k0 + i + 1) + .0125, FENTE(k0 + i) - .0125; ya -= .010 if (n, i) == ("d", 3) else 0; yb += .010 if (n, i) == ("g", 0) else 0; o.append(latte(ya, yb, .096 + r.uniform(-.003, .003), 1.912 + r.uniform(-.004, .003), XF, .017, b, 80 + k0 + i, E.get(i + (4 if n == "d" else 0), ()))); ys.append((ya, yb))
+            ya, yb = FENTE(k0 + i + 1) + .0170, FENTE(k0 + i) - .0170; ya -= .010 if (n, i) == ("d", 3) else 0; yb += .010 if (n, i) == ("g", 0) else 0; o.append(latte(ya, yb, .096 + r.uniform(-.003, .003), 1.912 + r.uniform(-.004, .003), XF, .017, b, 80 + k0 + i, E.get(i + (4 if n == "d" else 0), ()))); ys.append((ya, yb))
         a, c = min(q[0] for q in ys), max(q[1] for q in ys); xl = XF + .0180
         for z in (.285, 1.010, 1.795):                                         # ledges inside, nails driven through and bent over
             o.append(planche(.020, c - a - .012, .088, (xl + .010, (a + c) / 2, z), f, .0030, .0010))
@@ -116,7 +116,7 @@ def placard_lattes():
             xi = xl + .0205; o += [tube([(xi - .002, FENTE(13) - .058, 1.012), (xi + .008, FENTE(13) - .058, 1.012), (xi + .0125, FENTE(13) - .058, 1.0165), (xi + .008, FENTE(13) - .058, 1.021), (xi + .003, FENTE(13) - .058, 1.0195)], .0020, "fer_rouille", 6)]
         else:
             xi = xl + .0205; o += [tube([(xi - .002, FENTE(13) + .050, 1.012), (xi + .007, FENTE(13) + .050, 1.012), (xi + .0115, FENTE(13) + .050, 1.0165), (xi + .007, FENTE(13) + .050, 1.021), (xi - .002, FENTE(13) + .050, 1.021)], .0021, "fer_rouille", 6)]
-        P.append(Piece("placard_porte_" + n, o, "ouvrant", (XF - .0022, yh, 1.0), (0, 0, 1), -100 if sens < 0 else 100, masse=6, son="bois", note="s'ouvre vers le couloir ; lattes a 11,5 cm, fentes de 25 mm", contact=("placard_lattes", "placard_porte_g", "placard_porte_d", "placard_crochet")))
+        P.append(Piece("placard_porte_" + n, o, "ouvrant", (XF - .0022, yh, 1.0), (0, 0, 1), -100 if sens < 0 else 100, masse=6, son="bois", note="s'ouvre vers le couloir ; lattes a 11,5 cm, fentes de 34 mm", contact=("placard_lattes", "placard_porte_g", "placard_porte_d", "placard_crochet")))
     xi = XF + .0180 + .0205; ya, yb = FENTE(13) - .058, FENTE(13) + .050; c = [(xi + .0100 + .0030 * math.sin(a), ya + .0048 * math.cos(a), 1.0165 + .0 * a) for a in np.linspace(0, 5.6, 12)]; c = c + [(xi + .013, ya + .012, 1.0160), (xi + .0135, (ya + yb) / 2, 1.0150), (xi + .0130, yb - .010, 1.0155), (xi + .0105, yb + .0065, 1.0160), (xi + .0050, yb + .0075, 1.0150)]
     P.append(Piece("placard_crochet", [tube(c, .0019, "fer_rouille", 7)], "ouvrant", (xi + .0100, ya, 1.0165), (1, 0, 0), 95, masse=.02, son="metal", note="crochet interieur : le joueur le ferme derriere lui ; il ne tient pas si elle tire", contact=("placard_porte_g", "placard_porte_d")))
     return P

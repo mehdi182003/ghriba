@@ -218,16 +218,20 @@ class Vue:
                 Ge[b] = Ge[q] @ L[b]; Pe[b] = Pe[q] + ap(Ge[q], SQ.tete[b] - SQ.tete[q]) + ((dep * u[:, None]) if b == "hips" else 0)
         s.G = {b: np.concatenate([Ge[b], np.repeat(G[b][:1], h, 0), G[b]]) for b in noms}; s.P = {b: np.concatenate([Pe[b], np.repeat(P[b][:1], h, 0), P[b]]) for b in noms}; 
         d0 = (a.racine[-1] - a.racine[0]) / (n - 1) if a.boucle else a.racine[1] - a.racine[0]; d0 = d0 * (np.linalg.norm(d0) * IPS > .3); s.v0 = d0 * IPS; av = np.maximum(k + h - np.arange(len(s.G["hips"])), 0)[:, None] * d0      # already launched when the clip starts at speed
-        s.P = {b: s.P[b] - av for b in noms}; s.debut += k + h; s.n = len(s.G["hips"]); s.fin = s.n; bouts = [np.linalg.norm(np.diff(s.P[b], axis=0), axis=1).max() * IPS for b in ("handL", "handR", "footL", "footR", "head")]; s.sub = int(np.clip(np.ceil(max(bouts) / IPS / .013 / 4) * 4, 16, 48))
+        s.P = {b: s.P[b] - av for b in noms}; s.debut += k + h; s.n = len(s.G["hips"]); s.fin = s.n; bouts = [np.linalg.norm(np.diff(s.P[b], axis=0), axis=1).max() * IPS for b in ("handL", "handR", "footL", "footR", "head")]; s.sub = max(getattr(a, "sous_pas", 0), int(np.clip(np.ceil(max(bouts) / IPS / .013 / 4) * 4, 16, 48)))
 
 
 def simuler(a, m=None, bavard=False, entier=False):
     """Positions of the light cloth on every frame of clip a, ground axes."""
+    if getattr(a, "envers", False):                                              # rising from the ground: simulated backwards, from standing to folded, so that the skirt is where it belongs once she is up
+        import copy
+        b = copy.copy(a); b.envers = False; b.G, b.P, b.racine = {k: v[::-1] for k, v in a.G.items()}, {k: v[::-1] for k, v in a.P.items()}, a.racine[::-1]; return simuler(b, m, bavard, entier)[::-1].copy()
     m = m or dict(np.load(os.path.join(D, "modele.npz"))); V = Vue(a); X = m["X"]; lim = m["lim"].astype(float).copy(); S = Solveur(X, m["E"], m["L"], m["c"], m["couche"], X, np.where(lim < 1e-3, 0.0, 1.0)); rA, rB = rayons(X[:int(m["nv"])]); out = np.empty((a.n, int(m["nv"]), 3), F_); t0 = time.time(); y0 = peser(m, V.G, V.P, 0); A0, B0 = cones(V.G, V.P, 0); qui = ranger(m); nv = int(m["nv"]); DD = [m[k] for k in ("DE", "DL", "Dqui", "DF", "Dtri", "DB", "Ddmax", "Ddmin")] + [float(m["Dsens"])]; S.x[:] = y0; S.p[:] = y0; S.v[:] = V.v0; SUB = V.sub; dt = 1 / IPS / SUB; vide = getattr(a, "vide", None)
     if entier:                                                                   # the run-up as well, to see where things go wrong
         V.debut0, V.debut = V.debut, 0; a.n, a.boucle = V.n, False; out = np.empty((a.n, len(X), 3), F_)
     if getattr(a, "jupe_serree", False):
         lim = np.where(X[:, 2] < 1.05, np.minimum(lim, .05), lim)
+    glisse = getattr(a, "glisse", 1.0)                                           # less than 1: wool that slides better on her knees, for clips that start from a crouch
     Rd, Vd, st, tr_, sg = dessus(m); T = m["T"].astype(np.int64); Nf = np.zeros_like(X); rng = np.random.default_rng(3); vt = np.zeros(3); r = 0
     for i in range(V.n):
         y1 = peser(m, V.G, V.P, i); A1, B1 = cones(V.G, V.P, i); vt = vt * .93 + rng.normal(0, .10, 3) * [1, 1, .2]; L_ = lim; k = 1.0
@@ -241,7 +245,7 @@ def simuler(a, m=None, bavard=False, entier=False):
                 _normales(S.x, T, st, tr_, Nf); _dessus(S.x, S.w, Rd, Vd, Nf * sg, .006)
             _doublure(S.x, S.w, *DD); _limite(S.x, borne.y, L_, S.w)
             if borne.c is not None:
-                a_, b_, ra_, rb_, va_, vb_ = borne.c; _corps_mobile(S.x[:nv], S.p[:nv], S.w[:nv], qui[:nv], a_, b_, ra_, rb_, va_, vb_, .006, .30); _corps_mobile(S.x[nv:], S.p[nv:], S.w[nv:], qui[nv:], a_, b_, RA0 * k, RB0 * k, va_, vb_, .003, .10)
+                a_, b_, ra_, rb_, va_, vb_ = borne.c; _corps_mobile(S.x[:nv], S.p[:nv], S.w[:nv], qui[:nv], a_, b_, ra_, rb_, va_, vb_, .006, .30 * glisse); _corps_mobile(S.x[nv:], S.p[nv:], S.w[nv:], qui[nv:], a_, b_, RA0 * k, RB0 * k, va_, vb_, .003, .10 * glisse)
             fixe = S.w == 0; S.x[fixe] = borne.y[fixe]; b = S.x[:, 2] < .007; S.x[b, 2] = .007; S.x[b, :2] = S.p[b, :2] + (S.x[b, :2] - S.p[b, :2]) * .25
         for j in range(SUB):
             u0, u1 = j / SUB, (j + 1) / SUB; Aa, Ab = A0 + (A1 - A0) * u0, A0 + (A1 - A0) * u1; Ba, Bb = B0 + (B1 - B0) * u0, B0 + (B1 - B0) * u1; borne.y = y0 + (y1 - y0) * u1
