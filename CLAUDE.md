@@ -5,9 +5,40 @@ Jeu d'horreur PC à la première personne (style Outlast / Resident Evil 7), ins
 ## Où on en est
 
 - Une maquette jouable d'environ cinq minutes existe dans `game/` (Godot 4.6). Elle est finie et sert de **référence** : ambiance, plan des pièces, histoire, sons. Images dans `media/`.
-- **Décision : le jeu passe sur Unreal Engine.** Le couloir est importé et éclairé avec Lumen dans `unreal/Ghriba/` (niveau `/Game/Couloir/Couloir`). En cours : le rendre jouable (session sur le PC) et y importer les 23 objets refaits sur Blender (`docs/OBJETS_COULOIR.md`). Le salon, l'axxam, les petits objets et Teryel sont à la session cloud (voir « Session cloud »). La maquette a été fabriquée sur une machine sans carte graphique ; la fluidité et les sons n'ont jamais été vérifiés.
+- **Décision : le jeu passe sur Unreal Engine.** Le couloir est importé et éclairé avec Lumen dans `unreal/Ghriba/` (niveau `/Game/Couloir/Couloir`). En cours sur le PC : le rendre jouable et importer ce que la session cloud a livré.
+- **Livré par la session cloud au 24 décembre 2026 : toute la maison, le dehors, le sous-sol, Teryel (troisième version) et les sons.** Rien n'a été essayé dans Unreal. Liste et ordre d'import : « Pour la session Unreal » ci-dessous.
+- **En cours sur le cloud : le moulin à huile et la source**, accordés par Mehdi le 24 décembre 2026.
+- La maquette a été fabriquée sur une machine sans carte graphique ; la fluidité et les sons n'ont jamais été vérifiés.
+- L'histoire se passe en **novembre 1989**, choisi par Mehdi : aucun objet ni texte plus récent.
 - **But final : un jeu entier avec exploration et énigmes, façon Resident Evil 7**, pas seulement la maquette de cinq minutes. Le couloir sert à mettre la méthode au point.
-- Lire `docs/CONCEPT.md` (histoire, tradition et inventions) et `docs/TECHNIQUE.md` (section « Passer sur Unreal Engine »).
+- Lire `docs/CONCEPT.md` (histoire, tradition et inventions), `docs/LIEUX.md` (plan des lieux, énigmes, raccords) et `docs/TECHNIQUE.md` (section « Passer sur Unreal Engine »).
+
+## Pour la session Unreal (sur le PC)
+
+Faire `git pull` d'abord : presque tout a changé depuis le premier import du couloir. **Réimporter les modèles et les textures déjà importés**, objets du couloir compris (porte d'entrée, burnous, compteur, console, encadrement et porte de l'axxam, cadres).
+
+| Quoi | Où | Mode d'emploi |
+|---|---|---|
+| Objets du couloir | `game/assets/models/couloir/` | `docs/OBJETS_COULOIR.md` |
+| Salon, axxam, cuisine, cour, chambre, salle d'eau, façade et rue, sous-sol, cachettes, petits objets | `game/assets/models/<lieu>/` (près de 770 pièces en tout) | `docs/OBJETS.md`, et `pieces.json` dans chaque dossier : origine, axe et course, masse, son |
+| Montagnes, ciel, lune, versant | `game/assets/models/dehors/` | `docs/LIEUX.md`, « Le dehors » |
+| Teryel | `game/assets/models/teryel_v3.glb`, bracelets et cheveux à part | `docs/TERYEL.md` : 40 mouvements ; la robe est déjà dans l'animation, ne pas ajouter Chaos Cloth |
+| Sons | `game/assets/audio/{teryel,maison,chasse}/` | `docs/SONS.md` |
+| Textes arabes et français des objets | déjà dans les textures | `docs/TEXTES.md` : traductions |
+
+**Ordre conseillé** : couloir, Teryel, salon, axxam ; puis cuisine et cour, chambre, salle d'eau, façade et dehors ; le sous-sol en dernier.
+
+**Écrire un seul script d'import** qui lit les `pieces.json`, plutôt que poser les pièces à la main : la session cloud retouche encore des objets, il faut pouvoir tout relancer. Une pièce `rechange` en remplace une autre à un moment du jeu : ne pas poser les deux.
+
+**À surveiller**
+- Matières : 220 nouvelles, liste dans `docs/OBJETS.md`. Relief OpenGL (inverser le vert), `orm` en linéaire.
+- Matières découpées par l'alpha (feuilles, dentelle, cheveux, grillage, toiles d'araignée) : Masked, deux faces ; Two Sided Foliage pour le feuillage. `coulures_facade` et `boue_rive` ont un alpha progressif : translucide ou Decal, ne pas les seuiller.
+- Verres et liquides (`verre_*`, `the`) : à faire dans Unreal, sans texture.
+- Murs du couloir : `couloir_mur_g_ouvert` et `couloir_mur_d_ouvert` remplacent les murs pleins quand la chambre et la cuisine s'ouvrent. Raccords dans `docs/LIEUX.md`.
+- Mémoire : chaque lieu approche 400 000 triangles et la carte n'a que 4 Go. Un niveau par lieu, chargé à l'approche (Level Streaming), textures en Virtual Texture Streaming, Nanite essayé sur les pièces lourdes et opaques.
+- Mesurer la fluidité pièce par pièce et l'écrire dans `docs/TECHNIQUE.md`, avec le nom des pièces qui coûtent trop cher : la session cloud les allégera.
+
+**Se parler** : un défaut de modèle, de matière ou de taille se signale dans `docs/RETOURS_UNREAL.md` (une ligne par défaut : pièce, problème, image si possible). La session cloud lit ce fichier et corrige dans Blender. Ne pas corriger un `.glb` à la main, il serait écrasé.
 
 ## Passage à Unreal, dans l'ordre
 
@@ -20,7 +51,7 @@ Jeu d'horreur PC à la première personne (style Outlast / Resident Evil 7), ins
 
 Deux sessions travaillent en même temps. **La session cloud modélise tout sur Blender (section suivante) ; la session Unreal, sur le PC de Mehdi, rend le jeu jouable, règle la physique et importe les objets.** Demande de Mehdi : tout modéliser sur Blender, en réaliste, pour que ça s'intègre parfaitement.
 
-**Fait : les 23 objets sont livrés.** Liste, limites, triangles et matières à ajouter dans Unreal : `docs/OBJETS_COULOIR.md`. Rien n'a encore été essayé dans Unreal ; après l'import, regarder d'abord les matières et la porte ancienne. La consigne d'origine reste ci-dessous pour les retouches.
+**Fait : les 23 objets sont livrés, puis retouchés le 24 décembre 2026.** Liste, limites, triangles et matières à ajouter dans Unreal : `docs/OBJETS_COULOIR.md`. Après l'import, regarder d'abord les matières et la porte ancienne. La consigne d'origine reste ci-dessous pour les retouches.
 
 **À faire** : remodeler les 23 objets du tableau. Le code actuel est dans `pipeline/level.py` (`couloir()`, et `dynamic()` pour `porte_ancienne`), avec les outils de `pipeline/bl.py` ; l'ambiance visée est dans `media/couloir.png`. Commencer par ce qui fait le plus faux : `console_miroir_telephone` (téléphone sans détails, plis du voile trop réguliers, ficelle qui traverse le tissu), les deux bidons (des boîtes empilées), puis `burnous` et les babouches.
 
@@ -69,31 +100,28 @@ Limites en mètres, axes de Blender (x y z) :
 | `encadrement_ancien` | -0.76 10.98 -0.04 | 0.76 11.65 2.07 | bois_vieux, pierre |
 | `porte_ancienne` | 0.00 -0.06 0.00 | 0.96 0.06 1.80 | bois_vieux, fer, noir |
 
-## Session cloud : le reste de la maison, puis Teryel
+## Session cloud : les lieux du village
 
-**C'est le travail en cours.** La session GPU sur Google Colab est en pause (connexion instable) : la session cloud reprend toute sa mission, sur processeur, comme pour le couloir.
+Demande de Mehdi, le 23 décembre 2026 : les meilleures textures, décors et monstre possibles, une vraie démonstration de savoir-faire, sans perdre de vue l'ambiance et le jeu visés. Donc des objets faits pour être vus de près, à la lampe torche, dans une maison sombre, et qui servent l'exploration et les énigmes. Niveau minimum : celui des objets du couloir (`media/objets/`). Tout se fait sur processeur ; la session GPU sur Google Colab est en pause.
 
-Demande de Mehdi, le 23 décembre 2026 : les meilleures textures, décors et monstre possibles, une vraie démonstration de savoir-faire, sans perdre de vue l'ambiance et le jeu visés. Donc des objets faits pour être vus de près, à la lampe torche, dans une maison sombre, et qui servent l'exploration et les énigmes. Niveau minimum : celui des objets du couloir (`media/objets/`).
+**Fait** : salon, axxam, petits objets, sous-sol, cuisine et cour, chambre, salle d'eau, façade et rue, dehors, cachettes, Teryel (troisième version), sons, textes en arabe et en français, puis revue de tout à la lampe torche.
 
-**À faire, dans cet ordre**
-1. Salon : refaire `salon()` de `pipeline/level.py`, objet par objet, en commençant par la télévision et son meuble. Ambiance : `media/tele.png`. La télévision s'allume débranchée : sa prise doit se voir, hors du mur. Garder le matériau `ecran` sur l'écran, avec des UV de 0 à 1 : le jeu y affiche une image.
-2. Axxam : pareil avec `axxam()`. Ambiance : `media/axxam.png` et `media/metier.png`.
-3. Petits objets de `dynamic()` : `cle`, `bracelets`, `lettre`, `sel`. Le joueur les tient en main : c'est là que le détail compte le plus.
-4. Matières : de vraies textures pour celles qui sont encore unies (`UNIS` dans `game/scripts/matieres.gd`) et pour les grandes surfaces des deux pièces (sols, murs, plafonds, toit), avec usures, saletés et ombres de contact.
-5. Teryel : la rendre plus détaillée et plus effrayante (corps, peau, mains, cheveux, robe). **Les traits de son visage sont validés : ne pas les changer** ; affiner sa peau est permis. Garder le squelette et les noms des animations. Montrer à Mehdi des images avant et après.
-6. Sous-sol, demandé par Mehdi le 23 décembre 2026 : une caverne façon catacombe sous l'axxam. On y descend par une trappe cachée sous la paille de l'étable (la prévoir dès le sol de l'étable) : escalier taillé dans la roche, silos à grain, galeries basses, niches et ossements, garde-manger de Teryel au fond. Plan dans `docs/LIEUX.md`, script `pipeline/objets_sous_sol.py`, fichiers dans `game/assets/models/sous_sol/`, mêmes règles que les autres pièces. Ce lieu-là est accordé, pas besoin d'attendre.
-7. Autres lieux du jeu : proposer un plan dans `docs/LIEUX.md` (lieux, énigmes, objets à trouver, d'après `docs/CONCEPT.md`) et attendre l'accord de Mehdi avant de modéliser.
+**En cours, accordé par Mehdi le 24 décembre 2026**
+1. **Moulin à huile** : `game/assets/models/moulin/`, `pipeline/objets_moulin.py`, `pipeline/textures_moulin.py`.
+2. **La source** (*tala*) : `game/assets/models/source/`, `pipeline/objets_source.py`, `pipeline/textures_source.py`.
+
+Plan, règles de jeu et raccords dans `docs/LIEUX.md`. **L'école et la forêt attendent l'accord de Mehdi.**
 
 **À ne pas toucher** : `unreal/`, les 23 objets du couloir (sauf retouche demandée) et les fichiers existants de la maquette (`pipeline/level.py`, `game/assets/models/*.glb`, textures existantes).
 
 **Livrer**
-- Scripts `pipeline/objets_salon.py`, `pipeline/objets_axxam.py` et `pipeline/objets_petits.py`, sur le modèle de `objets_couloir.py`, avec les outils de `formes.py` et `textures_objets.py`. Les ajouter à `pipeline/tout.sh`.
-- Un `.glb` par objet dans `game/assets/models/salon/`, `axxam/` ou `objets/`, et une image par objet dans `media/objets/`, regardée avant de dire que l'objet est bon.
-- Les règles « Pour que l'import marche du premier coup » s'appliquent, dans le même repère que `level.py`. Il n'y a pas de tableau de limites : relever celles de chaque objet dans `level.py` et les garder à 2 cm près, sauf petit ajout comme un fil ou une prise.
+- Un script `pipeline/objets_<lieu>.py` par lieu, sur le modèle des autres, avec les outils de `atelier.py`, `formes.py`, `maconnerie.py` et `menuiserie.py`. Les ajouter à `pipeline/tout.sh`.
+- Un `.glb` par objet dans `game/assets/models/<lieu>/`, et une image par objet dans `media/objets/`, regardée avant de dire que l'objet est bon.
+- Les règles « Pour que l'import marche du premier coup » s'appliquent. La maison garde le repère de `level.py` ; un lieu éloigné a le sien, écrit dans `docs/LIEUX.md`.
 - Un fichier par mur, sol et plafond : Lumen l'exige.
 - Au plus 60 000 triangles par objet et 400 000 par pièce. Une matière ajoutée ou refaite prend un nom nouveau, en 1024, ou en 2048 pour les grandes surfaces.
 - `docs/OBJETS.md`, écrit d'après les fichiers livrés comme `docs/OBJETS_COULOIR.md` : limites, triangles, matériaux, matières à ajouter dans Unreal.
-- Teryel à côté de l'ancienne, sans l'écraser : `game/assets/models/teryel_v2.glb`, cheveux dans `game/assets/models/teryel_v2_cheveux.abc`, textures sous des noms nouveaux.
+- Teryel : garder le visage validé, le squelette et les noms des animations. Une version nouvelle se pose à côté de l'ancienne, sans l'écraser.
 - Petits commits en français sur `main`, au fur et à mesure. Si la session ne peut pousser que sur sa propre branche, donner son nom à Mehdi.
 
 **Préparer la physique** (Unreal la calcule, mais les objets doivent s'y prêter)
@@ -117,8 +145,8 @@ Ne relancer que si Mehdi le demande. Lire d'abord `docs/OBJETS.md` pour ne pas r
 - `game/assets/models/*.glb` : géométrie, UV, squelette, animations. Les matériaux y sont vides : **leur nom** désigne le jeu de textures. `game/scripts/matieres.gd` donne les réglages, les matériaux unis (`UNIS`, couleurs linéaires) et la peau.
 - Textures `<nom>_{albedo,normal,orm}.webp` : `orm` = occlusion, rugosité, métal, en linéaire. Relief au format OpenGL : inverser le vert pour Unreal.
 - `game/assets/lights.json` : lumières en mètres, axes de Blender (Z vers le haut). Les intensités sont propres à la maquette, à régler à l'œil.
-- `unreal/teryel_cheveux.abc` : 7 200 brins. Vérifier l'échelle et l'épaisseur après l'import : sans attribut `groom_width`, Unreal peut prendre 1 cm par cheveu.
-- Teryel : un forum signale qu'Unreal 5.8 découpe parfois un glTF à plusieurs maillages en plusieurs Skeletal Mesh. À vérifier à l'import.
+- Cheveux de Teryel : `game/assets/models/teryel_v2_cheveux*.abc` (trois Grooms, voir `docs/TERYEL.md`). `unreal/teryel_cheveux.abc` est l'ancienne version, 7 200 brins. Vérifier l'échelle et l'épaisseur après l'import : sans attribut `groom_width`, Unreal peut prendre 1 cm par cheveu.
+- Teryel, version à utiliser : `teryel_v3.glb` ; les précédentes restent pour la maquette. Un forum signale qu'Unreal 5.8 découpe parfois un glTF à plusieurs maillages en plusieurs Skeletal Mesh. À vérifier à l'import.
 - `pipeline/` régénère tout depuis Python et Blender (`pipeline/tout.sh`).
 
 ## Reconstruire le couloir dans Unreal
@@ -131,7 +159,7 @@ Ne relancer que si Mehdi le demande. Lire d'abord `docs/OBJETS.md` pour ne pas r
 ## Règles
 
 - La seule matière première extérieure est l'anatomie de base de Teryel (Human Base Meshes de Blender, CC0). Tout le reste est fabriqué ici. Demander avant d'ajouter un asset extérieur, Megascans compris.
-- Le visage de Teryel est validé : ne pas le refaire. Mehdi demande d'améliorer encore le reste (voir « Session cloud »).
+- Le visage de Teryel est validé : ne pas le refaire. Le reste a été refait dans `teryel_v3.glb`.
 - Regarder chaque rendu avant de dire qu'il est bon.
 - Le dossier du PC est partagé entre plusieurs sessions : ajouter les fichiers un par un (jamais `git add -A` ni `git add .`), valider avec `git commit -- <fichiers>`, sans remise, changement de branche ni annulation des modifications des autres.
 - Travailler sur `main`, petits commits, pas de pull request sauf demande. `.uasset`, `.umap` et autres gros binaires par Git LFS ; ignorer `Binaries/`, `Intermediate/`, `Saved/`, `DerivedDataCache/`.
