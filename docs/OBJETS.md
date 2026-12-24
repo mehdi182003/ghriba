@@ -145,6 +145,7 @@ Fichiers `game/assets/textures/<nom>_{albedo,normal,orm}.webp`, relief OpenGL (i
 | `cour_parpaing` | nouvelle matière : parpaings nus (mur de clôture) | 2048 | 2 m |
 | `moellons_cour` | nouvelle matière : mur de pierres, dehors (façade de l'axxam) | 2048 | 2 m |
 | `beton_coffre` | nouvelle matière : béton coffré (dalle du toit, poteaux, margelle) | 2048 | 1,5 m |
+| `bloc_ciment` | nouvelle matière : parpaing brut (blocs posés dans la cour) | 1024 | 0,5 m |
 | `cour_terre` | nouvelle matière : terre de la cour | 2048 | 2 m |
 | `cour_dalle` | nouvelle matière : dalle de ciment du trottoir | 2048 | 2 m |
 | `ecorce_olivier` | nouvelle matière : écorce d'olivier (bois de chauffage) | 1024 | 0,5 m |
@@ -215,6 +216,12 @@ Fichiers `game/assets/textures/<nom>_{albedo,normal,orm}.webp`, relief OpenGL (i
 | `feuilles_vigne` | nouvelle matière : feuilles de vigne en novembre et grappe oubliée (découpées par l'alpha, deux faces ; planche 2 x 2) | 2048 | posée une fois, UV de 0 à 1 |
 | `coulures_facade` | nouvelle matière : coulures de pluie, humidité, salpêtre, fissures (voile sur les façades ; à poser en Decal ou en matière translucide) | 2048 | posée une fois, UV de 0 à 1 |
 | `arbres_loin` | nouvelle matière : arbres du versant (olivier, chêne vert, frêne, lentisque), photographiés sur de vrais arbres modélisés ; découpés par l'alpha, deux faces ; planche 2 x 2 | 2048 | posée une fois, UV de 0 à 1 |
+| `laine_burnous` | nouvelle matière : laine blanche foulée des burnous | 2048 | 0,8 m |
+| `soie_burnous` | nouvelle matière : soie tressée (ganses, glands et brandebourgs des burnous) | 512 | 0,1 m |
+| `toison_meche` | nouvelle matière : mèches de la toison (découpées par l'alpha, deux faces ; quatre touffes côte à côte, racine en bas) | 1024 | posée une fois, UV de 0 à 1 |
+| `galette` | nouvelle matière : croûte de la galette de semoule (posée, vue d'en haut) | 1024 | posée une fois, UV de 0 à 1 |
+| `vase_mare` | nouvelle matière : vase autour de la mare, posée d'en haut sur 3,4 x 3 m | 2048 | posée une fois, UV de 0 à 1 |
+| `eau_mare` | nouvelle matière : eau de la mare, posée d'en haut sur 3,4 x 3 m | 2048 | posée une fois, UV de 0 à 1 |
 | `boites_fer` | nouvelle matière : boîtes en fer, bidon d'huile, allumettes (planche d'étiquettes) | 2048 | posée une fois, UV de 0 à 1 |
 | `papiers_eau` | nouvelle matière : étiquettes et emballages de la salle d'eau (planche) | 2048 | posée une fois, UV de 0 à 1 |
 | `calendrier_1989` | nouvelle matière : calendrier de novembre 1989 (posé une fois) | 2048 | posée une fois, UV de 0 à 1 |
@@ -232,6 +239,9 @@ Matières unies, sans texture : `ampoule`, `ecran`, `mur_c`, `verre`.
 
 Réglages particuliers :
 
+- `toison_meche` : découpée par l'alpha (Masked), deux faces : les mèches bouclées du bord et du dessus de la peau de mouton.
+- `vase_mare` : dessin unique, posé sur la mare du sous-sol : ne pas répéter.
+- `eau_mare` : surface de la mare : à remplacer si possible par une matière d'eau (Single Layer Water), en gardant l'albedo pour l'écume.
 - `pochoirs` : encre et peinture au pochoir, découpées par l'alpha (Masked), posées à 1 mm du support ; le relief du support doit se voir au travers, donc mieux en Decal si possible.
 - `coulures_facade` : voile translucide ou Decal : l'alpha est progressif, ne pas le seuiller ; se raccorde de gauche à droite.
 - `feuilles_vigne` : découpée par l'alpha (Masked), deux faces ; un peu de lumière passe au travers.
@@ -295,7 +305,7 @@ Vraies textures pour les matières unies du couloir. Les fichiers du couloir ne 
 
 ## Salon
 
-`game/assets/models/salon/` : 71 fichiers, 399 071 triangles. Limites et origines en mètres, axes de Blender, repère de la maison, comme `couloir.glb` : le salon va de x = -5,35 à -1,15, de y = 3,0 à 7,6, plafond à 2,85 m.
+`game/assets/models/salon/` : 71 fichiers, 425 559 triangles. Limites et origines en mètres, axes de Blender, repère de la maison, comme `couloir.glb` : le salon va de x = -5,35 à -1,15, de y = 3,0 à 7,6, plafond à 2,85 m.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
@@ -312,8 +322,8 @@ Vraies textures pour les matières unies du couloir. Les fichiers du couloir ne 
 | `banquette_fond_coussin_3` | libre | -3.318 7.446 0.577 | -3.58 7.32 0.38 | -3.05 7.57 0.77 | 4298 | — | 1,6 kg | tissu | cordon, velours_damas |
 | `banquette_fond_coussin_4` | libre | -2.606 7.436 0.588 | -2.89 7.30 0.38 | -2.33 7.57 0.79 | 4298 | — | 1,6 kg | tissu | cordon, velours_damas |
 | `banquette_fond_coussin_5` | libre | -1.914 7.445 0.577 | -2.18 7.32 0.39 | -1.65 7.57 0.77 | 4299 | — | 1,6 kg | tissu | cordon, velours_damas |
-| `bougie_1` | libre | -2.780 3.272 0.982 | -2.80 3.25 0.93 | -2.76 3.30 1.03 | 3244 | — | 0,05 kg | mou | cire_use, meche_brulee |
-| `bougie_2` | libre | -2.699 3.212 0.963 | -2.74 3.17 0.93 | -2.65 3.26 0.99 | 7514 | — | 0,18 kg | métal léger | cire_use, laiton, meche_brulee |
+| `bougie_1` | libre | -2.780 3.271 0.982 | -2.80 3.25 0.93 | -2.76 3.30 1.03 | 5834 | — | 0,05 kg | mou | cire_use, meche_brulee |
+| `bougie_2` | libre | -2.699 3.212 0.963 | -2.74 3.17 0.93 | -2.65 3.26 0.99 | 10104 | — | 0,18 kg | métal léger | cire_use, laiton, meche_brulee |
 | `buffet` | fixe | 0 0 0 | -3.98 3.02 0.00 | -2.42 3.48 0.93 | 10660 | — | 48 kg | bois creux | bois_blanc, laiton, noyer_use, noyer_verni |
 | `buffet_porte_c` | ouvrant | -2.966 3.457 0.393 | -3.43 3.43 0.09 | -2.96 3.48 0.69 | 5452 | tourne autour de +z, de 0 à -100° | 2,6 kg | bois | bois_blanc, laiton, noir_use, noyer_use, noyer_verni |
 | `buffet_porte_d` | ouvrant | -3.904 3.457 0.393 | -3.91 3.43 0.09 | -3.47 3.48 0.69 | 5452 | tourne autour de +z, de 0 à 100° | 2,6 kg | bois | bois_blanc, laiton, noir_use, noyer_use, noyer_verni |
@@ -344,8 +354,8 @@ Vraies textures pour les matières unies du couloir. Les fichiers du couloir ne 
 | `plateau` | libre | -3.400 5.600 0.339 | -3.70 5.30 0.32 | -3.10 5.90 0.35 | 10584 | — | 1,9 kg | cuivre | cuivre_grave, laiton |
 | `prise_murale` | fixe | 0 0 0 | -1.17 5.76 0.02 | -1.15 5.84 0.34 | 3068 | — | — | plastique | bois_verni, email_jauni, fer_rouille, laiton, noir_use |
 | `television_fil` | fixe | 0 0 0 | -1.59 5.54 0.00 | -1.17 6.34 0.70 | 5540 | — | 0,25 kg | plastique | caoutchouc, email_jauni, laiton, noir_use |
-| `rideau_salon_d` | fixe | 0 0 0 | -5.32 5.69 0.83 | -5.16 6.17 2.41 | 12084 | — | 1,4 kg | tissu | laiton, velours_uni |
-| `rideau_salon_g` | fixe | 0 0 0 | -5.29 4.43 0.85 | -5.17 4.92 2.41 | 12240 | — | 1,4 kg | tissu | laiton, velours_uni |
+| `rideau_salon_d` | fixe | 0 0 0 | -5.32 5.66 0.80 | -5.20 6.16 2.41 | 22852 | — | 1,4 kg | tissu | laiton, velours_uni |
+| `rideau_salon_g` | fixe | 0 0 0 | -5.32 4.42 0.83 | -5.21 4.91 2.41 | 22780 | — | 1,4 kg | tissu | laiton, velours_uni |
 | `salon_mur_couloir` | fixe | 0 0 0 | -1.16 3.00 0.00 | -1.12 7.60 2.85 | 4813 | — | — | plâtre | brique_creuse, granito_salon, platre_casse, salon_bas, salon_haut |
 | `salon_mur_entree` | fixe | 0 0 0 | -5.35 2.80 0.00 | -1.15 3.01 2.85 | 5776 | — | — | plâtre | brique_creuse, granito_salon, platre_casse, salon_bas, salon_haut |
 | `salon_mur_fenetre` | fixe | 0 0 0 | -5.60 3.00 0.00 | -5.34 7.60 2.85 | 5757 | — | — | plâtre | brique_creuse, granito_salon, platre_casse, salon_bas, salon_haut |
@@ -443,7 +453,7 @@ Notes :
 
 ## Axxam
 
-`game/assets/models/axxam/` : 73 fichiers, 397 732 triangles (sans les pièces de rechange : 16265). Limites et origines en mètres, axes de Blender, repère de la maison : x de -4,3 à 3,2, y de 11,6 à 18,5, sol à z = -0,16.
+`game/assets/models/axxam/` : 73 fichiers, 409 662 triangles (sans les pièces de rechange : 16265). Limites et origines en mètres, axes de Blender, repère de la maison : x de -4,3 à 3,2, y de 11,6 à 18,5, sol à z = -0,16.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
@@ -477,8 +487,8 @@ Notes :
 | `bol_1` | libre | 2.850 16.750 0.319 | 2.69 16.59 0.27 | 3.01 16.91 0.37 | 2160 | — | 0,9 kg | terre cuite | poterie_kabyle |
 | `bol_2` | libre | 2.853 16.746 0.356 | 2.71 16.61 0.31 | 2.99 16.89 0.40 | 2160 | — | 0,7 kg | terre cuite | poterie_kabyle |
 | `bol_3` | libre | 1.850 14.351 -0.118 | 1.74 14.24 -0.15 | 1.96 14.46 -0.08 | 2160 | — | 0,5 kg | terre cuite | terre_cuite |
-| `bougie_axxam_1` | libre | 2.719 16.100 0.330 | 2.69 16.08 0.27 | 2.75 16.12 0.39 | 3244 | — | 0,06 kg | cire | cire_use, meche_brulee |
-| `bougie_axxam_2` | libre | 2.768 16.020 0.305 | 2.74 16.00 0.27 | 2.79 16.05 0.34 | 3244 | — | 0,04 kg | cire | cire_use, meche_brulee |
+| `bougie_axxam_1` | libre | 2.720 16.097 0.330 | 2.69 16.07 0.27 | 2.75 16.12 0.39 | 5834 | — | 0,06 kg | cire | cire_use, meche_brulee |
+| `bougie_axxam_2` | libre | 2.773 16.023 0.305 | 2.75 16.00 0.27 | 2.80 16.05 0.34 | 5834 | — | 0,04 kg | cire | cire_use, meche_brulee |
 | `coffre` | fixe | 0 0 0 | 2.52 14.18 -0.15 | 2.98 15.32 0.49 | 14184 | — | 34 kg | bois | cedre, coffre_sculpte, fer_rouille, noir_use |
 | `coffre_couvercle` | ouvrant | 3.000 14.750 0.509 | 2.48 14.13 0.48 | 3.01 15.37 0.53 | 1638 | tourne autour de -y, de 0 à -100° | 9 kg | bois | cedre, fer_rouille |
 | `echelle_axxam` | libre | -1.772 12.350 1.147 | -2.02 12.09 -0.16 | -1.52 12.61 2.45 | 5048 | — | 9 kg | bois | bois_fume, corde_alfa |
@@ -517,7 +527,7 @@ Notes :
 | `poteau_foyer` | fixe | 0 0 0 | 1.65 14.70 -0.22 | 2.16 15.39 3.99 | 5708 | — | — | bois | bois_fume, pierre_meule |
 | `sac_laine_1` | libre | -2.686 13.420 2.277 | -3.02 13.17 2.10 | -2.35 13.67 2.45 | 3026 | — | 9 kg | tissu | corde_alfa, jute |
 | `sac_laine_2` | libre | -2.809 14.099 2.253 | -3.01 13.79 2.11 | -2.61 14.41 2.40 | 3026 | — | 7 kg | tissu | corde_alfa, jute |
-| `toison` | libre | 0.150 13.281 -0.149 | -0.59 12.88 -0.17 | 0.89 13.68 -0.13 | 10260 | — | 2,2 kg | tissu | toison_poil |
+| `toison` | libre | 0.150 13.299 -0.150 | -0.59 12.88 -0.18 | 0.89 13.71 -0.12 | 17010 | — | 2,2 kg | tissu | toison_meche, toison_poil |
 | `trappe_cadre` | fixe | 0 0 0 | -3.96 16.79 -0.76 | -2.94 17.81 -0.61 | 3580 | — | — | bois | bois_fume, fer_rouille |
 | `trappe` | ouvrant | -3.450 17.698 -0.621 | -3.85 16.90 -0.71 | -3.06 17.71 -0.61 | 3646 | tourne autour de +x, de 0 à -102° | 24 kg | bois | bois_fume, fer_rouille |
 
@@ -586,7 +596,7 @@ Notes :
 
 ## Cuisine
 
-`game/assets/models/cuisine/` : 178 fichiers, 406 704 triangles (sans les pièces de rechange : 1800). Limites et origines en mètres, axes de Blender, repère de la maison, à droite du couloir : x de 1,26 à 4,56, y de 0 à 3,60, sol à z = 0, plafond à 2,85 m.
+`game/assets/models/cuisine/` : 178 fichiers, 424 394 triangles (sans les pièces de rechange : 1800). Limites et origines en mètres, axes de Blender, repère de la maison, à droite du couloir : x de 1,26 à 4,56, y de 0 à 3,60, sol à z = 0, plafond à 2,85 m.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
@@ -665,9 +675,9 @@ Notes :
 | `couscoussier_marmite` | libre | 4.380 2.853 0.961 | 4.25 2.69 0.87 | 4.51 3.01 1.06 | 4128 | — | 0,9 kg | aluminium | alu_cuisine |
 | `miettes_pain` | fixe | 0 0 0 | 2.80 1.73 0.76 | 3.13 2.02 0.78 | 680 | — | — | pain | pain_rassis |
 | `couteau_pain` | libre | 3.018 1.774 0.784 | 2.89 1.74 0.77 | 3.15 1.81 0.79 | 1144 | — | 0,14 kg | métal | acier_bleui, laiton, teck |
-| `morceau_pain` | libre | 2.882 1.729 0.770 | 2.84 1.66 0.76 | 2.93 1.80 0.78 | 1000 | — | 0,08 kg | pain dur | pain_rassis |
-| `pain` | libre | 3.038 1.895 0.789 | 2.95 1.79 0.77 | 3.13 2.00 0.80 | 2599 | — | 0,5 kg | pain dur | pain_rassis |
-| `planche_pain` | libre | 3.005 1.880 0.766 | 2.81 1.72 0.76 | 3.20 2.04 0.78 | 1500 | — | 0,9 kg | bois | bois_blanc |
+| `morceau_pain` | libre | 2.858 1.689 0.768 | 2.81 1.61 0.76 | 2.91 1.77 0.78 | 3198 | — | 0,1 kg | pain dur | galette, pain_rassis |
+| `pain` | libre | 3.037 1.895 0.786 | 2.91 1.77 0.78 | 3.16 2.02 0.80 | 9000 | — | 0,7 kg | pain dur | galette, pain_rassis |
+| `planche_pain` | libre | 3.005 1.880 0.766 | 2.81 1.72 0.76 | 3.20 2.04 0.78 | 4200 | — | 0,9 kg | bois | bois_blanc |
 | `couverts_tiroir` | ouvrant | 2.672 0.436 0.764 | 2.51 0.16 0.70 | 2.94 0.38 0.73 | 6592 | glisse le long de +y, de 0 à 28 cm | 0,9 kg | métal | acier_bleui, alu_brosse, laiton, teck |
 | `cuisine_mur_couloir` | fixe | 0 0 0 | 1.23 0.00 0.00 | 1.27 3.60 2.85 | 3600 | — | — | plâtre | brique_creuse, carreau_ciment, cuisine_bas, cuisine_haut, platre_casse |
 | `cuisine_mur_cour` | fixe | 0 0 0 | 1.26 3.59 0.00 | 4.56 3.88 2.85 | 2339 | — | — | plâtre | brique_creuse, carreau_ciment, cuisine_bas, cuisine_haut, platre_casse |
@@ -685,7 +695,7 @@ Notes :
 | `cuisiniere_grille_d` | libre | 4.252 2.580 0.852 | 4.00 2.46 0.84 | 4.50 2.70 0.87 | 756 | — | 1,1 kg | fonte | fonte_grasse |
 | `cuisiniere_grille_g` | libre | 4.252 2.850 0.852 | 4.00 2.73 0.84 | 4.50 2.97 0.87 | 756 | — | 1,1 kg | fonte | fonte_grasse |
 | `cuisiniere_tiroir` | ouvrant | 3.962 2.715 0.132 | 3.94 2.44 0.05 | 4.42 2.99 0.22 | 928 | glisse le long de -x, de 0 à 36 cm | 2,5 kg | tôle | chrome, email_blanc, fer_rouille |
-| `tableau_fusibles` | fixe | 0 0 0 | 1.26 0.23 1.39 | 1.32 0.63 2.83 | 11995 | — | 3 kg | bois | bakelite, caoutchouc, cuivre, email_jauni, email_vert, laiton, noir_use, noyer_verni, porcelaine |
+| `tableau_fusibles` | fixe | 0 0 0 | 1.24 0.23 1.20 | 1.32 0.63 2.83 | 13330 | — | 3 kg | bois | bakelite, caoutchouc, cuivre, email_jauni, email_vert, fer_rouille, laiton, noir_use, noyer_verni, platre_casse, porcelaine |
 | `disjoncteur` | ouvrant | 1.311 0.430 1.782 | 1.30 0.40 1.77 | 1.44 0.46 1.83 | 454 | tourne autour de +y, de 0 à -62° | 0,2 kg | métal | bakelite, cuivre |
 | `fusible_chambres` | libre | 1.312 0.430 1.615 | 1.29 0.41 1.59 | 1.34 0.45 1.64 | 1296 | — | 0,06 kg | porcelaine | alu, laiton, porcelaine |
 | `fusible_pompe` | libre | 1.312 0.322 1.615 | 1.29 0.31 1.59 | 1.34 0.34 1.64 | 1296 | — | 0,06 kg | porcelaine | alu, laiton, porcelaine |
@@ -763,7 +773,7 @@ Notes :
 | `tringle_perles` | fixe | 0 0 0 | 1.50 3.55 2.13 | 2.40 3.60 2.17 | 684 | — | 0,5 kg | bois | fer_rouille, teck |
 | `seau_evier` | libre | 3.340 3.345 0.129 | 3.21 3.21 0.00 | 3.47 3.48 0.26 | 1954 | — | 1,1 kg | zinc | zinc_galva |
 | `seau_evier_anse` | ouvrant | 3.340 3.345 0.231 | 3.20 3.28 0.23 | 3.46 3.48 0.26 | 248 | tourne autour de (0.88 0.48 0.00), de 0 à 78° | 0,1 kg | métal | zinc_galva |
-| `serpilliere` | libre | 3.381 3.238 0.139 | 3.28 3.17 0.02 | 3.48 3.30 0.26 | 2104 | — | 0,3 kg | tissu | coton |
+| `serpilliere` | libre | 3.397 3.264 0.132 | 3.31 3.19 0.00 | 3.49 3.34 0.26 | 7160 | — | 0,3 kg | tissu | coton |
 | `table_cuisine` | fixe | 0 0 0 | 2.61 1.06 0.00 | 3.30 2.14 0.75 | 1976 | — | 17 kg | bois creux | alu_brosse, caoutchouc, chrome, fer_rouille, formica_creme, formica_jaune |
 | `table_cuisine_tiroir` | ouvrant | 2.955 1.122 0.691 | 2.69 1.10 0.66 | 3.22 1.44 0.72 | 332 | glisse le long de -y, de 0 à 22 cm | 0,9 kg | bois | alu_brosse, bois_blanc, formica_creme |
 | `tabouret` | libre | 1.560 0.660 0.220 | 1.36 0.48 0.00 | 1.76 0.84 0.44 | 2052 | — | 2,4 kg | bois | bois_creme |
@@ -918,7 +928,7 @@ Notes :
 
 ## Cour
 
-`game/assets/models/cour/` : 89 fichiers, 399 390 triangles. Limites et origines en mètres, axes de Blender, repère de la maison : x de 1,27 à 7,25, y de 3,90 à 11,08, sol vers z = -0,15 ; à ciel ouvert.
+`game/assets/models/cour/` : 89 fichiers, 414 044 triangles. Limites et origines en mètres, axes de Blender, repère de la maison : x de 1,27 à 7,25, y de 3,90 à 11,08, sol vers z = -0,15 ; à ciel ouvert.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
@@ -946,7 +956,7 @@ Notes :
 | `seau_puits` | libre | 3.225 8.371 0.640 | 3.08 8.22 0.64 | 3.37 8.52 0.86 | 4054 | — | 2,2 kg | caoutchouc | caoutchouc, fer_rouille |
 | `seau_puits_anse` | ouvrant | 3.225 8.371 0.815 | 3.09 8.29 0.81 | 3.36 8.45 0.95 | 248 | tourne autour de (0.85 0.52 0.00), de 0 à 95° | 0,15 kg | métal | fer_rouille |
 | `seau_puits_eau` | libre | 3.225 8.371 0.760 | 3.10 8.25 0.76 | 3.35 8.49 0.76 | 26 | — | 5 kg | eau | eau_noire |
-| `bouteille_gaz_pleine` | libre | 4.860 4.155 -0.058 | 4.71 4.00 -0.05 | 5.01 4.31 0.54 | 5402 | — | 26 kg | métal plein | email_blanc, laiton, plastique_rouge, tole_gaz |
+| `bouteille_gaz_pleine` | libre | 4.860 4.155 -0.058 | 4.71 4.00 -0.05 | 5.01 4.31 0.54 | 5474 | — | 26 kg | métal plein | laiton, plastique_rouge, pochoirs, tole_gaz |
 | `lavoir` | fixe | 0 0 0 | 3.00 3.90 -0.13 | 4.46 4.93 0.72 | 9614 | — | — | ciment | beton_coffre, chrome, ciment_use, plastique_gris_use |
 | `robinet_lavoir` | fixe | 0 0 0 | 3.34 3.90 0.89 | 3.38 4.04 0.97 | 1554 | — | — | métal | laiton |
 | `brosse_lavoir` | libre | 4.072 4.262 0.642 | 4.03 4.19 0.60 | 4.11 4.34 0.68 | 1020 | — | 0,15 kg | bois | bois_gris, corde_alfa |
@@ -978,10 +988,10 @@ Notes :
 | `cour_trottoir` | fixe | 0 0 0 | 1.28 3.90 -0.20 | 7.24 4.97 -0.03 | 2897 | — | — | ciment | cour_dalle |
 | `fil_linge` | fixe | 0 0 0 | 1.25 5.42 2.02 | 7.28 6.02 2.14 | 734 | — | — | métal | fer_rouille |
 | `pinces_linge` | fixe | 0 0 0 | 2.01 5.48 1.99 | 6.66 5.98 2.16 | 1672 | — | — | bois | bois_gris, fer_rouille |
-| `drap_linge_1` | libre | 3.512 5.653 1.272 | 2.99 5.56 0.42 | 4.03 5.75 2.13 | 5748 | — | 0,9 kg | tissu | drap_lave |
-| `drap_linge_2` | libre | 5.650 5.871 1.294 | 5.09 5.77 0.55 | 6.21 5.97 2.04 | 5748 | — | 0,9 kg | tissu | drap_lave |
+| `drap_linge_1` | libre | 3.524 5.578 1.294 | 3.08 5.46 0.47 | 3.97 5.70 2.12 | 10756 | — | 0,9 kg | tissu | drap_lave |
+| `drap_linge_2` | libre | 5.651 5.801 1.292 | 5.08 5.68 0.54 | 6.22 5.93 2.05 | 11664 | — | 0,9 kg | tissu | drap_lave |
 | `perche_linge` | libre | 4.183 5.919 0.982 | 4.04 5.70 -0.22 | 4.32 6.14 2.19 | 342 | — | 1,4 kg | bois | bois_gris |
-| `robe_linge` | libre | 4.633 5.753 1.389 | 4.25 5.57 0.69 | 5.02 5.94 2.09 | 11560 | — | 0,5 kg | tissu | laine_rouge, robe_fleurie |
+| `robe_linge` | libre | 4.634 5.753 1.389 | 4.25 5.56 0.69 | 5.02 5.94 2.09 | 11560 | — | 0,5 kg | tissu | laine_rouge, robe_fleurie |
 | `echelle` | libre | 2.300 10.280 -0.172 | 1.51 10.01 -0.18 | 2.33 10.55 3.50 | 2272 | — | 9 kg | bois | bois_gris, fer_rouille |
 | `empreintes_cour` | fixe | 0 0 0 | 1.79 3.93 -0.19 | 4.60 5.75 -0.04 | 448 | — | — |  | empreintes_boue |
 | `encadrement_salle_eau` | fixe | 0 0 0 | 5.60 3.60 -0.07 | 6.30 3.95 2.03 | 1340 | — | — | bois | bois_bleu, ciment_use, fer_rouille |
@@ -1006,8 +1016,8 @@ Notes :
 | `panier_olives` | libre | 1.600 7.720 0.031 | 1.37 7.50 -0.15 | 1.83 7.94 0.21 | 6776 | — | 9 kg | vannerie | alfa_tresse, corde_alfa, olive_noire |
 | `panier_renverse` | libre | 1.878 7.271 0.076 | 1.66 7.05 -0.16 | 2.09 7.49 0.32 | 1970 | — | 1,2 kg | vannerie | alfa_tresse, corde_alfa |
 | `sacs_ciment` | fixe | 0 0 0 | 6.41 4.10 -0.05 | 7.10 4.61 0.21 | 3000 | — | — | ciment | ciment_use, sac_papier |
-| `tas_parpaings` | fixe | 0 0 0 | 6.95 3.91 -0.05 | 7.21 4.75 0.53 | 3200 | — | — | ciment | beton_coffre |
-| `parpaing_casse` | libre | 6.518 4.027 0.054 | 6.36 3.87 -0.04 | 6.67 4.18 0.15 | 640 | — | 7 kg | ciment | beton_coffre |
+| `tas_parpaings` | fixe | 0 0 0 | 6.95 3.91 -0.05 | 7.21 4.75 0.53 | 6250 | — | — | ciment | bloc_ciment |
+| `parpaing_casse` | libre | 6.515 4.028 0.054 | 6.36 3.88 -0.04 | 6.67 4.18 0.15 | 1248 | — | 7 kg | ciment | bloc_ciment |
 | `pelle_four` | libre | 7.056 8.193 0.848 | 6.90 8.04 -0.15 | 7.21 8.35 1.84 | 284 | — | 1,6 kg | bois | bois_gris, suie |
 | `toit_terrasse` | fixe | 0 0 0 | -1.25 -0.35 2.86 | 7.55 11.08 3.02 | 4860 | — | — | ciment | beton_coffre, fer_rouille |
 | `toit_tuiles` | fixe | 0 0 0 | -4.62 10.81 2.27 | 3.80 15.17 4.53 | 23449 | — | — | terre cuite | bois_gris, moellons_cour, tuile_canal |
@@ -1106,7 +1116,7 @@ Notes :
 
 ## Chambre de Nna Tassadit
 
-`game/assets/models/chambre/` : 115 fichiers, 391 787 triangles (sans les pièces de rechange : 44618). Limites et origines en mètres, axes de Blender, repère de la maison, à gauche du couloir : x de -5,35 à -1,15, y de 7,80 à 10,85, sol à z = 0, plafond à 2,85 m.
+`game/assets/models/chambre/` : 115 fichiers, 430 281 triangles (sans les pièces de rechange : 44618). Limites et origines en mètres, axes de Blender, repère de la maison, à gauche du couloir : x de -5,35 à -1,15, y de 7,80 à 10,85, sol à z = 0, plafond à 2,85 m.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
@@ -1140,7 +1150,7 @@ Notes :
 | `broc` | libre | -2.500 8.030 1.026 | -2.58 7.94 0.88 | -2.42 8.12 1.17 | 4120 | — | 0,9 kg | tôle | email_blanc, email_bleu |
 | `cuvette` | libre | -2.490 8.048 0.918 | -2.69 7.85 0.87 | -2.29 8.24 0.96 | 3886 | — | 0,7 kg | tôle | email_blanc, email_bleu |
 | `patere` | fixe | 0 0 0 | -2.31 10.75 1.67 | -1.45 10.85 1.80 | 3516 | — | 2 kg | bois | fer_laque, fer_rouille, noir_use, noyer_use, porcelaine |
-| `burnous` | libre | -1.990 10.779 1.766 | -2.26 10.68 0.39 | -1.69 10.88 1.95 | 8234 | — | 2,2 kg | tissu | laine, laine_filee, suie |
+| `burnous` | libre | -1.990 10.759 1.786 | -2.23 10.56 0.33 | -1.75 10.85 1.79 | 46728 | — | 2,2 kg | tissu | laine_burnous, soie_burnous |
 | `canne_nna` | libre | -1.618 10.805 0.831 | -1.67 10.78 0.01 | -1.56 10.83 1.65 | 1152 | — | 0,4 kg | bois | bois_vieux, caoutchouc |
 | `cahier_ouvert` | rechange | 0 0 0 | -3.80 10.39 0.15 | -3.43 10.64 0.16 | 180 | — | 0,12 kg | papier | cahier_nna |
 | `chaise_chambre` | libre | -2.620 10.441 0.460 | -2.90 10.14 0.00 | -2.34 10.74 0.92 | 11796 | — | 3,4 kg | bois | bois_verni, paille |
@@ -1251,7 +1261,7 @@ Notes :
 - `verre_eau_niveau` : surface de l'eau, voilée de poussière ; solidaire du verre.
 - `cuvette_eau` : eau : transparence, reflet, rides légères ; quelques cheveux dessus.
 - `broc` : dans la cuvette ; il manque de l'émail au bec.
-- `burnous` : burnous de laine blanche, capuche dressée ; de loin, on croit voir quelqu'un debout ; l'intérieur de la capuche est noir.
+- `burnous` : burnous de laine blanche, capuche dressée ; de loin, dans le noir, on croit voir quelqu'un.
 - `canne_nna` : canne d'olivier ; on l'entendait la nuit dans le couloir.
 - `cahier_ouvert` : cahier_nna ouvert, à montrer au joueur quand il le lit : deux dessins.
 - `chaise_chambre` : chaise de paille.
@@ -1607,7 +1617,7 @@ Notes :
 
 ## Sous-sol
 
-`game/assets/models/sous_sol/` : 104 fichiers, 678 038 triangles, soit escalier, silos et galerie 244 977 ; ossuaire 141 751 ; descente et garde-manger 291 310. Limites et origines en mètres, axes de Blender, repère de la maison, sous l'étable de l'axxam.
+`game/assets/models/sous_sol/` : 104 fichiers, 713 439 triangles, soit escalier, silos et galerie 244 977 ; ossuaire 161 009 ; descente et garde-manger 307 453. Limites et origines en mètres, axes de Blender, repère de la maison, sous l'étable de l'axxam.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
@@ -1619,11 +1629,11 @@ Notes :
 | `ballot_6` | libre | -1.450 25.150 -7.066 | -1.63 24.97 -8.85 | -1.26 25.30 -6.99 | 3396 | — | 38 kg | tissu | corde_alfa, laine_ballot |
 | `billot` | fixe | 0 0 0 | -3.25 23.22 -10.24 | -2.67 23.81 -9.54 | 1086 | — | 60 kg | bois | bois_coupe, bois_fume, os_ancien |
 | `couperet` | libre | -2.969 23.604 -9.648 | -3.11 23.43 -9.73 | -2.83 23.77 -9.56 | 578 | — | 1,1 kg | metal | bois_vieux, fer_rouille |
-| `bougie_ossuaire_1` | libre | 3.480 35.354 -5.647 | 3.46 35.32 -5.69 | 3.50 35.39 -5.60 | 2344 | — | 0,06 kg | cire | cire_use, meche_brulee |
-| `bougie_ossuaire_2` | libre | 3.392 35.452 -5.654 | 3.36 35.42 -5.72 | 3.42 35.49 -5.59 | 2344 | — | 0,06 kg | cire | cire_use, meche_brulee |
-| `bougie_ossuaire_3` | libre | 2.995 35.371 -5.699 | 2.96 35.34 -5.73 | 3.03 35.40 -5.67 | 2344 | — | 0,06 kg | cire | cire_use, meche_brulee |
-| `bougie_ossuaire_4` | libre | 2.869 35.436 -5.645 | 2.84 35.41 -5.70 | 2.90 35.46 -5.59 | 2344 | — | 0,06 kg | cire | cire_use, meche_brulee |
-| `bougie_ossuaire_5` | libre | 3.571 35.460 -5.654 | 3.53 35.43 -5.68 | 3.61 35.49 -5.63 | 2344 | — | 0,06 kg | cire | cire_use, meche_brulee |
+| `bougie_ossuaire_1` | libre | 3.484 35.350 -5.647 | 3.45 35.31 -5.69 | 3.51 35.39 -5.61 | 5834 | — | 0,06 kg | cire | cire_use, meche_brulee |
+| `bougie_ossuaire_2` | libre | 3.387 35.451 -5.654 | 3.35 35.41 -5.72 | 3.42 35.49 -5.59 | 5834 | — | 0,06 kg | cire | cire_use, meche_brulee |
+| `bougie_ossuaire_3` | libre | 2.991 35.374 -5.699 | 2.96 35.34 -5.73 | 3.02 35.41 -5.67 | 5834 | — | 0,06 kg | cire | cire_use, meche_brulee |
+| `bougie_ossuaire_4` | libre | 2.870 35.436 -5.645 | 2.84 35.40 -5.70 | 2.90 35.47 -5.59 | 5834 | — | 0,06 kg | cire | cire_use, meche_brulee |
+| `bougie_ossuaire_5` | libre | 3.579 35.465 -5.655 | 3.54 35.43 -5.68 | 3.62 35.50 -5.63 | 5834 | — | 0,06 kg | cire | cire_use, meche_brulee |
 | `crane_autel` | libre | 3.188 35.445 -5.620 | 3.12 35.34 -5.73 | 3.26 35.55 -5.51 | 3700 | — | 0,8 kg | os | crane_ancien, os_ancien |
 | `lampe_ossuaire` | libre | 3.200 35.708 -5.539 | 3.15 35.64 -5.60 | 3.25 35.77 -5.48 | 1628 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
 | `bracelet_suspendu_1` | libre | -3.350 28.620 -7.184 | -3.39 28.59 -9.06 | -3.31 28.65 -7.15 | 1551 | — | 0,07 kg | argent | argent_emaille, argent_use, corail, laine_rouge |
@@ -1684,18 +1694,18 @@ Notes :
 | `lampe_escalier` | libre | -2.867 19.600 -2.006 | -2.93 19.55 -2.07 | -2.80 19.65 -1.94 | 1628 | — | 0,4 kg | terre cuite | meche_brulee, poterie_kabyle, the |
 | `lit_vide` | fixe | 0 0 0 | 3.86 25.65 -5.13 | 5.46 27.08 -4.50 | 15742 | — | — | tissu | corde_alfa, linceul |
 | `mains_henne` | fixe | 0 0 0 | 3.82 33.77 -5.18 | 5.16 35.25 -4.30 | 3808 | — | — | pierre | mains_roche |
-| `mare` | fixe | 0 0 0 | -1.84 24.02 -10.24 | 0.75 25.49 -10.24 | 2600 | — | — | eau | eau_noire |
-| `mare_berge` | fixe | 0 0 0 | -2.00 23.27 -10.37 | 1.09 26.20 -9.99 | 11000 | — | — | boue | sol_caverne |
+| `mare` | fixe | 0 0 0 | -2.00 24.00 -10.24 | 0.94 26.02 -10.24 | 2599 | — | — | eau | eau_mare |
+| `mare_berge` | fixe | 0 0 0 | -2.00 23.27 -10.37 | 1.09 26.20 -9.99 | 10999 | — | — | boue | vase_mare |
 | `mort_1` | fixe | 0 0 0 | 0.69 23.71 -4.09 | 2.16 24.44 -3.90 | 7298 | — | — | tissu | corde_alfa, linceul |
 | `mort_2` | fixe | 0 0 0 | 1.58 25.68 -4.33 | 2.83 26.75 -4.11 | 12276 | — | — | tissu | corde_alfa, crane_ancien, linceul, os_ancien |
 | `mort_3` | fixe | 0 0 0 | 4.01 28.17 -5.31 | 4.96 29.61 -4.80 | 20046 | — | — | os | corde_alfa, crane_ancien, linceul, os_ancien |
 | `mort_4` | fixe | 0 0 0 | 5.54 29.98 -5.60 | 6.21 31.48 -5.42 | 7298 | — | — | tissu | corde_alfa, linceul |
-| `nid` | fixe | 0 0 0 | -5.93 27.45 -10.30 | -3.53 29.54 -9.77 | 15547 | — | — | tissu | cheveux_feutres, cheveux_meches, crane_ancien, jute, linceul, os_ancien, tissage_axxam |
+| `nid` | fixe | 0 0 0 | -5.93 27.45 -10.30 | -3.53 29.54 -9.75 | 31692 | — | — | tissu | cheveux_feutres, cheveux_meches, crane_ancien, jute, laine_burnous, linceul, os_ancien, robe_fleurie, tissage_axxam |
 | `ossements_eboules` | fixe | 0 0 0 | 1.97 31.88 -6.63 | 3.35 33.23 -6.40 | 17430 | — | — | os | crane_ancien, os_ancien |
 | `ossuaire_cranes_1` | fixe | 0 0 0 | 1.48 32.73 -6.23 | 5.12 35.47 -5.12 | 33160 | — | — | os | crane_ancien |
 | `ossuaire_cranes_2` | fixe | 0 0 0 | 1.50 31.64 -6.22 | 3.69 32.92 -5.14 | 15400 | — | — | os | crane_ancien |
-| `ossuaire_mur_1` | fixe | 0 0 0 | 1.08 32.50 -6.75 | 5.52 35.88 -4.54 | 27227 | — | — | os | os_ancien, ossuaire_os |
-| `ossuaire_mur_2` | fixe | 0 0 0 | 1.13 31.24 -6.74 | 3.80 32.94 -4.52 | 13552 | — | — | os | os_ancien, ossuaire_os |
+| `ossuaire_mur_1` | fixe | 0 0 0 | 1.09 32.50 -6.75 | 5.52 35.88 -4.54 | 28399 | — | — | os | os_ancien, ossuaire_os, sol_caverne |
+| `ossuaire_mur_2` | fixe | 0 0 0 | 1.13 31.24 -6.74 | 3.80 32.94 -4.52 | 14188 | — | — | os | os_ancien, ossuaire_os, sol_caverne |
 | `ossuaire_parois` | fixe | 0 0 0 | 1.11 31.49 -6.63 | 5.27 35.89 -4.55 | 14300 | — | — | pierre | roche_taillee |
 | `ossuaire_plafond` | fixe | 0 0 0 | 1.28 31.68 -5.23 | 5.10 35.48 -3.97 | 8030 | — | — | pierre | roche_taillee |
 | `ossuaire_sol` | fixe | 0 0 0 | 1.19 31.54 -6.67 | 5.20 35.64 -6.49 | 8645 | — | — | terre | sol_caverne |
@@ -1751,7 +1761,7 @@ Notes :
 - `lit_vide` : le corps n'est plus là ; les cordes sont coupées.
 - `mains_henne` : décalque : à poser en Decal ou en matière Masked.
 - `mare` : surface d'eau noire, à z = -10.24 ; à remplacer par une matière d'eau dans Unreal.
-- `mare_berge` : boue fine autour de la mare, posée sur le sol de la grotte.
+- `mare_berge` : vase autour de la mare, posée sur le sol de la grotte ; des pieds nus sont venus jusqu'au bord et n'en sont pas repartis.
 - `mort_1` : linceul intact.
 - `mort_2` : visage à découvert.
 - `mort_3` : linceul déchiré ; un bras pend dans le passage, à hauteur du joueur accroupi.

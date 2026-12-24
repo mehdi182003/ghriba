@@ -30,6 +30,8 @@ FLAT.update({k: (c, r, 0) for k, (c, r) in CLAIR.items()}); FLAT.update(the=((.0
 
 DECOUPES = ("pochoirs", "toison_poil", "toison_meche", "paille_brins", "cheveux_meches", "grillage_poule", "herbes_seches", "plumes_poule", "empreintes_boue", "dentelle", "toile_araignee", "mains_glace", "griffures", "cheveux_trempes", "feuilles_olivier", "oliviers_loin", "feuilles_figue", "plantes_sauvages", "lierre", "arbres_loin", "feuilles_vigne", "coulures_facade")                              # cut out by the alpha of their colour, seen from both sides
 
+FEUILLAGE = ("feuilles_olivier", "feuilles_figue", "plantes_sauvages", "lierre", "arbres_loin", "feuilles_vigne", "herbes_seches", "oliviers_loin")
+
 
 LUMINEUX = {"ciel_nuit": .36, "fond_montagnes": .36, "lune": 2.2}               # painted sky and far country: they give their own light, by how much
 
@@ -59,6 +61,9 @@ def preparer():
     for k in DECOUPES:
         if os.path.exists(os.path.join(TEX, k + "_albedo.webp")):
             T = material(k).node_tree; T.links.new(next(q for q in T.nodes if q.type == "TEX_IMAGE" and "albedo" in q.image.name).outputs[1], T.nodes["Principled BSDF"].inputs["Alpha"])
+            if k in FEUILLAGE:                                                  # a leaf lets part of the light through: as Two Sided Foliage does in Unreal
+                a = next(q for q in T.nodes if q.type == "TEX_IMAGE" and "albedo" in q.image.name); o = next(q for q in T.nodes if q.type == "OUTPUT_MATERIAL"); tl, tr, m1, m2, g = (T.nodes.new("ShaderNode" + q) for q in ("BsdfTranslucent", "BsdfTransparent", "MixShader", "MixShader", "Gamma")); L = T.links.new
+                g.inputs[1].default_value = .80; L(a.outputs[0], g.inputs[0]); L(g.outputs[0], tl.inputs[0]); L(a.outputs[1], m1.inputs[0]); L(tr.outputs[0], m1.inputs[1]); L(tl.outputs[0], m1.inputs[2]); m2.inputs[0].default_value = .42; L(T.nodes["Principled BSDF"].outputs[0], m2.inputs[1]); L(m1.outputs[0], m2.inputs[2]); L(m2.outputs[0], o.inputs[0])
 
 
 class Piece:

@@ -159,6 +159,11 @@ def prise(n, spp=48):
 
 
 # ---------------------------------------------------------------- the prints
+def pris(n):
+    """Has this picture been taken yet?"""
+    return any(os.path.exists(os.path.join(D, n + k)) for k in (".png", "_vite.png"))
+
+
 def epreuve(n, l, h, graine, gratte=(), pli=None, marge=.030, cadre=None, eclaircir=()):
     """Gelatin silver print, l x h metres, 1024 x 1024 once laid: slow film blind to red, soft lens, sepia, silver coming up in the shadows, damp, cracks; gratte: faces somebody scraped off, (x, y, radius) in the picture. Returns colour and relief."""
     N = 1024; p = os.path.join(D, n + ".png"); p = p if os.path.exists(p) else os.path.join(D, n + "_vite.png"); q = Image.open(p).convert("RGB")
@@ -191,6 +196,8 @@ def epreuve(n, l, h, graine, gratte=(), pli=None, marge=.030, cadre=None, eclair
 
 
 def ecrire(nom, taille, *a, **k):
+    if not pris(a[0]):
+        print(nom, ": photo à prendre d'abord avec portraits.py ; le tirage livré reste en place"); return
     C, H, ar = epreuve(*a, **k); save(nom, C, H, np.clip(.42 - .20 * ar, .05, 1), size=taille, ao_k=0)
 
 

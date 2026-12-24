@@ -30,7 +30,21 @@ def grotte():
         if not os.path.exists(GROTTE) or os.path.getmtime(GROTTE) < os.path.getmtime(caverne.CACHE):
             decouper()
         d = np.load(GROTTE); _G = {k: d[k] for k in d.files}
+        polir(_G, np.load(caverne.CACHE)["lampes"][3][:3])
     return _G
+
+
+def polir(g, c, r=.46):
+    """The lamp niche of the ossuary was chewed by the thinning: edges relaxed without closing it, shading taken again from the faces."""
+    v, t, n = g["v"].astype(np.float64), g["t"], g["n"]; c = np.asarray(c, float) + (0, .03, .07); k = np.nonzero(np.linalg.norm(v - c, axis=1) < r * 1.3)[0]; p = np.clip((r - np.linalg.norm(v[k] - c, axis=1)) / (r * .35), 0, 1)[:, None]; m = np.isin(t, k).any(1); f = t[m]; e = np.unique(np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), 1), axis=0)
+    def moyenne():
+        S = np.zeros_like(v); N = np.zeros(len(v)); np.add.at(S, e[:, 0], v[e[:, 1]]); np.add.at(S, e[:, 1], v[e[:, 0]]); np.add.at(N, e.ravel(), 1); return S[k] / np.maximum(N[k], 1)[:, None]
+    for i in range(3):                                                          # folds first, plain
+        v[k] += .5 * p * (moyenne() - v[k])
+    for i in range(16):                                                         # then without shrinking
+        for l in (.50, -.53):
+            v[k] += l * p * (moyenne() - v[k])
+    fn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); S = np.zeros_like(v); [np.add.at(S, f[:, j], fn) for j in range(3)]; q = S[k] / (np.linalg.norm(S[k], axis=1, keepdims=True) + 1e-12); q *= np.sign((q * n[k]).sum(1).mean()); h = n[k] * (1 - p) + q * p; n[k] = h / (np.linalg.norm(h, axis=1, keepdims=True) + 1e-12); g["v"] = v.astype(np.float32); g["n"] = n
 
 
 def decouper(cible=300000):

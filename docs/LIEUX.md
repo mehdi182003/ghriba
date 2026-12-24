@@ -373,6 +373,22 @@ Classés dans l'ordre où je les ferais. Chacun ajoute **une règle** au jeu, so
 
 Ce que disent les traditions sur Settut, Bou Berrak et la mariée de la source varie beaucoup d'une région à l'autre : les règles ci-dessus sont **inventées** à partir de ces figures, et à faire relire comme le reste.
 
+## Les photos de famille
+
+**Inventé, à garder ou à changer.** Toutes les photos de la maison ont été prises le même automne, dans la cour de l'axxam, et elles ne racontent pas la même chose d'une pièce à l'autre.
+
+| Où | La photo | Ce qui cloche |
+|---|---|---|
+| Couloir, `cadre_1` | une femme seule devant le mur de pierres | son visage a été gratté à l'aiguille |
+| Couloir, `cadre_2` | deux sœurs, l'une assise | rien, à première vue |
+| Couloir, `cadre_3` | deux femmes et une enfant devant une couverture tendue | un visage gratté ; **deux pieds nus dépassent sous la couverture**, derrière elles |
+| Salon, `cadre_buffet_2` | la femme seule | le visage est intact |
+| Salon, `cadre_buffet_1` | les deux sœurs | celle qui est debout s'est tournée vers l'autre, on ne voit plus son visage |
+| Salon, `cadre_mur` | la famille | la femme au visage gratté **n'y est plus** : sa place est vide |
+| Chambre, `photo_datee` | deux femmes voilées, de près | au dos, au crayon : 21 nov. 1959. Arrachée d'un album : du papier noir est resté collé aux coins |
+
+Énigme possible : comparer les photos du couloir et celles du salon pour comprendre laquelle des femmes a disparu, et qui se tenait derrière la couverture. Les photos sont des matières (`portrait_*`) : Unreal peut les échanger pendant que le joueur a le dos tourné.
+
 ## À décider par Mehdi
 
 1. Quels lieux garder, et dans quel ordre.
@@ -380,7 +396,7 @@ Ce que disent les traditions sur Settut, Bou Berrak et la mariée de la source v
 3. Qui est l'enfant à la chaussure ? Le sous-sol et l'école y font tous les deux allusion.
 4. Que se passe-t-il le **mardi 21 novembre 1989** ? Le jour est entouré sur le calendrier de la cuisine, sans explication : c'est à toi de choisir.
 5. Le chien et les empreintes de la cour : les garder dès le début, ou les faire apparaître après une étape ?
-6. Qui sont les deux femmes voilées de la photo du **21 novembre 1959** ? L'une peut être Nna Tassadit jeune. L'autre reste à choisir.
+6. Qui sont les deux femmes voilées de la photo du **21 novembre 1959** ? L'une peut être Nna Tassadit jeune. L'autre reste à choisir. Et qui se tient derrière la couverture, sur la photo du couloir ?
 7. Qui a cloué la porte de la chambre, et qui a posé le sel derrière ?
 8. Quel objet est noué dans les cheveux de la baignoire ? Il n'est pas encore modélisé.
 9. Qui a écrit les deux lettres de France, et de quand date la dernière que Nna Tassadit a ouverte ?

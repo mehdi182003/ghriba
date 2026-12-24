@@ -68,7 +68,7 @@ def flaques_rue():
 
 @objet((-26, -18, -9), (32, 29, 9), (-6.5, -2.2, 2.9), (10, -12, -1.5), "lune", angle=74, expo=.6)
 def terrain_proche():
-    X, Y = lignes(-24, 30, .60, [XA0, XA1, FXW - .02, XR, -4.7, 3.6]), lignes(-17, 27, .60, [MR - .02, YT, YJ, YR, CY1, 18.9]); f = lambda x, y: terrain(x, y); return [Piece("terrain_proche", [nappe("terrain", f, X, Y, "cour_terre", dehors, 9000)], son="terre", note="derrière les murets : le joueur n'y va pas")]
+    X, Y = lignes(-24, 30, .60, [XA0, XA1, FXW - .02, XR, -4.7, 3.6]), lignes(-17, 27, .60, [MR - .02, YT, YJ, YR, CY1, 18.9]); f = lambda x, y: terrain(x, y); return [Piece("terrain_proche", [nappe("terrain", f, X, Y, "versant", dehors, 9000)], son="terre", note="derrière les murets : le joueur n'y va pas")]
 
 
 # ------------------------------------------------------------------ dry-stone walls
@@ -330,6 +330,14 @@ class Fouillis(Feuillage):
     def plante(s, x, y, z, h, cellule, a, n=2, pen=0.0, large=1.0):
         for k in range(n):
             s.feuille(Tr(x, y, z) @ Rz(a + k * PI / n) @ Rx(PI / 2 - pen) @ Matrix.Diagonal((large, 1, 1, 1)), cellule, h, .10, .10, n=2 if h > .5 else 1)
+
+    def au_loin(s, x, y, z, h, cellule, a, large=1.0, r=None):
+        """Seen only from the house: one bent card turned towards it, never on edge and never in the shadow of a second one. a: angle that faces the house."""
+        s.feuille(Tr(x, y, z) @ Rz(a + r.uniform(-.22, .22)) @ Rx(PI / 2) @ Matrix.Diagonal((large, 1, 1, 1)), cellule, h, .10, .10, n=2 if h > 1.2 else 1)
+
+    def objet(s, nom="plantes"):
+        """Normals lifted a little: leaves take the light from above, whatever the card does."""
+        o = super().objet(nom); o.data.normals_split_custom_set([tuple((Vector(c.vector) + Vector((0, 0, .45))).normalized()) for c in o.data.corner_normals]); return o
 
 
 HERBE, ORTIE, RONCE, FENOUIL = 0, 1, 2, 3

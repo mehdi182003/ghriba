@@ -9,6 +9,7 @@ for i in 1 2 3; do python pipeline/photos.py $i; done
 python pipeline/make_audio.py
 python pipeline/level.py
 python pipeline/textures_objets.py
+python pipeline/textures_tissus.py             # burnous wool, fleece, bread crust; family pictures once they have been taken
 python pipeline/objets_couloir.py --image      # corridor props for Unreal, one file each
 python pipeline/objets_couloir.py --fiche
 python pipeline/textures_maison.py             # materials of the living room and of the old house
@@ -16,6 +17,7 @@ python pipeline/objets_salon.py --image
 python pipeline/objets_axxam.py --image
 python pipeline/objets_petits.py --image        # key, bracelets, letter, salt
 python pipeline/textures_sous_sol.py           # rock, bones, shrouds, hair, yarn
+python pipeline/textures_mare.py              # mud and water of the pool, laid once
 python pipeline/ossements.py                   # skulls and stacked bones
 python pipeline/caverne.py                     # hollow of the basement, cached in build/
 python pipeline/objets_sous_sol.py --image
@@ -58,7 +60,14 @@ python pipeline/drape.py os
 python pipeline/drape.py tours tout
 python pipeline/teryel_v3.py
 python pipeline/teryel_v3.py export
+python pipeline/portraits.py                  # the family sits for its pictures: modelled and draped people, photographed in the courtyard
+python pipeline/textures_tissus.py            # the prints
+python pipeline/textures_chambre.py tirage_date
+python pipeline/objets_couloir.py cadre_1 cadre_2 cadre_3 --image
+python pipeline/objets_salon.py cadres_buffet cadre_mur --image
+python pipeline/objets_commode.py photo_datee --image
 python pipeline/fiche_teryel.py                # docs/TERYEL.md
+for s in passage effondre recule plafond dessous; do python pipeline/scenes_teryel.py $s video --ips=12 --res=640x360 --spp=8; python pipeline/scenes_teryel.py $s montage --ips=12; done      # short films of her scenes, hours
 python pipeline/sons_teryel.py                 # her voice, the house, the chase
 python pipeline/fiche.py                       # docs/OBJETS.md, written from the delivered files
 python pipeline/export.py

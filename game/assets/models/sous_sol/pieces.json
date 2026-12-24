@@ -115,9 +115,9 @@
   "objet": "autel",
   "genre": "libre",
   "origine": [
-   3.4842,
-   35.3502,
-   -5.6471
+   3.4845,
+   35.3512,
+   -5.647
   ],
   "axe": null,
   "course": null,
@@ -131,9 +131,9 @@
   "objet": "autel",
   "genre": "libre",
   "origine": [
-   3.3872,
-   35.4507,
-   -5.6543
+   3.3875,
+   35.4517,
+   -5.6542
   ],
   "axe": null,
   "course": null,
@@ -147,9 +147,9 @@
   "objet": "autel",
   "genre": "libre",
   "origine": [
-   2.9906,
-   35.3738,
-   -5.6991
+   2.991,
+   35.3748,
+   -5.6994
   ],
   "axe": null,
   "course": null,
@@ -163,9 +163,9 @@
   "objet": "autel",
   "genre": "libre",
   "origine": [
-   2.8699,
-   35.4356,
-   -5.6453
+   2.8703,
+   35.4366,
+   -5.6458
   ],
   "axe": null,
   "course": null,
@@ -179,9 +179,9 @@
   "objet": "autel",
   "genre": "libre",
   "origine": [
-   3.5785,
-   35.4655,
-   -5.6546
+   3.5787,
+   35.4664,
+   -5.6548
   ],
   "axe": null,
   "course": null,
@@ -603,8 +603,8 @@
   "objet": "autel",
   "genre": "libre",
   "origine": [
-   3.1877,
-   35.445,
+   3.188,
+   35.446,
    -5.6195
   ],
   "axe": null,
@@ -1053,7 +1053,7 @@
   "origine": [
    3.2004,
    35.7076,
-   -5.5389
+   -5.5256
   ],
   "axe": null,
   "course": null,

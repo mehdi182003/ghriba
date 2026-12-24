@@ -246,14 +246,19 @@ def coulures_facade():
 PI = math.pi
 
 
-def _portrait(graine, H_, centre, rayon, tronc, feuille, n_f, t_f, col, creux=.36, bas=1.2, bout=.006, monte=.10, m=1024):
+def _portrait(graine, H_, centre, rayon, tronc, feuille, n_f, t_f, col, creux=.36, bas=1.2, bout=.006, monte=.10, amas=17, m=1024):
     """Grows a tree, gives it real leaves, takes its picture straight on: colour with its own shade, cover, depth."""
     import bpy, tempfile
     from arbres import Arbre
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; A = Arbre(graine); g = A.g; n = len(A.membre([(0, 0, -.2), (.06, .02, bas * .5), (tronc[1], .05, bas)], tronc[0], tronc[0] * .72)); C_, R_ = np.array(centre), np.array(rayon); pts = []
+    masses = []                                                                # the crown is a heap of rounded masses, with sky and shade between them
+    while len(masses) < amas:
+        q = g.uniform(-1, 1, 3); l = np.linalg.norm(q); t = g.uniform(.24, .40)
+        if .34 < l < .74 and abs(q[0]) + t < .94 and (all(np.linalg.norm(q - p) > .74 * (t + w) for p, w in masses) or g.random() < .0004):
+            masses.append((q, t))
     while len(pts) < 2600:
-        q = g.uniform(-1, 1, 3); l = np.linalg.norm(q); a = math.atan2(q[1], q[0])
-        if creux < l < .84 + .10 * math.sin(4 * a + graine) + .08 * math.sin(6 * q[2] + 3 * a) and g.random() < .2 + .8 * l:
+        q, t = masses[g.integers(len(masses))]; d = g.normal(0, 1, 3); d /= np.linalg.norm(d); e = g.uniform(.35, 1.0) ** .6; q = q + d * t * e * (1, 1, .80)
+        if np.linalg.norm(q) > creux * .8:
             pts.append(C_ + q * R_)
     A.coloniser(pts, pas=H_ / 48, di=H_ / 3.5, dk=H_ / 34, monte=monte, inertie=.6, hasard=.2, tours=160, depuis=max(0, n - 4)); A.girth(bout, 2.25); V, Q, K = [], [], []; P = np.array(A.P); t_ = A.R[n] * 1.12; A.R[:n] = [t_ + (tronc[0] - t_) * (1 - j / n) ** 1.6 for j in range(n)]
     for i, p in enumerate(A.pa):                                               # wood: a four-sided stick for each step
@@ -269,10 +274,11 @@ def _portrait(graine, H_, centre, rayon, tronc, feuille, n_f, t_f, col, creux=.3
     me = bpy.data.meshes.new("a"); me.from_pydata([tuple(v) for v in V], [], Q); me.polygons.foreach_set("material_index", K); ob = bpy.data.objects.new("a", me); sc.collection.objects.link(ob)
     for c in ((.115, .098, .080), *col):
         q = bpy.data.materials.new("m"); q.use_nodes = True; b = q.node_tree.nodes["Principled BSDF"]; b.inputs["Base Color"].default_value = (*c, 1); b.inputs["Roughness"].default_value = 1; b.inputs["Specular IOR Level"].default_value = 0; me.materials.append(q)
-    w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (1, 1, 1, 1); w.node_tree.nodes["Background"].inputs[1].default_value = 1.15; cd = bpy.data.cameras.new("c"); cd.type = "ORTHO"; cd.ortho_scale = H_; co = bpy.data.objects.new("c", cd); co.location = (0, -30, H_ / 2); co.rotation_euler = (PI / 2, 0, 0); cd.clip_end = 60; sc.collection.objects.link(co); sc.camera = co
+    w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (1, 1, 1, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .78; so = bpy.data.lights.new("s", "SUN"); so.energy, so.angle = 2.1, 1.1; so_ = bpy.data.objects.new("s", so); so_.rotation_euler = (.42, 0, 0); sc.collection.objects.link(so_); cd = bpy.data.cameras.new("c"); cd.type = "ORTHO"; cd.ortho_scale = H_; co = bpy.data.objects.new("c", cd); co.location = (0, -30, H_ / 2); co.rotation_euler = (PI / 2, 0, 0); cd.clip_end = 60; sc.collection.objects.link(co); sc.camera = co
     sc.render.engine = "CYCLES"; sc.render.resolution_x = sc.render.resolution_y = m; sc.cycles.samples = 20; sc.cycles.use_denoising = False; sc.cycles.max_bounces = 3; sc.render.film_transparent = True; sc.view_settings.view_transform = "Standard"; sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGBA"; f = os.path.join(tempfile.mkdtemp(), "a.png"); sc.render.filepath = f; bpy.ops.render.render(write_still=True); a = np.asarray(Image.open(f).convert("RGBA"), np.float32) / 255; os.remove(f)
     from scipy.ndimage import gaussian_filter
-    al = a[..., 3]; h = gaussian_filter(a[..., :3].mean(-1) * al, 2.0) * .6 + gaussian_filter(al, 26) * .9; return a[..., :3], al, h
+    al = a[..., 3]; W = np.array([V[q[0]] for q, k in zip(Q, K)]); o = np.argsort(-W[:, 1]); W = W[o]; X = np.clip((W[:, 0] / H_ + .5) * m, 0, m - 1).astype(int); Y = np.clip((1 - W[:, 2] / H_) * m, 0, m - 1).astype(int); D_ = np.zeros((m, m), np.float32); O = np.zeros((m, m), np.float32); O[Y, X] = 1; D_[Y, X] = R_[1] * 1.1 - W[:, 1]      # nearest leaf in each pixel: true depth of the crown
+    f1 = lambda s_: gaussian_filter(D_, s_) / (gaussian_filter(O, s_) + 1e-3); plein = (gaussian_filter(al, 6) > .30).astype(np.float32); bord = np.clip((gaussian_filter(plein, 26) - .42) / .58, 0, 1) ** .6; h = gaussian_filter((.22 * f1(6) + .78 * f1(20)) * bord, 2.5) / H_ + gaussian_filter(a[..., :3].mean(-1) * al, 1.2) * .010; return a[..., :3], al, h
 
 
 @mat(7.0, "nouvelle matière : arbres du versant (olivier, chêne vert, frêne, lentisque), photographiés sur de vrais arbres modélisés ; découpés par l'alpha, deux faces ; planche 2 x 2", 2048, True)
@@ -280,7 +286,7 @@ def arbres_loin():
     n = 2048; m = n // 2; C = np.zeros((n, n, 3), np.float32); A_ = np.zeros((n, n), np.float32); H = np.zeros((n, n), np.float32)
     for k, q in enumerate(((3, 6.0, (0, 0, 3.75), (2.85, 2.6, 2.1), (.30, .10), .16, 52000, .085, ((.085, .100, .058), (.120, .132, .090), (.060, .072, .042))), (8, 7.6, (0, 0, 4.4), (3.5, 3.2, 3.0), (.26, -.08), .30, 60000, .085, ((.040, .056, .024), (.058, .076, .032), (.030, .042, .020))), (12, 9.0, (0, 0, 5.4), (3.2, 3.0, 3.5), (.17, .12), .24, 7000, .11, ((.200, .150, .060), (.165, .105, .045), (.120, .120, .050)), .20, 2.2, .008, .30), (17, 2.6, (0, 0, .92), (1.24, 1.1, 1.05), (.05, .04), .26, 34000, .050, ((.050, .066, .030), (.075, .086, .036), (.110, .060, .036)), .25, .06, .004, .02))):
         c, al, h = _portrait(*q); al = al.copy(); al[:3] = 0; al[:, :4] = 0; al[:, -4:] = 0; X, Y = (k % 2) * m, (k // 2) * m; C[Y:Y + m, X:X + m] = etale(c, al); A_[Y:Y + m, X:X + m] = al; H[Y:Y + m, X:X + m] = h
-    save("arbres_loin", C, H * .10, .88, size=7.0, ao_k=.1, alpha=smooth(A_, .25, .70))
+    save("arbres_loin", C, H * 3.5 * .42, .88, size=7.0, ao_k=.1, alpha=smooth(A_, .25, .70))
 
 
 if __name__ == "__main__":

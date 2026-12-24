@@ -65,8 +65,39 @@ def arbres_versant():
             continue
         if bruit(np.array([x]), np.array([y]), np.array([4.0]), .045)[0] < (-.22 if c < 3 else -.42) - (.25 if y > 10 else 0):
             continue
-        pris.append((x, y, rr)); n[c] += 1; h = T[c] * r.uniform(.72, 1.12); f.plante(x, y, float(paysage.sol(x, y)) - .03 * h, h, c, r.uniform(0, 3.14) if d < 60 else -a + r.uniform(-.35, .35), 2 if d < 60 else 1, 0, r.choice((-1, 1)))
+        pris.append((x, y, rr)); n[c] += 1; h = T[c] * r.uniform(.72, 1.12); z = float(paysage.sol(x, y)) - .03 * h
+        if d < 75:
+            f.au_loin(x, y, z, h, c, -a + r.uniform(-.2, .2), r.choice((-1, 1)), r)
+        else:
+            f.plante(x, y, z, h, c, -a + r.uniform(-.35, .35), 1, 0, r.choice((-1, 1)))
     print("arbres :", n); return [Piece("arbres_versant", [f.objet("arbres")], son="", note="décor ; cartes à deux faces, découpe par l'alpha ; ombre portée utile, sans collision")]
+
+
+@objet((-140, -140, -80), (140, 135, 75), (5.0, -6.6, 2.1), (16, -34, -9), "lune", angle=74, expo=1.2)
+def broussailles_versant():
+    """What grows between the trees and gives the slope its thickness: lentisk and broom in thickets, tussocks of burnt grass and dry fennel near the house, boulders of schist half sunk, uphill side buried."""
+    r = random.Random(743); f = Fouillis("arbres_loin"); g = Fouillis("plantes_sauvages"); n = [0, 0, 0]; z_ = lambda x, y: float(paysage.sol(x, y)); clair = lambda x, y: dehors(x, y) and not (-9 < x < 15 and 0 < y < 21) and not (-9 < x < 14 and -9 < y < 0)
+    B = lambda x, y, k, s: bruit(np.array([x]), np.array([y]), np.array([k]), s)[0]
+    for _ in range(60000):
+        d = 13 + 105 * r.random() ** (.8 if _ % 2 else 2.2); a = r.uniform(-PI, PI); x, y = 1.5 - math.sin(a) * d, -4 - math.cos(a) * d
+        if not clair(x, y):
+            continue
+        if n[0] < 3600 and B(x, y, 9.0, .085) > .02 + .10 * r.random():                               # thickets
+            n[0] += 1; h = r.uniform(.55, 1.55) * (1.25 if B(x, y, 9.0, .085) > .25 else 1); e = r.choice((-1, 1)) * r.uniform(.9, 1.5); f.au_loin(x, y, z_(x, y) - .10 * h, h, 3, -a + r.uniform(-.25, .25), e, r) if d < 65 else f.plante(x, y, z_(x, y) - .10 * h, h, 3, -a + r.uniform(-.4, .4), 1, 0, e)
+    pre = lambda x, y: dehors(x, y) and not (-9 < x < 15 and 0 < y < 21) and not (y > MR - .45 and -12 < x < 18.6)
+    for _ in range(60000):                                                       # grass down to the foot of the wall, a few umbels
+        d = 2.5 + 58 * r.random() ** 1.35; a = r.uniform(-PI, PI); x, y = 1.5 - math.sin(a) * d, -4 - math.cos(a) * d; u = r.random()
+        if n[1] >= 6200:
+            break
+        if pre(x, y) and B(x, y, 17.0, .30) > -.30 + .35 * r.random():
+            n[1] += 1; g.plante(x, y, z_(x, y) - .02, r.uniform(.22, .62) if u < .93 else r.uniform(.8, 1.35), HERBE if u < .93 else FENOUIL, r.uniform(0, 3.14), 2 if d < 24 else 1, .06, r.uniform(1.0, 1.7))
+    o = [f.objet("buissons")]; P = []; k = 0
+    while k < 190:
+        d = 15 + 95 * r.random() ** .8; a = r.uniform(-PI, PI); x, y = 1.5 - math.sin(a) * d, -4 - math.cos(a) * d; t = min(1.5, max(.16, r.lognormvariate(-.95, .60)))
+        if not clair(x, y) or B(x, y, 31.0, .06) < -.05 or any(math.hypot(x - p, y - q) < (t + w) * .7 for p, q, w in P):
+            continue
+        P.append((x, y, t)); b = bloc(t, 9100 + k, .62, 30 + int(50 * min(1, t))); o += poser([b], M=Tr(x, y, z_(x, y) + t * .06) @ Rz(r.uniform(0, 6.28)) @ Rx(r.uniform(-.35, .35))); k += 1
+    print("broussailles :", n, k); return [Piece("broussailles_versant", o, son="", note="décor ; cartes à deux faces, découpe par l'alpha, et rochers ; ombre portée utile, sans collision"), Piece("herbes_versant", [g.objet("herbes")], son="", note="décor ; touffes d'herbe sèche et fenouil, cartes à deux faces ; ni collision ni Lumen")]
 
 
 if __name__ == "__main__":

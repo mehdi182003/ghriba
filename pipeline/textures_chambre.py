@@ -261,6 +261,8 @@ CHIFFRES = {"0": [[(.5, 0), (.12, .3), (.15, .8), (.5, 1), (.85, .75), (.85, .25
 def tirage_date():
     """The print of 21 November 1959 (portraits.py, scene « tirage »). Left half the picture; right half the back: paper torn from an album, still stuck at the corners, and a date in pencil, by the hand that wrote the letter."""
     import portraits as p, ecriture, imprimerie
+    if not p.pris("tirage"):
+        print("tirage_date : photo à prendre d'abord avec portraits.py ; le tirage livré reste en place"); return
     n = 1024; m = n // 2; l, h = TIRAGE; C, H, ar = p.epreuve("tirage", l, h, 77, marge=.0045); red = lambda x: np.asarray(Image.fromarray(x.astype(np.float32)).resize((m, n), Image.LANCZOS)); C = np.stack([red(C[..., k]) for k in range(3)], -1); H, ar = red(H), red(ar)
     f, a, b = spectral(n, 13173, .6, 160)[:, :m], champ(n, 13171, 2.0, 2)[:, :m], champ(n, 13172, 1.6, 9)[:, :m]; v, u = np.mgrid[0:n, 0:m]; u, v = (u + .5) / m, (v + .5) / n; bo = np.minimum(np.minimum(u, 1 - u) * l, np.minimum(v, 1 - v) * h)
     D = mix(rgb(206, 194, 164), rgb(178, 158, 118), smooth(a * .7 + b * .3, .35, .85)) * (1 + f * .018)[..., None]; D = D * (1 - .16 * (1 - smooth(bo, 0, .008)))[..., None]; hd = np.zeros((n, m), np.float32)

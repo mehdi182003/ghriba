@@ -64,13 +64,19 @@ def rue_terre():
     save("rue_terre", c, h + fe * .0007 + br * .0013, .95 - hu * .20 - fil * .25, size=2.0, ao_k=.8)
 
 
-@mat(9.0, "nouvelle matière : versant vu de loin (herbe sèche, terre, buissons)", 2048)
+@mat(9.0, "nouvelle matière : versant vu de loin (herbe sèche en touffes, terre, schiste à nu)", 2048)
 def versant():
-    """Hillside: burnt grass, bare clay, schist showing, round bushes of lentisk with their shadow."""
-    n = 2048; a, b, g_ = champ(n, 15201, 2.3, 2), champ(n, 15202, 1.7, 10), spectral(n, 15203, .8, 120); c = mix(rgb(112, 100, 66), rgb(92, 76, 52), a) * (.78 + .36 * b + g_ * .08)[..., None]; ro = smooth(champ(n, 15204, 1.8, 7) + g_ * .03, .66, .78); c = mix(c, rgb(120, 114, 102) * (.8 + .3 * b)[..., None], ro * .8); h = b * .05 + ro * .10
-    for nb, p, R0, s in ((160, .45, .42, 1), (700, .40, .18, 2)):
-        d, i = voronoi(n, nb, 15210 + s, 1, wobble=.004); r = np.random.default_rng(15220 + s).random((nb, 3)).astype(np.float32)[i]; R_ = R0 * (.5 + .8 * r[..., 1]); k = np.clip(1 - (d[..., 0] * 9.0 / R_) ** 2, 0, 1); q = (r[..., 0] < p) * smooth(k + (b - .5) * .8, .10, .30); c = mix(c, mix(rgb(50, 52, 36), rgb(74, 72, 50), b) * (.65 + .5 * r[..., 2])[..., None], q); h = h + q * np.sqrt(k) * R_ * .6
-    save("versant", c * .80, h * .25, .95, size=9.0, ao_k=1.0)
+    """Hillside in November: burnt grass in tussocks, each with its blades and its shadow, wet clay between them, schist coming through in slabs, stones, dead thistles. The bushes are not painted: they stand on it (broussailles)."""
+    n = 2048; L = 9.0; a, b, g_ = champ(n, 15201, 2.3, 2), champ(n, 15202, 1.7, 10), spectral(n, 15203, .8, 120); c = mix(rgb(84, 70, 52), rgb(62, 52, 40), a) * (.80 + .34 * b + g_ * .07)[..., None]; h = b * .035 + g_ * .0012
+    st, e, i, r = pierres(n, 420, 15204, .004, (1, 2.4), .006); t = r[i]; ro = smooth(champ(n, 15205, 2.2, 3) + (t[..., 0] - .5) * .34, .66, .70) * st; dome = 1 - np.exp(-np.clip(e, 0, None) / .004); lit = spectral(n, 15206, 1.6, 10, 240, (.16, 1.0)); c = mix(c, mix(rgb(104, 104, 100), rgb(84, 76, 68), t[..., 1]) * (.70 + .34 * b + lit * .05)[..., None] * (.55 + .45 * dome)[..., None], ro); h = h + ro * (dome * (.05 + .07 * t[..., 2]) + lit * .003)
+    for nb, p, R0, s in ((900, .55, .085, 0), (7000, .45, .034, 1), (40000, .35, .014, 2)):                       # loose stones
+        d, i = voronoi(n, nb, 15210 + s, 1, wobble=.0012); r = np.random.default_rng(15215 + s).random((nb, 4)).astype(np.float32)[i]; R_ = R0 * (.5 + r[..., 1]); k = np.clip(1 - (d[..., 0] * L / R_) ** 2, 0, 1); q = (r[..., 0] < p) * smooth(k, .05, .30); c = mix(c, mix(rgb(118, 112, 100), rgb(84, 78, 72), r[..., 2]) * (.72 + .30 * r[..., 3] + g_ * .06)[..., None], q * .9); h = h + q * np.sqrt(k) * R_ * .5
+    dens = smooth(champ(n, 15220, 2.0, 5) + b * .25, .34, .66) * (1 - ro * .85)
+    for nb, R0, s in ((2600, .20, 0), (9000, .11, 1)):                                                         # tussocks: a mound, dark at the foot
+        d, i = voronoi(n, nb, 15230 + s, 1, wobble=.0022); r = np.random.default_rng(15235 + s).random((nb, 4)).astype(np.float32)[i]; R_ = R0 * (.55 + .8 * r[..., 1]); k = np.clip(1 - (d[..., 0] * L / R_) ** 2, 0, 1); q = smooth(k + g_ * .10, .04, .40) * (r[..., 0] < dens * .95); c = mix(c, mix(mix(rgb(104, 92, 58), rgb(84, 82, 50), r[..., 2]), rgb(118, 106, 72), r[..., 3] ** 2) * (.44 + .62 * k)[..., None], q * .85); h = h + q * np.sqrt(k) * R_ * .55
+    for s, (nb, lo, w, C1, C2) in enumerate(((52000, .0170, .00062, (150, 134, 88), (108, 98, 58)), (40000, .0125, .00058, (112, 108, 62), (78, 82, 44)), (9000, .0200, .00070, (168, 152, 112), (134, 116, 78)))):
+        br = brins(n, 15240 + s, nb, lo, w, 1.5) * smooth(dens + (b - .5) * .3, .16, .52); c = mix(c, mix(rgb(*C1), rgb(*C2), b) * (.80 + .25 * a)[..., None], br * .82); h = h + br * .014
+    save("versant", c * .66, h * .22, .96, size=L, ao_k=1.0)
 
 
 # ------------------------------------------------------------------ plants

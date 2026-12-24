@@ -6,7 +6,7 @@ Vertices in house space (metres, Z up); parts that open or can be taken are expo
 West: outside of the corridor. South: outside of the kitchen and of the washroom. North: front of the old house, then the enclosure. East: enclosure and gate.
 """
 from rustique import *
-import textures_cour, textures_cuisine, textures_sous_sol, textures_vegetal
+import textures_cour, textures_cuisine, textures_sous_sol, textures_vegetal, imprimes
 import formes
 import objets_cuisine, objets_axxam
 from objets_cuisine import tour, tube, coude, PORTE_J, FEN

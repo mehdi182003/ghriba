@@ -25,11 +25,22 @@ def coups(n, seed, nb, pas, lon, taille):
     th = (rg.normal(.9, .45, nb) * rg.choice((-1, 1), nb, p=(.3, .7)))[i]; a = (d[..., 0] * np.cos(th) + d[..., 1] * np.sin(th)) * taille; b = (-d[..., 0] * np.sin(th) + d[..., 1] * np.cos(th)) * taille; on = spectral(n, seed + 3, 2.0, 6, 60); t = a / pas + on * .045; k = np.floor(t); h1 = lambda x, y, s: np.modf(np.abs(np.sin(x * 127.1 + y * 311.7 + i * 74.7 + s) * 43758.5453))[0]; l = b / lon + h1(k, 0, 1.0); m = np.floor(l); f, g = t - k, l - m; force = h1(k, m, 5.0); larg = .30 + .16 * h1(k, m, 9.0); r = np.abs(f - .5) / larg; s = np.clip(np.minimum(g, 1 - g) * 5, 0, 1); creux = np.clip(1 - r, 0, 1) ** .8 * s * (.25 + .75 * force); return 1 - creux, smooth(creux, .55, .95), rg.random((nb, 3))[i]
 
 
+def piques(n, seed, nb, lon, large, taille, champ_dir=2.6, devie=.30):
+    """Strokes of a pick, one by one: each bites deep where the point lands, then slides out shallower. The arm keeps about the same slant from one stroke to the next (slow field), never the same spacing.
+    lon, large: metres. Returns the depth 0..1 and the crushed white line at the bottom of the fresher ones."""
+    r = np.random.default_rng(seed); k = n / taille; T = np.zeros((n, n), np.float32); B = np.zeros((n, n), np.float32); d = norm01(spectral(n, seed + 1, champ_dir, 1, 6)); ang = (d - .5) * 1.0 + .85; X = r.random((nb, 2)) * n
+    for q in range(nb):
+        x0, y0 = X[q]; a = float(ang[int(y0) % n, int(x0) % n]) + r.normal(0, devie * .5); L = lon * k * r.uniform(.45, 1.25); w = large * k * r.uniform(.6, 1.35); p = r.uniform(.45, 1.0) ** 1.3; e = int(L + 3 * w) + 2; courbe = r.normal(0, .10)
+        xs = np.arange(int(x0) - e, int(x0) + e + 1); ys = np.arange(int(y0) - e, int(y0) + e + 1); GX, GY = np.meshgrid(xs - x0, ys - y0); u = (GX * math.cos(a) + GY * math.sin(a)) / L; v = (-GX * math.sin(a) + GY * math.cos(a)) / w - courbe * L / w * u * u
+        long_ = np.clip((u + .5) / .10, 0, 1) * np.clip((.5 - u) / .75, 0, 1) ** .6; lar = np.clip(1 - np.abs(v) / (.55 + .45 * long_), 0, 1) * (1 + .25 * np.sign(v)); g = p * long_ * lar; iy, ix = np.ix_(ys % n, xs % n); T[iy, ix] = np.maximum(T[iy, ix], g); B[iy, ix] = np.maximum(B[iy, ix], (np.abs(v) < .22) * long_ * (r.random() < .35))
+    return np.clip(T, 0, 1.2), blur(B, .8)
+
+
 @mat(2.0, "roche taillée (escalier, silos, galerie, ossuaire)", 2048)
 def roche_taillee():
     """Soft limestone opened with a pick a long time ago: strokes in patches, soot of lamps, damp, dust on every ledge."""
-    n = 2048; h1, br, r = coups(n, 9001, 60, .038, .13, 2.0); h2, _, _ = coups(n, 9011, 150, .013, .05, 2.0); a = norm01(spectral(n, 9021, 1.9, 2)); b = norm01(spectral(n, 9022, 1.6, 8)); g_ = spectral(n, 9023, .8, 90); gros = norm01(spectral(n, 9024, 2.6, 2, 14)); lit = norm01(spectral(n, 9025, 2.0, 2, 60, (.12, 1)))
-    ecl = norm01(spectral(n, 9026, 2.3, 7, 70)); casse = smooth(gros * .6 + ecl * .4, .56, .70); h = (h1 * .0125 * (.55 + .7 * r[..., 0]) + h2 * .0022) * (1 - casse * .85) + gros * .030 + casse * (ecl * .016 - .006) + b * .0022 + g_ * .00010; trou = smooth(norm01(spectral(n, 9027, 1.0, 40, 260)), .74, .84); h = h - trou * .0016; crq = cracks(n, 22, 9028, .0016, .02, .55); h = h - crq * .008
+    n = 2048; h1, br = piques(n, 9001, 850, .165, .0185, 2.0, 2.6, .55); h2, _ = piques(n, 9011, 2600, .060, .0075, 2.0, 2.2, 1.6); r = np.random.default_rng(9012).random((60, 3)).astype(np.float32)[voronoi(n, 60, 9013, 1, wobble=.02)[1]]; a = norm01(spectral(n, 9021, 1.9, 2)); b = norm01(spectral(n, 9022, 1.6, 8)); g_ = spectral(n, 9023, .8, 90); gros = norm01(spectral(n, 9024, 2.6, 2, 14)); lit = norm01(spectral(n, 9025, 2.0, 2, 60, (.12, 1)))
+    ecl = norm01(spectral(n, 9026, 2.3, 7, 70)); casse = smooth(gros * .6 + ecl * .4, .56, .70); h = -(h1 * .0130 * (.45 + .8 * r[..., 0]) + h2 * .0022) * (1 - casse * .80) + gros * .030 + casse * (ecl * .016 - .006) + b * .0022 + g_ * .00010; trou = smooth(norm01(spectral(n, 9027, 1.0, 40, 260)), .74, .84); h = h - trou * .0016; crq = cracks(n, 22, 9028, .0016, .02, .55); h = h - crq * .008
     c = mix(rgb(150, 135, 110), rgb(112, 101, 85), a) * (.80 + .22 * b + g_ * .045 + (r[..., 1] - .5) * .10)[..., None]; c = mix(c, rgb(158, 118, 72), smooth(lit, .66, .84) * .45); c = mix(c, rgb(186, 172, 146), br * .38 * (1 - casse)); c = mix(c, rgb(96, 88, 78), trou * .6 + crq * .8); bas = 1 - norm01(blur(h, 7)); c = mix(c, rgb(58, 47, 36), smooth(bas, .52, .86) * .55); eau = smooth(norm01(spectral(n, 9029, 2.4, 1)), .56, .74); c = c * (1 - .42 * eau)[..., None]; sui = smooth(norm01(spectral(n, 9030, 2.2, 1)), .55, .95); c = mix(c, rgb(30, 26, 23), sui * .42); c = mix(c, rgb(86, 92, 66), smooth(b, .72, .9) * eau * .35)
     releve("roche_taillee", h); save("roche_taillee", c, h, .93 - eau * .38 - br * .05, size=2.0, ao_k=.8)
 
