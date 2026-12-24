@@ -515,8 +515,8 @@
   "objet": "billot",
   "genre": "libre",
   "origine": [
-   -2.9686,
-   23.6039,
+   -2.9687,
+   23.6038,
    -9.6582
   ],
   "axe": null,
@@ -939,9 +939,9 @@
   "objet": "jarres_ogresse",
   "genre": "libre",
   "origine": [
-   -5.2374,
+   -5.24,
    24.7499,
-   -9.7165
+   -9.7181
   ],
   "axe": null,
   "course": null,
@@ -956,8 +956,8 @@
   "genre": "libre",
   "origine": [
    -5.0319,
-   24.1443,
-   -9.7449
+   24.1399,
+   -9.7468
   ],
   "axe": null,
   "course": null,
@@ -971,9 +971,9 @@
   "objet": "jarres_ogresse",
   "genre": "libre",
   "origine": [
-   -4.5328,
+   -4.5367,
    23.7966,
-   -9.7619
+   -9.7598
   ],
   "axe": null,
   "course": null,
@@ -988,8 +988,8 @@
   "genre": "libre",
   "origine": [
    -5.0486,
-   24.3059,
-   -4.172
+   24.3053,
+   -4.1727
   ],
   "axe": null,
   "course": null,
@@ -1003,9 +1003,9 @@
   "objet": "outils_silos",
   "genre": "libre",
   "origine": [
-   -4.7241,
+   -4.7247,
    24.018,
-   -4.2892
+   -4.2902
   ],
   "axe": null,
   "course": null,
@@ -1100,8 +1100,8 @@
   "genre": "libre",
   "origine": [
    -3.8008,
-   25.9387,
-   -9.3605
+   25.9386,
+   -9.3604
   ],
   "axe": null,
   "course": null,
@@ -1451,9 +1451,9 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   0.5581,
-   24.1078,
-   -4.4064
+   0.5575,
+   24.1099,
+   -4.4059
   ],
   "axe": null,
   "course": null,
@@ -1483,8 +1483,8 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   1.9902,
-   25.5023,
+   1.99,
+   25.5016,
    -4.4343
   ],
   "axe": null,
@@ -1499,9 +1499,9 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   4.5705,
-   28.3157,
-   -5.3097
+   4.5712,
+   28.3154,
+   -5.3089
   ],
   "axe": null,
   "course": null,
@@ -1515,9 +1515,9 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   4.6424,
-   28.5027,
-   -5.2587
+   4.6423,
+   28.5023,
+   -5.2589
   ],
   "axe": null,
   "course": null,
@@ -1533,7 +1533,7 @@
   "origine": [
    5.8503,
    30.0408,
-   -5.5317
+   -5.5312
   ],
   "axe": null,
   "course": null,
@@ -1547,9 +1547,9 @@
   "objet": "poteries_tombes",
   "genre": "libre",
   "origine": [
-   5.5326,
-   31.2035,
-   -5.5801
+   5.5348,
+   31.2034,
+   -5.5813
   ],
   "axe": null,
   "course": null,
