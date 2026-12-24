@@ -76,22 +76,17 @@ def cour(opt):
     du_couloir("fenetre")
     l = bpy.data.lights.new("lune", "SUN"); l.energy, l.color, l.angle = 1.5, (.58, .72, 1), math.radians(.6); o = bpy.data.objects.new("lune", l); o.rotation_euler = LUNE.to_track_quat("-Z", "Y").to_euler(); bpy.context.scene.collection.objects.link(o)
     w = bpy.context.scene.world.node_tree; b = w.nodes["Background"]; g, m, x, c = (w.nodes.new("ShaderNode" + k) for k in ("TexGradient", "Mapping", "TexCoord", "ValToRGB")); w.links.new(x.outputs["Generated"], m.inputs[0]); m.inputs["Rotation"].default_value = (0, math.pi / 2, 0); w.links.new(m.outputs[0], g.inputs[0]); w.links.new(g.outputs[0], c.inputs[0]); w.links.new(c.outputs[0], b.inputs[0]); e = c.color_ramp.elements; e[0].color, e[1].color = (.16, .24, .42, 1), (.05, .09, .22, 1); e[1].position = .7; b.inputs[1].default_value = .16
+    J = carnet("dehors"); charger("dehors", [k for k in J if k not in opt.get("sauf", "").split(",")])
     if "courant" in opt:
         point("applique", (1.95, 3.985, 2.42), (1, .72, .38), 34, .045)
 
 
 def facade(opt):
     """The lane by night: the moon of the courtyard grazing the front, the snow on the ridge, five windows across the valley; the street lamp when the power is back (--courant)."""
-    du_couloir("porte_entree"); importlib.import_module("objets_cour"); J = carnet("cour"); charger("cour", [k for k in ("toit_terrasse", "cour_mur_est", "portail_g", "portail_d", "gonds_portail", "toit_tuiles", "cour_mur_axxam", "figuier", "figuier_feuilles") if k in J]); cour({}); sc = bpy.context.scene; sc.world.node_tree.nodes["Background"].inputs[1].default_value = .30
+    du_couloir("porte_entree"); importlib.import_module("objets_cour"); J = carnet("cour"); charger("cour", [k for k in ("toit_terrasse", "cour_mur_est", "portail_g", "portail_d", "gonds_portail", "toit_tuiles", "cour_mur_axxam", "figuier", "figuier_rameaux", "figuier_feuilles") if k in J]); cour({}); sc = bpy.context.scene; sc.world.node_tree.nodes["Background"].inputs[1].default_value = .30
     for l in bpy.data.lights:
         if l.name.startswith("lune"):
             l.energy = 1.5
-    air = (.020, .032, .064, 1)
-    for m in bpy.data.materials:                                               # night haze: far things take the colour of the sky
-        if m.name.lstrip("_").split(".")[0] in ("montagne", "versant", "oliviers_loin", "facade_chaux", "tuile_canal", "cour_terre") and m.node_tree:
-            t = m.node_tree; s_ = next(n for n in t.nodes if n.type == "OUTPUT_MATERIAL"); a = s_.inputs[0].links[0].from_socket; cd, ma, mi, em = (t.nodes.new("ShaderNode" + k) for k in ("CameraData", "Math", "MixShader", "Emission")); ma.operation = "MULTIPLY"; ma.inputs[1].default_value = -1 / 1500; ex = t.nodes.new("ShaderNodeMath"); ex.operation = "EXPONENT"; t.links.new(cd.outputs["View Distance"], ma.inputs[0]); t.links.new(ma.outputs[0], ex.inputs[0]); em.inputs[0].default_value = air; em.inputs[1].default_value = 1.0; t.links.new(ex.outputs[0], mi.inputs[0]); t.links.new(em.outputs[0], mi.inputs[1]); t.links.new(a, mi.inputs[2]); t.links.new(mi.outputs[0], s_.inputs[0]); al = next((n.inputs["Alpha"].links[0].from_socket for n in t.nodes if n.type == "BSDF_PRINCIPLED" and n.inputs["Alpha"].links), None)
-            if al:                                                             # no haze where the card is cut out
-                m2, tr = t.nodes.new("ShaderNodeMixShader"), t.nodes.new("ShaderNodeBsdfTransparent"); t.links.new(al, m2.inputs[0]); t.links.new(tr.outputs[0], m2.inputs[1]); t.links.new(mi.outputs[0], m2.inputs[2]); t.links.new(m2.outputs[0], s_.inputs[0])
     def luit(m, f):
         t = m.node_tree; e = t.nodes.new("ShaderNodeEmission"); e.inputs[0].default_value = (1, .62, .25, 1); e.inputs[1].default_value = f; t.links.new(e.outputs[0], next(n for n in t.nodes if n.type == "OUTPUT_MATERIAL").inputs[0])
     for m in bpy.data.materials:

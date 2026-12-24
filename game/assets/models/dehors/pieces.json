@@ -1,0 +1,82 @@
+{
+ "arbres_versant": {
+  "objet": "arbres_versant",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "décor ; cartes à deux faces, découpe par l'alpha ; ombre portée utile, sans collision",
+  "montre": 0.0
+ },
+ "ciel_nuit": {
+  "objet": "ciel_nuit",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "dôme ; matière non éclairée (Unlit), couleur divisée par 3.0 ; ni ombre ni collision ni Lumen",
+  "montre": 0.0
+ },
+ "fond_montagnes": {
+  "objet": "fond_montagnes",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "le Djurdjura, la vallée, les villages ; matière non éclairée, transparente par l'alpha, couleur divisée par 3.0 ; ni ombre ni collision ni Lumen",
+  "montre": 0.0
+ },
+ "lune": {
+  "objet": "lune",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "disque ; matière non éclairée, découpée par l'alpha ; la lumière directionnelle vient de là",
+  "montre": 0.0
+ },
+ "versant": {
+  "objet": "versant",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "pente autour de la maison ; décor, sans collision",
+  "montre": 0.0
+ }
+}

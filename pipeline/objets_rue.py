@@ -5,7 +5,7 @@ usage: objets_rue.py [name ...] [--image] [--res=1000x750] [--spp=24]
 from objets_facade import *
 from objets_jardin import Feuillage
 from formes import tissu
-import textures_facade as tf
+import textures_vegetal
 
 AVANT = set(ATELIER)
 lieu("facade")
@@ -17,7 +17,7 @@ OL = (5.45, -5.32)                                             # olive tree
 PO = (-1.95, -5.72)                                            # electric pole
 AUTOUR_F.update({k: ("muret_rue_ouest", "muret_rue_est", "terrain_proche") for k in ("olivier", "poteau_rue", "voiture_bachee", "rue_sol", "cailloux_rue", "herbes_rue", "eboulis_rue", "barriere_rue", "muret_rue_ouest", "muret_rue_est", "flaques_rue")})
 AUTOUR_F.update({k: ("mur_ruelle", "mur_talus", "terrain_proche") for k in ("mur_ruelle", "mur_talus")}, mur_jardin=("terrain_proche",))
-AUTOUR_F.update({k: ("terrain_proche", "terrain_loin", "montagne_fond", "village_loin", "oliviers_versant", "muret_rue_ouest", "muret_rue_est", "olivier", "olivier_feuilles") for k in ("terrain_proche", "terrain_loin", "montagne_fond", "village_loin", "oliviers_versant")})
+AUTOUR_F.update({k: ("muret_rue_ouest", "muret_rue_est", "mur_ruelle", "mur_talus", "mur_jardin", "terrain_proche") for k in ("plantes_rue", "lierre_rue")})
 
 
 def bloc(t, g, plat=.6, tris=90):
@@ -59,65 +59,16 @@ def rue_sol():
 
 @objet((-5.6, -4.6, -.60), (9.6, .8, -.25), (.6, -4.9, 1.2), (2.35, -2.78, -.42), (3.8, -.9, 1.6), angle=34, expo=.5)
 def flaques_rue():
-    o = []
-    for cx, cy, a, c, p in FLAQUES:
-        z = niveau(cx, cy, p); n = 30; V = [(cx, cy, z)] + [(cx + 1.30 * a * math.cos(t) * k, cy + 1.30 * c * math.sin(t) * k, z) for k in (.5, 1) for t in np.arange(n) * 2 * PI / n]; F_ = [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)] + [(1 + i, 1 + n + i, 1 + n + (i + 1) % n, 1 + (i + 1) % n) for i in range(n)]; T = SIZE["eau_flaque"]; o.append(make("eau", V, F_, "eau_flaque", True, [(v[0] / T, v[1] / T) for v in V]))
+    o = []; T = SIZE["eau_flaque"]
+    for cx, cy, a, c, p in FLAQUES:                                            # the water stops where the mud comes out of it
+        z = niveau(cx, cy, p); n = 72; t = np.arange(n) * 2 * PI / n; q = np.linspace(.05, 2.3, 120)[:, None]; h = sol(cx + a * np.cos(t)[None] * q, cy + c * np.sin(t)[None] * q); k = np.where((h > z + .002).any(0), (h > z + .002).argmax(0), 119); b = q[k, 0] + .03; b = np.minimum(b, .5 * (np.roll(b, 1) + np.roll(b, -1)) + .10)
+        V = [(cx, cy, z)] + [(cx + a * math.cos(u) * e * m, cy + c * math.sin(u) * e * m, z) for m in (.55, 1) for u, e in zip(t, b)]; F_ = [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)] + [(1 + i, 1 + n + i, 1 + n + (i + 1) % n, 1 + (i + 1) % n) for i in range(n)]; o.append(make("eau", V, F_, "eau_flaque", True, [(x / T, y / T) for x, y, _ in V]))
     return [Piece("flaques_rue", o, son="eau", note="surface de l'eau, sans collision ; reflète la lune et le lampadaire")]
 
 
 @objet((-26, -18, -9), (32, 29, 9), (-6.5, -2.2, 2.9), (10, -12, -1.5), "lune", angle=74, expo=.6)
 def terrain_proche():
     X, Y = lignes(-24, 30, .60, [XA0, XA1, FXW - .02, XR, -4.7, 3.6]), lignes(-17, 27, .60, [MR - .02, YT, YJ, YR, CY1, 18.9]); f = lambda x, y: terrain(x, y); return [Piece("terrain_proche", [nappe("terrain", f, X, Y, "cour_terre", dehors, 9000)], son="terre", note="derrière les murets : le joueur n'y va pas")]
-
-
-@objet((-210, -350, -60), (210, 150, 70), (-6.5, -2.2, 2.9), (22, -60, -4), "lune", angle=78, expo=.6)
-def terrain_loin():
-    e = lambda a, b, n, k: [a + (b - a) * (i / n) ** k for i in range(n + 1)]; X = sorted(set([round(-v, 3) for v in e(20, 200, 26, 1.5)] + [round(v, 3) for v in np.linspace(-20, 26, 16)] + [round(v, 3) for v in e(26, 200, 26, 1.5)])); Y = sorted(set([round(-v, 3) for v in e(13, 340, 62, 1.25)] + [round(v, 3) for v in np.linspace(-13, 23, 14)] + [round(v, 3) for v in e(23, 140, 22, 1.3)]))
-    return [Piece("terrain_loin", [nappe("terrain", lambda x, y: terrain(x, y) - .30 * ((x > -23) & (x < 29) & (y > -16) & (y < 26)), X, Y, "versant", lambda x, y: not (-20 < x < 26 and -13 < y < 23), 12000)], son="", note="versant, vallée et colline d'en face ; décor, sans collision")]
-
-
-@objet((-1500, -2100, -80), (1500, -380, 860), (-6.5, -2.2, 2.9), (120, -900, 190), "lune", angle=70, expo=.6)
-def montagne_fond():
-    """The ridge of the Djurdjura, 1 to 2 km off, reduced to what is seen from the lane."""
-    h, _ = tf.relief_montagne(); n = h.shape[0]; X, Y = np.linspace(-1450, 1450, 190), np.linspace(-2050, -400, 90); u = lambda x: (x + 1450) / 2900; v = lambda y: (-400 - y) / 1650; from scipy.ndimage import map_coordinates
-    f = lambda x, y: -60 + 900 * map_coordinates(h, [np.clip((1 - v(y)) * n, 0, n - 1), np.clip(u(x) * n, 0, n - 1)], order=1); o = nappe("montagne", f, X, Y, "montagne", None, 12000); lay = o.data.uv_layers.active
-    for l in o.data.loops:
-        p = o.data.vertices[l.vertex_index].co; lay.data[l.index].uv = (u(p.x), v(p.y))
-    o["uv"] = 1; return [Piece("montagne_fond", [o], son="", note="décor lointain ; à noyer dans la brume, sans collision ni ombre")]
-
-
-@objet((-120, -290, -45), (140, -110, 45), (-6.5, -2.2, 2.9), (18, -205, 2), "lune", angle=30, expo=.8)
-def village_loin():
-    """The next village, on the other side of the valley: a few houses, and five windows still lit."""
-    r = random.Random(711); o = []; pris = []
-    for i in range(60):
-        x, y = 26 + r.gauss(0, 26), -203 + r.gauss(0, 13)
-        if any(math.hypot(x - a, y - b) < 9.5 for a, b in pris) or len(pris) > 25:
-            continue
-        pris.append((x, y)); w, d, h = r.uniform(6, 10), r.uniform(5, 7), r.uniform(3.2, 6.2); z = float(terrain(x, y)); a = r.uniform(-.3, .3); G = Tr(x, y, z - 1.5) @ Rz(a); q = box((w, d, h + 1.5), (0, 0, (h + 1.5) / 2), "facade_chaux", bev=0); t = loft([[(s * (w / 2 + .3), -d / 2 - .4, h + 1.4), (s * (w / 2 + .3), 0, h + 1.5 + d * .24), (s * (w / 2 + .3), d / 2 + .4, h + 1.4)] for s in (-1, 1)], "tuile_canal", (True, True), 20)
-        boxuv(q); boxuv(t); o += poser([q, t], M=G)
-        for k in range(3):
-            lit = len(pris) in (2, 5, 9, 14, 20) and k == 1; fx, fz = (k - 1) * w * .30, 1.5 + h * .55; o += poser([box((.9, .06, 1.1), (fx, d / 2 + .02, fz), "ampoule" if lit else "noir", bev=0)], M=G)
-    return [Piece("village_loin", o, son="", note="décor ; cinq fenêtres éclairées (matière « ampoule »)")]
-
-
-@objet((-200, -345, -60), (200, 140, 75), (-6.5, -2.2, 2.9), (14, -45, -4), "lune", angle=62, expo=.6)
-def oliviers_versant():
-    """Olive groves of the slopes: two crossed cards for each tree."""
-    r = random.Random(721); V, F_, U = [], [], []; pris = []
-    for i in range(2600):
-        if len(pris) >= 520:
-            break
-        k = r.random(); x, y = r.uniform(-150, 160), (-r.uniform(17, 95) if k < .50 else -r.uniform(120, 300) if k < .85 else r.uniform(28, 110))
-        if any(abs(x - a) < 5 and math.hypot(x - a, y - b) < 5 for a, b in pris) or (y > -230 and y < -180 and abs(x - 26) < 45) or (abs(x - 4) < 9 and -24 < y < 0):
-            continue
-        pris.append((x, y)); h = r.uniform(4.2, 6.8); z = float(terrain(x, y)) - .25; c = r.randrange(4); a0 = r.uniform(0, 3.14); mi = r.random() < .5
-        for a in (a0, a0 + PI / 2):
-            m = len(V); dx, dy = math.cos(a) * h * .52, math.sin(a) * h * .52
-            for s, t in ((-1, 0), (1, 0), (1, 1), (-1, 1)):
-                V.append((x + s * dx, y + s * dy, z + h * t)); uu = .5 + s * (.49 if not mi else -.49); U.append(((c % 2 + uu) / 2, 1 - (c // 2 + 1 - .005 - t * .985) / 2))
-            F_.append((m, m + 1, m + 2, m + 3))
-    return [Piece("oliviers_versant", [maille("arbres", V, F_, ["oliviers_loin"], [0] * len(F_), [[U[i] for i in f] for f in F_])], son="", note="décor ; cartes à deux faces, découpe par l'alpha")]
 
 
 # ------------------------------------------------------------------ dry-stone walls
@@ -366,6 +317,111 @@ def cailloux_rue():
     return [Piece("cailloux_rue", o, son="pierre", note="pierres tombées des murets ; sans collision sous 5 cm")]
 
 
+def murs_livres(*noms):
+    """What the plants lean on, as delivered: something to throw rays at."""
+    a = set(bpy.data.objects); B = [arbre(o) for o in charger("facade", noms)]
+    for o in [o for o in bpy.data.objects if o not in a]:
+        bpy.data.objects.remove(o)
+    return B
+
+
+class Fouillis(Feuillage):
+    """Wild plants on crossed cards."""
+    def plante(s, x, y, z, h, cellule, a, n=2, pen=0.0, large=1.0):
+        for k in range(n):
+            s.feuille(Tr(x, y, z) @ Rz(a + k * PI / n) @ Rx(PI / 2 - pen) @ Matrix.Diagonal((large, 1, 1, 1)), cellule, h, .10, .10, n=2 if h > .5 else 1)
+
+
+HERBE, ORTIE, RONCE, FENOUIL = 0, 1, 2, 3
+
+
+@objet((-25, -18, -9), (31, 28, 9), (-2.6, -3.6, 1.35), (.4, -6.4, .1), (-1.0, -2.0, 2.6), angle=52, expo=.5)
+def plantes_rue():
+    """What comes up when nobody lives there: grass down the middle of the lane, nettles where it is damp, brambles over the walls, dry fennel taller than a man on the slope."""
+    r = random.Random(791); f = Fouillis("plantes_sauvages"); porte = lambda x: -1.5 < x < 1.35 or 1.9 < x < 4.75; a_ = lambda: r.uniform(0, 3.14)
+    axe = np.array([tuple(v) for v in spline([(-13, -3.4, 0), (-6, -3.1, 0), (0, -3.5, 0), (5.2, -3.4, 0), (13, -3.1, 0), (19, -3.2, 0)], 12)])
+    libre = lambda x, y: all(((x - cx) / (1.35 * a)) ** 2 + ((y - cy) / (1.35 * c)) ** 2 > 1 for cx, cy, a, c, p in FLAQUES) and not (abs(x - VX) < 2.35 and abs(y - VY) < .95)
+    for _ in range(330):                                                       # between the ruts, short, trodden
+        x = r.uniform(XA0 + 2.6, XA1 - .6); y = float(np.interp(x, axe[:, 0], axe[:, 1])) + r.gauss(0, .17); k = bruit(np.array([x * .6]), np.array([y]), np.array([3.0]), 1.0)[0]
+        if libre(x, y) and k > -.12:
+            f.plante(x, y, float(sol(x, y)) - .012, r.uniform(.10, .24), HERBE, a_(), 2)
+    for _ in range(95):                                                        # foot of the front
+        x = r.uniform(FXO + .1, FXE - .1)
+        if not porte(x):
+            q = r.random(); f.plante(x, FY - r.uniform(.05, .20), float(sol(x, FY - .1)) - .02, r.uniform(.20, .48) if q < .7 else r.uniform(.35, .72), HERBE if q < .7 else ORTIE, a_(), 2, .10)
+    for _ in range(44):                                                        # set-back before the living room, garden wall
+        x = r.uniform(FXW - 5.5, FXO - .5); y = FYS - r.uniform(.08, .30) if x > FXW else YJ - r.uniform(.10, .34); q = r.random(); f.plante(x, y, float(sol(x, y)) - .02, r.uniform(.28, .55) if q < .45 else r.uniform(.45, 1.0), HERBE if q < .45 else ORTIE, a_(), 2, .08)
+    for _ in range(150):                                                       # low walls of the lane
+        x = r.uniform(XA0 + 2.7, XA1 - .4); y = MR + r.uniform(.14, .42)
+        if math.hypot(x - OL[0], y - OL[1]) > .95 and math.hypot(x - PO[0], y - PO[1]) > .3 and libre(x, y):
+            q = r.random(); f.plante(x, y, float(sol(x, y)) - .02, r.uniform(.22, .55) if q < .62 else r.uniform(.42, .88), HERBE if q < .62 else ORTIE, a_(), 2, -.06)
+    for _ in range(70):                                                        # yard lane
+        y = r.uniform(.2, YR - .4); x = XR - r.uniform(.12, .34) if r.random() < .7 else FXE + r.uniform(.08, .20)
+        if x > 9 or y < 8.2:
+            q = r.random(); f.plante(x, y, float(sol(x, y)) - .02, r.uniform(.20, .50) if q < .6 else r.uniform(.40, .85), HERBE if q < .6 else ORTIE, a_(), 2)
+    for _ in range(46):                                                        # round the car, through its wheels
+        t = r.uniform(0, 6.28); x, y = VX + math.cos(t) * 2.42 * (1 + abs(r.gauss(0, .07))), VY + math.sin(t) * 1.02 * (1 + abs(r.gauss(0, .10)))
+        if y > MR + .15:
+            f.plante(x, y, float(sol(x, y)) - .02, r.uniform(.25, .70), r.choice((HERBE, HERBE, ORTIE)), a_(), 2)
+    B_ = murs_livres("muret_rue_ouest", "muret_rue_est", "mur_talus", "mur_jardin", "mur_ruelle")
+    def dessus(x, y):
+        z = [q[0].z for b in B_ for q in [b.ray_cast(Vector((x, y, 4)), Vector((0, 0, -1)), 6)] if q[0]]; return max(z) if z else None
+    def roncier(x, y, k, dy):                                                  # rooted behind the wall, its canes fall over it
+        for _ in range(k):
+            u, v = x + r.gauss(0, .55), y + r.gauss(0, .10); z = dessus(u, v); f.plante(u, v, (z if z is not None else float(terrain(u, v))) - r.uniform(.16, .30), r.uniform(.65, 1.15), RONCE, r.uniform(-.5, .5), 2, dy * r.uniform(-.1, .75), r.choice((-1, 1)))
+    for x, k in ((-11.6, 7), (-6.6, 6), (-5.2, 5), (1.1, 6), (7.9, 6), (12.6, 8), (14.4, 6)):
+        roncier(x, MR - .28, k, -1)
+    for x, k in ((-10.4, 8), (-7.2, 7)):
+        roncier(x, YJ + .30, k, 1)
+    for x, k in ((13.4, 8), (16.6, 7)):
+        roncier(x, YT + .32, k, 1)
+    n = 0
+    while n < 250:                                                             # slope, bank, garden: tall dry stalks against the mist
+        k = r.random(); x, y = (r.uniform(-14, 20), MR - .60 - abs(r.gauss(0, 2.6))) if k < .56 else (r.uniform(XR + .5, 21), r.uniform(YT + .6, 14)) if k < .78 else (r.uniform(-13, FXW - .3), r.uniform(YJ + .6, 9))
+        if dehors(x, y):
+            n += 1; q = r.random(); c = FENOUIL if q < .50 else RONCE if q < .74 else HERBE; f.plante(x, y, float(terrain(x, y)) - .04, {FENOUIL: r.uniform(1.25, 2.35), RONCE: r.uniform(.8, 1.35), HERBE: r.uniform(.35, .75)}[c], c, a_(), 2)
+    return [Piece("plantes_rue", [f.objet("plantes")], son="", note="orties, ronces, herbe, fenouil sec ; cartes à deux faces, découpe par l'alpha, sans collision ; vent")]
+
+
+@objet((5.0, FY - .5, -.60), (XR + .8, YR + .2, 3.45), (9.2, -4.4, 1.6), (7.4, 0, 1.3), (6.6, -4.6, 2.6), angle=62, expo=.5)
+def lierre_rue():
+    """Ivy that has taken the corner of the house and hangs over the wall of the yard lane."""
+    r = random.Random(797); f = Feuillage("lierre"); ti = []; Bf = murs_livres("facade_mur_rue", "facade_mur_est"); Br = murs_livres("mur_ruelle")
+    def coin(s, h):                                                            # unrolled round the corner: s < 0 on the street, s > 0 on the side
+        n = Vector((0, -1, 0)) if s < 0 else Vector((1, 0, 0)); p = Vector((FXE + s, FY, h)) if s < 0 else Vector((FXE, FY + s, h)); u = Vector((1, 0, 0)) if s < 0 else Vector((0, 1, 0)); q = [t[0] for b in Bf for t in [b.ray_cast(p + n * .5, -n, .9)] if t[0]]
+        if not q:
+            return None
+        q = max(q, key=lambda v: (v - p) @ n); return None if (q - p) @ n < -.05 else (q, n, u)
+    def talus(s, h):                                                           # wall of the lane, seen from the house
+        p = Vector((XR, s, h)); q = Br[0].ray_cast(p - Vector((.8, 0, 0)), Vector((1, 0, 0)), 1.5)[0]; return None if q is None or abs(q.x - XR) > .25 else (q, Vector((-1, 0, 0)), Vector((0, -1, 0)))
+    def grimpe(plan, s0, h0, a0, L, r0, monte, borne, dense=1.0, niv=0):
+        s, h, a = s0, h0, a0; P = []; n = int(L / .10)
+        for i in range(n):
+            q = plan(s, h)
+            if q is None or not borne(s, h):
+                break
+            p, nn, u = q; P.append(p + nn * .008); t = i / n
+            for _ in range(2 if r.random() < .5 * dense else 1):
+                if r.random() < dense * (.55 + .45 * min(1, i / 4)):
+                    b = a + r.gauss(0, .75); y = u * math.sin(b) + Vector((0, 0, 1)) * math.cos(b); y = (y + nn * r.uniform(.02, .42)).normalized(); x = y.cross(nn).normalized(); z = x.cross(y).normalized(); M = Matrix((x, y, z)).transposed().to_4x4(); M.translation = p + nn * r.uniform(.012, .060) - y * .04; f.feuille(M, r.choice((0, 0, 1, 2, 2, 3)) if t < .75 else r.choice((1, 3, 3)), r.uniform(.24, .42) * (1 - .30 * t), r.uniform(-.22, .05), r.uniform(-.06, .16), n=1 if r.random() < .5 else 2)
+            if niv < 2 and i > 2 and r.random() < .16:
+                grimpe(plan, s, h, a + r.choice((-1, 1)) * r.uniform(.5, 1.2), L * r.uniform(.28, .55), r0 * .6, monte, borne, dense, niv + 1)
+            a += (monte - a) * .10 + r.gauss(0, .22); s += math.sin(a) * .10; h += math.cos(a) * .10
+        if len(P) > 2 and niv < 2:
+            P = P[::2] + ([P[-1]] if len(P) % 2 == 0 else []); ti.append(tube(P, [r0 * (1 - .75 * i / (len(P) - 1)) for i in range(len(P))], "ecorce_ancienne", 5 if niv == 0 else 4, wob=.25))
+    toit = lambda s, h: h < 3.0 - .05 * abs(s) and s > -1.9 - .25 * math.sin(h * 3) and s < 2.6
+    for s0, a0, L in ((-.10, -.20, 3.3), (-.32, -.42, 3.1), (.12, .12, 3.4), (.30, .45, 3.0), (-.04, .02, 3.6), (-.55, -.75, 2.3), (.60, .75, 2.4), (-.18, -.10, 3.2), (.05, .22, 3.4)):
+        grimpe(coin, s0, float(sol(FXE + min(s0, 0) + .05, FY + max(s0, 0) - .05)) + .03, a0, L, .014, a0 * .35, toit, .92)
+    bas = lambda s, h: h > float(sol(XR - .2, s)) + .06 and .3 < s < YR - .4
+    for y0, k in ((1.6, 5), (2.6, 7), (3.3, 5), (6.9, 6), (7.8, 7), (8.5, 4), (11.3, 5), (12.1, 5)):                  # hanging from the top
+        for _ in range(k):
+            y = y0 + r.gauss(0, .38); q = Br[0].ray_cast(Vector((XR + .12, y, 4)), Vector((0, 0, -1)), 6)[0]
+            if q:
+                h = q.z - .12; grimpe(talus, y, h, PI + r.gauss(0, .35), r.uniform(.45, 1.5), .007, PI, bas, .95, 1)
+                M = Tr(q.x + r.uniform(-.10, .10), q.y, q.z + .01) @ Rz(r.uniform(0, 6.28)) @ Rx(r.uniform(-.2, .4)); f.feuille(M, r.choice((0, 2)), r.uniform(.30, .45), .10, .10, n=2)
+    return [Piece("lierre_rue", ti, son="bois", note="tiges du lierre, sans collision"), Piece("lierre_rue_feuilles", [f.objet("lierre")], son="feuillage", note="deux faces, découpe par l'alpha ; à peine bouger au vent")]
+
+
 @objet((-25, -18, -9), (31, 28, 9), (-2.6, -3.6, 1.35), (.4, -6.4, .1), (-1.0, -2.0, 2.6), angle=52, expo=.5)
 def herbes_rue():
     """Dead grass along the walls, on the bank, down the slope."""
@@ -385,14 +441,14 @@ def herbes_rue():
         x = r.uniform(FXO + .1, FXE - .1)
         if not porte(x):
             touffe(x, FY - r.uniform(.05, .16), 0, sol, .8)
-    for _ in range(150):
+    for _ in range(90):
         x = r.uniform(XA0 + 2.6, XA1 - .3); touffe(x, MR + r.uniform(.14, .34), 0, sol)
     for _ in range(46):
         touffe(XR - r.uniform(.12, .30), r.uniform(.1, YR - .3), PI / 2, sol)
     for _ in range(26):
         touffe(r.uniform(FXW - 4.5, FXO - .9), FYS - r.uniform(.06, .16), 0, sol) if r.random() < .5 else touffe(FXE + r.uniform(.07, .16), r.uniform(.3, 8.2), PI / 2, sol, .8)
     n = 0
-    while n < 620:                                                             # beyond the walls
+    while n < 230:                                                             # beyond the walls
         k = r.random(); x, y = (r.uniform(-14, 20), MR - .55 - abs(r.gauss(0, 3.0))) if k < .55 else (r.uniform(XR + .1, 21), r.uniform(YT + .2, 14)) if k < .75 else (r.uniform(-13, FXW - .2), r.uniform(YJ + .2, 9)) if k < .92 else (r.uniform(7.3, 14), YR + abs(r.gauss(0, 2.5)) + .2); n += 1
         if dehors(x, y):
             touffe(x, y, r.uniform(0, 3.14), terrain, 1.35)

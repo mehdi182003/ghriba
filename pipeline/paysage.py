@@ -501,6 +501,20 @@ def compose(f=1):
     ch, cw = C.shape[:2]; y = (90 - (HAUT - (np.arange(h) + .5) / h * (HAUT - BAS))) / (90 - CIEL_BAS) * ch; X, Y = np.meshgrid((np.arange(w) + .5) / w * cw, y); ci = np.stack([map_coordinates(C[..., k], [np.clip(Y, 0, ch - 1), X], order=1, mode="nearest") for k in range(3)], -1); V = lin * al + ci * (1 - al); np.save(os.path.join(D, "vue.npy"), V.astype(F)); Image.fromarray(_pose(V, GAIN)).save(os.path.join(D, "vue.png")); print("ok", V.shape)
 
 
+def lune():
+    """Disc of the moon: seas, bright craters and their rays, one edge going into the shade."""
+    from PIL import Image
+    n = 512; y, x = np.mgrid[1:-1:n * 1j, 1:-1:n * 1j] * 1.10; q = np.hypot(x, y); z = np.sqrt(np.clip(1 - q * q, 0, 1)); r = np.random.default_rng(1969); b = gaussian_filter(r.random((n, n)), 1.2); g1, g2, g3 = (gaussian_filter(r.random((n, n)), k, mode="wrap") for k in (3, 9, 26)); g1, g2, g3 = ((k - k.mean()) / k.std() for k in (g1, g2, g3)); mer = np.zeros((n, n))
+    for a, c, l, h, f in ((-.42, .42, .30, .26, 1), (-.62, .05, .30, .36, .9), (-.30, -.22, .22, .16, .75), (.18, .52, .20, .17, .95), (.34, .18, .23, .20, 1), (.56, .02, .17, .23, .85), (.42, -.24, .13, .13, .8), (.72, .30, .10, .14, .9), (-.10, .72, .34, .06, .6), (-.55, -.40, .13, .12, .7)):
+        mer = np.maximum(mer, f * rampe((1.18 - np.hypot((x - a) / l, (y - c) / h) + .10 * g2 + .10 * g3) / .42))
+    c_ = .86 - .40 * mer + .030 * g1 + .035 * g2
+    for a, c, l, k in ((-.10, -.70, .045, 1), (-.33, .13, .034, .7), (-.62, .14, .022, .5), (.10, -.28, .02, .3), (-.68, .40, .018, .45)):      # Tycho, Copernicus, Kepler
+        d = np.hypot(x - a, y - c); t = np.arctan2(y - c, x - a); ra = sum(np.cos(t * f + p) for f, p in ((7, 1), (11, 2.2), (17, .4), (5, 3))) / 4; c_ += k * (.30 * np.exp(-(d / l) ** 2) + .16 * np.clip(ra, 0, 1) * np.exp(-d / (.42 * k + .05)) * (d > l))
+    for _ in range(420):
+        a, c = r.uniform(-.95, .95, 2); l = .006 + .018 * r.random() ** 3; d = np.hypot((x - a), (y - c)) / l; w = d < 2.2; c_[w] += (.09 * np.exp(-((d - 1) / .35) ** 2) - .06 * np.exp(-(d / .7) ** 2))[w]
+    ph = rampe((x * .985 + z * .30 + .22) / .34); lum = np.clip(c_, .25, 1.25) * (.80 + .20 * z) * (.02 + .98 * ph); C = lum[..., None] * np.array((1.0, .955, .86)); al = np.clip((1 - q) * n / 2.2 / 1.4 + .5, 0, 1); C8 = _pose(C * .92, 1.0); im = Image.fromarray(np.dstack([C8, (al * 255).astype(np.uint8)]), "RGBA"); im.save(os.path.join(ICI, "game", "assets", "textures", "lune_albedo.webp"), quality=95, method=5); print("ok lune")
+
+
 if __name__ == "__main__":
     noms = [a for a in sys.argv[1:] if not a.startswith("--")]; opt = {a[2:].split("=")[0]: a.split("=")[1] if "=" in a else True for a in sys.argv[1:] if a.startswith("--")}
     for k in noms:

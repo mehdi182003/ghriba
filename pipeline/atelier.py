@@ -28,7 +28,10 @@ CLAIR = dict(verre_the=((.86, .93, .88), .06), verre_vitre=((.80, .86, .84), .12
 FLAT.update({k: (c, r, 0) for k, (c, r) in CLAIR.items()}); FLAT.update(the=((.030, .011, .004), .10, 0), dorure=((.62, .42, .16), .30, 1), meche=((.020, .017, .015), .95, 0))
 
 
-DECOUPES = ("toison_poil", "paille_brins", "cheveux_meches", "feuilles_figuier", "grillage_poule", "herbes_seches", "plumes_poule", "empreintes_boue", "dentelle", "toile_araignee", "mains_glace", "griffures", "cheveux_trempes", "feuilles_olivier", "oliviers_loin", "feuilles_figue")                              # cut out by the alpha of their colour, seen from both sides
+DECOUPES = ("toison_poil", "paille_brins", "cheveux_meches", "feuilles_figuier", "grillage_poule", "herbes_seches", "plumes_poule", "empreintes_boue", "dentelle", "toile_araignee", "mains_glace", "griffures", "cheveux_trempes", "feuilles_olivier", "oliviers_loin", "feuilles_figue", "plantes_sauvages", "lierre", "arbres_loin")                              # cut out by the alpha of their colour, seen from both sides
+
+
+LUMINEUX = {"ciel_nuit": .36, "fond_montagnes": .36, "lune": 2.2}               # painted sky and far country: they give their own light, by how much
 
 
 def souder(o, d=1e-6):
@@ -49,6 +52,10 @@ def preparer():
     reset()
     for k, (c, r) in CLAIR.items():
         b = material(k).node_tree.nodes["Principled BSDF"]; b.inputs["Transmission Weight"].default_value = 1; b.inputs["IOR"].default_value = 1.46
+    for k, f in LUMINEUX.items():
+        p = os.path.join(TEX, k + "_albedo.webp")
+        if os.path.exists(p):
+            m = bpy.data.materials.new(k); m.use_nodes = True; t = m.node_tree; o = next(n for n in t.nodes if n.type == "OUTPUT_MATERIAL"); i, e, x, tr = (t.nodes.new("ShaderNode" + n) for n in ("TexImage", "Emission", "MixShader", "BsdfTransparent")); i.image = bpy.data.images.load(p); i.extension = "EXTEND"; e.inputs[1].default_value = f; t.links.new(i.outputs[0], e.inputs[0]); t.links.new(i.outputs[1], x.inputs[0]); t.links.new(tr.outputs[0], x.inputs[1]); t.links.new(e.outputs[0], x.inputs[2]); t.links.new(x.outputs[0], o.inputs[0])
     for k in DECOUPES:
         if os.path.exists(os.path.join(TEX, k + "_albedo.webp")):
             T = material(k).node_tree; T.links.new(next(q for q in T.nodes if q.type == "TEX_IMAGE" and "albedo" in q.image.name).outputs[1], T.nodes["Principled BSDF"].inputs["Alpha"])
@@ -170,6 +177,8 @@ def charger(l, pieces, montre=False):
                 else:
                     k = m.name[1:].split(".")[0]
                 o.data.materials[i] = material(k)
+                if k in LUMINEUX:                                              # seen, reflected, but no shadow and no light on the rest
+                    o.visible_shadow = o.visible_diffuse = False
             out.append(o)
     return out
 
