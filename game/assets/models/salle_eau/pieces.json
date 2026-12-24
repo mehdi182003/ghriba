@@ -67,9 +67,9 @@
   "objet": "caillebotis",
   "genre": "libre",
   "origine": [
-   6.4985,
-   2.6238,
-   0.0099
+   6.4982,
+   2.6244,
+   0.0096
   ],
   "axe": null,
   "course": null,
@@ -459,7 +459,7 @@
   "objet": "hublot",
   "genre": "libre",
   "origine": [
-   5.9502,
+   5.9501,
    3.532,
    2.345
   ],
@@ -491,8 +491,8 @@
   "objet": "ibrik",
   "genre": "libre",
   "origine": [
-   5.3752,
-   3.4551,
+   5.375,
+   3.455,
    0.383
   ],
   "axe": null,
@@ -507,8 +507,8 @@
   "objet": "etagere_bain",
   "genre": "libre",
   "origine": [
-   6.7662,
-   3.5166,
+   6.7663,
+   3.5168,
    1.7769
   ],
   "axe": null,
@@ -683,7 +683,7 @@
   "objet": "tablette",
   "genre": "libre",
   "origine": [
-   6.9915,
+   6.9914,
    2.968,
    1.1512
   ],
@@ -879,8 +879,8 @@
   "objet": "seau_raclette",
   "genre": "libre",
   "origine": [
-   6.4901,
-   3.4118,
+   6.49,
+   3.412,
    0.1193
   ],
   "axe": null,
@@ -963,7 +963,7 @@
   "objet": "tabouret_bain",
   "genre": "libre",
   "origine": [
-   5.3302,
+   5.33,
    2.455,
    0.312
   ],
@@ -1031,7 +1031,7 @@
   "objet": "tablette",
   "genre": "libre",
   "origine": [
-   6.9897,
+   6.9896,
    3.065,
    1.1802
   ],

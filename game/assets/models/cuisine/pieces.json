@@ -104,7 +104,7 @@
   "genre": "libre",
   "origine": [
    4.18,
-   0.2828,
+   0.283,
    0.7376
   ],
   "axe": null,
@@ -119,7 +119,7 @@
   "objet": "couvert_table",
   "genre": "libre",
   "origine": [
-   2.7648,
+   2.765,
    1.42,
    0.7755
   ],
@@ -167,7 +167,7 @@
   "objet": "bassine",
   "genre": "libre",
   "origine": [
-   2.7702,
+   2.77,
    3.33,
    0.9202
   ],
@@ -225,7 +225,7 @@
   "origine": [
    4.42,
    1.345,
-   0.1641
+   0.1638
   ],
   "axe": null,
   "course": null,
@@ -288,7 +288,7 @@
   "genre": "libre",
   "origine": [
    4.46,
-   1.755,
+   1.7549,
    1.4993
   ],
   "axe": null,
@@ -383,7 +383,7 @@
   "objet": "bouilloire",
   "genre": "libre",
   "origine": [
-   4.1342,
+   4.1343,
    2.5916,
    0.9301
   ],
@@ -420,7 +420,7 @@
   "genre": "libre",
   "origine": [
    4.134,
-   2.577,
+   2.5769,
    0.9972
   ],
   "axe": null,
@@ -437,7 +437,7 @@
   "origine": [
    4.2257,
    0.3579,
-   0.5158
+   0.5159
   ],
   "axe": null,
   "course": null,
@@ -623,8 +623,8 @@
   "objet": "bassine",
   "genre": "libre",
   "origine": [
-   2.764,
-   3.3548,
+   2.7642,
+   3.3549,
    0.9582
   ],
   "axe": null,
@@ -657,7 +657,7 @@
   "origine": [
    1.265,
    2.83,
-   1.7467
+   1.7466
   ],
   "axe": null,
   "course": null,
@@ -672,7 +672,7 @@
   "genre": "libre",
   "origine": [
    3.0,
-   1.495,
+   1.4949,
    0.865
   ],
   "axe": null,
@@ -735,8 +735,8 @@
   "objet": "batterie_cuisine",
   "genre": "libre",
   "origine": [
-   4.3977,
-   1.4597,
+   4.3978,
+   1.46,
    1.7893
   ],
   "axe": null,
@@ -752,7 +752,7 @@
   "genre": "libre",
   "origine": [
    4.425,
-   1.4301,
+   1.4304,
    1.8033
   ],
   "axe": null,
@@ -799,7 +799,7 @@
   "objet": "contenu_frigo",
   "genre": "libre",
   "origine": [
-   4.1031,
+   4.1032,
    0.2699,
    0.8898
   ],
@@ -1815,7 +1815,7 @@
   "objet": "lampe_petrole",
   "genre": "libre",
   "origine": [
-   2.6798,
+   2.6799,
    0.201,
    1.1256
   ],
@@ -1831,8 +1831,8 @@
   "objet": "ustensiles_mur",
   "genre": "libre",
   "origine": [
-   4.4674,
-   1.7598,
+   4.4673,
+   1.76,
    1.1367
   ],
   "axe": null,
@@ -1847,9 +1847,9 @@
   "objet": "provisions",
   "genre": "libre",
   "origine": [
-   4.2378,
-   1.0747,
-   0.383
+   4.2379,
+   1.0748,
+   0.3831
   ],
   "axe": null,
   "course": null,
@@ -2115,8 +2115,8 @@
   "objet": "vaisselle_buffet",
   "genre": "libre",
   "origine": [
-   2.5853,
-   0.1157,
+   2.5855,
+   0.1158,
    1.2939
   ],
   "axe": null,
@@ -2132,7 +2132,7 @@
   "genre": "libre",
   "origine": [
    4.453,
-   1.0629,
+   1.0631,
    1.8556
   ],
   "axe": null,
@@ -2180,8 +2180,8 @@
   "genre": "libre",
   "origine": [
    4.5125,
-   1.1678,
-   1.0822
+   1.168,
+   1.0821
   ],
   "axe": null,
   "course": null,
@@ -2236,7 +2236,7 @@
   "genre": "libre",
   "origine": [
    4.16,
-   0.4648,
+   0.465,
    0.9056
   ],
   "axe": null,
@@ -2251,7 +2251,7 @@
   "objet": "radio_cuisine",
   "genre": "libre",
   "origine": [
-   4.4718,
+   4.4727,
    1.1403,
    1.4449
   ],
@@ -2595,8 +2595,8 @@
   "objet": "seau_evier",
   "genre": "libre",
   "origine": [
-   3.3402,
-   3.3449,
+   3.34,
+   3.345,
    0.1285
   ],
   "axe": null,
@@ -2749,7 +2749,7 @@
   "origine": [
    4.512,
    1.405,
-   1.1523
+   1.152
   ],
   "axe": null,
   "course": null,
@@ -2875,9 +2875,9 @@
   "objet": "vaisselle_buffet",
   "genre": "libre",
   "origine": [
-   2.5448,
+   2.545,
    0.171,
-   1.5745
+   1.5744
   ],
   "axe": null,
   "course": null,
@@ -2891,9 +2891,9 @@
   "objet": "vaisselle_buffet",
   "genre": "libre",
   "origine": [
-   2.4788,
+   2.479,
    0.171,
-   1.5745
+   1.5744
   ],
   "axe": null,
   "course": null,
@@ -2907,9 +2907,9 @@
   "objet": "vaisselle_buffet",
   "genre": "libre",
   "origine": [
-   2.4128,
+   2.413,
    0.171,
-   1.5745
+   1.5744
   ],
   "axe": null,
   "course": null,
@@ -2923,9 +2923,9 @@
   "objet": "vaisselle_buffet",
   "genre": "libre",
   "origine": [
-   2.5448,
+   2.545,
    0.101,
-   1.5745
+   1.5744
   ],
   "axe": null,
   "course": null,
@@ -2939,9 +2939,9 @@
   "objet": "vaisselle_buffet",
   "genre": "libre",
   "origine": [
-   2.4788,
+   2.479,
    0.101,
-   1.5745
+   1.5744
   ],
   "axe": null,
   "course": null,
@@ -2955,9 +2955,9 @@
   "objet": "vaisselle_buffet",
   "genre": "libre",
   "origine": [
-   2.4128,
+   2.413,
    0.101,
-   1.5745
+   1.5744
   ],
   "axe": null,
   "course": null,

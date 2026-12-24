@@ -38,7 +38,7 @@ def cotes(r, e):
 
 def tour(profile, mat, seg=48, *a, **k):
     """Turned part, with no more sides than its size calls for: this room holds hundreds of them."""
-    return tour_(profile, mat, min(seg, cotes(max(p[0] for p in profile), .0005)), *a, **k)
+    return tour_(profile, mat, min(seg, cotes(max(p[0] for p in profile), .0002)), *a, **k)
 
 
 def tube(path, r, mat, seg=8, *a, **k):

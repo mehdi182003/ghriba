@@ -246,7 +246,11 @@ def feuille_journal(w, h, page, f, nu=26, nv=36, ep=.0003):
     for j in range(nv + 1):
         for i in range(nu + 1):
             u, v = i / nu, j / nv; V.append(tuple(f((u - .5) * w, (v - .5) * h))); U.append(((u * .996 + .002 + page) / 2, v * .690 + .002))
-    m = nu + 1; o = make("journal", V, [(j * m + i, j * m + i + 1, (j + 1) * m + i + 1, (j + 1) * m + i) for j in range(nv) for i in range(nu)], "journal_1989", True, U); mo = o.modifiers.new("e", "SOLIDIFY"); mo.thickness, mo.offset = ep, 0; apply(o); return lisser(o, 80)
+    m = nu + 1; o = make("journal", V, [(j * m + i, j * m + i + 1, (j + 1) * m + i + 1, (j + 1) * m + i) for j in range(nv) for i in range(nu)], "journal_1989", True, U); mo = o.modifiers.new("e", "SOLIDIFY"); mo.thickness, mo.offset = ep, 0; apply(o); lay = o.data.uv_layers.active
+    for p in o.data.polygons[nu * nv:2 * nu * nv]:                            # the other side carries the other page, the right way round
+        for l in p.loop_indices:
+            x, y = lay.data[l].uv; lay.data[l].uv = ((1 - (x * 2 - page) + 1 - page) / 2, y)
+    return lisser(o, 80)
 
 
 @objet((SX1 - .14, MIR[0] - .03, MIR[2] - .06), (SX1 - .002, MIR[1] + .03, MIR[3] + .05), (5.70, 2.78, 1.52), (SX1, 2.95, 1.56), (5.5, 2.7, 2.1), haut=True, angle=30, expo=.5)

@@ -383,7 +383,7 @@ def tole_noire():
     c = mix(rgb(40, 41, 45), rgb(58, 54, 52), a) * (1 + q * .05)[..., None]; c = mix(c, rgb(66, 58, 74), smooth(an, .55, .8) * .35); c = mix(c, rgb(24, 22, 21), smooth(b, .6, .9) * .5); c = mix(c, mix(rgb(104, 54, 28), rgb(64, 36, 24), b), ro * .9); save("tole_noire", c, ro * .00012 + q * .00002, .42 + a * .14 + ro * .36, 1 - ro * .85, size=.50, ao_k=.4)
 
 
-PAPIERS = {"cadran": (0, 0, 640, 640), "serenol": (660, 0, 640, 300), "coraline": (660, 320, 640, 300), "jasmin": (1320, 0, 360, 480), "fleur": (1320, 500, 500, 400), "avion": (0, 660, 900, 600), "avion_dos": (920, 920, 900, 600), "henne": (0, 1280, 520, 700), "ordonnance": (540, 1540, 380, 500), "kraft": (1000, 1560, 1000, 460), "or": (1700, 0, 340, 480)}      # x, y, w, h in the 2048 px sheet, y down
+PAPIERS = {"cadran": (0, 0, 640, 640), "serenol": (660, 0, 640, 300), "coraline": (660, 320, 640, 300), "jasmin": (1320, 0, 360, 480), "fleur": (1320, 500, 500, 400), "avion": (0, 660, 900, 600), "avion_dos": (920, 920, 900, 600), "henne": (0, 1280, 520, 700), "ordonnance": (540, 1540, 380, 500), "ordonnance_dos": (1836, 900, 204, 268), "kraft": (1000, 1560, 1000, 460), "or": (1700, 0, 340, 480)}      # x, y, w, h in the 2048 px sheet, y down
 
 
 if __name__ == "__main__":

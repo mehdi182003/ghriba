@@ -260,7 +260,7 @@
   "genre": "libre",
   "origine": [
    -2.4996,
-   8.0305,
+   8.0306,
    1.0262
   ],
   "axe": null,
@@ -324,7 +324,7 @@
   "genre": "libre",
   "origine": [
    -1.6183,
-   10.805,
+   10.8051,
    0.8311
   ],
   "axe": null,
@@ -499,9 +499,9 @@
   "objet": "coffret_bijoux",
   "genre": "libre",
   "origine": [
-   -2.8549,
+   -2.8551,
    8.078,
-   0.8916
+   0.8914
   ],
   "axe": null,
   "course": null,
@@ -695,8 +695,8 @@
   "objet": "broc_cuvette",
   "genre": "libre",
   "origine": [
-   -2.4898,
-   8.0479,
+   -2.49,
+   8.048,
    0.918
   ],
   "axe": null,
@@ -1519,8 +1519,8 @@
   "objet": "reveil",
   "genre": "libre",
   "origine": [
-   -5.0657,
-   9.5224,
+   -5.0662,
+   9.5223,
    0.7083
   ],
   "axe": null,
@@ -1576,7 +1576,7 @@
   "genre": "libre",
   "origine": [
    -5.0459,
-   9.5225,
+   9.5223,
    0.6944
   ],
   "axe": null,
@@ -1703,9 +1703,9 @@
   "objet": "linge_armoire",
   "genre": "libre",
   "origine": [
-   -4.6253,
-   10.491,
-   1.3516
+   -4.6239,
+   10.4918,
+   1.3513
   ],
   "axe": null,
   "course": null,
@@ -1855,9 +1855,9 @@
   "objet": "valise",
   "genre": "libre",
   "origine": [
-   -3.6587,
+   -3.6586,
    8.52,
-   0.0616
+   0.0618
   ],
   "axe": null,
   "course": null,
@@ -1908,7 +1908,7 @@
   "genre": "libre",
   "origine": [
    -5.19,
-   9.573,
+   9.5731,
    0.6896
   ],
   "axe": null,

@@ -27,6 +27,12 @@ def coller(C, R, im):
     x, y, w, h = R; C[y:y + h, x:x + w] = im[:h, :w]
 
 
+def verso(C, R, Q, papier, k=.16):
+    """Blank back of a print already pasted in cell R, laid in cell Q: thin paper, the ink shows through, the wrong way round and out of focus."""
+    from skimage.transform import resize
+    x, y, w, h = R; a = C[y:y + h, x:x + w][:, ::-1]; encre = np.clip(1 - a.mean(2) / max(1e-3, float(np.percentile(a.mean(2), 80))), 0, 1); X, Y, W_, H_ = Q; e = resize(encre, (H_, W_), anti_aliasing=True).astype(np.float32); e = blur(e, 1.1); p = np.array(papier, np.float32) / 255; C[Y:Y + H_, X:X + W_] = p * (1 - k * e)[..., None]
+
+
 CREME, NOIR, ROUGE, BLEU, VERT, OCRE = (214, 204, 174), (34, 30, 28), (158, 40, 28), (34, 62, 112), (30, 74, 50), (204, 156, 62)
 
 
@@ -418,6 +424,7 @@ def papiers_facade():
     n = 2048; from textures_facade import PAPIERS_F as P; c = np.full((n, n, 3), (176 / 255, 160 / 255, 128 / 255), np.float32)
     for k, f in dict(numero=f_numero, boite=f_boite, plaque=f_plaque, avion=f_avion, avion_dos=f_avion_dos, facture=f_facture, avis=f_avis, carte=f_carte, carte_dos=f_carte_dos).items():
         coller(c, P[k], f(*P[k][2:]))
+    verso(c, P["facture"], P["facture_dos"], (200, 195, 178))
     a, b, f = champ(n, 15711, 2.0, 5), champ(n, 15712, 1.7, 14), spectral(n, 15713, .9, 80); c = c * (1 + f * .02)[..., None]; c = mix(c, rgb(150, 130, 92), .08 + smooth(a, .5, .95) * .25); c = mix(c, rgb(66, 58, 42), smooth(b, .76, .93) * .32); au = np.exp(-((champ(n, 15714, 2.4, 3) - .60) / .010) ** 2); c = mix(c, rgb(122, 96, 60), au * .45); u, v = grid(n); X, Y = u * n, v * n; email = np.zeros((n, n), np.float32)
     for k in ("numero", "plaque"):                                             # enamel and pressed tin: chips, rust
         x, y, w, h = P[k]; m = ((X > x) & (X < x + w) & (Y > y) & (Y < y + h)).astype(np.float32); b_ = np.minimum(np.minimum(X - x, x + w - X), np.minimum(Y - y, y + h - Y)); ch = m * smooth(champ(n, 15715, 1.9, 14, 200) + np.exp(-np.clip(b_, 0, 999) / 16) * .22, .80, .82); c = mix(c, mix(rgb(70, 42, 28), rgb(120, 70, 38), b), ch); co = m * smooth(champ(n, 15716, 1.6, 20, None, (1, .05)), .74, .92); c = mix(c, rgb(120, 78, 46), co * .4); email = np.maximum(email, m * (1 - ch))
@@ -498,6 +505,7 @@ def papiers_chambre():
     n = 2048; from textures_chambre import PAPIERS as P; c = np.full((n, n, 3), (176 / 255, 156 / 255, 118 / 255), np.float32)
     for k, f in dict(cadran=ch_cadran, serenol=ch_serenol, coraline=ch_coraline, jasmin=ch_jasmin, fleur=ch_fleur, avion=ch_avion, avion_dos=ch_avion_dos, henne=ch_henne, ordonnance=ch_ordonnance).items():
         coller(c, P[k], f(*P[k][2:]))
+    verso(c, P["ordonnance"], P["ordonnance_dos"], (208, 202, 184))
     for k, col in (("kraft", (150, 118, 76)), ("or", (150, 116, 52))):
         x, y, w, h = P[k]; c[y:y + h, x:x + w] = np.array(col) / 255
     a, b, f = champ(n, 13302, 2.0, 5), champ(n, 13303, 1.7, 14), spectral(n, 13304, .9, 80); c = c * (1 + f * .02)[..., None]; c = mix(c, rgb(150, 118, 70), .12 + smooth(a, .5, .95) * .25); c = mix(c, rgb(84, 62, 38), smooth(b, .74, .92) * .30); save("papiers_chambre", c, f * .00002, .62 + a * .15, size=1.0, ao_k=.1)

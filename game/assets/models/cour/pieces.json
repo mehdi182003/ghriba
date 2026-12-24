@@ -151,9 +151,9 @@
   "objet": "seau_puits",
   "genre": "libre",
   "origine": [
-   3.1945,
+   3.1942,
    8.3884,
-   0.7645
+   0.7644
   ],
   "axe": null,
   "course": null,
@@ -167,7 +167,7 @@
   "objet": "seau_puits",
   "genre": "libre",
   "origine": [
-   3.1913,
+   3.1914,
    8.3841,
    0.7879
   ],
@@ -832,7 +832,7 @@
   "genre": "libre",
   "origine": [
    2.1049,
-   0.1782,
+   0.1781,
    0.722
   ],
   "axe": null,
@@ -847,7 +847,7 @@
   "objet": "poulailler",
   "genre": "libre",
   "origine": [
-   5.6842,
+   5.6841,
    10.6999,
    -0.1021
   ],

@@ -2,6 +2,7 @@
 
 usage: objets_lit.py [name ...] [--image] [--res=1000x750] [--spp=24]
 """
+import atelier
 from objets_chambre import *
 from formes import tissu
 
@@ -282,11 +283,14 @@ def feuille(cle, w, h, mat="papiers_chambre", nu=2, nv=2, f=None):
     return make("feuille", V, [(j * (nu + 1) + i, j * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i) for j in range(nv) for i in range(nu)], mat, True, U)
 
 
-def boite_carton(cle, w, h, e, fond="kraft"):
-    """Folding carton: the print wraps over the front and the back; plain ends. Lies in XY, face up, base at z = 0."""
+def boite_carton(cle, w, h, e, fond="kraft", bords=None):
+    """Folding carton: the print wraps over the front and the back; the edges are plain, or carry a part of the print. bords: (u0, v0, u1, v1) for the long edges, the ends. Lies in XY, face up, base at z = 0."""
     o = []
-    for k, (M, a, b, c) in enumerate(((Tr(0, 0, e), w, h, cle), (Rx(PI), w, h, cle), (Tr(0, -h / 2, e / 2) @ Rx(PI / 2), w, e, fond), (Tr(0, h / 2, e / 2) @ Rx(-PI / 2), w, e, fond), (Tr(w / 2, 0, e / 2) @ Ry(PI / 2), e, h, fond), (Tr(-w / 2, 0, e / 2) @ Ry(-PI / 2), e, h, fond))):
-        o += poser([feuille(c, a, b, nu=1, nv=1)], M=M)
+    for k, (M, a, b, c) in enumerate(((Tr(0, 0, e), w, h, cle), (Ry(PI), w, h, cle), (Tr(0, -h / 2, e / 2) @ Rx(PI / 2), w, e, fond), (Tr(0, h / 2, e / 2) @ Rx(-PI / 2), w, e, fond), (Tr(w / 2, 0, e / 2) @ Ry(PI / 2), e, h, fond), (Tr(-w / 2, 0, e / 2) @ Ry(-PI / 2), e, h, fond))):
+        f = [feuille(c, a, b, nu=1, nv=1)]
+        if k > 1 and bords:
+            u0, v0, u1, v1 = bords[k > 3]; f = [make("bord", [(-a / 2, -b / 2, 0), (a / 2, -b / 2, 0), (a / 2, b / 2, 0), (-a / 2, b / 2, 0)], [(0, 1, 2, 3)], "papiers_chambre", True, [papier(cle, *q) for q in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))])]
+        o += poser(f, M=M)
     q = join(o, "boite"); bm = bmesh.new(); bm.from_mesh(q.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); bm.to_mesh(q.data); bm.free(); q["uv"] = 1; return lisser(q, 30)
 
 
@@ -306,7 +310,14 @@ def reveil():
     o += [tube([(0, R_ - .002, -.004), (0, R_ + .0120, -.004)], .0012, c, 7), tour(arrondi([(0, -.0052), (.0038, -.0050), (.0038, .0050), (0, .0052)], .0012, 1), c, 14, (0, R_ + .0150, -.004), (0, PI / 2, 0)), tube(spline([(-.0215, R_ + .0160, 0), (-.018, R_ + .0290, 0), (0, R_ + .0355, 0), (.018, R_ + .0290, 0), (.0215, R_ + .0160, 0)], 6), .0017, c, 7)]
     o += [tube([(0, -.030, -.020), (0, -.0470, -.0390)], .0022, c, 8)]           # back leg, winding keys
     for x, y, k in ((-.016, .008, 1.0), (.016, .008, 1.0), (0, -.016, .7)):
-        o += [tour([(.0020, -.0236), (.0020, -.0330), (0, -.0330)], "laiton", 10, (x, y, 0)), box((.017 * k, .0060, .0014), (x, y, -.0330), "laiton", bev=.0005)]
+        if k < 1:                                                              # hand setting: a small knurled knob
+            m_ = atelier.tour(arrondi([(.0024, -.0236), (.0024, -.0290), (.0056, -.0292), (.0056, -.0335), (0, -.0335)], .0004, 1), "laiton", 48, (x, y, 0))
+            for v in m_.data.vertices:
+                if v.co.z < -.0291 and math.hypot(v.co.x - x, v.co.y - y) > .0045:
+                    q = 1 + .07 * math.cos(math.atan2(v.co.y - y, v.co.x - x) * 16); v.co.x, v.co.y = x + (v.co.x - x) * q, y + (v.co.y - y) * q
+            o.append(m_); continue
+        a_ = [(.0030 + .0062 * (1 - math.cos(t)) * .5 + .0030 * math.sin(t / 2), .0052 * math.sin(t) * (.72 + .28 * (1 - math.cos(t)) / 2)) for t in np.linspace(.35, 2 * PI - .35, 22)]      # winding key: two pierced wings on a stem
+        ail = plaque([a_, [(.0092 + .0017 * math.cos(t), .0019 * math.sin(t)) for t in np.linspace(0, 2 * PI, 13)[:-1]]], .0011, .0003, "laiton"); d_ = ail.copy(); d_.data = ail.data.copy(); bpy.context.scene.collection.objects.link(d_); d_.data.transform(Rz(PI)); o += poser([ail, d_, box((.0074, .0044, .0013), (0, 0, 0), "laiton", bev=.0004)], M=Tr(x, y, -.0318) @ Rz(.5 if x < 0 else -.9) @ Rx(PI / 2 - .25)) + [tour(arrondi([(.0036, -.0236), (.0036, -.0246), (.0022, -.0254), (.0022, -.0322), (0, -.0322)], .0004, 1), "laiton", 16, (x, y, 0))]
     P = [Piece("reveil", poser(o, M=G), "libre", masse=.32, son="métal", note="arrêté à 3 h 15 ; remontoir et sonnerie", contact=("table_nuit",))]
     for n, (l, w, z, a) in {"heures": (.0225, .0042, .0100, 3.25 * 30), "minutes": (.0345, .0030, .0112, 15 * 6)}.items():
         q = plaque([[(-w * .22, -.007), (w * .22, -.007), (w * .30, 0), (w * .5, l * .55), (0, l), (-w * .5, l * .55), (-w * .30, 0)]], .0006, .0001, "noir_use"); t = [q, tour([(0, .0008), (.0024, .0007), (.0024, -.0005)], "laiton", 12)]; P.append(Piece("reveil_aiguille_" + n, poser(poser(t, M=Tr(0, 0, z) @ Rz(-math.radians(a))), M=G), "ouvrant", tuple(G @ Vector((0, 0, z))), tuple((G.to_3x3() @ Vector((0, 0, 1))).normalized()), 360, masse=.001, son="métal", note="tourne autour du centre du cadran ; aiguille livrée à 3 h 15", contact=("reveil", "reveil_aiguille_heures", "reveil_aiguille_minutes")))
@@ -328,8 +339,11 @@ def objets_nuit():
         if q > .0235 and v.co.z < .058 and v.co.z > .002:
             k = 1 - .022 * abs(math.sin(5 * t)) * (1 - v.co.z / .058); v.co.x, v.co.y = v.co.x * k, v.co.y * k
     P.append(Piece("verre_eau", poser([g], M=G), "libre", masse=.17, son="verre", contact=("table_nuit",))); P.append(Piece("verre_eau_niveau", poser([tour([(.0300, .0600), (.0296, .0594), (0, .0592)], "eau_flaque", 28), ], M=G), "libre", masse=.02, son="eau", note="surface de l'eau, voilée de poussière ; solidaire du verre", contact=("verre_eau",)))
-    q = boite_carton("serenol", .098, .046, .020); P.append(Piece("boite_serenol", poser([q], M=sur_table(-.075, .235, -.25)), "libre", masse=.03, son="carton", contact=("table_nuit",))); q = boite_carton("coraline", .080, .0375, .030); P.append(Piece("boite_coraline", poser([q], M=sur_table(-.070, .232, .30) @ Tr(0, 0, .0206)), "libre", masse=.05, son="carton", note="gouttes pour le coeur ; posée sur l'autre boîte", contact=("boite_serenol",)))
-    q = feuille("ordonnance", .105, .138, nu=5, nv=12, f=lambda x, y: .0008 + .009 * max(0, abs(y + .005) - .004) / .06 * (.6 if y > 0 else 1) + .001 * math.sin(x * 40)); mo = q.modifiers.new("s", "SOLIDIFY"); mo.thickness, mo.offset = .0002, 1; apply(q); lisser(q, 60); P.append(Piece("ordonnance", poser([q], M=sur_table(-.020, .165, 1.35)), "libre", masse=.003, son="papier", note="datée du 12 novembre 1989 ; écriture illisible", contact=("table_nuit", "boite_serenol", "lunettes", "reveil")))
+    q = boite_carton("serenol", .098, .046, .020, bords=((0, .575, 1, 1), (0, 0, .19, 1))); P.append(Piece("boite_serenol", poser([q], M=sur_table(-.075, .235, -.25)), "libre", masse=.03, son="carton", contact=("table_nuit",))); q = boite_carton("coraline", .080, .0375, .030, bords=((0, 0, 1, 1), (.02, .16, .262, .84))); P.append(Piece("boite_coraline", poser([q], M=sur_table(-.070, .232, .30) @ Tr(0, 0, .0206)), "libre", masse=.05, son="carton", note="gouttes pour le coeur ; posée sur l'autre boîte", contact=("boite_serenol",)))
+    q = feuille("ordonnance", .105, .138, nu=5, nv=12, f=lambda x, y: .0008 + .009 * max(0, abs(y + .005) - .004) / .06 * (.6 if y > 0 else 1) + .001 * math.sin(x * 40)); mo = q.modifiers.new("s", "SOLIDIFY"); mo.thickness, mo.offset = .0002, 1; apply(q); lay = q.data.uv_layers.active; (x0, y0, w0, h0), (x1, y1, w1, h1) = PAPIERS["ordonnance"], PAPIERS["ordonnance_dos"]
+    for l in [l for p in q.data.polygons if p.normal.z < 0 for l in p.loop_indices]:                                        # blank back, the ink shows through
+        u, v = lay.data[l].uv; u, v = (u * 2048 - x0) / w0, ((1 - v) * 2048 - y0) / h0; lay.data[l].uv = ((x1 + (1 - u) * w1) / 2048, 1 - (y1 + v * h1) / 2048)
+    lisser(q, 60); P.append(Piece("ordonnance", poser([q], M=sur_table(-.020, .165, 1.35)), "libre", masse=.003, son="papier", note="datée du 12 novembre 1989 ; écriture illisible", contact=("table_nuit", "boite_serenol", "lunettes", "reveil")))
     return P
 
 
