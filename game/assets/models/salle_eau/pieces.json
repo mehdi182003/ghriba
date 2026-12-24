@@ -144,7 +144,39 @@
   "unite": null,
   "masse": null,
   "son": "mou",
-  "note": "sort de la baignoire et file dans la grille ; à cacher au premier passage si on veut qu'ils soient venus ensuite",
+  "note": "cheveux : sortent de la bonde de la baignoire et passent le bord ; à cacher au premier passage, avec cheveux_grille et eau_cheveux, si on veut qu'ils soient venus ensuite",
+  "montre": 0.0
+ },
+ "cheveux_eau": {
+  "objet": "cheveux_eau",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "mou",
+  "note": "flotte sur l'eau noire, autour d'un point où rien ne se voit ; descend avec eau_baignoire, jusqu'à z = 0,20 au plus",
+  "montre": 0.0
+ },
+ "cheveux_grille": {
+  "objet": "cheveux_bonde",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "mou",
+  "note": "la suite de cheveux_bonde, sur le carrelage, jusque dans la grille",
   "montre": 0.0
  },
  "dentier": {
@@ -209,6 +241,22 @@
   "masse": null,
   "son": "eau",
   "note": "le fond qui reste, une fois la bonde bouchée par les cheveux",
+  "montre": 0.0
+ },
+ "eau_cheveux": {
+  "objet": "cheveux_bonde",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "eau",
+  "note": "eau qui a coulé avec les cheveux, et gouttes au bout des mèches ; décalque translucide, sans collision",
   "montre": 0.0
  },
  "eau_dentier": {

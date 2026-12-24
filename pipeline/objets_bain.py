@@ -17,7 +17,7 @@ EAU_Z = .440                                                   # black water in 
 piece_eau.AUTOUR.update({k: ("baignoire", "eau_baignoire") for k in ("chauffe_bain", "rideau_bain", "rideau_bain_ouvert", "cheveux_bonde", "caillebotis", "tabouret_bain", "gravats_eau")})
 piece_eau.AUTOUR.update({k: ("lavabo", "robinet_lavabo", "miroir_eau", "tablette_lavabo") for k in ("journal_miroir", "tablette", "lavabo")})
 piece_eau.AUTOUR.update({k: ("cabinet_turc", "chasse_eau", "tirette_chasse") for k in ("chasse", "ibrik")})
-piece_eau.AUTOUR.update(plomberie=("baignoire", "chauffe_bain", "chasse_eau", "cabinet_turc"), eau_baignoire=("baignoire",), cheveux_bonde=("baignoire", "eau_baignoire", "rideau_bain"))
+piece_eau.AUTOUR.update(plomberie=("baignoire", "chauffe_bain", "chasse_eau", "cabinet_turc"), eau_baignoire=("baignoire",), cheveux_bonde=("baignoire", "eau_baignoire", "rideau_bain", "cheveux_eau"))
 
 
 def anneau(cx, at, ah, b, z, e, n):
@@ -343,41 +343,112 @@ def rideau_bain_ouvert():
     return [Piece("rideau_bain_ouvert", pan_rideau(6.70, 7.030, 8, .062, 22), "rechange", masse=.9, son="tissu", note="rideau_bain, une fois tiré")]
 
 
-@objet((5.60, 1.98, -.03), (6.14, 2.92, .62), (5.05, 3.30, 1.12), (5.86, 2.42, .28), (5.3, 3.0, 2.2), angle=40, expo=.6)
+def trous_grille():
+    """Middles of the holes of the floor grating (see eau_sol)."""
+    return [(piece_eau.SIPH[0] + q * math.cos(a), piece_eau.SIPH[1] + q * math.sin(a)) for q, n in ((.018, 5), (.038, 10)) for a in np.arange(n) * 2 * PI / n + q * 9]
+
+
+def sol_cheveux(lo, hi, h=.004):
+    """Heights of the floor and of its grating on a grid."""
+    X, Y = np.arange(lo[0], hi[0] + h, h), np.arange(lo[1], hi[1] + h, h); gx, gy = np.meshgrid(X, Y, indexing="ij"); Z = np.asarray(piece_eau.sol_eau(gx, gy), float); d = np.hypot(gx - piece_eau.SIPH[0], gy - piece_eau.SIPH[1]); z0 = float(piece_eau.sol_eau(*piece_eau.SIPH)) + .0032; Z = np.where(d < .0675, np.maximum(Z, z0 + np.where(d < .052, .0040, .0046) * np.clip((.0675 - d) / .004, 0, 1)), Z); return Z, np.array(lo[:2], float), h
+
+
+@objet((5.50, 1.86, -.05), (6.30, 2.95, .64), (5.05, 3.30, 1.12), (5.90, 2.42, .26), (5.3, 3.0, 2.2), angle=42, expo=.6)
 def cheveux_bonde():
-    """Wet black hair: it comes out of the bath, over the rim, and runs along the floor into the drain."""
-    zs = lambda x, y: float(piece_eau.sol_eau(x, y)); C = [(5.80, 2.00, EAU_Z + .002), (5.83, 2.12, EAU_Z + .003), (5.850, 2.205, EAU_Z + .010), (5.855, 2.232, .520), (5.858, 2.252, .585), (5.862, 2.268, .6010), (5.866, 2.284, .5960), (5.870, 2.2930, .5800), (5.874, 2.2915, .5400), (5.880, 2.279, .4300), (5.886, 2.262, .3000), (5.892, 2.262, .1500), (5.898, 2.285, .0400), (5.904, 2.330, None), (5.912, 2.420, None), (5.922, 2.540, None), (5.930, 2.650, None), (5.932, 2.722, None), (5.932, 2.738, None)]
-    r = random.Random(461); o = []; T = np.linspace(0, 1, len(C)); tt = np.linspace(0, 1, 58); base = np.array([(a, b, c if c is not None else zs(a, b)) for a, b, c in C]); from scipy.interpolate import PchipInterpolator
-    f = PchipInterpolator(T, base); et = PchipInterpolator(T, [.085, .070, .046, .036, .032, .031, .031, .031, .032, .033, .034, .035, .038, .046, .060, .056, .034, .015, .006])
-    V, U, F_ = [], [], []
-    for k in range(15):                                                        # flat wet locks, cut out by the alpha
-        u, ph, col, w0, inv, b0 = r.uniform(-.95, .95), r.uniform(0, 6.28), r.randrange(4), r.uniform(.030, .052), r.random() < .5, len(V); a0, a1 = r.choice((0, 0, .06, .2)), r.choice((1, 1, .95, .86)); n = 44; haut = .0016 + .0034 * r.random()
-        for i in range(n):
-            q = i / (n - 1); t = a0 + (a1 - a0) * q; p = np.array(f(t)); w = float(et(t)); cx = p[0] + w * (u + .25 * math.sin(t * 8 + ph) + .9 * noise.noise(Vector((t * 5, k * 2.3, 6)))); la = min(w0, w * 1.5 + .010) * (.8 + .2 * math.sin(t * 11 + ph)); d = np.array(f(min(1, t + .004))) - np.array(f(max(0, t - .004))); nn = np.array((0, -d[2], d[1])); nn /= max(1e-9, np.linalg.norm(nn)); nn = nn if (nn[2] > -.2 and t < .33) or nn[1] > 0 else -nn
-            for c in (-.5, .5):
-                x, y, z = cx + c * la, p[1], p[2]; lev = haut + .0012 * math.sin(q * 30 + c * 3 + ph)
-                if t > .70:
-                    z = zs(x, y) + lev
-                elif t < .115:
-                    z = EAU_Z + .0012
-                else:
-                    y += nn[1] * lev; z += nn[2] * lev
-                V.append((x, y, z)); U.append(((col + .5 + c * .86) / 4, 1 - q if inv else q))
-        F_ += [(b0 + 2 * i, b0 + 2 * i + 1, b0 + 2 * i + 3, b0 + 2 * i + 2) for i in range(n - 1)]
-    o.append(make("meches", V, F_, "cheveux_trempes", True, U))
-    for k in range(34):
-        gros = k < 7; a0 = 0 if r.random() < .8 else r.uniform(.05, .2); a1 = 1 if r.random() < .75 else r.uniform(.72, .95); u = r.gauss(0, .48); u = max(-1.25, min(1.25, u)); ph, fr, am = r.uniform(0, 6.28), r.uniform(.9, 2.6), r.uniform(.15, .60); e = r.uniform(.0018, .0032) if gros else r.uniform(.0007, .0014); P_ = []
-        for t in np.linspace(a0, a1, 50 if gros else 40):
-            p = f(t); w = float(et(t)); s = u + am * 1.5 * math.sin(t * 6.28 * fr + ph) + .30 * noise.noise(Vector((t * 9, k * 3.7, 1))) * 2 + .26 * math.sin(t * 21 + ph * 2) * (t > .66); x = p[0] + w * s; z = p[2]; y = p[1] + (.020 * math.sin(t * 17 + ph) * (t < .10)); lev = e * .75 + (.0032 * r.random() if gros else .0045 * abs(math.sin(ph + t * 9)))
-            if t > .70:
-                z = zs(x, y) + lev
-            elif t < .115:
-                z = EAU_Z + .0010 + e * .4
-            else:                                                              # over the enamel: pushed off along the outline
-                d = np.array(f(min(1, t + .004))) - np.array(f(max(0, t - .004))); nn = np.array((0, -d[2], d[1])); nn /= max(1e-9, np.linalg.norm(nn)); nn = nn if nn[2] > -.2 and t < .33 or nn[1] > 0 else -nn; y += nn[1] * lev; z += nn[2] * lev
-            P_.append((x, y, z))
-        m = len(P_); o.append(tube(P_, [e * (.35 + .65 * min(1, 9 * i / m, 9 * (m - 1 - i) / m + .15)) for i in range(m)], "cheveux_mouilles", 5 if gros else 3))
-    return [Piece("cheveux_bonde", o, son="mou", note="sort de la baignoire et file dans la grille ; à cacher au premier passage si on veut qu'ils soient venus ensuite")]
+    """Wet black hair. It comes up from the waste of the bath, slides over the rim in separate hanks, trails over the tiles and goes down the grating."""
+    from cheveux import Chevelure, champ_distance, tomber, lisse_, fin, lire, sol_
+    r = random.Random(1989); B_ = charger("salle_eau", ("baignoire",)); lo, hi = (5.52, 1.86, .09), (6.28, 2.44, .64); D, od, hd = champ_distance(B_, lo, hi); [bpy.data.objects.remove(o) for o in B_]; S_, os_, hs = sol_cheveux((5.40, 2.05), (6.45, 3.00)); T = trous_grille(); zs = lambda x, y: float(sol_(S_, os_, hs, x, y)); gx, gy = piece_eau.SIPH
+    def bord(x, a, z):
+        """Point on the outline of the bath: a outside the inner edge of the rim, at that height."""
+        return (x, BY + (.305 + a) * (1 - min(.98, abs(x - BX) / (.705 + a)) ** 3) ** (1 / 3), z)
+    # hanks: x on the rim, spread, number of locks, thickness, where they reach the floor, swirl round the drain, bow of the path
+    CLANS = [(5.845, .019, 17, .95, (5.830, 2.335), 1.5, .07), (5.896, .014, 12, .88, (5.905, 2.350), .9, -.05), (5.785, .013, 9, .80, (5.760, 2.325), 2.2, .12), (5.951, .011, 7, .72, (5.990, 2.340), -1.2, -.10), (5.722, .008, 5, .62, (5.690, 2.315), 2.6, .16), (5.995, .004, 2, .50, (6.030, 2.33), -1.6, -.12)]; C, RR, CL, SORTE = [], [], [], []
+    for c, (xr, et, nb_, ep, (xf, yf), tour_, arc) in enumerate(CLANS):
+        ph = [r.uniform(0, 6.28) for _ in range(4)]
+        for k in range(nb_):
+            u = ((k * .618034 + c * .37) % 1 * 2 - 1) * 1.7 + r.gauss(0, .12); x0 = xr + et * u; la = (k * 5 % 3) * .0034 * ep * (1 - .25 * abs(u)); bi = r.gauss(0, .011) + .006 * math.sin(c * 2.1); sorte = 0 if k < nb_ * .42 else r.choice((0, 1, 1, 2, 2)); ici = c; xf, yf = CLANS[c][4]; Q = [(BX - .50 + r.gauss(0, .006), BY + r.gauss(0, .006), .136), (BX - .47 + r.gauss(0, .02), BY + .06 + r.gauss(0, .02), .20), (x0 * .6 + 5.80 * .4, 2.085 + r.gauss(0, .012), .31), (x0 - .01, bord(x0, -.055, 0)[1], .420), bord(x0 - bi * 1.3, -.018 - la, .500), bord(x0 - bi, -.007 - la, .570), bord(x0 - bi * .75, .005 - la * .7, .5975 + la * .7), bord(x0 - bi * .5, .020, .6005 + la), bord(x0 - bi * .22, .036 + la * .7, .5985 + la * .7), bord(x0 + .003, .0495 + la, .5830), bord(x0 + .003, .0512 + la, .5650)]; yl = Q[-1][1] + .001
+            if sorte == 2:                                                     # stops short: a point that drips
+                zb = r.uniform(.10, .42); ici = 50 + len(C) if r.random() < .5 else c; dl = (xr - x0) * r.uniform(.2, .9) + r.gauss(0, .012); Q += [(x0 + .003 + dl * q ** 1.3, yl, .56 - (.56 - zb) * q) for q in (.33, .66, 1)]
+            else:
+                if r.random() < .16:                                           # goes over to the next hank
+                    ici = max(0, min(len(CLANS) - 1, c + r.choice((-1, 1, 2)))); xf, yf = CLANS[ici][4]
+                xa, ya = xf + (x0 - xr) * 1.7 + r.gauss(0, .012), yl + (yf - 2.29) + r.gauss(0, .012); pi_ = CLANS[c][0] + (CLANS[c][4][0] - CLANS[c][0]) * .55; Q += [((x0 + (xa - x0) * q ** 2) * (1 - se) + (pi_ + (x0 - xr) * .28) * se, yl + (ya - yl) * q ** 3, .565 * (1 - q) + .012 * q) for q in (.2, .4, .6, .8, 1) for se in [math.exp(-((q - .62 - .10 * math.sin(c * 1.9)) / .26) ** 2) * (.85 if ici == c else .3)]]; bout = 1.0 if sorte == 0 else r.uniform(.42, .84); h = r.choice(T); L_ = math.hypot(gx - xa, gy - ya); ex, ey = (gx - xa) / L_, (gy - ya) / L_; am = r.uniform(.5, 1.25); va = [r.gauss(0, 1) for _ in range(3)]; n = 26
+                for i in range(1, n + 1):
+                    t = i / n * bout; l = arc * am * math.sin(PI * t ** .8) + (.030 * math.sin(t * 9 + ph[0] + va[0] * .35) + .016 * math.sin(t * 17 + ph[1] + va[1] * .5)) * min(1, t * 5) * min(1, (1 - t) * 4) + .012 * va[2] * math.sin(PI * t); a = tour_ * max(0, (t - .45) / .55) ** 2; px, py = xa + ex * L_ * t - ey * l - gx, ya + ey * L_ * t + ex * l - gy; f = max(0, (t - .8) / .2); px, py = px * math.cos(a) - py * math.sin(a), px * math.sin(a) + py * math.cos(a); px, py = gx + px * (1 - f) + (h[0] - gx) * f, gy + py * (1 - f) + (h[1] - gy) * f; Q.append((px, py, zs(px, py) + .006 + .010 * r.random()))
+                if sorte == 0:
+                    Q += [(h[0], h[1], zs(*h) - .004), (h[0] + r.gauss(0, .002), h[1] + r.gauss(0, .002), zs(*h) - .030)]
+                else:                                                          # a free end curls up on the tiles
+                    x1, y1, x2, y2 = *Q[-2][:2], *Q[-1][:2]; a = math.atan2(y2 - y1, x2 - x1); g = r.choice((-1, 1)); px, py = x2, y2
+                    for i in range(r.randint(4, 11)):
+                        a += g * (.18 + .07 * i); px += .012 * math.cos(a); py += .012 * math.sin(a); Q.append((px, py, zs(px, py) + .006))
+            P, t = fin(np.array(Q, float), .0115); C.append(P); CL.append(ici); SORTE.append(sorte); RR.append(ep * r.choice((r.uniform(.0018, .0030), r.uniform(.0026, .0048))))
+    deb = np.concatenate([[0], np.cumsum([len(p) for p in C])]); P = np.concatenate(C); W = np.ones(len(P)); R = np.concatenate([np.full(len(p), q) for p, q in zip(C, RR)])
+    for a, b, s in zip(deb, deb[1:], SORTE):
+        W[a:a + 2] = 0; W[a:b][P[a:b, 2] > .572] = 0                            # the water glues it to the rim
+        if s == 0:
+            W[b - 4:b] = 0
+    import time as tm; t0 = tm.time(); P = tomber(P, deb, R, W, np.array(CL), D, od, hd, S_, os_, hs, 220, 26, .016, EAU_Z)
+    def normale(Q):
+        N, pr = np.zeros((len(Q), 3)), np.zeros(len(Q))
+        for i, q in enumerate(Q):
+            s, a, b, c = lire(D, od, hd, *q); z = q[2] - zs(q[0], q[1]); k, m = max(0, 1 - max(0, s) / .016), max(0, 1 - max(0, z) / .016); N[i] = np.array((a, b, c)) * k + np.array((0, 0, 1)) * m; pr[i] = max(k, m)
+        return N, pr
+    print("mèches posées : %.0f s" % (tm.time() - t0), len(C), "|", len(P), "points", flush=True); G = Chevelure(normale, 7)
+    for a, b, rr, s in zip(deb, deb[1:], RR, SORTE):
+        q = P[a:b]; k = np.clip((.07 - q[:, 2]) / .04, 0, 1)[:, None] * (np.hypot(q[:, 0] - gx, q[:, 1] - gy) > .05)[:, None]; k = lisse_(k * 1.0, 3); q = lisse_(q, 2) * (1 - k) + lisse_(q, 9) * k; q, t = fin(q, .006); n = len(q); u = t / t[-1]; eau = np.clip((q[:, 2] - .30) / .10, 0, 1) if s == 9 else 1; e = rr * np.interp(u, [0, .1, .5, .85, 1], [.7, 1, 1, .85 if s == 0 else .55, .45 if s == 0 else .06]) * (1 + .18 * np.sin(t * 23 + a)); k = q[:, 2] > .43
+        i0 = max(0, int(np.argmax(k)) - 14); G.boucle(q[:i0 + 2], e[:i0 + 2], 2, .0016); G.boucle(q[i0:], e[i0:], 7 if rr > .0030 else 5 if rr > .0022 else 4)
+    gouttes = [q for a, b, s, q in zip(deb, deb[1:], SORTE, [P[b - 1] for b in deb[1:]]) if s == 2 and q[2] > .05]
+    # hairs alone: glued to the enamel by the water, lying in curls on the tiles
+    def pose(x, y, z):
+        for _ in range(3):
+            s, a, b, c = lire(D, od, hd, x, y, z); k = .0007 - s; x, y, z = x + a * k, y + b * k, z + c * k
+        return x, y, z
+    for k in range(46):
+        x, z, a, L = r.gauss(5.85, .085), .602, -PI / 2, []; y = bord(x, .020, 0)[1]; f1, f2, p1, p2 = r.uniform(.4, 1.3), r.uniform(1, 3), r.uniform(0, 6.28), r.uniform(0, 6.28); z = .565; lon = r.uniform(.10, .42); s = 0
+        while s < lon and z > .16:
+            a = -PI / 2 + f1 * math.sin(s * 22 + p1) + .5 * math.sin(s * 9 * f2 + p2); s += .006; x += .006 * math.cos(a); z += .006 * math.sin(a); y = bord(x, .075, 0)[1]
+            for _ in range(14):                                                # back towards the wall of the bath
+                dd = lire(D, od, hd, x, y, z)[0]; y -= max(-.01, min(.02, dd - .0007))
+            L.append((x, y, z))
+        p, t = fin(lisse_(np.array(L), 3), .005); (G.cheveu(p, r.uniform(.00022, .00040)) if k % 3 else G.ruban(p, r.uniform(.006, .011), col=r.choice((2, 3, 3))))
+    for k in range(64):
+        t0 = r.random(); a0 = r.uniform(0, 6.28); d = abs(r.gauss(0, .07)); x, y = 5.86 + (gx - 5.86) * t0 + d * math.cos(a0), 2.36 + (gy - 2.36) * t0 + d * math.sin(a0) * .7; a, cb, L = r.uniform(0, 6.28), r.gauss(0, 9), []; dc = r.gauss(0, 60)
+        for i in range(r.randint(16, 52)):
+            L.append((x, y, zs(x, y) + .0010)); cb += dc * .005 + r.gauss(0, 1.6); cb = max(-42, min(42, cb)); a += cb * .005; x += .005 * math.cos(a); y += .005 * math.sin(a)
+        if min(q[1] for q in L) > 2.20:
+            p = lisse_(np.array(L), 2); (G.cheveu(p, r.uniform(.00022, .00042)) if k % 4 else G.ruban(p, r.uniform(.007, .012), col=r.choice((2, 3))))
+    o, o2 = G.objet("bord", lambda c: c[2] > .10), G.objet("sol", lambda c: c[2] <= .10); f = nappe("film", lambda x, y: sol_eau_film(x, y), lignes(5.52, 6.24, .06), lignes(2.17, 2.82, .06), "eau_repandue", uvs=1.0)
+    for l in f.data.uv_layers.active.data:                                     # the film runs from the bath to the grating
+        x, y = l.uv; l.uv = ((x - 5.48) / .80, (y - 2.14) / .72)
+    f = [lisser(f, 180)] + [tour(arrondi([(0, -.0062), (.0022, -.0052), (.0027, -.0032), (.0016, -.0006), (0, .0010)], [0, .001, .001, .001, 0], 2), "eau_source", 10, tuple(q)) for q in gouttes]
+    return [Piece("cheveux_bonde", [o], son="mou", note="cheveux : sortent de la bonde de la baignoire et passent le bord ; à cacher au premier passage, avec cheveux_grille et eau_cheveux, si on veut qu'ils soient venus ensuite"), Piece("cheveux_grille", [o2], son="mou", note="la suite de cheveux_bonde, sur le carrelage, jusque dans la grille"), Piece("eau_cheveux", f, son="eau", note="eau qui a coulé avec les cheveux, et gouttes au bout des mèches ; décalque translucide, sans collision")]
+
+
+def sol_eau_film(x, y):
+    return piece_eau.sol_eau(x, y) + .0016
+
+
+@objet((BX - .71, BY - .30, EAU_Z - .06), (BX + .71, BY + .30, EAU_Z + .02), (5.42, 2.85, 1.32), (6.02, 1.95, .43), (5.5, 2.9, 2.2), angle=40, expo=.6, fond=("baignoire", "eau_baignoire", "cheveux_bonde"))
+def cheveux_eau():
+    """The same hair spread on the black water, all round one point, as if a head were just below."""
+    from cheveux import Chevelure, lisse_, fin
+    r = random.Random(77); N_ = np.array(BAIN); f = lambda c: float(np.interp(.30, N_[:, 4], N_[:, c])); at, ah, b = f(1) - .012, f(2) - .012, f(3) - .012; cx, cy = 6.075 - BX, 1.900 - BY; dedans = lambda x, y: (abs(x) / (at if x < 0 else ah)) ** 3 + (abs(y) / b) ** 3
+    G = Chevelure(lambda Q: (np.tile(np.array((0, 0, 1.0)), (len(Q), 1)), np.ones(len(Q))), 5); n1, n2, n3 = 30, 120, 44
+    for k in range(n1 + n2 + n3):
+        a = 2 * PI * (k * .618034) + r.gauss(0, .12); R0 = r.uniform(.002, .022); x, y = cx + R0 * math.cos(a), cy + R0 * math.sin(a) * .9; lon = r.uniform(.20, .52) if k < n1 + n2 else r.uniform(.25, .62); L, s = [], 0; g = r.gauss(.5, .5)
+        while s < lon:
+            q = noise.noise(Vector((x * 5.5, y * 5.5, 3))) * 2.4 + noise.noise(Vector((x * 13, y * 13, 9 + k * .02))) * 1.1; u = Vector((x - cx, y - cy)); vers = math.atan2(u.y, u.x) + g * min(1, s * 5); dx, dy = math.cos(vers + q * min(1, s * 6)), math.sin(vers + q * min(1, s * 6)); dx -= .55 * min(1, s * 4) * (1 if x > -.55 else 0); e = dedans(x, y)
+            if e > .55:                                                        # turned along the enamel
+                gxn, gyn = 3 * abs(x) ** 2 * (1 if x > 0 else -1) / (at if x < 0 else ah) ** 3, 3 * abs(y) ** 2 * (1 if y > 0 else -1) / b ** 3; l = math.hypot(gxn, gyn) + 1e-9; gxn, gyn = gxn / l, gyn / l; k_ = max(0, dx * gxn + dy * gyn) * min(1.25, (e - .55) / .30); dx -= gxn * k_; dy -= gyn * k_
+            l = math.hypot(dx, dy) + 1e-9; x += .006 * dx / l; y += .006 * dy / l; s += .006; L.append((BX + x, BY + y, 0))
+        P = lisse_(np.array(L), 6); t = np.arange(len(P)) * .006; P[:, 2] = EAU_Z + .0016 - .024 * np.clip(1 - t / .030, 0, 1) ** 1.6 + .0022 * (k % 5) / 5 + .0007 * np.sin(t * 30 + k); u = t / t[-1]
+        if k < n1:
+            G.boucle(P, r.uniform(.0028, .0050) * np.interp(u, [0, .15, .6, 1], [1, 1, .7, .05]), 4, .0011, coeur=.45)
+        elif k < n1 + n2:
+            G.ruban(P, r.uniform(.012, .030) * np.interp(u, [0, .2, 1], [.25, .8, 1]), col=r.choice((0, 0, 1, 1, 2)), tol=.0012)
+        else:
+            G.cheveu(P, r.uniform(.00022, .0004), .0010)
+    return [Piece("cheveux_eau", [G.objet("nappe")], son="mou", note="flotte sur l'eau noire, autour d'un point où rien ne se voit ; descend avec eau_baignoire, jusqu'à z = 0,20 au plus")]
 
 
 # ------------------------------------------------------------------ small things
@@ -522,8 +593,8 @@ def gravats_eau():
     r = random.Random(501); o = []; zs = lambda x, y: float(piece_eau.sol_eau(x, y))
     for i in range(34):
         if i < 14:
-            x, y = r.gauss(5.62, .17), r.gauss(2.42, .10)
-            if not (5.45 < x < 6.1 and 2.30 < y < 2.72) or math.hypot(x - 5.375, y - 2.425) < .20 or abs(x - 5.90) < .09:
+            x, y = r.gauss(5.56, .07), r.gauss(2.46, .16)                          # beside the hair, never in it
+            if not (5.42 < x < 5.63 and 2.28 < y < 2.86) or math.hypot(x - 5.375, y - 2.425) < .20:
                 continue
         else:
             x, y = SX0 + .055 + abs(r.gauss(0, .15)), r.gauss(2.56, .14)

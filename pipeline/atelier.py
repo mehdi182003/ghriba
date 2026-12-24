@@ -28,7 +28,7 @@ CLAIR = dict(verre_the=((.86, .93, .88), .06), verre_vitre=((.80, .86, .84), .12
 FLAT.update({k: (c, r, 0) for k, (c, r) in CLAIR.items()}); FLAT.update(the=((.030, .011, .004), .10, 0), dorure=((.62, .42, .16), .30, 1), meche=((.020, .017, .015), .95, 0))
 
 
-DECOUPES = ("pochoirs", "toison_poil", "toison_meche", "paille_brins", "cheveux_meches", "grillage_poule", "herbes_seches", "plumes_poule", "empreintes_boue", "dentelle", "toile_araignee", "mains_glace", "griffures", "cheveux_trempes", "feuilles_olivier", "oliviers_loin", "feuilles_figue", "plantes_sauvages", "lierre", "arbres_loin", "feuilles_vigne", "coulures_facade", "boue_rive", "empreintes_moulin", "comptes_moulin", "scourtin", "scourtin_cheveux", "capillaire", "laurier_rose", "cresson", "voile_mariee", "pochoir_source", "pas_mouilles")                              # cut out by the alpha of their colour, seen from both sides
+DECOUPES = ("pochoirs", "toison_poil", "toison_meche", "paille_brins", "cheveux_meches", "grillage_poule", "herbes_seches", "plumes_poule", "empreintes_boue", "dentelle", "toile_araignee", "mains_glace", "griffures", "cheveux_trempes", "feuilles_olivier", "oliviers_loin", "feuilles_figue", "plantes_sauvages", "lierre", "arbres_loin", "feuilles_vigne", "coulures_facade", "boue_rive", "empreintes_moulin", "comptes_moulin", "scourtin", "scourtin_cheveux", "capillaire", "laurier_rose", "cresson", "voile_mariee", "pochoir_source", "pas_mouilles", "cheveux_noyes_brins", "eau_repandue")                              # cut out by the alpha of their colour, seen from both sides
 
 FEUILLAGE = ("feuilles_olivier", "feuilles_figue", "plantes_sauvages", "lierre", "arbres_loin", "feuilles_vigne", "herbes_seches", "oliviers_loin", "capillaire", "laurier_rose", "voile_mariee")
 
@@ -160,6 +160,45 @@ def amincir(o, garde):
     me.normals_split_custom_set(n.astype(float).tolist()); return o
 
 
+ENDROIT_TEL_QUEL = ()                                         # props whose open sheets are left as they are
+
+
+def orienter(nom, o, cam, n=2600):
+    """Every shell with its faces outwards, since the game shows one side only. Closed shell: by its volume. Open sheet: towards the place it is looked at from."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    me = o.data; me.calc_loop_triangles(); nt, np_ = len(me.loop_triangles), len(me.polygons); t, tp = np.empty(nt * 3, np.int32), np.empty(nt, np.int32); me.loop_triangles.foreach_get("vertices", t); me.loop_triangles.foreach_get("polygon_index", tp); t = t.reshape(-1, 3); co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3).astype(float); lisible = [not m or m.name.split(".")[0].lstrip("_") not in DECOUPES + EAUX for m in o.data.materials] or [True]
+    u = np.unique(np.round(co, 5), axis=0, return_inverse=True)[1].ravel(); w = u[t]; ok = (w[:, 0] != w[:, 1]) & (w[:, 1] != w[:, 2]) & (w[:, 2] != w[:, 0]); e = np.sort(np.concatenate([w[:, [0, 1]], w[:, [1, 2]], w[:, [2, 0]]]), 1); f = np.tile(np.arange(nt), 3); bon = np.tile(ok, 3); cle = e[:, 0].astype(np.int64) * (u.max() + 1) + e[:, 1]; k, inv, nb = np.unique(cle[bon], return_inverse=True, return_counts=True); ordre = np.argsort(inv, kind="stable"); ff = f[bon][ordre]; ii = inv[ordre]; m = ii[1:] == ii[:-1]
+    p1 = np.full(np_, -1); p1[tp] = np.arange(nt); C = connected_components(coo_matrix((np.ones(len(ff[1:][m]) + nt, bool), (np.concatenate([ff[1:][m], np.arange(nt)]), np.concatenate([ff[:-1][m], p1[tp]]))), shape=(nt, nt)), False)[1]; nc = C.max() + 1                 # triangles of one polygon stay together
+    ouvert = np.zeros(nc, bool); ouvert[C[f[bon][nb[inv] != 2]]] = True; a, b, c = (co[t[:, i]] for i in range(3)); mil = np.zeros((nc, 3)); np.add.at(mil, C, (a + b + c) / 3); mil /= np.bincount(C, minlength=nc)[:, None]; q = mil[C]; vol = np.zeros(nc); np.add.at(vol, C, np.einsum("ij,ij->i", a - q, np.cross(b - q, c - q)) / 6); tourne = ~ouvert & (vol < -1e-12); vus, dos = np.zeros(nc), np.zeros(nc)
+    if ouvert.any() and cam is not None and nom not in ENDROIT_TEL_QUEL:
+        from mathutils.bvhtree import BVHTree
+        mi = np.array([lisible[min(i, len(lisible) - 1)] for i in range(max(1, len(lisible)))]); pm = np.empty(np_, np.int32); me.polygons.foreach_get("material_index", pm); T = BVHTree.FromPolygons([Vector(v) for v in co], t.tolist()); rg = np.random.default_rng(3); cand = np.nonzero(ouvert[C])[0]; M_ = (a + b + c) / 3; O = Vector(cam)
+        for i in rg.choice(cand, min(n, len(cand)), replace=False):
+            d = Vector(M_[i]) - O; l = d.length; d /= max(l, 1e-9); s = O.copy()
+            for _ in range(8):
+                h = T.ray_cast(s, d)
+                if h[0] is None:
+                    break
+                if not mi[min(pm[tp[h[2]]], len(mi) - 1)]:
+                    s = h[0] + d * 1e-4; continue
+                g = C[h[2]]; x = float(np.dot(np.cross(b[h[2]] - a[h[2]], c[h[2]] - a[h[2]]), d)); vus[g] += 1; dos[g] += x > 0; break
+        tourne |= ouvert & (dos > .6 * vus) & (dos >= 2)
+    if not tourne.any():
+        return o
+    P_ = np.unique(tp[tourne[C]]); ln = np.empty(len(me.loops) * 3, np.float32); me.corner_normals.foreach_get("vector", ln); ln = ln.reshape(-1, 3); lv = np.empty(len(me.loops), np.int32); me.loops.foreach_get("vertex_index", lv); garde = {}
+    for i in P_:
+        p = me.polygons[i]; garde[int(i)] = {int(lv[l]): -ln[l] for l in p.loop_indices}; p.flip()
+    me.update(); me.loops.foreach_get("vertex_index", lv)
+    for i, g in garde.items():
+        for l in me.polygons[i].loop_indices:
+            ln[l] = g[int(lv[l])]
+    me.normals_split_custom_set(ln.astype(float).tolist()); par = {}
+    for i in P_:
+        k = me.materials[me.polygons[i].material_index].name; par[k] = par.get(k, 0) + 1
+    print("   remis a l'endroit %-22s %d coques fermees, %d ouvertes : %s" % (o.name, int((tourne & ~ouvert).sum()), int((tourne & ouvert).sum()), par), flush=True); return o
+
+
 def tenir_budget(nom, O):
     """O: joined pieces of one prop. Leaves and other cut-out cards are left alone."""
     if nom in BUDGET:
@@ -178,6 +217,8 @@ def fabriquer(nom, img, res, spp, dessus=None):
                 boxuv(o)
         p.objs = [join(p.objs, p.nom)]
     tenir_budget(nom, [p.objs[0] for p in P])
+    for p in P:
+        orienter(nom, p.objs[0], q["cam"])
     for p in P:
         o = p.objs[0]
         for i, m in enumerate(o.data.materials):

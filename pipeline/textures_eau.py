@@ -217,6 +217,56 @@ def bois_mouille():
     h = ring * .00030 + f * .00004 - pore * .00010 - fe * .0009 + b * .00018; save("bois_mouille", c, h, .62 - noir * .22 + sav * .20 + ring * .04, size=.36, ao_k=.5)
 
 
+def brins_(A_, C, H, rg, x, ok, w, z, c):
+    """One hair drawn from top to bottom. x: column for each row (it may wrap); w: half width in pixels; z: height rank."""
+    n = A_.shape[0]; y = np.arange(n)
+    for d in range(-4, 5):
+        xi = np.floor(x).astype(int) + d; q = np.abs(xi + .5 - x) / np.maximum(w, .3); e = np.clip((1.25 - q) * np.maximum(w, .3), 0, 1) * ok; h = (z + .5 * np.sqrt(np.clip(1 - q * q, 0, 1)) * np.clip(w / 2, .3, 1.4)) * (e > .3); m = (xi >= 0) & (xi < A_.shape[1])
+        yy, xx, e, h = y[m], xi[m], e[m], h[m]; sur = h > H[yy, xx]; yy, xx, h, e2 = yy[sur], xx[sur], h[sur], e[sur]; H[yy, xx] = h; C[yy, xx] = c; A_[yy, xx] = np.maximum(A_[yy, xx], e2)
+
+
+def noir_mouille(rg):
+    g = rg.random(); c = mix(rgb(7, 6, 6), rgb(27, 20, 17), np.float32(rg.random() ** 1.4)); return c if g > .05 else mix(rgb(44, 33, 26), rgb(74, 66, 58), np.float32(rg.random()))
+
+
+@mat(.05, "nouvelle matière : cheveux noirs trempés, serrés (V le long de la mèche, une image pour 36 cm)", 1024)
+def cheveux_noyes():
+    n = 1024; A_, C, H = np.zeros((n, 3 * n), np.float32), np.zeros((n, 3 * n, 3), np.float32), np.zeros((n, 3 * n), np.float32); rg = np.random.default_rng(14230); t = np.arange(n) / n * 2 * np.pi
+    gx = np.arange(n) / n * 2 * np.pi; relief = .5 + .28 * np.sin(gx * 5 + 1) + .22 * np.sin(gx * 11 + 2) + .12 * np.sin(gx * 23)          # locks inside the lock
+    for k in range(1500):
+        x0 = rg.uniform(0, n); g = relief[int(x0)]; a = rg.normal(0, 1, 4) * (13, 7, 3.5, 1.8); p = rg.uniform(0, 6.28, 4); x = x0 + sum(a[i] * np.sin(t * (i + 1) + p[i]) for i in range(4)) + 8 * np.sin(t + gx[int(x0)] * 2); c = noir_mouille(rg); w = np.full(n, rg.uniform(1.1, 2.6)); z = g * 2.2 + rg.random() * 1.6
+        for d in (0, n, 2 * n):
+            brins_(A_, C, H, rg, x + d, np.ones(n, bool), w, z, c)
+    C, H = C[:, n:2 * n], H[:, n:2 * n]; C[H <= 0] = rgb(5, 4, 4); f = champ(n, 14231, 1.4, 6, None, (1, .2)); xx = (np.arange(n)[None] + 14 * np.sin(t[:, None] + 1) + 6 * np.sin(2 * t[:, None] + 2)) / n * 2 * np.pi; gros = np.zeros((n, n), np.float32)
+    for fq, am, ph in ((13, .30, 0), (21, .30, 2), (34, .24, 4), (55, .16, 1)):   # bundles of a millimetre or two, the ones seen from a step away
+        gros += am * np.abs(np.sin(xx * fq / 2 + ph + .8 * np.sin(t[:, None] * 2 + ph * 3)))
+    creux = 1 - smooth(gros, .18, .62); save("cheveux_noyes", C * ((.55 + .45 * norm01(H)) * (1 - .55 * creux))[..., None], H * .000045 + gros * .00042, .27 + .16 * f + .22 * creux + .10 * (1 - norm01(H)), size=.05, ao_k=.9)
+
+
+@mat(.05, "nouvelle matière : fines mèches trempées, brin par brin (découpe alpha, quatre mèches côte à côte, pointes en haut)", 1024)
+def cheveux_noyes_brins():
+    n = 1024; A_, C, H = np.zeros((n, n), np.float32), np.zeros((n, n, 3), np.float32), np.zeros((n, n), np.float32); rg = np.random.default_rng(14240); t = 1 - np.arange(n) / n                 # t: 0 at the root, 1 at the tip (row 0)
+    for col, (nb_, gr) in enumerate(((120, 4), (70, 5), (30, 6), (11, 5))):
+        cx = (col + .5) * n / 4; G = [(rg.uniform(-.80, .80), rg.uniform(.80, 1.0), rg.uniform(0, 6.28, 3), rg.uniform(.05, .16)) for _ in range(gr)]
+        for k in range(nb_):
+            c0, bout, ph, am = G[k % gr]; o0 = rg.normal(0, .15 if col < 2 else .10); ouvre = np.sin(np.pi * np.clip(t * .9 + .12, 0, 1)) ** .6; colle = np.clip((bout - t) / .35, 0, 1) ** .7; p = rg.uniform(0, 6.28, 2)
+            x = c0 * (.80 + .20 * ouvre) + am * np.sin(t * 5.2 + ph[0]) + .5 * am * np.sin(t * 13 + ph[1]) + o0 * colle * (.8 + .5 * np.sin(t * 7 + p[0])) + .022 * np.sin(t * 24 + p[1])
+            if rg.random() < .10:                                              # a hair that leaves its lock
+                x = x + rg.choice((-1, 1)) * .35 * np.clip((t - rg.uniform(.2, .7)) * 1.8, 0, 1) ** 1.5
+            a = -.02 if rg.random() < .8 else rg.uniform(0, .4); b = bout * (1 if rg.random() < .6 else rg.uniform(.7, 1)); w = rg.uniform(.8, 1.7) * np.clip((b - t) * 14, .35, 1); brins_(A_, C, H, rg, cx + np.clip(x, -1.02, 1.02) * n / 8 * .93, (t > a) & (t < b), w, 1 + rg.random() * 2, noir_mouille(rg))
+    C[A_ <= .02] = rgb(14, 11, 10); save("cheveux_noyes_brins", C, H * .000055, np.full((n, n), .27, np.float32), size=.05, ao_k=0, alpha=np.clip(A_ * 1.6, 0, 1))
+
+
+@mat(.80, "nouvelle matière : eau répandue sur le carrelage, à poser en décalque (alpha progressif)", 1024)
+def eau_repandue():
+    """Thin film with a rounded edge, drops around. It runs from the bottom of the picture to the middle of the top."""
+    n = 1024; u, v = grid(n); y = 1 - v; a, b, f = champ(n, 14250, 2.0, 2, 7), champ(n, 14251, 2.0, 6, 16), champ(n, 14252, 1.2, 40); ax = .5 + .05 * np.sin(y * 7 + 1); w = np.interp(y, [0, .10, .25, .45, .65, .85, .93, 1], [.10, .20, .27, .20, .15, .14, .09, 0]); d = np.abs(u - ax) - w - (a - .5) * .30 - (b - .5) * .09
+    d = np.maximum(d, .03 - np.minimum(y, 1 - y) + (b - .5) * .03); al = 1 - smooth(d, -.004, .003); h = np.sqrt(np.clip(-d, 0, .022) / .022) * .0010; r = np.random.default_rng(14253)
+    for _ in range(90):
+        cx, cy, R_ = r.uniform(.08, .92), r.uniform(.06, .94), min(.016, r.gamma(1.6, .0026)); q = np.hypot(u - cx, (y - cy) * r.uniform(.8, 1.2)) - R_; al = np.maximum(al, 1 - smooth(q, -.0015, .001)); h = np.maximum(h, np.sqrt(np.clip(-q, 0, R_) / R_) * min(.0010, R_ * .10))
+    al[:6] = al[-6:] = 0; al[:, :6] = al[:, -6:] = 0; C = mix(rgb(58, 56, 46), rgb(38, 34, 28), smooth(-d, .02, .16)); save("eau_repandue", C, h, .045 + .03 * f, size=.80, ao_k=0, alpha=np.clip(al * (.40 + .16 * smooth(-d, .01, .14)), 0, 1))
+
+
 if __name__ == "__main__":
     noms = sys.argv[1:] or NOMS
     with ProcessPoolExecutor(3) as ex:
