@@ -1629,7 +1629,7 @@ Notes :
 
 ## Sous-sol
 
-`game/assets/models/sous_sol/` : 104 fichiers, 781 505 triangles, soit escalier, silos et galerie 234 802 ; ossuaire 181 156 ; descente et garde-manger 365 547. Limites et origines en mètres, axes de Blender, repère de la maison, sous l'étable de l'axxam.
+`game/assets/models/sous_sol/` : 104 fichiers, 793 103 triangles, soit escalier, silos et galerie 246 400 ; ossuaire 181 156 ; descente et garde-manger 365 547. Limites et origines en mètres, axes de Blender, repère de la maison, sous l'étable de l'axxam.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
@@ -1670,10 +1670,10 @@ Notes :
 | `chaussures_5` | libre | 0.603 27.008 -10.217 | 0.49 26.89 -10.25 | 0.72 27.12 -10.18 | 5000 | — | 0,7 kg | bois | bois_vieux, cuir_use, fer_rouille |
 | `chaussures_6` | libre | 0.602 26.676 -10.223 | 0.49 26.59 -10.26 | 0.72 26.77 -10.19 | 6665 | — | 0,7 kg | cuir | cuir_brut, cuir_use, paille |
 | `corde_silo` | fixe | 0 0 0 | -2.67 25.26 -10.13 | -0.90 26.00 -4.03 | 1836 | — | — | corde | corde_alfa |
-| `couvercle_silo_1` | ouvrant | -4.550 25.050 -4.385 | -4.99 24.61 -4.45 | -4.13 25.47 -4.32 | 1500 | glisse le long de (0.80 0.60 0.00), de 0 à 62 cm | 68 kg | pierre | pierre_meule |
-| `couvercle_silo_2a` | libre | -1.880 26.190 -4.397 | -2.27 25.80 -4.47 | -1.49 26.57 -4.33 | 900 | — | 36 kg | pierre | pierre_meule |
-| `couvercle_silo_2b` | libre | -2.511 26.708 -4.443 | -2.89 26.38 -4.51 | -2.14 27.04 -4.37 | 900 | — | 32 kg | pierre | pierre_meule |
-| `couvercle_silo_3` | ouvrant | -1.590 23.100 -4.352 | -2.04 22.68 -4.42 | -1.15 23.56 -4.29 | 1500 | glisse le long de (-0.92 0.40 0.00), de 0 à 50 cm | 68 kg | pierre | pierre_meule |
+| `couvercle_silo_1` | ouvrant | -4.550 25.050 -4.385 | -4.99 24.61 -4.45 | -4.13 25.47 -4.32 | 5200 | glisse le long de (0.80 0.60 0.00), de 0 à 62 cm | 68 kg | pierre | pierre_meule |
+| `couvercle_silo_2a` | libre | -1.881 26.190 -4.397 | -2.27 25.80 -4.47 | -1.49 26.58 -4.33 | 3000 | — | 36 kg | pierre | pierre_meule |
+| `couvercle_silo_2b` | libre | -2.514 26.709 -4.444 | -2.89 26.38 -4.52 | -2.14 27.04 -4.37 | 2998 | — | 32 kg | pierre | pierre_meule |
+| `couvercle_silo_3` | ouvrant | -1.590 23.100 -4.352 | -2.04 22.68 -4.42 | -1.15 23.56 -4.29 | 5200 | glisse le long de (-0.92 0.40 0.00), de 0 à 50 cm | 68 kg | pierre | pierre_meule |
 | `descente_parois` | fixe | 0 0 0 | -2.95 29.88 -9.91 | 1.33 34.12 -5.02 | 9159 | — | — | pierre | roche_taillee |
 | `descente_plafond` | fixe | 0 0 0 | -2.86 29.75 -8.43 | 1.42 33.89 -4.85 | 3457 | — | — | pierre | roche_taillee |
 | `descente_sol` | fixe | 0 0 0 | -3.04 28.62 -10.17 | 2.31 34.07 -6.53 | 5730 | — | — | terre | roche_taillee |

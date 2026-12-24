@@ -624,21 +624,22 @@ def main_courante():
 ZB = B["z"]
 
 
-def couvercle(cx, cy, z, rx=0.0, ry=0.0, tourne=0.0, casse=0, tris=1500):
+def couvercle(cx, cy, z, rx=0.0, ry=0.0, tourne=0.0, casse=0, tris=5200):
     """Stone lid with a groove for the fingers and a worn hole for the rope. casse: 0 whole, 1 and 2 the halves."""
     def f(x, y, z_):
         x, y, z_ = np.broadcast_arrays(x, y, z_); a = np.arctan2(y, x); q = np.hypot(x, y); r = .430 + .014 * np.sin(a * 3 + 1) + .010 * np.sin(a * 7) + .012 * bruit(x, y, z_, 9); d = -sunion(-(q - r), -(np.abs(z_) - .050 - .010 * np.cos(q * 5) + .004 * bruit(x, y, z_, 12, 1)), .022); d = scut(d, np.hypot(x - .02, y) - .036 - .010 * np.abs(z_) / .05, .010); d = scut(d, np.hypot(np.abs(x) - .30, (z_ - .062) * 1.3) + np.maximum(np.abs(y) - .10, 0) - .026, .010)
         if casse:
             b = y - .05 - .10 * x + .030 * bruit(x, y * .2, z_ * .3, 13) + .014 * bruit(x, y, z_, 40, 1); d = np.maximum(d, b if casse == 1 else -b + .004)
+        bord = np.exp(-((q - r) / .035) ** 2) * (np.abs(z_) > .012); d = d + bord * .020 * np.clip(bruit(x, y, z_, 15, 1) - .10, 0, .6) + .0016 * np.abs(np.sin((x * .8 + y * .6 + .02 * np.sin(y * 9)) * 95)) * (q < r - .03)      # rim chipped by years of dragging, dressed with a point
         return d + .0030 * bruit(x, y, z_, 34)
-    o = solide(f, (-.48, -.48, -.08), (.48, .48, .08), .0125, "pierre_meule", tris, "couvercle"); boxuv(o); return poser([o], M=Tr(cx, cy, z) @ Ry(ry) @ Rx(rx) @ Rz(tourne))[0]
+    o = solide(f, (-.48, -.48, -.08), (.48, .48, .08), .0085, "pierre_meule", tris, "couvercle"); boxuv(o); return poser([o], M=Tr(cx, cy, z) @ Ry(ry) @ Rx(rx) @ Rz(tourne))[0]
 
 
 @objet((-6.6, 20.9, -7.6), (1.4, 27.8, -1.7), (-.35, 24.15, -2.95), (-2.9, 24.75, -4.45), (-.9, 24.6, -2.55), angle=84, expo=.0, fond=("grain_1", "grain_2", "grain_renverse"))
 def couvercles_silos():
     (x0, y0, _), (x1, y1, _), (x2, y2, _) = SILOS; h = lambda x, y: max(sol(x + math.cos(a) * .40, y + math.sin(a) * .40, ZB + .6) for a in np.linspace(0, 6.28, 9)); z0, z2 = h(x0, y0), h(x2, y2)
     a = np.linspace(0, 2 * PI, 12, endpoint=False); fx, fy = x2 + .46, y2 - .20; zf = max(sol(fx + math.cos(t) * .30, fy + math.sin(t) * .30, ZB + .6) for t in a)
-    return [Piece("couvercle_silo_1", [couvercle(x0, y0, z0 + .044, tourne=.4)], "ouvrant", (x0, y0, z0 + .044), (.8, .6, 0), .62, False, 68, note="glisse sur le côté ; il faut les deux mains", **PIERRE), Piece("couvercle_silo_2a", [couvercle(x1 + .62, y1 + .40, sol(x1 + .62, y1 + .40, ZB + .6) + .046, .03, -.05, 2.2, 1, 900)], "libre", masse=36, note="couvercle brisé du silo effondré", **PIERRE), Piece("couvercle_silo_2b", [couvercle(x1 + .10, y1 + .86, sol(x1 + .20, y1 + .70, ZB + .6) + .050, -.06, .02, .6, 2, 900)], "libre", masse=32, **PIERRE), Piece("couvercle_silo_3", [couvercle(fx, fy, zf + .046, tourne=1.3)], "ouvrant", (fx, fy, zf + .046), (-.92, .40, 0), .50, False, 68, note="déjà tiré à moitié : le trou est entrouvert", **PIERRE)]
+    return [Piece("couvercle_silo_1", [couvercle(x0, y0, z0 + .044, tourne=.4)], "ouvrant", (x0, y0, z0 + .044), (.8, .6, 0), .62, False, 68, note="glisse sur le côté ; il faut les deux mains", **PIERRE), Piece("couvercle_silo_2a", [couvercle(x1 + .62, y1 + .40, sol(x1 + .62, y1 + .40, ZB + .6) + .046, .03, -.05, 2.2, 1, 3000)], "libre", masse=36, note="couvercle brisé du silo effondré", **PIERRE), Piece("couvercle_silo_2b", [couvercle(x1 + .10, y1 + .86, sol(x1 + .20, y1 + .70, ZB + .6) + .050, -.06, .02, .6, 2, 3000)], "libre", masse=32, **PIERRE), Piece("couvercle_silo_3", [couvercle(fx, fy, zf + .046, tourne=1.3)], "ouvrant", (fx, fy, zf + .046), (-.92, .40, 0), .50, False, 68, note="déjà tiré à moitié : le trou est entrouvert", **PIERRE)]
 
 
 def monceau(x0, y0, R_, ep, mat, z0, seuil=.006, n=56, graine=0, large=.20):
