@@ -10,7 +10,7 @@ from textures_maison import *
 from textures_cuisine import champ
 from PIL import Image, ImageDraw
 
-D = os.path.join(ROOT, "build/portraits"); A = np.array; PI = math.pi; VITE = "--vite" in sys.argv; V_ = os.environ.get("V_", "8")
+D = os.path.join(ROOT, "build/portraits"); A = np.array; PI = math.pi; VITE = "--vite" in sys.argv; V_ = os.environ.get("V_", "9")
 
 
 # ---------------------------------------------------------------- people
@@ -21,11 +21,11 @@ def corps(k=1.0, tete=0.0, penche=0.0, assise=False, large=1.0):
     add(h((0, .078, .012)), h((0, .092, .020)), .092, .092); add(h((0, .050, .045)), h((0, .050, .045)), .080, .080); add(h((0, -.024, -.004)), h((0, -.027, -.032)), .013, .017); add(h((0, .030, -.082)), h((0, .012, -.090)), .050, .040); add(h((0, .080, -.10)), (0, .040, 1.26 + d), .050, .056)
     l = large; add((-.150 * l, .035, 1.265 + d), (.150 * l, .035, 1.265 + d), .058, .058); add((0, .020, 1.18 + d), (0, .025, 1.00 + d), .125 * l, .118 * l); add((0, .030, .90 + d), (0, .030, .86 + d), .155 * l, .160 * l)
     for s in (-1, 1):
-        main_ = (s * .02 + .02, -.185, 1.14 + d) if s > 0 else (-.07, -.170, 1.02 + d); add((s * .165 * l, .030, 1.25 + d), (s * .225 * l, -.02, 1.00 + d), .046, .042); add((s * .225 * l, -.02, 1.00 + d), main_, .040, .034)
+        main_ = (s * .02 + .02, -.185, 1.14 + d) if s > 0 else (-.07, -.170, 1.02 + d); add((s * .165 * l, .030, 1.25 + d), (s * .200 * l, -.005, .985 + d), .046, .050); add((s * .200 * l, -.005, .985 + d), main_, .050, .034)
         if assise:
             add((s * .09, .0, .50), (s * .12, -.40, .50), .085, .070); add((s * .12, -.40, .50), (s * .12, -.38, .08), .062, .055)
         else:
-            add((s * .085, .03, .82), (s * .095, .015, .06), .110, .085)
+            add((s * .05, .020, .86), (s * .085, .010, .14), .135, .150); add((s * .085, .03, .82), (s * .095, .015, .06), .110, .085)
     T = np.eye(4); T[:3, :3] = R * k; T[:3, 3] = A(h((0, 0, 0))) * k; return c, T, d
 
 
@@ -35,7 +35,7 @@ def haik(k=1.0, assise=False, tete=0.0, penche=0.0, graine=0, oeil=1, large=1.0,
     C, T, d = corps(k, tete, penche, assise, large)
     if os.path.exists(p):
         return np.load(p)["x"], T
-    nu, nv = (150, 110) if VITE else (300, 210); u = np.linspace(-1, 1, nu); z = A([1.596, 1.588, 1.545, 1.45, 1.36, 1.27, 1.12, .85, .45, .175]); rx = A([.004, .046, .104, .120, .150, .255, .315, .345, .385, .420]); ry = A([.004, .056, .122, .135, .155, .215, .275, .310, .350, .385]); yc = A([.03, .03, .03, .03, .03, .02, .0, .0, .0, .0])
+    nu, nv = (150, 110) if VITE else (230, 160); u = np.linspace(-1, 1, nu); z = A([1.596, 1.588, 1.545, 1.45, 1.36, 1.27, 1.12, .85, .45, .150]); rx = A([.004, .046, .104, .120, .150, .255, .315, .345, .385, .420]); ry = A([.004, .056, .122, .135, .155, .215, .275, .310, .350, .385]); yc = A([.03, .03, .03, .03, .03, .02, .0, .0, .0, .0])
     if assise:
         z = A([1.600, 1.592, 1.545, 1.45, 1.36, 1.27, 1.12, .92, .74, .575]); ry = A([.004, .056, .122, .135, .155, .215, .33, .47, .57, .62]); yc = A([.03, .03, .03, .03, .03, .02, -.03, -.10, -.15, -.18])
     s = np.r_[0, np.cumsum(np.hypot(np.diff(z), np.diff((rx + ry) / 2)))]; v = np.linspace(0, s[-1], nv); from scipy.interpolate import PchipInterpolator as Q
@@ -52,14 +52,16 @@ def haik(k=1.0, assise=False, tete=0.0, penche=0.0, graine=0, oeil=1, large=1.0,
     q = j(1.190, 1.500); m = len(q); hz = zz[q]; P = [A((.030 * s_, -.246, 1.190 + d)) * k, A((.034 * s_, -.170, 1.265 + d)) * k, h((s_ * .030, -.010, -.120)), h((s_ * (.026 - .03 * ouvert), -.036, -.060)), h((s_ * (.010 - .04 * ouvert), -.052, -.020)), h((s_ * (.002 - .05 * ouvert), -.034, .030))]; C_ = np.array([Q([0, .28, .55, .74, .87, 1], [p[c] for p in P])(np.linspace(0, 1, m)) for c in range(3)]).T
     tir.append((autre[q], C_[::-1] if hz[0] > hz[-1] else C_, .35, 1.00))      # drawn across the face from the hand up to the brow
     q = j(1.405, 1.505); m = len(q); tir.append((bord[q], np.stack([h((s_ * (.076 - .018 * t), .034 - .040 * t, .030 - .125 * t)) for t in np.linspace(0, 1, m)]), .45, 1.00))
-    x = tomber(X, cones=C, tirer=tir, fixes=haut, duree=1.4 if VITE else 2.4, raide=2.5e-4, ep=.006 * k, soi=.0065 * k if not VITE else .010 * k, sous=12 if VITE else 16, graine=graine, sol=.026, frein=.996, bavard="haik"); np.savez(p, x=x); return x, T
+    x = tomber(X, cones=C, tirer=tir, fixes=haut, duree=1.4 if VITE else 2.3, raide=2.0e-4, ep=.006 * k, soi=.0085 * k if not VITE else .010 * k, sous=12 if VITE else 24, g=9.81 if VITE else 7.0, graine=graine, sol=.026, frein=.996, bavard="haik"); np.savez(p, x=x); return x, T
 
 
 def femme(x, y, rz=0.0, **o):
     """One of them, standing or sitting, in the set."""
     X, T = haik(**o); k = o.get("k", 1.0); nu, nv = X.shape[:2]; M = Tr(x, y, SOL) @ Rz(rz); q = make("haik", X.reshape(-1, 3).tolist(), [(i * nv + j, i * nv + j + 1, (i + 1) * nv + j + 1, (i + 1) * nv + j) for i in range(nu - 1) for j in range(nv - 1)], "photo_haik", True)
     m = q.modifiers.new("e", "SOLIDIFY"); m.thickness = .0016; m = q.modifiers.new("s", "SUBSURF"); m.levels = m.render_levels = 1; q.data.transform(M); d = np.load(os.path.join(ROOT, "pipeline/base/humain_cc0.npz")); T_ = Matrix(T.tolist())
-    v = d["tete_v"]; b = make("tete", v.tolist(), [p for p in d["tete_f"].tolist() if v[p][:, 2].min() > -.165], "photo_peau", True); m = b.modifiers.new("s", "SUBSURF"); m.levels = m.render_levels = 1; b.data.transform(M @ T_ @ Tr(0, -.0, 0))
+    v = d["tete_v"].copy(); from scipy.spatial import cKDTree
+    ti = np.linalg.inv(T); loc = X.reshape(-1, 3) @ ti[:3, :3].T + ti[:3, 3]; loc = loc[np.linalg.norm(loc, axis=1) < .4]; e, i = cKDTree(loc).query(v); c0 = A((0, .06, -.03)); u = loc[i] - c0; u /= np.linalg.norm(u, axis=1)[:, None]; q_ = ((v - loc[i]) * u).sum(1) + .005; m_ = (e < .022) & (q_ > 0); v[m_] -= u[m_] * q_[m_][:, None]      # no cheekbone through the cloth
+    b = make("tete", v.tolist(), [p for p in d["tete_f"].tolist() if v[p][:, 2].min() > -.165], "photo_peau", True); m = b.modifiers.new("s", "SUBSURF"); m.levels = m.render_levels = 1; b.data.transform(M @ T_ @ Tr(0, -.0, 0))
     f = np.array([p for p in d["tete_f"] if v[p][:, 2].min() > .040 + 0 * v[p][0, 1]]); c = make("foulard", (v * [1.035, 1.02, 1.02] + [0, .0, .001]).tolist(), f.tolist(), "photo_foulard", True); c.data.transform(M @ T_)
     for s in (-1, 1):
         e = make("oeil", d["oeil_v"].tolist(), d["oeil_f"].tolist(), "photo_blanc", True); e.data.materials.append(material_simple("photo_iris", .012, .10))
@@ -68,7 +70,7 @@ def femme(x, y, rz=0.0, **o):
         e.data.transform(M @ T_ @ Tr(s * .0310, .0118, 0) @ Rz(o.get("regard", 0.0)))
     if not o.get("assise"):
         for s in (-1, 1):
-            bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12); p = bpy.context.object; p.data.transform(M @ Tr(s * .080 * k, -.155 * k, .050 * k) @ Rz(s * .14) @ Matrix.Diagonal((.042 * k, .130 * k, .036 * k, 1))); p.data.materials.append(material_simple("photo_cuir", .03, .5)); p.data.shade_smooth()
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12); p = bpy.context.object; p.data.transform(M @ Tr(s * .080 * k, -.155 * k, .050 * k) @ Rz(s * .14) @ Matrix.Diagonal((.040 * k, .115 * k, .034 * k, 1))); p.data.materials.append(material_simple("photo_cuir", .03, .5)); p.data.shade_smooth()
 
 
 def material_simple(nom, gris, rug):
@@ -92,10 +94,10 @@ def tissu(nom, gris, rug, trame=0.0):
 
 def toile(x0, x1, y, z1, z0, graine=3):
     """A blanket hung on a rope for a background, with its folds and its hem off the ground."""
-    p = os.path.join(D, "toile_%d_%d%s.npy" % (graine, round((x1 - x0) * 100), "v" if VITE else "")); nu, nv = (90, 70) if VITE else (200, 150); w = x1 - x0
+    p = os.path.join(D, "toile2_%d_%d%s.npy" % (graine, round((x1 - x0) * 100), "v" if VITE else "")); nu, nv = (90, 70) if VITE else (180, 120); w = x1 - x0
     if not os.path.exists(p):
         r = np.random.default_rng(graine); u = np.linspace(0, 1, nu); v = np.linspace(0, 1, nv); L = w * 1.16; k = 9; pin = np.linspace(0, nu - 1, k + 1).round().astype(int); xs = np.interp(np.arange(nu), pin, np.linspace(0, w, k + 1) + np.r_[0, r.uniform(-.03, .03, k - 1), 0]); X = np.zeros((nu, nv, 3)); X[..., 0] = x0 + xs[:, None]; X[..., 1] = y + .05 * np.sin(np.arange(nu) / nu * k * 2 * PI)[:, None] * 1.0; X[..., 2] = (z1 - .030 * np.sin(u * PI))[:, None] - (z1 - z0) * v[None]
-        R = np.stack([np.broadcast_to(u[:, None] * L, (nu, nv)), np.broadcast_to(-(z1 - z0) * v[None], (nu, nv))], 2); I = np.arange(nu * nv).reshape(nu, nv); np.save(p, tomber(X, R, fixes=I[pin, 0], duree=1.5 if VITE else 3.0, raide=1.2e-3, soi=.009, graine=graine, bavard="toile"))
+        R = np.stack([np.broadcast_to(u[:, None] * L, (nu, nv)), np.broadcast_to(-(z1 - z0) * v[None], (nu, nv))], 2); I = np.arange(nu * nv).reshape(nu, nv); np.save(p, tomber(X, R, fixes=I[pin, 0], duree=1.5 if VITE else 3.0, raide=1.0e-3, soi=.009, sous=14 if VITE else 24, g=9.81 if VITE else 6.0, graine=graine, bavard="toile"))
     X = np.load(p); q = make("toile", X.reshape(-1, 3).tolist(), [(i * nv + j, i * nv + j + 1, (i + 1) * nv + j + 1, (i + 1) * nv + j) for i in range(nu - 1) for j in range(nv - 1)], "photo_toile", True); m = q.modifiers.new("s", "SUBSURF"); m.levels = m.render_levels = 1; tube([(x0 - .8, y, z1 + .02), ((x0 + x1) / 2, y, z1 - .02), (x1 + .8, y, z1 + .02)], .006, "ficelle" if os.path.exists(os.path.join(TEX, "ficelle_albedo.webp")) else "fil", 8)
 
 
@@ -144,9 +146,9 @@ def poser_scene(n):
     if n == "soeurs":
         toile(1.62, 3.72, 10.72, 1.98, -.02, 3); tapis_sol(2.65, 9.95, 1.7, 1.0, .04); chaise(2.30, 10.20, PI if False else 0.0); femme(2.30, 10.12, .10, assise=True, graine=2, tete=.05, oeil=1); femme(2.98, 10.28, -.12, k=1.03, graine=3, oeil=-1, tete=(-.75 if b else -.05)); viser((2.65, 6.30, 1.08), (2.65, 10.2, .64), 31, 960, 1200)
     if n == "famille":
-        toile(1.45, 4.15, 10.78, 2.02, .03, 5); tapis_sol(2.80, 9.95, 2.2, 1.1, -.03)
+        toile(1.45, 4.15, 10.78, 2.02, .10, 5); tapis_sol(2.80, 9.95, 2.2, 1.1, -.03)
         if not b:
-            femme(2.15, 10.12, .16, k=1.05, graine=4, oeil=1); pieds(3.80, 10.93, .10)
+            femme(2.15, 10.12, .16, k=1.05, graine=4, oeil=1); pieds(3.86, 10.90, .06)
         femme(2.86, 10.22, 0.0, k=1.0, graine=5, oeil=-1, tete=.06); femme(3.38, 10.02, -.18, k=.66, graine=6, oeil=1, large=.92, tete=-.05); viser((2.78, 5.70, 1.10), (2.84, 10.1, .66), 32, 1000, 1200)
     if n == "tirage":                                                          # 21 November 1959
         femme(2.32, 10.05, .12, k=.98, graine=7, oeil=1); femme(2.98, 10.22, -.10, k=1.12, graine=8, oeil=-1, large=1.05, tete=.10); viser((2.62, 6.9, 1.05), (2.64, 10.1, .74), 33, 700, 1400)

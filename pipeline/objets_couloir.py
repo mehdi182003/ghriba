@@ -19,7 +19,9 @@ def tour(*a, **k):
     boxuv(o); return o
 
 
-SIZE.update(TAILLE); SIZE["laine"] = .27
+import textures_tissus
+from textures_maison import TAILLE_M
+SIZE.update(TAILLE); SIZE["laine"] = .27; SIZE.update({k: TAILLE_M[k] for k in ("laine_burnous", "soie_burnous")})
 GLB, IMG = os.path.join(ROOT, "game/assets/models/couloir"), os.path.join(ROOT, "media/objets")
 OBJETS = {}
 R = random.Random(1)
@@ -402,64 +404,15 @@ def patere(y, x, z, mat="fer_rouille"):
     return o
 
 
-# height, centre of the ring (x), half width (y), half depth (x), half opening in front (rad), fold depth
-ANNEAUX = [(1.992, .872, .012, .012, .15, 0), (1.965, .862, .040, .045, .55, 0), (1.915, .842, .074, .078, .84, .001), (1.850, .828, .094, .096, .92, .002), (1.780, .822, .100, .100, .86, .003), (1.715, .822, .092, .090, .55, .004), (1.665, .826, .088, .082, .12, .006),
-           (1.625, .826, .135, .086, .07, .006), (1.580, .824, .198, .092, .035, .006), (1.520, .818, .238, .100, .025, .008), (1.400, .810, .254, .108, .035, .015), (1.150, .800, .262, .114, .16, .025), (.850, .794, .272, .118, .30, .032), (.535, .790, .290, .122, .42, .037)]
-
-
-def anneau(z):
-    T = np.array(ANNEAUX)[::-1]
-    return [float(np.interp(z, T[:, 0], T[:, i])) for i in range(1, 6)]
-
-
-def burnous_tissu():
-    cy = 8.9; nu, nv = 150, 96; V, U = [], []; T = np.array(ANNEAUX)
-    prof_ = spline([(r[2], r[0]) for r in ANNEAUX], 12); l = np.r_[0, np.cumsum([(b - a).length for a, b in zip(prof_, prof_[1:])])]; zs = np.interp(np.linspace(0, l[-1], nv + 1), l, [p.y for p in prof_])
-    for j, z in enumerate(zs):
-        xc, a, b, g, A = anneau(z); L = []; bas = min(1, max(0, (1.60 - z) / .5))
-        for i in range(nu + 1):
-            u = i / nu * 2 - 1; th = u * (PI - g); q = 2.4                         # flattened against the wall: superellipse
-            c, s = math.cos(th), math.sin(th); k = (abs(c) ** q + abs(s) ** q) ** (-1 / q)
-            ph = 2 * PI * (u * 9.5 + .9 * noise.noise(Vector((u * 5, 3.1, z * .8)))); w = .65 + .7 * noise.noise(Vector((u * 7, 1.7, 0)))
-            d = A * w * math.sin(ph) + .004 * noise.noise(Vector((u * 6, z * 6, 9))) * bas
-            x, y = xc + (b + d) * c * k, (a + d * .8) * s * k
-            y += .004 * math.sin(z * 7) * bas; z_ = z - .030 * bas ** 3 * math.sin(u * 4 + .6) - .012 * noise.noise(Vector((u * 3, 0, 4))) * bas
-            L.append(Vector((min(x, .930), cy + y, z_)))
-        ln = np.r_[0, np.cumsum([(p - r).length for r, p in zip(L, L[1:])])]
-        V += L; U += [((x - ln[-1] / 2) / .27, -float(np.interp(z, zs[::-1], np.linspace(l[-1], 0, nv + 1))) / .27) for x in ln]
-    f = [(j * (nu + 1) + i, (j + 1) * (nu + 1) + i, (j + 1) * (nu + 1) + i + 1, j * (nu + 1) + i + 1) for j in range(nv) for i in range(nu)]
-    o = make("burnous", V, f, "laine", True, U)
-    # stiff wool keeps the shape of whoever wore it: invisible form under hood and shoulders
-    M, n = [], 28; hz = np.linspace(1.960, 1.300, 26)
-    for z in hz:
-        xc, a, b, *_ = anneau(z); M += [(min(xc + max(b - .010, .003) * math.cos(t), .925), cy + max(a - .010, .003) * math.sin(t), z - .004) for t in np.linspace(0, 2 * PI, n, endpoint=False)]
-    F_ = [(j * n + i, (j + 1) * n + i, (j + 1) * n + (i + 1) % n, j * n + (i + 1) % n) for j in range(len(hz) - 1) for i in range(n)] + [tuple(range(n)), tuple((len(hz) - 1) * n + i for i in range(n))[::-1]]
-    col = [make("forme", M, F_, "noir"), box((.2, 2, 3), (1.049, cy, 1.4), "noir", bev=0)]
-    bord = [[j * (nu + 1) + i for j in range(nv + 1)] for i in (0, nu)]
-    o = tissu(o, col, lambda k: k // (nu + 1) <= 3 or (k % (nu + 1) in (0, 1, nu - 1, nu) and 1.415 < V[k].z < 1.560), 26, masse=.7, pli=3.0, amorti=3, tris=13500, ep=.0045, auto=False, raide=30, suivre=bord)
-    for c in col:
-        bpy.data.objects.remove(c)
-    return o
-
-
 @objet((.61, 8.55, .46), (1.00, 9.25, 2.02), (-.80, 7.75, 1.50), (.80, 8.9, 1.24), haut=True)
 def burnous():
+    """Old white burnous, hung by the point of its hood on the middle hook: the wool really falls (burnous.py), and the empty hood still faces the corridor."""
+    from burnous import burnous as cape
     cy = 8.9; x = .950; o = [box((.022, .50, .078), (x - .011, cy, 1.978), "bois_verni", bev=.006)]
     o += poser(cadre(.440, .022, arrondi([(0, 0), (.0015, .002), (.004, .002), (.0055, 0)], .001, 2), "bois_verni"), M=Matrix.Translation((x - .0215, cy, 1.978)) @ Matrix(((0, 0, -1, 0), (-1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1))))
     for d in (-.18, 0, .18):
         o += patere(cy + d, x - .022, 1.972)
-    t = burnous_tissu(); g, d = TRACES; o.append(t)
-    for b in (g, d):                                                      # braid sewn along both edges, hood included
-        p = [Vector(q) + Vector((-.0015, 0, 0)) for q in b[2:]]; o.append(tube([p[k] for k in range(0, len(p), 2)] + [p[-1]], .0042, "laine", 6, flat=.7))
-    for z in np.linspace(1.545, 1.425, 7):                                 # chest closed by a row of braids
-        a, b = min(g, key=lambda q: abs(q[2] - z)), min(d, key=lambda q: abs(q[2] - z)); a, b = Vector(a), Vector(b); m = (a + b) / 2 + Vector((-.008, 0, 0)); e = (b - a).normalized() * .020
-        o.append(tube(spline([a - e + Vector((.004, 0, 0)), a + Vector((-.006, 0, 0)), m, b + Vector((-.006, 0, 0)), b + e + Vector((.004, 0, 0))], 4), .0034, "fil", 6))
-    tip = Vector((.862, cy - .012, 1.985)); o.append(tube(spline([tip, tip + Vector((-.030, -.018, .004)), tip + Vector((-.048, -.034, -.035)), tip + Vector((-.050, -.038, -.085))], 6), .0026, "fil", 6))      # tassel of the hood
-    c = tip + Vector((-.050, -.038, -.085)); o.append(tour(arrondi([(0, -.012), (.0085, -.008), (.0085, .006), (0, .010)], .005, 3), "fil", 12, c))
-    for i in range(26):
-        a = i * 2.4; r = .0085 * math.sqrt((i + .5) / 26); q = c + Vector((math.cos(a) * r * .8, math.sin(a) * r * .8, -.008))
-        o.append(tube([q, q + Vector((math.cos(a) * r * .5, math.sin(a) * r * .5, -.025)), q + Vector((math.cos(a) * r * .7, math.sin(a) * r * .7, -.052 - .008 * R.random()))], .0013, "fil", 4))
-    return o
+    c, _ = cape(zc=1.996, bas=.568, mur=.082, graine=1, v=3); M = Matrix(((0, 1, 0, x - .083), (-1, 0, 0, cy), (0, 0, 1, 0), (0, 0, 0, 1))); return o + poser(c, M=M)
 
 
 # ------------------------------------------------------------------ on the walls
