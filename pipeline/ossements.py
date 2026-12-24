@@ -22,14 +22,40 @@ def champ_crane(x, y, z, dents=0xBADDAF3, use=1.0):
     s = np.abs(x + .004 * np.sin(z * 260)) ; d = d + .0009 * np.exp(-(s / .0011) ** 2) * (z > .10) * (y > -.02); s2 = np.abs(y + .012 + .004 * np.sin(x * 240)); return d + .0009 * np.exp(-(s2 / .0011) ** 2) * (z > .10) + use * (.0009 * bruit(x, y, z, 60) + .0005 * bruit(x, y, z, 190, 1))
 
 
-def mandibule(tris=1100, graine=0):
-    dents = random.Random(graine + 5).getrandbits(16)
+def poly2(u, v, P):
+    """Signed distance to a closed polygon, inside negative."""
+    P = np.asarray(P, F); d = np.full(np.broadcast(u, v).shape, 1e9, F); s = np.ones_like(d)
+    for a, b in zip(P, np.roll(P, -1, 0)):
+        e = b - a; wu, wv = u - a[0], v - a[1]; t = np.clip((wu * e[0] + wv * e[1]) / (e @ e), 0, 1); d = np.minimum(d, (wu - e[0] * t) ** 2 + (wv - e[1] * t) ** 2)
+        c1, c2, c3 = v >= a[1], v < b[1], e[0] * wv > e[1] * wu; s = np.where((c1 & c2 & c3) | (~c1 & ~c2 & ~c3), -s, s)
+    return s * np.sqrt(d)
+
+
+PIVOT = (0, .004, .030)                                                         # hinge of the jaw, in the frame of the skull
+RAMUS = [(-.0170, .0290), (-.0125, .0285), (-.0100, .0185), (-.0055, .0150), (-.0010, .0170), (.0010, .0290), (.0065, .0300), (.0090, .0240), (.0072, .0050), (.0085, -.0150), (.0095, -.0330), (.0030, -.0440), (-.0120, -.0520), (-.0230, -.0420), (-.0205, -.0180), (-.0195, .0050)]
+
+
+def mandibule(tris=1100, graine=0, pas=.0022):
+    """Lower jaw, closed, in the frame of the skull: horseshoe body leaning inwards, flat rising branch with its two horns, chin, teeth."""
+    dents = random.Random(graine + 5).getrandbits(16) | 0x0C30
     def f(x, y, z):
-        ax = np.abs(x); d = capsule(ax, y, z, (.053, .004, .030), (.047, -.004, -.016), .0050, .0068); d = np.minimum(d, capsule(ax, y, z, (.050, -.022, .024), (.047, -.006, -.010), .0036, .0060)); t = np.clip(np.arctan2(ax, -(y + .030)), 0, 1.75); a, b = .046, .052; cx, cy = a * np.sin(t), -.030 - b * np.cos(t); arc = np.hypot(ax - cx, y - cy); d = sunion(d, np.maximum(np.sqrt((arc / .0068) ** 2 + ((z + .020) / .0130) ** 2) * .0068 - .0068, y - .004), .008); d = sunion(d, ellips(x, y, z, (0, -.082, -.030), (.014, .007, .008)), .008)
-        for i in range(14):
-            g = (i - 6.5) / 6.5 * 1.25; c = (.0385 * math.sin(g), -.034 - .046 * math.cos(g)); d = np.minimum(d, rbox(x, y, z, (c[0], c[1], -.0035), (.0030, .0030, .0065), .0020)) if dents >> i & 1 else d
-        return d + .0007 * bruit(x, y, z, 70)
-    o = solide(f, (-.066, -.098, -.044), (.066, .016, .040), .0024, OS, tris, "mandibule"); boxuv(o); return o
+        ax = np.abs(x); h = np.clip((z + .064) / .030, 0, 1); t = np.clip(np.arctan2(ax, -(y + .030)), 0, 1.62); a, b = .0475 - .0085 * h * np.clip(t / 1.2, 0, 1), .0520 - .0010 * h; cx, cy = a * np.sin(t), -.030 - b * np.cos(t); arr = np.clip((y + .030) / .024, 0, 1); arc = np.where(y > -.030, np.abs(ax - a - .0010 * arr), np.hypot(ax - cx, y - cy)); zc = -.0480 + .0030 * np.clip(t - .6, 0, 1) + .0040 * arr; hh = .0158 - .0014 * np.clip(t, 0, 1)
+        d = np.maximum((np.sqrt((arc / .0062) ** 2 + (np.abs((z - zc) / hh) ** 2.6)) - 1) * .0062, y + .004); d = sunion(d, ellips(x, y, z, (0, -.0835, -.0575), (.0150, .0060, .0075)), .007); d = sunion(d, ellips(ax, y, z, (.0125, -.0815, -.0605), (.0065, .0055, .0050)), .006)
+        xr = .0465 + .0050 * np.clip((z + .040) / .070, 0, 1); br = poly2(y, z, RAMUS); q = np.maximum(br + .0014, np.abs(ax - xr) - .0018 - .0008 * np.clip(-br / .008, 0, 1)); d = sunion(d, q - .0008, .0055)
+        d = sunion(d, ellips(ax, y, z, (.0525, .0040, .0300), (.0092, .0042, .0044)), .004); d = ouv(d, ellips(ax, y, z, (.0245, -.0755, -.0490), (.0030, .0035, .0018)), .0012); d = ouv(d, ellips(ax, y, z, (.0425, -.0030, -.0120), (.0030, .0034, .0040)), .0015)
+        for i in range(14):                                                    # lower teeth; an empty socket where one is gone
+            g = (i - 6.5) / 6.5 * 1.22; m = abs(i - 6.5) > 3.6; c = (.0385 * math.sin(g), -.034 - .0470 * math.cos(g)); u, w = (x - c[0]) * math.cos(g) + (y - c[1]) * math.sin(g) * (1 if True else 0), -(x - c[0]) * math.sin(g) + (y - c[1]) * math.cos(g)
+            d = np.minimum(d, rbox(u, w, z, (0, 0, -.0315 + .0005 * (i % 3)), (.0042 if m else .0026, .0040 if m else .0026, .0062), .0019)) if dents >> i & 1 else ouv(d, capsule(x, y, z, (c[0], c[1], -.030), (c[0], c[1], -.040), .0023), .001)
+        return d + .0006 * bruit(x, y, z, 70) + .0003 * bruit(x, y, z, 210, 1)
+    o = solide(f, (-.066, -.098, -.070), (.066, .016, .038), pas, OS, tris, "mandibule"); boxuv(o, SIZE[OS] * 1.5); l = o.data.uv_layers.active.data; q = np.empty(len(l) * 2, np.float32); l.foreach_get("uv", q); q = q.reshape(-1, 2)[:, ::-1]                  # cracks along the jaw
+    if tris > 5000:                                                            # the one in hand: smooth bone, from a plain part of the painted skulls
+        vi = np.empty(len(l), np.int32); o.data.loops.foreach_get("vertex_index", vi); c = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get("co", c); c = c.reshape(-1, 3)[vi]; ax = np.abs(c[:, 0]); s_ = np.where(c[:, 1] > -.030, .0475 * PI / 2 + c[:, 1] + .030, .0475 * np.arctan2(ax, -(c[:, 1] + .030))); q = np.stack([.777 + s_ * 1.35, .313 + (c[:, 2] + .066) * 1.25], 1).astype(np.float32)
+    l.foreach_set("uv", q.ravel()); return o
+
+
+def machoire(angle=0.0):
+    """Swings the jaw round its hinge, open by that angle."""
+    return Matrix.Translation(PIVOT) @ Matrix.Rotation(angle, 4, "X") @ Matrix.Translation([-q for q in PIVOT])
 
 
 def long_os(genre="femur", tris=260, graine=0, casse=0.0):
@@ -197,12 +223,12 @@ def biblio():
             a, i = k.rsplit("|", 1); _B.setdefault(a, [None] * 4)[int(i)] = d[k]
         return _B
     for v in (0, 1):
-        for niv, tris in (("fin", 3000), ("moyen", 760), ("loin", 300)):
-            o = solide(lambda x, y, z: champ_crane(x, y, z, VARIANTE[v], 0.0), (-.082, -.115, -.034), (.082, .125, .160), .0022 if tris > 1000 else .0030, CR, tris, "crane"); V, t, n, _ = _lire(o); d = V - CC; d /= np.linalg.norm(d, axis=1, keepdims=True); ar = d[t][:, :, 1].mean(1) > 0; q = np.empty((len(t), 3, 2), F)
+        for niv, tris in (("fin", 3000), ("moyen", 760), ("loin", 300)) + ((("main", 17000),) if v == 0 else ()):      # main: the one that is taken in hand
+            fe = lambda x, y, z: champ_crane(x, y, z, VARIANTE[v], 0.0) if niv != "main" else sunion(ouv(champ_crane(x, y, z, VARIANTE[v], .35), ellips(np.abs(x), y, z, (.0600, .0195, .0270), (.0090, .0028, .0036)), .0015), capsule(np.abs(x), y, z, (.0190, -.0300, .0140), (.0205, -.0270, -.0120), .0046, .0020), .006); o = solide(fe, (-.082, -.115, -.034), (.082, .125, .160), .0013 if tris > 9000 else .0022 if tris > 1000 else .0030, CR, tris, "crane"); V, t, n, _ = _lire(o); d = V - CC; d /= np.linalg.norm(d, axis=1, keepdims=True); ar = d[t][:, :, 1].mean(1) > 0; q = np.empty((len(t), 3, 2), F)
             for k in (False, True):                                             # the whole triangle on one disc
                 e = d[t[ar == k]].reshape(-1, 3).copy(); th = np.arccos(np.clip(e[:, 1] * (1 if k else -1), -1, 1)); h = np.hypot(e[:, 0], e[:, 2]) + 1e-9; r = th / OUVRE * RD; q[ar == k] = np.stack([(.75 if k else .25) + r * e[:, 0] / h * (-1 if k else 1), .75 - .5 * v + r * e[:, 2] / h], 1).reshape(-1, 3, 2)
             _B["crane%d_%s" % (v, niv)] = [V, t, n, q]
-    for k, o in dict(mandibule=mandibule(700), femur=long_os("femur", 420), femur_loin=long_os("femur", 110, 3), tibia=long_os("tibia", 300), tibia_loin=long_os("tibia", 90, 3), humerus=long_os("humerus", 280), humerus_loin=long_os("humerus", 90, 3), femur_casse=long_os("femur", 260, 5, .38), tibia_casse=long_os("tibia", 220, 6, .5), radius=long_os("radius", 110), bassin=bassin(1300), vertebre=vertebre(130), omoplate=omoplate(), petit=petit_os()).items():
+    for k, o in dict(mandibule=mandibule(1000), crane_mandibule=mandibule(8000, 0, .0012), femur=long_os("femur", 420), femur_loin=long_os("femur", 110, 3), tibia=long_os("tibia", 300), tibia_loin=long_os("tibia", 90, 3), humerus=long_os("humerus", 280), humerus_loin=long_os("humerus", 90, 3), femur_casse=long_os("femur", 260, 5, .38), tibia_casse=long_os("tibia", 220, 6, .5), radius=long_os("radius", 110), bassin=bassin(1300), vertebre=vertebre(130), omoplate=omoplate(), petit=petit_os()).items():
         _B[k] = list(_lire(o))
     for i in range(12):
         _B["cote%d" % i] = list(_lire(cote(i)))

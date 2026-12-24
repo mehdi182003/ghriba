@@ -133,7 +133,10 @@ def lavoir():
     br = [solide(lambda x, y, z: rbox(x, y, z, (0, 0, .034), (.070 - .3 * np.abs(y), .026, .009), .006), (-.075, -.03, .022), (.075, .03, .046), .0026, "bois_gris", 420, "dos")]; r = random.Random(4)
     for i in range(12):
         for j in range(5):
-            x, y = -.058 + i * .0105, -.018 + j * .009; dx, dy = r.uniform(-.006, .006) + x * .05, r.uniform(-.006, .006) + y * .15; br.append(make("poils", [(x - .0036, y - .003, .026), (x + .0036, y - .003, .026), (x + .0036, y + .003, .026), (x - .0036, y + .003, .026), (x + dx - .0050, y + dy - .0042, 0), (x + dx + .0050, y + dy - .0042, .001), (x + dx + .0050, y + dy + .0042, 0), (x + dx - .0050, y + dy + .0042, .002)], [(0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0), (4, 7, 6, 5)], "corde_alfa")); boxuv(br[-1])
+            x, y = -.058 + i * .0105, -.018 + j * .009; dx, dy = r.uniform(-.005, .005) + x * .06, r.uniform(-.005, .005) + y * .18; V, F_ = [], []
+            for q in range(11):                                                # a tuft of couch grass, splayed by use
+                a, k = q * 2.4, .0034 * math.sqrt((q + .5) / 11); cx_, cy_ = math.cos(a) * k, math.sin(a) * k; b = len(V); V += [(x + cx_ + .0010 * math.cos(a + w), y + cy_ + .0010 * math.sin(a + w), .0265) for w in (0, 2.09, 4.19)] + [(x + dx + cx_ * 1.9 + r.uniform(-.0022, .0022), y + dy + cy_ * 1.9 + r.uniform(-.0022, .0022), r.uniform(0, .0035))]; F_ += [(b, b + 3, b + 1), (b + 1, b + 3, b + 2), (b + 2, b + 3, b)]
+            br.append(make("poils", V, F_, "corde_alfa")); boxuv(br[-1])
     P.append(Piece("brosse_lavoir", poser(br, M=Tr(4.07, 4.26, h - .098) @ Rz(1.35) @ Ry(-.0) @ Rx(.0) @ Ry(.27)), "libre", masse=.15, son="bois", note="brosse de chiendent, oubliée sur la planche")); return P
 
 

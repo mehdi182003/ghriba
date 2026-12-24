@@ -124,10 +124,10 @@ def croisements(faits):
 
 
 # Triangles kept for the heaviest props, so that every place stays under 400 000. The flat parts pay first, the shading stays that of the dense mesh.
-BUDGET = dict(television=44000, banquette_fond=31000, banquette_fenetre=22000, rideau_salon_g=17500, rideau_salon_d=17500, theiere=15000, bougies=14500,
+BUDGET = dict(television=40500, verres=17500, buffet=30500, banquette_fond=31000, banquette_fenetre=22000, rideau_salon_g=17500, rideau_salon_d=17500, theiere=15000, bougies=14500,
               chapelets=12000, toison=14000, coffre=13500, metier=17500, foyer=12500, jarres_soupente=12500,
               vaisselle_buffet=24000, rideau_perles=12500, couscoussier=11500, seau_evier=8500, ustensiles_mur=10000, bouteille_gaz=7800, porte_cour=8800, pain_table=13500, provisions=12500, refrigerateur=15000, tableau_fusibles=13500, paillasse=14500, cuisiniere=15700, fenetre_cuisine=12500, batterie_cuisine=16000, contenu_frigo=12500, radio_cuisine=14000,
-              figuier=62000, linge=32000, puits=18700, figuier_barbarie=16500,
+              figuier=61300, linge=31000, puits=18700, figuier_barbarie=15500,
               patere=32000, descente_lit=9000, robes_armoire=22500, drap_lit=11500, matelas=10500, oreillers=11000, armoire=25500, couverture_lit=14000, commode=16500, drap_glace=10300, lit_fer=15000, sommier=11700, chaise_chambre=14500, plafonnier_chambre=12500,
               olivier=38500, treille=29500, mur_ruelle=17500, muret_rue_est=15500, muret_rue_ouest=14500, rue_sol=15000, cailloux_rue=8000, chaises_veillee=14000, poteau_rue=12000, mur_jardin=8500, mur_talus=8500,
               facade_mur_rue=12000, banc_pierre=8000, facade_mur_ouest=9000, facade_pignon=7500)

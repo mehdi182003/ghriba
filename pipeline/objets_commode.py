@@ -113,6 +113,14 @@ def broc_cuvette():
     e_ = tour([(0, .0500), (.10, .0500), (.1355, .0500), (.1362, .0504)], "eau_flaque", 48); P.append(Piece("cuvette_eau", poser([e_], M=G), son="", note="eau : transparence, reflet, rides légères ; quelques cheveux dessus", contact=("cuvette", "broc")))
     pr = [(0, .003), (.050, .003), (.055, 0), (.060, .004), (.074, .040), (.082, .085), (.079, .135), (.058, .190), (.047, .220), (.046, .240), (.052, .262), (.058, .272), (.0595, .2735), (.0575, .2742), (.0505, .2635), (.0444, .240), (.0454, .220), (.056, .190), (.077, .135), (.080, .085), (.072, .040), (.057, .0065), (0, .0060)]
     j = [tour(arrondi(pr, [0, .003, .002, .004, .03, .03, .03, .02, .01, .01, .006, .002, .001, .002, .006, .01, .01, .02, .03, .03, .03, .006, 0], 2), m, 44), tour(arrondi([(.0565, .2715), (.0605, .2722), (.0612, .2738), (.0600, .2752), (.0565, .2745)], .0006, 1), "email_bleu", 44)]
+    lay = j[0].data.uv_layers.active; s_ = SIZE.get(m, 1.0)                     # wrapped round, seam under the handle: the box projection showed the same rust on both sides
+    for p in j[0].data.polygons:
+        t0 = math.atan2(p.center.y, p.center.x)
+        for l in p.loop_indices:
+            v = j[0].data.vertices[j[0].data.loops[l].vertex_index].co
+            if math.hypot(v.x, v.y) > .02 and abs(p.normal.z) < .92:
+                t = math.atan2(v.y, v.x); t += 2 * PI * round((t0 - t) / (2 * PI)); lay.data[l].uv = (.37 + t * .070 / s_, .61 + v.z / s_)
+    j[0]["uv"] = 1
     for q in j:                                                                # lip drawn out into a spout
         for v in q.data.vertices:
             z = v.co.z; k = float(smooth_(np.float64(z), .215, .272)); a = math.atan2(v.co.y, v.co.x); g = math.exp(-(a / .55) ** 2); v.co.x += .034 * k * g; v.co.y *= 1 - .30 * k * g; v.co.z += .020 * k * g - .004 * k * (1 - g)

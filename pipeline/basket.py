@@ -69,6 +69,13 @@ def basket(coudre):
     o = []; n = 64; P = forme(NPH, 26); ph = outline(n)[:, 1] / L; av = np.clip((ph - .78) / .16, 0, 1); av = av * av * (3 - 2 * av); h = .0195 + .0050 * av; dedans = np.array([-np.linalg.norm(np.array([np.interp(h[i], P[k, :, 2], P[k, :, q]) for q in (0, 1)]) - outline(n)[i]) for i in range(n) for k in [int(round(i / n * NPH)) % NPH]]); lev = .0065 * np.clip((ph - .72) / .28, 0, 1) ** 2      # toe cap and toe spring
     s = anneau([(-.0045, .0003 + lev), (-.0010, .0004 + lev), (.0010, .0020 + lev), (.0012, .0050 + lev), (.0004, .0058 + lev), (.0004, .0064 + lev), (.0015, .0072 + lev), (.0017, .0120), (.0016, h - .0035), (.0013, h - .0010), (.0002, h), (dedans + .0012, h + .0006), (dedans - .0010, h + .0004)], n, "gomme_blanche"); o.append(s)
     b = outline(n, -.0045); c = b.mean(0); V = [(p[0], p[1], .0003 + lev[i]) for i, p in enumerate(b)] + [(cx(p[1]) * .5 + p[0] * .5, p[1] * .94 + c[1] * .06, .0006 + lev[i] * .9) for i, p in enumerate(b)]; F_ = [(i, i + n, (i + 1) % n + n, (i + 1) % n) for i in range(n)]; m = n // 2; F_ += [(n + i, n + (n - i) % n, n + (n - i - 1) % n, n + i + 1) for i in range(1, m - 1)] + [(n, n + n - 1, n + 1)] + [(n + m - 1, n + m + 1, n + m)]; d = make("dessous", V, F_, "gomme_blanche", True); boxuv(d); sens(d, -1); o.append(d)
+    B2 = outline(200, -.0075)                                                  # tread: zigzag ribs, the size under the arch
+    for y_ in np.arange(.0100, L - .006, .0072):
+        if .066 < y_ < .088: continue
+        k_ = np.abs(B2[:, 1] - y_) < .0016
+        if k_.sum() < 2: continue
+        xa, xb = B2[k_, 0].min(), B2[k_, 0].max(); m_ = int((xb - xa) / .0042) + 1; o.append(tube([(xa + (xb - xa) * i / m_, y_ + (.0014 if i % 2 else -.0014), .0004 + .0065 * float(np.clip((y_ / L - .72) / .28, 0, 1)) ** 2) for i in range(m_ + 1)], .0011, "gomme_blanche", 4))
+    o.append(poser([lettrage("30", .0092, .0010, "gomme_blanche", Matrix.Identity(4), .22)], M=Tr(cx(.077), .077, .0004) @ Rx(PI))[0]); o.append(tube([(cx(.077) + .0165 * math.cos(t), .077 + .0088 * math.sin(t), .0004) for t in np.linspace(0, 2 * PI, 25)], .0007, "gomme_blanche", 4, cap=False))
     liser = anneau([(.0016, .0128), (.0021, .0131), (.0021, .0146), (.0016, .0149)], n, "toile_rouge"); o.append(liser)
     g = garde(P); ext = coudre(P, "toile_rouge", g, taille=.11); o.append(sens_ext(ext, P))
     q = np.ix_(np.r_[0:NPH + 1:2], np.r_[0:26:3, 25]); PI_ = forme(NPH, 26, -.0016)[q]; o.append(sens_ext(coudre(PI_, "linceul", np.minimum(garde(P)[q] - .0002, (.60 * L - PI_[..., 1]))), P, -1))

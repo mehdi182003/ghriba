@@ -385,12 +385,19 @@ PLATEAU = TZ + .0078                                         # top of the table 
 
 @objet((-3.70, 5.30, .31), (-3.10, 5.90, .37), (-2.78, 5.00, .92), (-3.40, 5.60, .325), (-3.95, 6.35, 1.25), fond=("table_basse",))
 def plateau():
+    ss_ = lambda x: (lambda q: q * q * (3 - 2 * q))(min(1, max(0, x)))
     dessus = arrondi([(0, .0030)] + [(q, .0030) for q in (.003, .007, .012, .02, .032, .050, .072, .092, .115)] + [(.140, .0030), (.222, .0032), (.258, .0045), (.284, .0150), (.2925, .0235), (.2985, .0290)], [0] * 11 + [.02, .02, .02, .008, 0], 3); bord_ = [(.3000, .0302), (.2996, .0316), (.2975, .0316), (.2960, .0300)]
-    a = disque_polaire(dessus, 6, "cuivre_grave"); d = arrondi([(0, .0004), (.02, .0004), (.1, .0004), (.222, .0004), (.260, .0022), (.2865, .0130), (.2950, .0215), (.3000, .0290), (.3000, .0302)], [0, 0, 0, .02, .02, .02, .008, .001, 0], 2); b = disque_polaire(d, 6, "cuivre_grave")
+    a = disque_polaire(dessus, 6, "cuivre_grave", 120); d = arrondi([(0, .0004), (.02, .0004), (.1, .0004), (.222, .0004), (.260, .0022), (.2865, .0130), (.2950, .0215), (.3000, .0290), (.3000, .0302)], [0, 0, 0, .02, .02, .02, .008, .001, 0], 2); b = disque_polaire(d, 6, "cuivre_grave", 120)
     for q, s in ((a, 1), (b, -1)):
         if sum(p.normal.z * p.area for p in q.data.polygons) * s < 0:
             q.data.flip_normals()
-    ang = np.linspace(0, 2 * PI, 109); fest = lambda t: 1 + .0035 * math.cos(t * 36); t = tube([(.2988 * fest(x) * math.cos(x), .2988 * fest(x) * math.sin(x), .0300) for x in ang], .0021, "laiton", 5, cap=False)
+    fest = lambda t: 1 - .0135 * (1 - abs(math.sin(t * 10)) ** .8)              # twenty festoons, hammered over a stake
+    for q in (a, b):
+        for v in q.data.vertices:
+            r = math.hypot(v.co.x, v.co.y); k = ss_((r - .262) / .034)
+            if k > 0:
+                f = 1 + (fest(math.atan2(v.co.y, v.co.x)) - 1) * k; v.co.x, v.co.y, v.co.z = v.co.x * f, v.co.y * f, v.co.z - .0016 * k * (1 - f) / .0135
+    ang = np.linspace(0, 2 * PI, 121); t = tube([(.2988 * fest(x) * math.cos(x), .2988 * fest(x) * math.sin(x), .0300 - .0016 * (1 - fest(x)) / .0135) for x in ang], .0021, "laiton", 5, cap=False)
     for q in (a, b):                                                           # beaten by hand: slightly out of true
         for v in q.data.vertices:
             v.co.z += .0006 * noise.noise(Vector((v.co.x * 22, v.co.y * 22, 5))) * min(1, math.hypot(v.co.x, v.co.y) / .03) * (math.hypot(v.co.x, v.co.y) < .28)
@@ -437,7 +444,7 @@ def theiere():
 def verre_the(teinte, etat, graine):
     """Waisted tea glass, 78 mm, gilt frieze half worn away. Origin under its centre."""
     h = .0780; ext = arrondi([(0, .0012), (.0150, .0012), (.0170, 0), (.0195, .0008), (.0205, .0060), (.0196, .0200), (.0186, .0340), (.0215, .0540), (.0262, .0772), (.0258, h)], [0, .001, .001, .002, .004, .01, .02, .02, .0006, 0], 3)
-    inte = arrondi([(.0252, h), (.0248, .0770), (.0202, .0540), (.0172, .0340), (.0178, .0200), (.0172, .0110), (.0110, .0090), (0, .0085)], [0, .0004, .02, .02, .01, .004, .003, 0], 2); P = ext + inte; o = [tour(P, "verre_the", 22)]
+    inte = arrondi([(.0252, h), (.0248, .0770), (.0202, .0540), (.0172, .0340), (.0178, .0200), (.0172, .0110), (.0110, .0090), (0, .0085)], [0, .0004, .02, .02, .01, .004, .003, 0], 2); P = ext + inte; o = [tour(P, "verre_the", 30)]
     R_ = lambda z: float(np.interp(z, *zip(*sorted((b, a) for a, b in ext[7:]))))
     def trait(pts, w):
         V, F_ = [], []; q = [Vector(p) for p in pts]
@@ -458,7 +465,7 @@ def verre_the(teinte, etat, graine):
         if rnd.random() < .85:
             dor.append(trait([(c + s, .0600 - .0100 * (1 - abs(s) / .0070) ** .6) for s in np.linspace(-.0070, .0070, 7)], .0007))
         if rnd.random() < .8:
-            dor += [trait([(c + .0016 * math.cos(t), .0665 + .0022 * math.sin(t)) for t in np.linspace(0, 2 * PI, 7)], .0008), trait([(c, .0600), (c, .0645)], .0006)]
+            dor += [trait([(c + .0016 * math.cos(t), .0665 + .0022 * math.sin(t)) for t in np.linspace(0, 2 * PI, 12)], .0008), trait([(c, .0600), (c, .0645)], .0006)]
         for s in (-1, 1):
             if rnd.random() < .75:
                 dor.append(trait([(c + s * .0010, .0625), (c + s * .0032, .0650), (c + s * .0038, .0685)], .0009))

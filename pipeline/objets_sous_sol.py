@@ -9,7 +9,7 @@ import textures_sous_sol                                                       #
 from rustique import *
 import atelier, caverne, objets_axxam as ax                                     # pots, lamps and sacks shared with the old house
 from ossements import *
-from ossements import _relief
+from ossements import _relief, machoire as os_machoire
 from basket import basket
 from caverne import vide, fil, ESCALIER, GALERIE, DESCENTE, B, D, E, SILOS, PILIERS
 from champ import noise as br, ss
@@ -411,7 +411,7 @@ def squelette(A, M, graine=0, crane="crane0_fin", tete=(0, 0, 0), bras_tombe=0, 
     r = random.Random(graine); C_ = M @ Matrix(((1, 0, 0, 0), (0, 0, 1, -.78), (0, -1, 0, .062), (0, 0, 0, 1))); j = lambda e: r.gauss(0, e); W = lambda *p: C_ @ Vector(p)       # standing frame (Z to the head, -Y to the front), laid down
     if "t" in parties:
         T_ = C_ @ Tr(0, .012, 1.425) @ Matrix.Rotation(tete[2], 4, "Z") @ Ry(tete[1]) @ Rx(tete[0]); A.os(crane, T_)
-        if machoire: A.os("mandibule", T_ @ Tr(0, .004, -.016) @ Rx(.34) @ Tr(0, 0, -.018))
+        if machoire: A.os("mandibule", T_ @ os_machoire(.30))
     if "c" in parties:
         for k in range(18):
             z = 1.395 - k * .0245; A.os("vertebre", C_ @ Tr(j(.002), .022 + .012 * math.sin(k * .33), z) @ Rz(j(.05)) @ Matrix.Scale(.80 + .017 * k, 4))
@@ -750,7 +750,7 @@ def autel():
     h = float(haut(AUTEL)); r = random.Random(7); out = []
     for k, (ds, d, hh, rr) in enumerate(((-.26, -.10, .075, .017), (-.17, -.19, .120, .019), (.19, -.12, .050, .018), (.29, -.20, .095, .016), (-.33, -.22, .035, .020))):
         (p,), _ = place([AUTEL + ds], [float(haut(AUTEL + ds))], [d]); out.append(Piece("bougie_ossuaire_%d" % (k + 1), poser(bougie(hh, rr, k + 30), M=Tr(p + (0, 0, .006))), "libre", masse=.06, son="cire"))
-    (p,), (m,) = place([AUTEL + .01], [h], [-.17]); A = Amas(); A.os("crane0_fin", Tr(p + (0, 0, .040)) @ Rz(math.atan2(m[1], m[0]) + PI / 2 + .12) @ Rx(-.05)); A.os("mandibule", Tr(p + (0, 0, .040)) @ Rz(math.atan2(m[1], m[0]) + PI / 2 + .12) @ Tr(0, .006, -.010) @ Rx(.10) @ Tr(0, 0, -.012)); out.append(Piece("crane_autel", [A.objet()], "libre", masse=.8, note="se prend en main", **OSS)); return out + [lampe_posee(3, "lampe_ossuaire")]
+    (p,), (m,) = place([AUTEL + .01], [h], [-.17]); A = Amas(); T_ = Tr(p + (0, 0, .062)) @ Rz(math.atan2(m[1], m[0]) + PI / 2 + .12) @ Rx(-.05); A.os("crane0_main", T_); A.os("crane_mandibule", T_ @ os_machoire(.045)); out.append(Piece("crane_autel", [A.objet()], "libre", masse=.8, note="se prend en main", **OSS)); return out + [lampe_posee(3, "lampe_ossuaire")]
 
 
 @objet((.8, 31.2, -7.1), (5.9, 36.4, -4.2), (3.55, 34.45, -5.0), (2.75, 32.75, -6.45), (4.1, 34.3, -4.7), angle=56, expo=.0, fond=("ossuaire_mur_2", "ossuaire_cranes_2"))
@@ -761,7 +761,7 @@ def ossements_eboules():
         a = abs(r.gauss(0, .30)) + .05; b = r.gauss(0, .30); q = c + n * a + t * b; an = r.uniform(0, 2 * PI); l = r.choice(("femur", "tibia", "humerus", "femur_casse", "tibia_loin", "femur_loin", "radius", "tibia_casse")); ll = dict(femur=.43, tibia=.36, humerus=.31, femur_casse=.27, tibia_loin=.36, femur_loin=.43, radius=.235, tibia_casse=.19)[l]; e = np.array((math.cos(an), math.sin(an))) * ll; tas = .20 * math.exp(-((a / .26) ** 2 + (b / .34) ** 2)) * r.random(); p0, p1 = q - e / 2, q + e / 2; m = .022 if l.startswith(("femur", "tib")) else .012; A.os(l, aligne((*p0, g(*p0) + m + tas), (*p1, g(*p1) + m + tas * r.uniform(.6, 1.3)), r.uniform(0, 6)))
     for k in range(7):
         a = .16 + .13 * k ** .9 + r.uniform(0, .06); b = r.uniform(-.55, .55); q = c + n * a + t * b; tas = .10 * math.exp(-((a / .26) ** 2 + (b / .34) ** 2)); inc = r.choice((0, 0, 1.25, -1.1)); A.os("crane%d_moyen" % (k % 2), Tr(*q, g(*q) + (.028 if not inc else .070) + tas) @ Rz(r.uniform(0, 6.28)) @ Ry(inc) @ Rx(r.uniform(-.3, .5)) @ Tr(0, 0, 0 if not inc else -.05))
-    q = c + n * .46 + t * .30; A.os("mandibule", Tr(*q, g(*q) + .036) @ Rz(1.0)); q = c + n * .62 - t * .22; A.os("bassin", Tr(*q, g(*q) + .070) @ Rz(2.2) @ Rx(-1.35)); q = c + n * .75 + t * .1; A.os("omoplate", Tr(*q, g(*q) + .020) @ Rz(.8) @ Rx(-1.5)); return [Piece("ossements_eboules", [A.objet()], note="tombés du second mur", **OSS)]
+    q = c + n * .46 + t * .30; A.os("mandibule", Tr(*q, g(*q) + .064) @ Rz(1.0)); q = c + n * .62 - t * .22; A.os("bassin", Tr(*q, g(*q) + .070) @ Rz(2.2) @ Rx(-1.35)); q = c + n * .75 + t * .1; A.os("omoplate", Tr(*q, g(*q) + .020) @ Rz(.8) @ Rx(-1.5)); return [Piece("ossements_eboules", [A.objet()], note="tombés du second mur", **OSS)]
 
 
 @objet((.8, 31.2, -7.1), (5.9, 36.4, -3.9), (2.9, 33.3, -5.05), (4.5, 35.0, -4.95), (2.6, 33.9, -4.7), angle=64, expo=-.1, fond=("ossuaire_mur_1", "ossuaire_cranes_1"))

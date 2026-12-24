@@ -232,11 +232,15 @@ def lavabo():
 MIR = (2.735, 3.165, 1.265, 1.865)                             # mirror over the basin: y0, y1, z0, z1
 
 
-def etiquette(o, cle, M, w, h, papiers=None, taille=2048):
-    """Prints a cell of the sheet of labels on o, seen along the local axes of M (x right, y up)."""
+def etiquette(o, cle, M, w, h, papiers=None, taille=2048, dos="u"):
+    """Prints a cell of the sheet of labels on o, seen along the local axes of M (x right, y up). dos: how the back is turned to stay readable, u or v; coin: the back is left plain."""
     x, y, a, b = (papiers or PAPIERS_E)[cle]; I = M.inverted(); lay = o.data.uv_layers.active or o.data.uv_layers.new(name="UVMap")
-    for l in o.data.loops:
-        p = I @ o.data.vertices[l.vertex_index].co; u, v = min(.99, max(.01, (p.x + p.z * .22) / w + .5)), min(.99, max(.01, (p.y + p.z * .13) / h + .5)); lay.data[l.index].uv = ((x + u * a) / taille, 1 - (y + (1 - v) * b) / taille)
+    n = I.to_3x3(); arr = [(n @ p.normal).z < -.25 for p in o.data.polygons for _ in range(p.loop_total)]
+    for l, d in zip(o.data.loops, arr):
+        p = I @ o.data.vertices[l.vertex_index].co; p.x, p.y = -p.x if d and dos == "u" else p.x, -p.y if d and dos == "v" else p.y
+        if d and dos == "coin":
+            p.x, p.y, p.z = -.455 * w + .07 * p.x, .455 * h + .07 * p.y, 0
+        u, v = min(.99, max(.01, (p.x + p.z * .22) / w + .5)), min(.99, max(.01, (p.y + p.z * .13) / h + .5)); lay.data[l.index].uv = ((x + u * a) / taille, 1 - (y + (1 - v) * b) / taille)
     o["uv"] = 1; return o
 
 
@@ -308,8 +312,8 @@ def tablette():
         for k in (-1, 0, 1):
             a = rr.uniform(-.35, .35) + k * .30; b.append(box((.0024, .0022, .0095), (.139 + i * .0031, k * .0023 + .0040 * math.sin(a), .0085), "coton_file", (a, rr.uniform(-.25, .25), 0), 0))
     P.append(Piece("brosse_dents", poser(b, M=Tr(xb - .098, LY - .190, zt + .0046) @ Rz(1.42)), "libre", masse=.012, son="plastique", contact=("tablette_lavabo",)))
-    L_ = [(0, .0105, .0105), (.004, .0165, .0115), (.020, .0172, .0100), (.055, .0180, .0062), (.090, .0186, .0030), (.118, .0190, .0014), (.128, .0190, .0012)]; R_ = [[(u, w * math.cos(t), max(-.9 * hh, hh * math.sin(t)) + .0016 * math.sin(u * 90) * (hh < .008)) for t in np.linspace(0, 2 * PI, 25)[:-1]] for u, w, hh in L_]; tb = loft(R_, "papiers_eau", (True, True), 40); etiquette(tb, "dentifrice", Tr(.064, 0, 0), .128, .040); q = [tb, box((.007, .039, .0045), (.1295, 0, .0005), "alu", bev=.001), tour(arrondi([(0, -.016), (.0068, -.016), (.0080, -.001), (.0052, 0), (.0052, .004)], .001, 1), "email_blanc", 12, (-.002, 0, .0), (0, PI / 2, 0))]; P.append(Piece("dentifrice", poser(q, M=Tr(xb - .046, LY - .165, zt + .0098) @ Rz(1.72)), "libre", masse=.05, son="tôle", contact=("tablette_lavabo",)))
-    bo = [tour(arrondi([(0, 0), (.034, 0), (.036, .002), (.036, .020), (.0372, .020), (.0372, .030), (.034, .032), (0, .0325)], [0, .001, .001, 0, 0, .002, .003, 0], 2), "papiers_eau", 36)]; etiquette(bo[0], "poudre", Matrix.Identity(4), .078, .078); P.append(Piece("poudre_riz", poser(bo, (xb - .060, LY + .018, zt), .5), "libre", masse=.09, son="tôle", contact=("tablette_lavabo",))); return P
+    L_ = [(0, .0105, .0105), (.004, .0165, .0115), (.020, .0172, .0100), (.055, .0180, .0062), (.090, .0186, .0030), (.118, .0190, .0014), (.128, .0190, .0012)]; R_ = [[(u, w * math.cos(t), max(-.9 * hh, hh * math.sin(t)) + .0016 * math.sin(u * 90) * (hh < .008)) for t in np.linspace(0, 2 * PI, 25)[:-1]] for u, w, hh in L_]; tb = loft(R_, "papiers_eau", (True, True), 40); etiquette(tb, "dentifrice", Tr(.064, 0, 0), .128, .040, dos="v"); q = [tb, box((.007, .039, .0045), (.1295, 0, .0005), "alu", bev=.001), tour(arrondi([(0, -.016), (.0068, -.016), (.0080, -.001), (.0052, 0), (.0052, .004)], .001, 1), "email_blanc", 12, (-.002, 0, .0), (0, PI / 2, 0))]; P.append(Piece("dentifrice", poser(q, M=Tr(xb - .046, LY - .165, zt + .0098) @ Rz(1.72)), "libre", masse=.05, son="tôle", contact=("tablette_lavabo",)))
+    bo = [tour(arrondi([(0, 0), (.034, 0), (.036, .002), (.036, .020), (.0372, .020), (.0372, .030), (.034, .032), (0, .0325)], [0, .001, .001, 0, 0, .002, .003, 0], 2), "papiers_eau", 36)]; etiquette(bo[0], "poudre", Matrix.Identity(4), .078, .078, dos="coin"); P.append(Piece("poudre_riz", poser(bo, (xb - .060, LY + .018, zt), .5), "libre", masse=.09, son="tôle", contact=("tablette_lavabo",))); return P
 
 
 # ------------------------------------------------------------------ curtain and hair
@@ -384,7 +388,12 @@ def tabouret_bain():
     for a in (.5, 2.6, 4.7):
         c, s = math.cos(a), math.sin(a); o.append(rondin((.150 * c, .150 * s, .004), (.090 * c, .090 * s, .262), .015, .013, int(a * 10), m, 9, 9, .3, 0)); dz = -min(v.co.z for v in o[-1].data.vertices); o[-1].data.transform(Tr(0, 0, dz))
     P = [Piece("tabouret_bain", poser(o, (x, y, float(piece_eau.sol_eau(x, y)) + .0004)), "libre", masse=1.8, son="bois")]; zt = float(piece_eau.sol_eau(x, y)) + max(v.co.z for v in o[0].data.vertices) * 0 + .2865
-    t = [tour(arrondi([(0, .0015), (.030, .0015), (.050, .010), (.072, .036), (.080, .056), (.083, .057), (.0825, .0590), (.0780, .0580), (.070, .037), (.048, .0125), (.029, .0040), (0, .0040)], [0, .004, .012, .02, .002, .001, .001, .002, .02, .012, .004, 0], 3), "cuivre_grave", 44)]; P.append(Piece("tassa_cuivre", poser(t, (x - .045, y + .030, zt)), "libre", masse=.32, son="cuivre", note="bol à verser l'eau", contact=("tabouret_bain",)))
+    t = [tour(arrondi([(0, .0015), (.030, .0015), (.050, .010), (.072, .036), (.080, .056), (.083, .057), (.0825, .0590), (.0780, .0580), (.070, .037), (.048, .0125), (.029, .0040), (0, .0040)], [0, .004, .012, .02, .002, .001, .001, .002, .02, .012, .004, 0], 3), "cuivre_grave", 44)]; lay = t[0].data.uv_layers.active                       # engraved in the round, like the tray
+    for p in t[0].data.polygons:
+        t0 = math.atan2(p.center.y, p.center.x)
+        for l in p.loop_indices:
+            v = t[0].data.vertices[t[0].data.loops[l].vertex_index].co; r_ = math.hypot(v.x, v.y); a = math.atan2(v.y, v.x) if r_ > 1e-5 else t0; a += 2 * PI * round((t0 - a) / (2 * PI)); lay.data[l].uv = (6 * a / (2 * PI), min(.985, (r_ + .62 * v.z) / .120))
+    t[0]["uv"] = 1; P.append(Piece("tassa_cuivre", poser(t, (x - .045, y + .030, zt)), "libre", masse=.32, son="cuivre", note="bol à verser l'eau", contact=("tabouret_bain",)))
     s = solide(lambda a, b, c: rbox(a, b, c, (0, 0, .0175), (.031, .022, .015), .008) + .0012 * bruit(a, b, c, 60) + .0025 * np.exp(-(a / .022) ** 2 - (b / .014) ** 2) * (c > .02), (-.038, -.028, .001), (.038, .028, .036), .0030, "papiers_eau", 700, "savon"); etiquette(s, "savon", Matrix.Identity(4), .10, .075); P.append(Piece("savon_bain", poser([s], (x + .062, y + .058, zt - .0006), .7), "libre", masse=.09, son="mou", note="entamé, sec, un cheveu dessus", contact=("tabouret_bain",)))
     b = [(rrect(.084, .044, .004, 2), 0), (rrect(.086, .046, .005, 2), .004), (rrect(.086, .046, .005, 2), .070), (rrect(.080, .034, .004, 2), .088), (rrect(.080, .008, .003, 2), .100), (rrect(.080, .004, .0015, 2), .112)]; q = loft([[(u, v + .004 * math.sin(z * 60), z) for u, v in p] for p, z in b], "papiers_eau", (True, True), 40); etiquette(q, "ghassoul", Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, .050), (0, 0, 0, 1))), .092, .112); P.append(Piece("ghassoul", poser([q], (x + .030, y - .070, zt - .0002), .95 + PI / 2), "libre", masse=.2, son="papier", note="terre à laver les cheveux", contact=("tabouret_bain",))); return P
 

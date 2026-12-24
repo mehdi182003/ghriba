@@ -8,7 +8,7 @@ West: outside of the corridor. South: outside of the kitchen and of the washroom
 from rustique import *
 import textures_cour, textures_cuisine, textures_sous_sol, textures_vegetal, imprimes
 import formes
-import objets_cuisine, objets_axxam
+import atelier, objets_cuisine, objets_axxam
 from objets_cuisine import tour, tube, coude, PORTE_J, FEN
 from objets_axxam import ais, toit
 
@@ -316,7 +316,7 @@ def portail():
     zc, xm = z0 + 1.235, xz; ym = (y0 + y1) / 2; b = w - .036 - (w - .072) / 6; ya, yb = y1 - .018 - (b + .0) , y0 + .018 + b      # last bar of each leaf
     r = .034; lo = [(xm + .016, ya + .008, zc), (xm + .018, ym, zc - .012), (xm + .016, yb - .008, zc), (xm - .006, yb - .026, zc - .006), (xm - .026, yb - .012, zc - .012), (xm - .040, ym - .045, zc - .040), (xm - .046, ym, zc - .058), (xm - .040, ym + .045, zc - .040), (xm - .026, ya + .012, zc - .012), (xm - .006, ya + .026, zc - .006), (xm + .016, ya + .008, zc)]
     P.append(Piece("chaine_portail", maillons([tuple(p) for p in spline(lo, 6)] , .0040, .0265) + maillons([(xm - .044, ym - .01, zc - .070), (xm - .046, ym - .020, zc - .16), (xm - .044, ym - .018, zc - .26)], .0040, .0265), "libre", masse=1.4, son="métal", note="passe entre les deux derniers barreaux"))
-    k = Tr(xm - .050, ym + .004, zc - .098) @ Ry(-PI / 2) @ Rz(.10); q = [solide(lambda x, y, z: rbox(x, y, z, (0, -.022, 0), (.0225, .0190, .0085), .004) + .0002 * bruit(x, y, z, 160), (-.026, -.044, -.012), (.026, 0, .012), .0011, "laiton", 900, "corps"), tube([(-.0135, -.004, 0), (-.0135, .016, 0)] + [(.0135 * math.cos(a), .016 + .0135 * math.sin(a), 0) for a in np.linspace(PI, 0, 9)[1:-1]] + [(.0135, .016, 0), (.0135, -.004, 0)], .0036, "chrome", 9), tour([(0, .0), (.0060, .0), (.0060, .0008), (0, .0010)], "laiton", 14, (0, -.022, .0085)), box((.0014, .0070, .0006), (0, -.022, .0096), "noir", bev=0)]
+    k = Tr(xm - .050, ym + .004, zc - .098) @ Ry(-PI / 2) @ Rz(.10); q = [solide(lambda x, y, z: rbox(x, y, z, (0, -.022, 0), (.0225, .0190, .0085), .004) + .0002 * bruit(x, y, z, 160), (-.026, -.044, -.012), (.026, 0, .012), .0011, "laiton", 900, "corps"), tube([(-.0135, -.004, 0), (-.0135, .016, 0)] + [(.0135 * math.cos(a), .016 + .0135 * math.sin(a), 0) for a in np.linspace(PI, 0, 9)[1:-1]] + [(.0135, .016, 0), (.0135, -.004, 0)], .0036, "chrome", 9), atelier.tour(arrondi([(.0072, .0), (.0072, .0008), (.0060, .0013), (.0056, .0009), (0, .0009)], .0003, 1), "laiton", 32, (0, -.0275, .0083)), box((.0013, .0066, .0006), (0, -.0275, .0093), "noir", bev=0), tour([(.0017, 0), (.0017, .0006), (0, .0006)], "noir", 12, (0, -.0255, .0090))] + [lettrage("AMANE", .0052, .0002, "noir_use", Tr(0, -.0135, .0088), .2), lettrage("أمان", .0105, .0002, "noir_use", Tr(.0005, -.0205, -.0088) @ Ry(PI), .8), lettrage("40", .0042, .0002, "noir_use", Tr(0, -.0345, -.0088) @ Ry(PI), .2)] + [tour(arrondi([(.0021, 0), (.0021, .0004), (0, .0007)], .0003, 1), "laiton", 14, (x, -.0375, .0083)) for x in (-.0185, .0185)]
     P.append(Piece("cadenas_portail", poser(q, M=k), "libre", masse=.18, son="métal", note="neuf, brillant : quelqu'un a fermé la grille depuis peu ; à retirer quand le joueur a la clé"))
     return P
 

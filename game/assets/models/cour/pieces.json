@@ -219,9 +219,9 @@
   "objet": "lavoir",
   "genre": "libre",
   "origine": [
-   4.0723,
-   4.262,
-   0.6418
+   4.0694,
+   4.2618,
+   0.6421
   ],
   "axe": null,
   "course": null,
@@ -271,7 +271,7 @@
   "objet": "portail",
   "genre": "libre",
   "origine": [
-   7.2194,
+   7.2197,
    9.3991,
    1.0643
   ],
@@ -481,7 +481,7 @@
   "origine": [
    3.5238,
    5.5778,
-   1.2934
+   1.2935
   ],
   "axe": null,
   "course": null,
