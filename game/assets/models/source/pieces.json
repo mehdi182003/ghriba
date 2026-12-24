@@ -63,6 +63,22 @@
   "note": "margelle à 1,02 m ; fond à 0,06 m",
   "montre": 0.0
  },
+ "bords_parvis": {
+  "objet": "bords_parvis",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "trois marches descendent à l'abreuvoir ; murets du talus",
+  "montre": 0.0
+ },
  "boyau_source": {
   "objet": "boyau_source",
   "genre": "fixe",
@@ -79,6 +95,22 @@
   "note": "amorce du passage vers la caverne ; à continuer dans Unreal",
   "montre": 0.0
  },
+ "escalier_source": {
+  "objet": "escalier_source",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "marches de 18 cm, giron de 39 cm",
+  "montre": 0.0
+ },
  "lavoir_source": {
   "objet": "lavoir_source",
   "genre": "fixe",
@@ -93,6 +125,38 @@
   "masse": null,
   "son": "pierre",
   "note": "dalles à frotter côté parvis ; le voile flotte dans ce bassin",
+  "montre": 0.0
+ },
+ "mur_ecran": {
+  "objet": "mur_ecran",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "cache la fontaine à qui vient du village ; pierre plate en saillie pour une lampe à x = -2,15",
+  "montre": 0.0
+ },
+ "murs_parvis": {
+  "objet": "murs_parvis",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "murets et bancs",
   "montre": 0.0
  },
  "roche_oeil": {
@@ -127,6 +191,22 @@
   "note": "année gravée sur la clé de l'arc de gauche",
   "montre": 0.0
  },
+ "source_massif": {
+  "objet": "source_massif",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "rocher autour et au-dessus de la fontaine",
+  "montre": 0.0
+ },
  "source_murs": {
   "objet": "source_murs",
   "genre": "fixe",
@@ -157,6 +237,38 @@
   "masse": null,
   "son": "pierre",
   "note": "dalles du parvis et du dessous de la voûte, avec leurs deux rigoles ; mouillé partout",
+  "montre": 0.0
+ },
+ "source_terrain": {
+  "objet": "source_terrain",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "derrière les murs : le joueur n'y va pas",
+  "montre": 0.0
+ },
+ "source_terrasse": {
+  "objet": "source_terrasse",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "boue",
+  "note": "terre piétinée devant l'abreuvoir ; le sentier des bêtes repart à droite",
   "montre": 0.0
  },
  "source_tympan": {

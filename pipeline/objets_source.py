@@ -19,7 +19,11 @@ OEX, OEZ = .35, .92                                            # the eye: axis, 
 EAU = (.90, .34, .36, .29, -.20)                               # water in the five basins
 RIG = ([(1.30, 1.78), (1.72, 1.15), (1.70, -.60), (1.95, -2.6), (2.60, -5.35)], [(-.80, -1.05), (-1.35, -1.55), (-1.75, -2.60)])      # gutters cut in the paving
 voute_z = lambda x: CV - RV + np.sqrt(np.maximum(RV * RV - np.asarray(x, float) ** 2, 0))
-BATI = ("source_sol", "source_facade", "source_tympan", "source_murs", "source_voute", "roche_oeil", "boyau_source", "bassin_oeil", "bassin_becs", "bassin_cruches", "lavoir_source", "abreuvoir_source")
+XE, HE, NE = -5.20, 1.95, 11                                    # top of the stairs of the path, their height, how many
+YE0, YE1 = -6.25, -5.15                                        # their width
+ZT = -.55                                                      # lower terrace, where the beasts drank
+ROC = lambda x: smooth_(-np.asarray(x, float), -4.0, 4.0)        # 1 on the left of the front, 0 on the right
+BATI = ("source_sol", "source_facade", "source_tympan", "source_murs", "source_voute", "roche_oeil", "boyau_source", "bassin_oeil", "bassin_becs", "bassin_cruches", "lavoir_source", "abreuvoir_source", "escalier_source", "mur_ecran", "murs_parvis", "bords_parvis", "source_terrasse", "source_terrain", "source_massif", "source_toit")
 AUTOUR_S = {}
 
 
@@ -108,12 +112,12 @@ CREUX = ((-.68, 1.38, 1.95, 2.70), (-.70, .70, -1.26, -.60), (-3.36, -1.04, -4.3
 
 
 def pave(x, y):
-    return (-3.95 < x < 3.95 and -5.20 < y or -.95 < x < .95 and -6.40 < y) and ((x - OEX) / 1.42) ** 2 + ((y - 3.95) / 1.10) ** 2 > 1 and not any(a < x < b and c < y < d for a, b, c, d in CREUX)
+    return (-3.95 < x < 3.95 and -5.20 < y or -.95 < x < .95 and -7.55 < y) and ((x - OEX) / 1.42) ** 2 + ((y - 3.95) / 1.10) ** 2 > 1 and not any(a < x < b and c < y < d for a, b, c, d in CREUX)
 
 
-@objet((-4.0, -6.5, -.25), (4.0, 4.4, .12), (2.6, -4.4, 1.7), (.3, -1.6, -.1), (-1.6, -2.4, 2.6), angle=66, fond=("source_voute",))
+@objet((-4.0, -7.6, -.25), (4.0, 4.4, .12), (2.6, -4.4, 1.7), (.3, -1.6, -.1), (-1.6, -2.4, 2.6), angle=66, fond=("source_voute",))
 def source_sol():
-    o = nappe("sol", sol_s, lignes(-3.95, 3.95, .046), lignes(-6.40, 4.35, .046, (-5.20,)), "dalle_source", pave, 15000); return [Piece("source_sol", [o], son="pierre", note="dalles du parvis et du dessous de la voûte, avec leurs deux rigoles ; mouillé partout")]
+    o = nappe("sol", sol_s, lignes(-3.95, 3.95, .046), lignes(-7.55, 4.35, .046, (-5.20,)), "dalle_source", pave, 15000); return [Piece("source_sol", [o], son="pierre", note="dalles du parvis et du dessous de la voûte, avec leurs deux rigoles ; mouillé partout")]
 
 
 # ------------------------------------------------------------------ front: pillar, piers, two arches
@@ -163,10 +167,10 @@ def arcs(x0, x1, y0, H, rr=1.46):
 CHAUX = [(99, "voute_source", 0.0, 2.0)]
 
 
-@objet((-4.25, -.66, 1.30), (4.25, .12, 3.72), (-2.4, -4.6, 1.6), (0, -.4, 2.3), (-2.6, -3.4, 3.4), angle=62, fond=("source_voute",))
+@objet((-4.40, -.66, 1.30), (4.40, .12, 3.72), (-2.4, -4.6, 1.6), (0, -.4, 2.3), (-2.6, -3.4, 3.4), angle=62, fond=("source_voute",))
 def source_tympan():
     """Lime over the rubble above the arches, front and back, scaled off where the rain gets in; a drip course of flat stones along the top."""
-    H = HF - AZ; M = Matrix(((1, 0, 0, -XO), (0, 0, -1, -.50), (0, 1, 0, AZ), (0, 0, 0, 1))); br = [breche(4.12, 1.36, .40, .30, 3101, .05), breche(7.55, 1.62, .52, .30, 3102, .05), breche(.62, 1.10, .34, .52, 3103, .05)]; fi = [fissure((2.52, 1.56), (3.05, 2.02), 3104, .0030), fissure((5.90, 1.60), (6.35, 2.00), 3105, .0026)]
+    H = HF - AZ; M = Matrix(((1, 0, 0, -XO), (0, 0, -1, -.50), (0, 1, 0, AZ), (0, 0, 0, 1))); br = [breche(4.05, 1.52, .62, .21, 3101, .16), breche(7.86, 1.70, .60, .24, 3102, .16), breche(.30, .92, .40, .62, 3103, .16), breche(6.02, 1.97, .50, .13, 3106, .10)]; fi = [fissure((2.52, 1.56), (3.05, 2.02), 3104, .0030), fissure((5.90, 1.60), (6.35, 2.00), 3105, .0026)]
     o = paroi("tympan", M, 2 * XO, H, CHAUX, br, (), .20, 3110, onde=.014, pas=.15, fond="moellons", epais=.028, fissures=fi, contour=arcs(-XO, XO, 0, [(2 * XO, H), (0, H)]), tranche="argile_ikufan")
     e = HX + .04; T_ = [(e + e - 2 * e * i / 26, float(voute_z(e - 2 * e * i / 26)) + .03 - AZ) for i in range(27)]; Mi = Matrix(((-1, 0, 0, e), (0, 0, 1, -.004), (0, 1, 0, AZ), (0, 0, 0, 1))); o += paroi("tympan_d", Mi, 2 * e, H, CHAUX, [breche(3.70, 1.42, .26, .20, 3121, .05)], (), .04, 3120, onde=.012, pas=.17, fond="moellons", epais=.028, contour=arcs(-e, e, 0, T_), tranche="argile_ikufan")
     r = random.Random(33); x = -XO - .10
@@ -324,6 +328,174 @@ def abreuvoir_source():
     def f(x, y, z):
         d = rbox(x, y, z, (2.66, -5.70, -.37), (1.10, .290, .265), .045) + .012 * bruit(x, y, z, 4) + .005 * bruit(x, y, z, 14, 1); d = scut(d, rbox(x, y, z, (2.66, -5.70, -.12), (.98, .185, .265), .07) + .005 * bruit(x, y, z, 8, 2), .02); return np.maximum(d, z + .115 + .022 * np.exp(-((y + 5.95) / .06) ** 2) * (.6 + .4 * np.sin(x * 5)))
     o = solide(f, (1.50, -6.04, -.68), (3.82, -5.38, -.06), .0185, "pierre_source", 3400, "auge"); boxuv(o); return [Piece("abreuvoir_source", [o, bec(2.60, -5.10, -5.56, -.045, 52, .095, .070)], son="pierre", note="bord usé par les bêtes")]
+
+
+# ------------------------------------------------------------------ around: stairs, walls, rock, slope
+def _pentes():
+    """Control points of the ground outside the paved places: a fold of the hill, open on the right where the stream runs off."""
+    from scipy.interpolate import RBFInterpolator
+    P = [(-5.4, -5.7, 1.93), (-8, -5.6, 2.15), (-12, -6.2, 2.7), (-18, -7.5, 3.6), (-5.0, -6.55, 2.28), (-3.2, -6.55, 1.45), (-1.7, -6.58, .72), (-1.45, -7.1, .56), (-5.2, -7.4, 2.75), (-3.2, -7.4, 2.05), (-2.2, -7.6, 1.45), (-1.0, -7.95, .66), (1, -8.0, .42), (3.4, -8.1, .22), (5.4, -8.3, -.10), (-5, -9.5, 3.3), (0, -10.5, 1.9), (4, -11, 1.0), (9, -11.5, -.4), (-8, -13, 4.6), (0, -16, 3.0), (10, -17, .2), (-16, -17, 6.0), (0, -24, 4.4), (14, -24, .4), (-4.25, -4.7, 1.42), (-4.25, -2.6, 1.50), (-4.25, -.9, 1.60), (-4.9, -3.5, 1.80), (-5.6, -4.8, 1.92), (-6.5, -3.5, 2.05), (-9, -2, 3.0), (-15, -1, 4.6), (-7, 1.5, 3.4), (-12, 6, 6.6), (4.25, -.9, .80), (4.25, -3, .72), (4.25, -4.9, .54), (5.2, -1.5, 1.05), (6.6, -3.2, .75), (6.3, -5.0, -.25), (6.2, -6.4, -.72), (8.5, -6.8, -1.10), (12, -8, -2.2), (18, -10.5, -4.6), (25, -14, -8), (10, -3.5, .25), (15, -4, -.8), (8, 1.0, 2.0), (13, 3, 2.2), (20, 0, -.6), (12, 9, 5.4), (24, 8, 2), (-20, 10, 9)]
+    P = np.array(P, float); return RBFInterpolator(P[:, :2], P[:, 2], kernel="thin_plate_spline", smoothing=.02)
+
+
+_RBF = []
+
+
+def ter_s(x, y):
+    x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float)); q = np.stack([x.ravel(), y.ravel()], 1)
+    if not _RBF:
+        _RBF.append(_pentes())
+    z = _RBF[0](q).reshape(x.shape); z = z + .11 * vn(x, y, .55, 7) + .045 * vn(x, y, 1.6, 8) + .012 * vn(x, y, 5, 9)
+    k = (1 - smooth_(np.abs(y - betes(x)), .75, 1.75)) * smooth_(x, 3.8, 4.4) * (1 - smooth_(x, 9.5, 13)); k = np.maximum(k, (1 - smooth_(x, 4.35, 5.5)) * smooth_(x, 3.6, 3.9) * smooth_(y, -8.1, -7.7) * (1 - smooth_(y, -5.25, -4.9))); return z + (boue_s(np.minimum(x, 9), y) - .05 + .10 * smooth_(x, 8.4, 9.2) - .12 * np.maximum(0, x - 9) - z) * k
+
+
+betes = lambda x: -6.55 - .16 * np.maximum(0, np.asarray(x, float) - 5)      # middle of the path the beasts took
+bati_s = lambda x, y: abs(x) < 4.10 and y > -5.25 or -5.32 < x < 1 and -6.44 < y < -4.96 or -1.28 < x < 4.12 and -7.78 < y < -5.20 or abs(x) < 7.8 and y > .35 + 1.7 * float(smooth_(abs(x), 4.9, 7.0))
+
+
+@objet((-24, -26, -13), (28, 14, 12), (-1.2, -2.6, 1.6), (6.0, -7.2, -.4), (0, -3, 3.6), angle=62, expo=.45)
+def source_terrain():
+    """The fold of the hill: banks that hide the village, and the little valley the overflow runs down."""
+    X, Y = lignes(-20, 24, .42, [-5.32, -4.10, 4.10, 4.12, 1.0, -1.28]), lignes(-23, 11, .42, [-7.78, -6.44, -5.25, -5.20, -4.96, .35]); f = nappe("terrain", ter_s, X, Y, "versant", lambda x, y: not bati_s(x, y), 9000); return [Piece("source_terrain", [talus_s(f)], son="terre", note="derrière les murs : le joueur n'y va pas")]
+
+
+def talus_s(o):
+    """Steep ground is painted from the side."""
+    me = o.data; T = SIZE[o.data.materials[0].name.split(".")[0]]; uv = me.uv_layers.active.data
+    for p in me.polygons:
+        if p.normal.z < .62:
+            k = 1 if abs(p.normal.x) > abs(p.normal.y) else 0
+            for l in p.loop_indices:
+                c = me.vertices[me.loops[l].vertex_index].co; uv[l].uv = (c[k] / T, c.z / T + .37)
+    return o
+
+
+def boue_s(x, y):
+    """Lower terrace: earth trodden to mud round the trough, a way out for the beasts."""
+    x, y = np.asarray(x, float), np.asarray(y, float); return ZT - .02 - .16 * smooth_(x, 4.6, 6.4) - .24 * np.maximum(0, x - 6.2) * .9 + .040 * vn(x, y, 1.1, 21) + .026 * vn(x, y, 3.4, 22) + .012 * vn(x, y, 9.0, 23) + .004 * vn(x, y, 27, 24) + sabots(x, y) - .055 * np.exp(-((x - 2.4) / 1.2) ** 2 - ((y + 6.45) / .30) ** 2)
+
+
+_SAB = [(q.uniform(1.5, 4.7), -5.98 - abs(q.gauss(0, .34)), q.gauss(PI / 2, .5)) for q in [random.Random(71)] for _ in range(46)]
+
+
+def sabots(x, y):
+    """Hollows of hooves, all of them turned to the water."""
+    d = np.zeros(np.shape(x))
+    for a, b, t in _SAB:
+        u, v = (x - a) * math.cos(t) + (y - b) * math.sin(t), -(x - a) * math.sin(t) + (y - b) * math.cos(t); q = np.hypot(u / .062, v / .052); d = np.minimum(d, -.030 * (1 - smooth_(q, .7, 1.05)) + .010 * np.exp(-((q - 1.25) / .22) ** 2))
+    return d
+
+
+@objet((.85, -8.7, -1.9), (9.6, -5.05, .1), (.4, -7.1, 1.5), (3.4, -6.4, -.55), (1.2, -5.9, 2.4), angle=60)
+def source_terrasse():
+    o = nappe("boue", boue_s, lignes(.93, 9.4, .04), lignes(-8.6, -5.12, .04), "rue_terre", lambda x, y: x < 4.5 and y > -7.72 or x > 4.4 and abs(y - float(betes(x))) < 1.25, 7000); return [Piece("source_terrasse", [o], son="boue", note="terre piétinée devant l'abreuvoir ; le sentier des bêtes repart à droite")]
+
+
+def couvre(M, S, T, ep, o):
+    """Closes the top of a dry wall and covers it with stones, those of the front row leaning out a little."""
+    r = random.Random(int(S[-1] * 1000) + len(S)); n = len(S); V = [(float(a), float(t) - .02, .02) for a, t in zip(S, T)] + [(float(a), float(t) - .02, -ep) for a, t in zip(S, T)]; q = make("dessus", V, [(i, i + 1, n + i + 1, n + i) for i in range(n - 1)], "pierre_seche"); boxuv(q); o += poser([q], M=M); L = float(S[-1]); s = .03
+    while s < L - .02:
+        t = r.uniform(.085, .155); h = float(np.interp(s, S, T))
+        for z in ((-.020 - r.uniform(0, .035), -ep * .55 - r.uniform(0, .05), -ep + .04) if ep > .30 else (-.022, -ep + .06)):
+            k = t * r.uniform(.78, 1.08); g = r.randrange(10 ** 6); q = bloc(k, g, .60, 96 if z > -.09 else 56); o += poser([q], M=M @ Tr(s + r.uniform(-.04, .04), h + k * .16, z) @ Rx(-PI / 2) @ Rz(r.uniform(0, 6.28)) @ Rx(r.uniform(-.28, .28)))
+        s += t * r.uniform(1.30, 1.75)
+    return o
+
+
+def muret_s(M, L, haut_, g, tris, pas=.060, ep=.34, bosse=.042):
+    r = random.Random(g); n = max(4, int(L / .33)); S = np.linspace(0, L, n + 1); T = [haut_(a) + .035 * noise.noise(Vector((a * 2.2, g, 0))) + .020 * r.uniform(-1, 1) for a in S]; c = [(0, 0), (L, 0)] + [(float(a), float(t) - .045) for a, t in list(zip(S, T))[::-1]]
+    return couvre(M, S, T, ep, mur_nu("mur", M, c, ep, tris, "pierre_seche", bosse, g, pas))
+
+
+def chaine(x0, x1, y0, y1, z0, z1, g, mat="pierre_marche"):
+    """End of a wall: long and short stones in turn, chosen, one above the other."""
+    r = random.Random(g); o = []; z = z0; i = 0
+    while z < z1 - .02:
+        h = min(r.uniform(.17, .29), z1 - z); h = z1 - z if z1 - z - h < .11 else h; q = r.uniform(.02, .10); a, b = (0, q) if i % 2 else (q, 0); o.append(dresse(((x0 + x1) / 2 + r.uniform(-.012, .012), (y0 + y1) / 2 + r.uniform(-.010, .010), z + h / 2), ((x1 - x0) / 2 - (a + b) / 2 * (x1 - x0 < y1 - y0), (y1 - y0) / 2 + .008, h / 2 - .005), g * 11 + i, 330, .024, 6, mat=mat, gros=1.6)); z += h; i += 1
+    return o
+
+
+marche_z = lambda x: HE * np.clip((-.90 - np.asarray(x, float)) / (-.90 - XE), 0, 1)
+
+
+@objet((-5.75, -6.75, -.35), (-.55, -5.05, 2.25), (-.2, -7.0, 1.7), (-2.9, -5.7, .75), (-1.2, -6.0, 3.0), angle=50)
+def escalier_source():
+    """Eleven steps between the wall and the bank, each a stone brought from the hill, worn hollow where the foot falls."""
+    r = random.Random(61); o = []; g = (-.90 - XE) / NE; dz = HE / NE
+    for i in range(NE):
+        x1 = -.90 - i * g; z = (i + 1) * dz if i < NE - 1 else HE; w = [YE0 - .10, YE1 + .06]; c = r.uniform(-.32, .32) if i % 3 == 1 else None; S_ = [(w[0], (w[0] + w[1]) / 2 + c), ((w[0] + w[1]) / 2 + c + .008, w[1])] if c is not None else [tuple(w)]
+        for k, (a, b) in enumerate(S_):
+            o.append(taille((x1 - g / 2 - .055, (a + b) / 2, z - .115 + r.uniform(-.008, .008)), (g / 2 + .085 + r.uniform(-.01, .02), (b - a) / 2, .115), 610 + i * 3 + k, .022, "pierre_marche", 620 if len(S_) == 1 else 420, .030 if len(S_) == 1 else .014))
+    f = lambda y, z: 0; V = [(-.86, YE0 - .1, -.2), (XE - .1, YE0 - .1, HE - .30), (XE - .1, YE1 + .1, HE - .30), (-.86, YE1 + .1, -.2)]; q = make("dessous", V, [(0, 3, 2, 1)], "versant"); boxuv(q); o.append(q); return [Piece("escalier_source", o, son="pierre", note="marches de 18 cm, giron de 39 cm")]
+
+
+@objet((-5.8, -5.40, -.2), (-.55, -4.45, 3.25), (-.2, -2.2, 1.6), (-3.2, -4.8, 1.2), (-1.6, -1.8, 3.0), angle=62)
+def mur_ecran():
+    """The wall that keeps the washing place out of sight of the path: stones without mortar, two faces, a flat stone sticking out for a lamp."""
+    L = 4.62; x0 = -5.50; H = lambda s: 2.98 - .20 * s + .04 * math.sin(s * 2.2); r = random.Random(62); n = 15; S = np.linspace(0, L, n); T_ = [H(s) + r.uniform(-.03, .03) for s in S]
+    c = [(0, 0), (L, 0)] + [(float(s), float(t)) for s, t in list(zip(S, T_))[::-1]]; o = mur_nu("mur", Matrix(((-1, 0, 0, x0 + L), (0, 0, 1, -4.82), (0, 1, 0, -.10), (0, 0, 0, 1))), [(L - a, b) for a, b in c[::-1]], .16, 6400, "pierre_seche", .045, 63, .052)
+    b0 = lambda s: max(0, float(marche_z(x0 + s)) - .30); c2 = [(float(s), b0(s)) for s in S] + [(float(s), float(t)) for s, t in list(zip(S, T_))[::-1]]; o += mur_nu("mur", Matrix(((1, 0, 0, x0), (0, 0, -1, -5.13), (0, 1, 0, -.10), (0, 0, 0, 1))), c2, .16, 3600, "pierre_seche", .045, 64, .062)
+    couvre(Matrix(((1, 0, 0, x0), (0, 0, -1, -5.13), (0, 1, 0, -.10), (0, 0, 0, 1))), S, T_, .31, o); o += chaine(x0 + L - .30, x0 + L + .06, -5.175, -4.785, -.06, T_[-1] - .08, 65)
+    o.append(dresse((-2.15, -4.74, 1.30), (.17, .15, .034), 66, 360, .012, 4, mat="pierre_marche")); return [Piece("mur_ecran", o, son="pierre", note="cache la fontaine à qui vient du village ; pierre plate en saillie pour une lampe à x = -2,15")]
+
+
+def banc(x0, x1, y0, y1, g):
+    """Bench: slabs on three or four stones."""
+    r = random.Random(g); o = []; L = y1 - y0; n = max(2, round(L / 1.1)); J = [y0 + L * i / n + (r.uniform(-.08, .08) if 0 < i < n else 0) for i in range(n + 1)]
+    for a, b in zip(J, J[1:]):
+        o.append(dresse(((x0 + x1) / 2, (a + b) / 2, .425 + r.uniform(-.004, .004)), ((x1 - x0) / 2, (b - a) / 2 - .004, .048), g * 7 + int(a * 10), 520, .018, 5, lambda d, x, y, z: np.maximum(d, z - (.470 - .012 * np.exp(-((x - (x0 + x1) / 2) / .14) ** 2)))))
+    for y in [y0 + .20] + [q + .0 for q in J[1:-1]] + [y1 - .20]:
+        o.append(dresse(((x0 + x1) / 2 + .02 * r.uniform(-1, 1), y, .185), ((x1 - x0) / 2 - .06, r.uniform(.09, .13), .195), g * 9 + int(y * 10), 300, .020, 5))
+    return o
+
+
+@objet((-4.55, -5.45, -.7), (4.65, -.35, 2.1), (.4, -3.3, 1.65), (-3.9, -1.6, .7), (-1.0, -2.2, 2.8), angle=64)
+def murs_parvis():
+    """Dry walls that hold the hill on both sides, a bench against each: here the women waited for their turn."""
+    o = muret_s(Matrix(((0, 0, 1, -3.93), (1, 0, 0, -4.86), (0, 1, 0, -.10), (0, 0, 0, 1))), 4.32, lambda s: 1.62 + .05 * math.sin(s * 1.9) + .05 * s, 611, 5600, pas=.055, ep=.34) + muret_s(Matrix(((0, 0, -1, 3.93), (-1, 0, 0, -.54), (0, 1, 0, -.10), (0, 0, 0, 1))), 4.62, lambda s: 1.05 + .05 * math.sin(s * 1.7 + 1) - .05 * s, 612, 3900, pas=.058, ep=.34) + chaine(3.89, 4.28, -5.36, -5.02, -.60, .74, 616)
+    o += banc(-3.90, -3.50, -2.18, -.72, 67) + banc(3.50, 3.90, -4.30, -1.30, 68); return [Piece("murs_parvis", o, son="pierre", note="murets et bancs")]
+
+
+@objet((-5.5, -8.2, -.85), (5.1, -5.0, 2.75), (4.6, -9.2, 1.7), (1.6, -6.2, -.3), (3.4, -7.4, 2.6), angle=52)
+def bords_parvis():
+    """Edge of the paving above the trough, three steps down, the low walls of the bank."""
+    r = random.Random(69); o = []; x = .93
+    while x < 3.95:
+        w = min(r.uniform(.42, .74), 4.02 - x); w = 4.02 - x if 4.02 - x - w < .25 else w; ab = 2.42 < x + w / 2 < 2.78
+        o += [dresse((x + w / 2, -5.235 + r.uniform(-.008, .008), -.095), (w / 2 - .004, .135, .105), 690 + int(x * 30), 420, .018, 4), dresse((x + w / 2, -5.225, -.41), (w / 2 - .004, .115, .205), 720 + int(x * 30), 260, .018, 3)]; x += w
+    y = -6.28
+    while y < -5.12:
+        w = min(r.uniform(.42, .66), -5.10 - y); w = -5.10 - y if -5.10 - y - w < .22 else w
+        o += [dresse((.835, y + w / 2, -.095), (.135, w / 2 - .004, .105), 750 + int(-y * 30), 420, .018, 4), dresse((.845, y + w / 2, -.41), (.115, w / 2 - .004, .205), 780 + int(-y * 30), 260, .018, 3)]; y += w
+    for i in range(3):                                                          # steps down to the trough
+        z = -.015 - .183 * i; o.append(taille((.93 + .34 * i, -6.87 + .02 * i, z - .115), (.215, .575, .115), 640 + i, .022, "pierre_marche", 640, .028))
+    o += muret_s(Matrix(((-1, 0, 0, 4.85), (0, 0, 1, -7.60), (0, 1, 0, ZT - .15), (0, 0, 0, 1))), 6.00, lambda s: 1.02 + .05 * math.sin(s * 2.1) + .10 * s, 613, 3600, pas=.066, ep=.32) + chaine(4.72, 4.98, -7.93, -7.56, -.78, .34, 617)
+    g = [(float(s), max(0, float(marche_z(-1.15 - s)) - .32)) for s in np.linspace(0, 4.25, 12)]; T_ = [(s, float(marche_z(-1.15 - s)) + .62 + .05 * math.sin(s * 3)) for s, _ in g]; o += mur_nu("talus", Matrix(((-1, 0, 0, -1.15), (0, 0, 1, YE0 - .06), (0, 1, 0, -.05), (0, 0, 0, 1))), g + [(a, t - .05) for a, t in T_[::-1]], .26, 3000, "pierre_seche", .045, 614, .062); couvre(Matrix(((-1, 0, 0, -1.15), (0, 0, 1, YE0 - .06), (0, 1, 0, -.05), (0, 0, 0, 1))), [q[0] for q in T_], [q[1] for q in T_], .26, o)
+    M = Matrix(((0, 0, 1, -1.13), (1, 0, 0, -7.75), (0, 1, 0, -.12), (0, 0, 0, 1))); S = np.linspace(0, 1.46, 6); T_ = [.80, .83, .85, .83, .86, .82]; o += mur_nu("retour", M, [(0, 0), (1.46, 0)] + [(float(a), t) for a, t in list(zip(S, T_))[::-1]], .28, 1000, "pierre_seche", .040, 615, .062); couvre(M, S, T_, .28, o)
+    return [Piece("bords_parvis", o, son="pierre", note="trois marches descendent à l'abreuvoir ; murets du talus")]
+
+
+@objet((-8.2, -.9, -.4), (8.2, 7.4, 8.3), (.4, -7.0, 1.6), (-.2, 1.0, 3.0), (-1.0, -6.5, 5.0), angle=74, expo=.4)
+def source_massif():
+    """The bedrock the vault is built against: two shoulders beside the front, a cliff above."""
+    def f(x, y, z):
+        x, y, z = np.broadcast_arrays(x, y, z); o_ = 0 * z; a = np.abs(x); w = .40 * bruit(x, z * .7, o_ + 3, .45) + .20 * bruit(x + 9, z, o_, 1.1, 1) + .07 * bruit(x, z, o_ + 5, 3.0, 2)
+        ep = np.where(x < 0, 1.0, .72); s = -.22 + .30 * (z - .5) + 1.84 * smooth_(a, 5.0, 7.6) + w; k_ = smooth_(z + .25 * bruit(x, y, z, 1.3), 2.9, 4.0) * (1 - smooth_(a + .30 * bruit(x, z, o_, .9, 2), 3.6, 5.4)); s = s + (4.35 + .20 * (z - 3.5) + .8 * w - s) * k_
+        for k, (pente, pas_, am) in enumerate(((.12, .86, .26), (.08, .36, .085))):
+            lit = (z + pente * x + .18 * bruit(x, z, o_ + 8 + k, .7, 1) + .05 * bruit(x, z, o_ + 11, 3, 2)) / pas_; n = np.floor(lit); q = lit - n; ha = np.abs(np.sin(n * 12.9898 + k * 7.7) * 43758.5453) % 1; fx = x * (.62 + .5 * ha) + ha * 9 + .30 * bruit(x, z, o_ + 2, 1.0, 3); b = np.floor(fx); hb = np.abs(np.sin(b * 78.233 + n * 37.719 + k) * 24634.6345) % 1; fx = fx - b
+            s = s - am * (.20 + .80 * hb) * smooth_(q, .0, .12) * (1 - .55 * smooth_(q, .6, 1)) * smooth_(np.minimum(fx, 1 - fx), 0, .07) * (.35 + .65 * smooth_(a, 4.0, 4.6))
+        H = np.where(x < 0, 4.9, 4.3) * ep ** 0 - .62 * np.maximum(0, a - 4.6) * np.where(x < 0, .85, 1.35) + .28 * np.maximum(0, y) + .35 * bruit(x, y, o_ + 7, .8, 1) + .12 * bruit(x, y, o_ + 9, 2.4, 2); H = np.where(y > 4.0, np.maximum(H, 7.3 - .16 * a + .35 * bruit(x, y, o_ + 4, .7) + .12 * bruit(x, y, o_, 2.2, 1)), H)
+        d = sinter((s - y) * .74, (z - H) * .80, .22) + .030 * bruit(x, y, z, 5, 1) + .012 * bruit(x, y, z, 14, 2); d = np.maximum(d, -np.maximum(np.maximum(a - 4.06, y - 4.9), z - 3.52)); return np.maximum(d, np.maximum.reduce([a - 7.9, y - 6.4, -.30 - z]))
+    o = solide(f, (-7.95, -1.0, -.32), (7.95, 6.45, 8.0), .096, "roche_source", 26000, "massif"); b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.delete(b, geom=[q for q in b.faces if all(v.co.y > 6.33 or v.co.z < -.24 or abs(v.co.x) > 7.82 or (abs(v.co.x) < 4.10 and v.co.y > -.38 and v.co.y < 4.98 and v.co.z < 3.60) for v in q.verts)], context="FACES"); b.to_mesh(o.data); b.free(); boxuv(o); return [Piece("source_massif", [o], son="pierre", note="rocher autour et au-dessus de la fontaine")]
+
+
+toit_s = lambda x, y: 3.50 + .10 * smooth_(np.asarray(y, float), -.4, .4) + .13 * np.maximum(0, np.asarray(y, float)) + .05 * vn(x, y, 1.1, 31) + .03 * vn(x, y, 3.0, 32)
+
+
+@objet((-4.4, -.35, 3.3), (4.4, 5.0, 4.5), (-1.8, -3.2, 5.6), (0, 1.8, 3.6), (-3.0, -3.0, 6.0), angle=60)
+def source_toit():
+    """Earth on the vault, held by the drip course."""
+    return [Piece("source_toit", [nappe("toit", toit_s, lignes(-4.3, 4.3, .17), lignes(-.18, 4.95, .17), "versant", None, 1500)], son="terre")]
 
 
 if __name__ == "__main__":
