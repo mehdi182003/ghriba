@@ -123,14 +123,21 @@ def plantes_sauvages():
                 for sg in (-1, 1):
                     q.feuille(*P[k], sg * .5 + math.atan2(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]), .035, .005, _teinte(r, S1), veines=0, z=215)
     def ortie(q):
-        r = q.r
-        for x0, a0, L in ((.36, -.18, .74), (.62, .16, .84), (.50, .02, .95), (.46, -.35, .52), (.56, .38, .55)):
-            P = q.courbe(x0, 0, a0, L, r.uniform(-.25, .25), 16, .03); q.ruban(P, .013, .005, _teinte(r, (92, 84, 48), V3), 110)
-            for k in range(3, 17):
-                t = k / 16; l = .150 * math.sin(math.pi * min(1, t * .85 + .14)) ** .8 + .03
-                for sg in ((-1, 1) if k % 2 else (-1, 1)):
-                    if r.random() < .86:
-                        q.feuille(*P[k], sg * r.uniform(1.15, 1.75) + a0, l * r.uniform(.8, 1.1), l * .30, _teinte(r, V1, V3, (64, 82, 44)) if r.random() < .82 else _teinte(r, S2, (132, 118, 56)), lambda t: min(1, t * 7) ** .6 * (1 - t) ** .75 * 1.25, True, 130 + k * 5, 5, sg * .20)
+        """Nettles in November: many thin stems, small hanging leaves in pairs, every other pair seen end on, tassels gone to seed, the lower leaves yellow or fallen."""
+        r = q.r; T_ = [(min(.72, max(.28, .5 + r.gauss(0, .100))), r.uniform(.42, .97)) for _ in range(13)]
+        for s_, (x0, L) in enumerate(sorted(T_, key=lambda t: -t[1])):
+            a0 = (x0 - .5) * .95 + r.gauss(0, .07); P = q.courbe(x0, -.01, a0, L, r.uniform(-.30, .30), 22, .025); q.ruban(P, .0065, .0028, _teinte(r, (96, 88, 50), (86, 60, 44), V3), 70 + s_ * 9)
+            for k in range(4, 23, 2):
+                t = k / 22; a = math.atan2(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]); l = (.040 + .070 * math.sin(math.pi * min(1, t * .80 + .14))) * (.75 + .3 * L); bas = t < .42; z = 80 + s_ * 9 + k
+                if bas and r.random() < .55:
+                    continue
+                for sg in (-1, 1):
+                    if r.random() < .12:
+                        continue
+                    face = (k // 2) % 2; col = _teinte(r, S2, (132, 118, 56), (112, 104, 48)) if r.random() < (.45 if bas else .07) else _teinte(r, V1, V3, (64, 82, 44), (80, 96, 48)); an = a + sg * (r.uniform(1.25, 1.95) if face else r.uniform(2.1, 2.7)); pt = q.courbe(*P[k], a + sg * 1.0, l * .22, sg * .4, 3, 0); q.ruban(pt, .0028, .0022, _teinte(r, V3, S2), z, False)
+                    q.feuille(*pt[-1], an, l * (r.uniform(.85, 1.1) if face else .62), l * (.27 if face else .20), col, lambda t: min(1, t * 6) ** .6 * (1 - t) ** .85 * 1.3, True, z, 4, sg * .35)
+                    if t > .55 and r.random() < .6:
+                        g = q.courbe(*P[k], a + sg * 1.7, r.uniform(.03, .06), sg * 1.1, 7, .03); q.ruban(g, .0040, .0018, _teinte(r, (112, 104, 62), (92, 80, 50)), z + 2, False)
     def ronce(q):
         r = q.r
         for x0, a0, L, to in ((.12, .30, 1.05, 1.3), (.30, .05, .95, .9), (.75, -.35, .98, -1.0), (.55, .20, .72, 1.6)):
@@ -139,7 +146,7 @@ def plantes_sauvages():
                 a = math.atan2(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]); q.feuille(*P[k], a + r.choice((-1.2, 1.2)), .020, .0035, (120, 74, 56), veines=0, z=150)
                 if k % 2 == 0 and k > 2:
                     sg = 1 if k % 4 else -1; T = q.courbe(*P[k], a + sg * 1.1, .055, sg * .3, 4); q.ruban(T, .005, .004, (110, 76, 52), 150, False); b = a + sg * 1.0; col = _teinte(r, V1, V3, (60, 74, 40)) if r.random() < .68 else _teinte(r, (112, 66, 46), (132, 104, 56))
-                    for e, l in ((-.95, .085), (.95, .085), (0, .115)):
+                    for e, l in ((-1.05, .066), (1.05, .066), (0, .092)):
                         q.feuille(*T[-1], b + e + r.gauss(0, .08), l * r.uniform(.85, 1.1), l * .36, tuple(int(v * r.uniform(.9, 1.1)) for v in col), lambda t: math.sin(math.pi * min(1, t ** .8)) ** .75, True, 165 + k * 3, 5)
     def fenouil(q):
         r = q.r

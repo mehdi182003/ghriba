@@ -449,18 +449,11 @@ def lierre_rue():
 
 @objet((-25, -18, -9), (31, 28, 9), (-2.6, -3.6, 1.35), (.4, -6.4, .1), (-1.0, -2.0, 2.6), angle=52, expo=.5)
 def herbes_rue():
-    """Dead grass along the walls, on the bank, down the slope."""
-    r = random.Random(781); V, F_, U = [], [], []
-    def rang(x, y, a, l, h, b, pen, f):
-        n = max(2, round(l / .16)); d, k = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0)); u0 = r.random(); m = len(V)
-        for i in range(n + 1):
-            p = Vector((x, y, 0)) + d * l * (i / n - .5) + k * .02 * math.sin(i * 1.7 + u0 * 9); z = float(f(p.x, p.y)) - .015
-            for j, t in enumerate((0, 1)):
-                e = p + k * pen * h * t; V.append((e.x, e.y, z + h * t)); U.append((u0 + l * i / n / .62, (.5 if b == 0 else 0) + .006 + .488 * t))
-        F_.extend((m + i * 2, m + i * 2 + 2, m + i * 2 + 3, m + i * 2 + 1) for i in range(n))
+    """Grass along the walls, on the bank, down the slope: tussocks, thick here, bare there."""
+    r = random.Random(781); g = Fouillis("plantes_sauvages")
     def touffe(x, y, a, f, k=1.0):
-        for q in range(2):
-            rang(x + r.uniform(-.05, .05), y + r.uniform(-.03, .03), a + r.uniform(-.3, .3) + q * .6, r.uniform(.26, .62), r.uniform(.13, .38) * k, r.choice((0, 0, 1)), r.uniform(-.35, .35), f)
+        for q in range(3):
+            u, v = x + r.gauss(0, .13) * abs(math.cos(a)) + r.gauss(0, .02), y + r.gauss(0, .13) * abs(math.sin(a)) + r.gauss(0, .02); g.plante(u, v, float(f(u, v)) - .016, r.uniform(.11, .36) * k * (1 if q else 1.25), HERBE, r.uniform(0, 3.14), 2, .10, r.uniform(.95, 1.5))
     porte = lambda x: -1.15 < x < 1.15 or 2.0 < x < 4.6
     for _ in range(70):                                                        # foot of the front
         x = r.uniform(FXO + .1, FXE - .1)
@@ -477,7 +470,7 @@ def herbes_rue():
         k = r.random(); x, y = (r.uniform(-14, 20), MR - .55 - abs(r.gauss(0, 3.0))) if k < .55 else (r.uniform(XR + .1, 21), r.uniform(YT + .2, 14)) if k < .75 else (r.uniform(-13, FXW - .2), r.uniform(YJ + .2, 9)) if k < .92 else (r.uniform(7.3, 14), YR + abs(r.gauss(0, 2.5)) + .2); n += 1
         if dehors(x, y):
             touffe(x, y, r.uniform(0, 3.14), terrain, 1.35)
-    return [Piece("herbes_rue", [lisser(maille("herbes", V, F_, ["herbes_seches"], [0] * len(F_), [[U[i] for i in f] for f in F_]), 80)], son="", note="cartes à deux faces, sans collision ; vent")]
+    return [Piece("herbes_rue", [g.objet("herbes")], son="", note="touffes d'herbe, cartes à deux faces, sans collision ; vent")]
 
 
 # ------------------------------------------------------------------ what the years have put on the front
@@ -486,16 +479,28 @@ def coulures_facade():
     """Veil of runs, damp, salt and cracks, two millimetres off the walls, cut where there is a door, a window or a hole."""
     T = SIZE["coulures_facade"]; V, F_, U = [], [], []; n0 = 0
     for noms, p0, u, L, dec in ((("facade_mur_rue",), (FXO, FY), (1, 0), FXE - FXO, 0.0), (("facade_mur_couloir",), (FXO, FYS), (0, -1), FYS - FY, 3.1), (("facade_mur_salon",), (FXW, FYS), (1, 0), FXO - FXW, 4.6), (("facade_mur_ouest",), (FXW, 9.5), (0, -1), 9.5 - FYS, 1.7), (("facade_mur_est",), (FXE, FY), (0, 1), 9.2 - FY, 6.3)):
-        B = murs_livres(*noms)[0]; u = Vector((*u, 0)); n = Vector((u.y, -u.x, 0)); nx, nz, h0, h1 = max(4, int(L / .22)), 16, -.44, 2.985; G = {}; fin = 8
-        def coin(i, j):                                                        # i, j in eighths of a cell
+        B = murs_livres(*noms)[0]; u = Vector((*u, 0)); n = Vector((u.y, -u.x, 0)); nx, nz, h0, h1 = max(4, int(L / .22)), 16, -.44, 2.985; G, M, UV = {}, {}, {}; fin = 8
+        def mur(i, j):                                                         # i, j in eighths of a cell: the point of the veil there, or None over an opening
+            if (i, j) not in M:
+                s_, z = min(max(L * i / nx / fin, .004), L - .004), h0 + (h1 - h0) * j / nz / fin; p = Vector((*p0, 0)) + u * s_ + Vector((0, 0, z)); q, no, _, _ = B.ray_cast(p + n * .30, -n, .6)
+                M[i, j] = q + n * .0024 if q is not None and abs((q - p) @ n) < .034 and no @ n > .60 else None; UV[i, j] = ((dec + s_) / T, (z + .45) / T)
+            return M[i, j]
+        def coin(i, j):
             if (i, j) not in G:
-                s_, z = min(max(L * i / nx / fin, .004), L - .004), h0 + (h1 - h0) * j / nz / fin; p = Vector((*p0, 0)) + u * s_ + Vector((0, 0, z)); q, no, _, _ = B.ray_cast(p + n * .30, -n, .6); G[i, j] = None
-                if q is not None and abs((q - p) @ n) < .034 and no @ n > .60:
-                    G[i, j] = len(V); V.append(tuple(q + n * .0024)); U.append(((dec + s_) / T, (z + .45) / T))
+                q = mur(i, j); G[i, j] = None
+                if q is not None:
+                    G[i, j] = len(V); V.append(tuple(q)); U.append(UV[i, j])
             return G[i, j]
         def carreau(i, j, k):                                                  # finer where something interrupts the wall
-            c = [coin(a, b) for a, b in ((i, j), (i + k, j), (i + k, j + k), (i, j + k))]; m = coin(i + k // 2, j + k // 2) if k > 1 else 0
-            if all(q is not None for q in c) and m is not None:
+            c = [coin(a, b) for a, b in ((i, j), (i + k, j), (i + k, j + k), (i, j + k))]; plat = all(q is not None for q in c)
+            if plat and k > 1:                                                     # the wall must not swell through the veil
+                A, B_, C_, D_ = (Vector(V[q]) for q in c)
+                for a in range(0, k + 1, max(1, k // 4)):
+                    for b in range(0, k + 1, max(1, k // 4)):
+                        m = mur(i + a, j + b); f, g = a / k, b / k
+                        if m is None or abs((m - (A * (1 - f) + B_ * f) * (1 - g) - (D_ * (1 - f) + C_ * f) * g) @ n) > .0009:
+                            plat = False
+            if plat:
                 F_.append(tuple(c))
             elif k > 1:
                 [carreau(i + a, j + b, k // 2) for a in (0, k // 2) for b in (0, k // 2)]

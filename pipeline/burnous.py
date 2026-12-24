@@ -68,15 +68,15 @@ def gland(p, mat, long_=.060, r=.0085, graine=0, n=34):
     return o
 
 
-def burnous(tris=14000, laine="laine_burnous", soie="soie_burnous", **k):
+def burnous(tris=11800, laine="laine_burnous", soie="soie_burnous", **k):
     """Everything in the local frame: the wool, the cords of the edges, the braid of the chest, the tassels."""
     x = garder("burnous", chute, **k); zc = k.get("zc", 1.985); nu, nv = x.shape[:2]; o = [drape("burnous", x, laine, SIZE[laine], tris, .0042)]; G, D_ = x[0], x[-1]; H = zc - x[:, :, 2].mean(0)
     for b, s in ((G, 1), (D_, -1)):                                            # cords
-        d = x[2] - x[0] if b is G else x[-3] - x[-1]; d = d / np.linalg.norm(d, axis=1)[:, None]; p = b - d * .0015; o.append(ganse(p[4:-2:2].tolist(), soie))
+        d = x[2] - x[0] if b is G else x[-3] - x[-1]; d = d / np.linalg.norm(d, axis=1)[:, None]; p = b - d * .0015; o.append(ganse(p[4:-2:2].tolist(), soie, pas=.024, n=5))
     i0 = [int(np.argmin(np.abs(b[:, 2] - (zc - .352)) + 9 * (np.abs(H - .40) > .12))) for b in (G, D_)]; i1 = [int(np.argmin(np.abs(b[:, 2] - (zc - .498)) + 9 * (np.abs(H - .45) > .14))) for b in (G, D_)]; nb = 13; r = random.Random(3)
     for m in range(nb):                                                        # chest: thirteen flat braids, close together, each ending in a small knot
         w = m / (nb - 1); a, b = (c[int(round(i0[q] + (i1[q] - i0[q]) * w))] for q, c in enumerate((G, D_))); la = .020 - .007 * abs(w - .5) * 2 + r.uniform(-.0012, .0012); jj = [int(round(i0[q] + (i1[q] - i0[q]) * w)) for q in (0, 1)]; n_ = 3
-        ga = x[: 1 + int(la / .009) + 1, jj[0]]; dr = x[-(2 + int(la / .009)):, jj[1]][::-1]; av = A([0, -.0046, 0]); pts = [q + av for q in ga[::-1]] + [(a + b) / 2 + A([0, -.0062, 0])] + [q + av for q in dr]; o.append(ganse([tuple(q) for q in pts], soie, .0033, .0017, .012, 6))
+        ga = x[: 1 + int(la / .009) + 1, jj[0]]; dr = x[-(2 + int(la / .009)):, jj[1]][::-1]; av = A([0, -.0046, 0]); pts = [q + av for q in ga[::-1]] + [(a + b) / 2 + A([0, -.0062, 0])] + [q + av for q in dr]; o.append(ganse([tuple(q) for q in pts], soie, .0033, .0017, .018, 6))
         for q in (pts[0], pts[-1]):
-            o.append(tour(arrondi([(0, -.0030), (.0032, -.0010), (.0032, .0010), (0, .0030)], .0014, 1), soie, 8, tuple(q)))
+            o.append(tour(arrondi([(0, -.0030), (.0032, -.0010), (.0032, .0010), (0, .0030)], .0014, 1), soie, 7, tuple(q)))
     p = Vector(((G[i1[0]] + D_[i1[1]]) / 2).tolist()) + Vector((0, -.008, -.004)); o += gland(p, soie, .072, .0088, 5); return o, x

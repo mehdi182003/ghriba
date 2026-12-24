@@ -748,12 +748,12 @@ def encadrement_ancien():
             g = np.minimum(g, np.abs(np.sqrt(u * u + v * v) - r_) - .0030)
         th = np.arctan2(v, u); R_ = np.sqrt(u * u + v * v); g = np.minimum(g, np.where(R_ < .050, np.abs(np.sin(th * 3)) * R_ * .33 - .0030, 9)); g = np.minimum(g, np.abs(np.abs(u) - .108) - .0032)
         return scut(d, np.maximum(g, -(d + .0065)), .0012)
-    o = [solide(lint, (-.756, 10.962, 1.854), (.756, 11.212, 2.074), .0040, "bois_vieux", 15000, "linteau")]
+    o = [solide(lint, (-.756, 10.962, 1.854), (.756, 11.212, 2.074), .0040, "bois_vieux", 14000, "linteau")]
     for s in (-1, 1):
-        o.append(solide(lambda x, y, z, s=s: equarri(x, y, z, (s * .502, 11.083, .934), (.056, .041, .936), 2, 5 + s, ((0, .010 * s, -.55, .30, .006), (1, -.012, -.1, .8, .005))), (s * .502 - .064, 11.034, -.004), (s * .502 + .064, 11.138, 1.874), .0042, "bois_vieux", 6000, "montant"))
+        o.append(solide(lambda x, y, z, s=s: equarri(x, y, z, (s * .502, 11.083, .934), (.056, .041, .936), 2, 5 + s, ((0, .010 * s, -.55, .30, .006), (1, -.012, -.1, .8, .005))), (s * .502 - .064, 11.034, -.004), (s * .502 + .064, 11.138, 1.874), .0042, "bois_vieux", 4600, "montant"))
         o += [cyl_(.0095, .012, (s * .502, 11.047, z), "bois_vieux", (0, -1, 0), 10, .003) for z in (.31, 1.62)]
     creux = lambda x, y: .020 * np.exp(-((x - .03) / .26) ** 2) * (1 - .25 * np.exp(-((y - 11.02) / .05) ** 2)) + .004 * bruit(x, y, 0 * x, 11)
-    o.append(solide(lambda x, y, z: rbox(x, y, z + creux(x, y), (0, 11.315, .0120), (.682, .328, .0460), .016) + .0022 * bruit(x, y, z, 34, 2), (-.690, 10.982, -.044), (.690, 11.650, .066), .0050, "pierre", 7000, "seuil"))
+    o.append(solide(lambda x, y, z: rbox(x, y, z + creux(x, y), (0, 11.315, .0120), (.682, .328, .0460), .016) + .0022 * bruit(x, y, z, 34, 2), (-.690, 10.982, -.044), (.690, 11.650, .066), .0050, "pierre", 4600, "seuil"))
     return o
 
 
@@ -975,7 +975,9 @@ def fiche():
         lo = [min(A[p["attributes"]["POSITION"]]["min"][i] for p in P) for i in range(3)]; hi = [max(A[p["attributes"]["POSITION"]]["max"][i] for p in P) for i in range(3)]
         m = sorted({j["materials"][p["material"]]["name"] for p in P}); vus |= set(m); v = lambda *a: " ".join("%.2f" % (round(q, 2) + 0.0) for q in a)      # glTF is Y up
         L.append("| `%s` | %s | %s | %d | %s |" % (n, v(lo[0], -hi[2], lo[1]), v(hi[0], -lo[2], hi[1]), t, ", ".join(m)))
-    T = ["| `%s` | %s | %s |" % (k, REMPLACE[k], "posée une fois sur toute la porte (UV de 0 à 1)" if k == "porte_sculptee" else "posée une fois sur la photo (UV de 0 à 1)" if k.startswith("portrait_") else ("%g m" % TAILLE[k]).replace(".", ",")) for k in REMPLACE if k in vus]
+    from textures_maison import REMPLACE_M
+    noms = {**{k: v[0] for k, v in REMPLACE_M.items()}, **REMPLACE}                # sheets of the house used here too
+    T = ["| `%s` | %s | %s |" % (k, noms[k], "posée une fois sur toute la porte (UV de 0 à 1)" if k == "porte_sculptee" else "posée une fois sur la photo (UV de 0 à 1)" if k.startswith("portrait_") else ("%g m" % SIZE[k]).replace(".", ",")) for k in noms if k in vus]
     with open(os.path.join(ROOT, "docs/OBJETS_COULOIR.md"), "w", encoding="utf-8") as f:
         f.write("# Objets du couloir\n\nÉcrit par `python pipeline/objets_couloir.py --fiche`, d'après les fichiers de `game/assets/models/couloir/`. Images dans `media/objets/`.\n\n"
                 "Sommets dans le repère du couloir (mètres, Z vers le haut) : importer chaque objet à l'origine, sans rotation ni échelle. Exception : `porte_ancienne`, à poser en (-0.48, 11.16, 0.06), sa charnière.\n\n"
