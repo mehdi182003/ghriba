@@ -7,6 +7,7 @@ Parts that open or can be taken are exported around their own origin, see moulin
 """
 from objets_rue import *
 from objets_axxam import taille, poterie, anse, amphore, cruche, pansue, ecuelle, sac, seg2
+from mathutils.geometry import tessellate_polygon
 import importlib, textures_moulin
 
 AVANT = set(ATELIER)
@@ -347,6 +348,11 @@ def tourner(f, R_, n, mat, planes=(), T=None):
     return maille("tour", V, F_, [mat], [0] * len(F_), uv)
 
 
+def sans_plis(o):
+    """Removes the flat faces left where rings close on themselves."""
+    b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.dissolve_degenerate(b, edges=b.edges, dist=2e-5); b.to_mesh(o.data); b.free(); return o
+
+
 def voussoir(S_, a0, a1, graine, na=9, arr=.012, mat="pierre_moulin", usure=1.0):
     """Curved dressed block swept from angle a0 to a1. S_: open section (r, z), outer or top face first to last; its ends dive into the wall. Arrises rounded, corners knocked off."""
     r = random.Random(graine); T = SIZE[mat]; S_ = [Vector(q) for q in S_]; c = sum(S_, Vector((0, 0))) / len(S_); L = [0]
@@ -362,15 +368,20 @@ def voussoir(S_, a0, a1, graine, na=9, arr=.012, mat="pierre_moulin", usure=1.0)
             for z, (ia, ik) in enumerate(((0, 1), (0, m - 2), (len(A) - 1, 1), (len(A) - 1, m - 2))):
                 d = math.hypot((a - A[ia][0]) * rm, L[k] - L[ik]); e -= coin[z] * math.exp(-(d / .045) ** 2)
             w = q + N[k] * e; V.append((w.x * math.cos(a), w.x * math.sin(a), w.y))
+    k = m // 2; e = Vector(V[k + 1]) - Vector(V[k]); q = (Vector(V[5 * m + k]) - Vector(V[4 * m + k])).cross(Vector(V[5 * m + k + 1]) - Vector(V[4 * m + k])); g = math.atan2(V[4 * m + k][1], V[4 * m + k][0]); sens = 1 if q.dot(Vector((N[k].x * math.cos(g), N[k].x * math.sin(g), N[k].y))) > 0 else -1      # +1: the shell already looks outwards, no flip to come
     for i in range(len(A) - 1):
         for k in range(m - 1):
             q = (i * m + k, (i + 1) * m + k, (i + 1) * m + k + 1, i * m + k + 1); F_.append(q); uv.append([(A[t // m][0] * rm / T + du, L[t % m] / T + dv) for t in q])
-    for b in (list(range(m))[::-1], [(len(A) - 1) * m + k for k in range(m)]):    # ends
-        F_.append(tuple(b)); uv.append([(math.hypot(V[t][0], V[t][1]) / T + dv, V[t][2] / T + du) for t in b])
+    for i, sg in ((0, -1), (len(A) - 1, 1)):                                    # ends, each facet turned outwards even where the section folds back
+        q = [Vector((math.hypot(V[i * m + k][0], V[i * m + k][1]), V[i * m + k][2], 0)) for k in range(m)]
+        for t in tessellate_polygon([q]):
+            w = (q[t[1]] - q[t[0]]).cross(q[t[2]] - q[t[0]]).z
+            if abs(w) > 1e-9:
+                t = t if w * sg * sens < 0 else t[::-1]; F_.append(tuple(i * m + k for k in t)); uv.append([(q[k].x / T + dv, q[k].y / T + du) for k in t])
     o = maille("bloc", V, F_, [mat], [0] * len(F_), uv); p = o.data.polygons[len(F_) // 2]; q = p.center; d = Vector((math.cos((a0 + a1) / 2) * c.x, math.sin((a0 + a1) / 2) * c.x, c.y))
     if (q - d).dot(p.normal) < 0:
         o.data.flip_normals()
-    return o
+    return lisser(o, 50)
 
 
 def assise(n, z0, z1, R_, graine, fruit=.0, a0=0.0, na=5, mat="pierre_moulin"):
@@ -393,7 +404,7 @@ def bassin_moulin():
     o += assise(11, .104, .334, 1.160, 5, .008, .20); o += assise(12, -.13, .100, 1.168, 6, .012, .05)
     def bec(x, y, z):
         d = rbox(x, y, z, (1.115, 0, .435), (.185, .119 - .10 * np.clip(x - 1.17, 0, .2), .098 - .20 * np.clip(x - 1.17, 0, .2)), .020); d = scut(d, np.sqrt(y ** 2 + ((z - .545 + (x - .95) * .11) * 1.05) ** 2) - .074, .016); return d + .006 * bruit(x, y, z, 6) + .0024 * bruit(x, y, z, 20, 1)
-    o.append(solide(bec, (.90, -.14, .31), (1.33, .14, .56), .0110, "pierre_moulin", 1500, "bec")); return [Piece("bassin_moulin", poser(o, (BX, BY, 0)), son="pierre", note="bec de sortie tourné vers le pressoir")]
+    o.append(solide(bec, (.90, -.14, .31), (1.33, .14, .56), .0110, "pierre_moulin", 1500, "bec")); return [Piece("bassin_moulin", [sans_plis(q) for q in poser(o, (BX, BY, 0))], son="pierre", note="bec de sortie tourné vers le pressoir")]
 
 
 @objet((BX - 1.05, BY - 1.05, .38), (BX + 1.05, BY + 1.05, .64), (5.2, 1.6, 1.35), (4.35, 2.75, .44), (5.0, .8, 2.2), angle=42, fond=("bassin_moulin",))

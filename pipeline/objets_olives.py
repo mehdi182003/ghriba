@@ -4,6 +4,7 @@ usage: objets_olives.py [name ...] [--image] [--res=1000x750] [--spp=24]       b
        objets_olives.py name --cam=x,y,z --cible=x,y,z --angle=20 [--ferme]    close look at the delivered files
 """
 from objets_moulin import *
+from mathutils.bvhtree import BVHTree
 from objets_jardin import olives, panier, appuye
 from objets_axxam import mesbah, TERRE
 
@@ -114,9 +115,11 @@ def cases_moulin():
         if i == 2:                                                              # the two others of the third bin were taken down and lean inside the partition
             for k in range(2):
                 q = champ_bois(L - .06, .207, .032, 270 + k); q.data.transform(Tr(.075 + k * .036, (a + b) / 2 - .02, .175 + k * .01) @ Ry(.10 + k * .05)); o.append(q)
-        c = Vector((XC + .024, (a + b) / 2 + (-.18, .05, -.22)[i], (.318, .318, .105)[i])); k = (1.65, 1.65, 1.5)[i]
+        T_ = [BVHTree.FromPolygons([v.co.copy() for v in q.data.vertices], [tuple(f.vertices) for f in q.data.polygons]) for q in o[-3:]]; pose = lambda p: max([h[0].x for t in T_ for h in [t.ray_cast(Vector((XC + .2, p.y, p.z)), Vector((-1, 0, 0)), .5)] if h[0]] or [XC + .016]); c = Vector((XC + .024, (a + b) / 2 + (-.18, .05, -.22)[i], (.318, .318, .105)[i])); k = (1.65, 1.65, 1.5)[i]
         for P in SIGNES[i]:                                                     # burnt in with a hot iron
-            S_ = [c + Vector((0, x * k, -y * k)) for x, y in P]; S_ = [a.lerp(b, t) for a, b in zip(S_, S_[1:]) for t in ((0, .5) if len(P) < 8 else (0,))] + [S_[-1]]; q = tube([tuple(p) for p in S_], .0052 if len(P) < 8 else .0042, "charbon_bois", 6); q.data.transform(Tr(c.x, 0, 0) @ Matrix.Scale(.42, 4, (1, 0, 0)) @ Tr(-c.x, 0, 0)); o.append(q)
+            S_ = [c + Vector((0, x * k, -y * k)) for x, y in P]; S_ = [a.lerp(b, t) for a, b in zip(S_, S_[1:]) for t in ((0, .25, .5, .75) if len(P) < 8 else (0,))] + [S_[-1]]; S_ = [Vector((pose(p), p.y, p.z)) for p in S_]; q = tube([tuple(p) for p in S_], .0052 if len(P) < 8 else .0042, "charbon_bois", 5); o.append(q)
+            for v in q.data.vertices:
+                v.co.x = pose(v.co) + (v.co.x - min(S_, key=lambda p: (p - v.co).length).x) * .16 + .0004
     return [Piece("cases_moulin", o, son="bois", note="une case par famille ; la troisième a perdu deux planches")]
 
 
