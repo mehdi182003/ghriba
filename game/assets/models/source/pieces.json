@@ -80,7 +80,7 @@
   "montre": 0.0
  },
  "bassine_linge": {
-  "objet": "lessive_source",
+  "objet": "bassine_source",
   "genre": "fixe",
   "origine": [
    0.0,
@@ -92,11 +92,11 @@
   "unite": null,
   "masse": null,
   "son": "tissu mouillé",
-  "note": "drap mouillé en tas dans la cuvette",
+  "note": "robe mouillée en tas dans la cuvette",
   "montre": 0.0
  },
  "bassine_source": {
-  "objet": "lessive_source",
+  "objet": "bassine_source",
   "genre": "fixe",
   "origine": [
    0.0,

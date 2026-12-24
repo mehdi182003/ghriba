@@ -98,10 +98,14 @@ def gouttiere(x, y):
     return m
 
 
+def plan_s(x, y):
+    """The paving without the drawing of its stones."""
+    x, y = np.asarray(x, float), np.asarray(y, float); s = -.022 * np.exp(-((x + 1.2) / .8) ** 2 - ((y + 2.1) / .5) ** 2) - .020 * np.exp(-((x - .3) / 1.1) ** 2 - ((y - 1.45) / .3) ** 2) - .018 * np.exp(-((np.abs(x) - 1.65) / .5) ** 2 - ((y + .3) / .5) ** 2); return -.012 + vn(x, y, .9, 3.0) * .014 + vn(x, y, 2.6, 5.0) * .006 + s
+
+
 def sol_s(x, y):
     """Paving: the drawing of its stones in relief, sagging where people stood, two gutters."""
-    x, y = np.asarray(x, float), np.asarray(y, float); g = gouttiere(x, y); s = -.022 * np.exp(-((x + 1.2) / .8) ** 2 - ((y + 2.1) / .5) ** 2) - .020 * np.exp(-((x - .3) / 1.1) ** 2 - ((y - 1.45) / .3) ** 2) - .018 * np.exp(-((np.abs(x) - 1.65) / .5) ** 2 - ((y + .3) / .5) ** 2)
-    return grain_s("dalle_source", x, y) * 1.15 - .012 + vn(x, y, .9, 3.0) * .014 + vn(x, y, 2.6, 5.0) * .006 + s - .055 * (1 - smooth_(g, .045, .085))
+    x, y = np.asarray(x, float), np.asarray(y, float); return grain_s("dalle_source", x, y) * 1.15 + plan_s(x, y) - .055 * (1 - smooth_(gouttiere(x, y), .045, .085))
 
 
 def smooth_(x, a, b):
@@ -236,18 +240,21 @@ def roche_oeil():
     o = solide(f, (-HX - .15, 3.42, -.18), (HX + .15, 4.95, 3.36), .040, "roche_source", 24000, "roche"); b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.delete(b, geom=[q for q in b.faces if all(v.co.y > 4.90 or v.co.z < -.12 or v.co.z > 3.33 or abs(v.co.x) > HX + .13 for v in q.verts)], context="FACES"); b.to_mesh(o.data); b.free(); boxuv(o); return [Piece("roche_oeil", [o], son="pierre", note="l'ouverture (1,25 m sur 0,80 m) est à moitié noyée ; elle se découvre quand l'eau du bassin 1 baisse, et l'on y passe à genoux")]
 
 
-@objet((-.8, 4.2, -.2), (3.3, 8.2, 1.9), (.35, 3.2, 1.05), (.5, 6.0, .85), (.35, 3.0, 1.2), angle=50)
+@objet((-.8, 4.2, -.2), (4.5, 8.8, 1.9), (.35, 3.2, 1.05), (.5, 6.0, .85), (.35, 3.0, 1.2), angle=50)
 def boyau_source():
     """The way the water came: a low gut in the rock that bends out of sight."""
-    C = spline([(OEX, 4.55, .93), (OEX + .02, 5.1, .90), (.52, 5.7, .84), (.95, 6.35, .76), (1.65, 6.85, .70), (2.5, 7.1, .66)], 7); n, m = len(C), 34; V = []
+    C = spline([(OEX, 4.55, .93), (OEX + .02, 5.1, .90), (.52, 5.7, .84), (.95, 6.35, .76), (1.65, 6.85, .70), (2.5, 7.1, .66), (3.15, 7.55, .60), (3.35, 8.35, .55)], 8); n, m = len(C), 44; V, UV, F_, U = [], [], [], []; T = SIZE["roche_source"]; s_ = 0.0
     for i, c in enumerate(C):
-        t = (Vector(C[min(i + 1, n - 1)]) - Vector(C[max(i - 1, 0)])).normalized(); u = t.cross(Vector((0, 0, 1))).normalized(); w = u.cross(t); k = i / (n - 1); a_, b_ = .74 + .10 * math.sin(k * 7), .50 + .07 * math.sin(k * 9 + 1)
+        t = (Vector(C[min(i + 1, n - 1)]) - Vector(C[max(i - 1, 0)])).normalized(); u = t.cross(Vector((0, 0, 1))).normalized(); w = u.cross(t); k = i / (n - 1); a_, b_ = .74 + .10 * math.sin(k * 9), .50 + .07 * math.sin(k * 11 + 1); s_ += (Vector(c) - Vector(C[i - 1])).length if i else 0; tour_ = 2 * PI * .62
+        for j in range(m + 1):
+            a = 2 * PI * j / m; q = Vector((math.cos(a), math.sin(a), k * 6)); g = 1 + .26 * noise.noise(q * 1.1 + Vector((0, 0, 3))) + .13 * noise.noise(q * 2.6) + .06 * noise.noise(q * 6); g *= 1 - .22 * max(0, -math.sin(a)) ** 3; uv = (s_ / T + .2, j / m * round(tour_ / T * 2) / 2 + .1); h = float(grain_s("roche_source", uv[0] * T, uv[1] * T)); V.append(Vector(c) + u * (math.cos(a) * (a_ * g - h * .8)) + w * (math.sin(a) * (b_ * g - h * .8))); UV.append(uv)
+    for i in range(n - 1):
         for j in range(m):
-            a = 2 * PI * j / m; q = Vector((math.cos(a), math.sin(a), k * 5)); g = 1 + .26 * noise.noise(q * 1.1 + Vector((0, 0, 3))) + .12 * noise.noise(q * 2.6) + .05 * noise.noise(q * 6); g *= 1 - .22 * max(0, -math.sin(a)) ** 3; V.append(Vector(c) + u * (math.cos(a) * a_ * g) + w * (math.sin(a) * b_ * g))
-    o = make("boyau", V, [(i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j) for i in range(n - 1) for j in range(m)], "roche_source", True); p = o.data.polygons[len(o.data.polygons) // 2]
+            q = (i * (m + 1) + j, i * (m + 1) + j + 1, (i + 1) * (m + 1) + j + 1, (i + 1) * (m + 1) + j); F_.append(q); U.append([UV[z] for z in q])
+    o = maille("boyau", [tuple(v) for v in V], F_, ["roche_source"], [0] * len(F_), U); p = o.data.polygons[len(o.data.polygons) // 2]
     if (p.center - Vector(C[n // 2])).dot(p.normal) > 0:
         o.data.flip_normals()
-    boxuv(o); f = make("bout", [V[(n - 1) * m + j] for j in range(m)], [tuple(range(m))], "noir"); return [Piece("boyau_source", [o, f], son="pierre", note="amorce du passage vers la caverne ; à continuer dans Unreal")]
+    lisser(o, 80); f = make("bout", [tuple(V[(n - 1) * (m + 1) + j]) for j in range(m)], [tuple(range(m))], "noir"); return [Piece("boyau_source", [o, f], son="pierre", note="amorce du passage vers la caverne ; à continuer dans Unreal")]
 
 
 # ------------------------------------------------------------------ basins
