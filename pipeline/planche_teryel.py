@@ -6,7 +6,7 @@ import os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.path.join(ROOT, "build/v4/planche"); RES = (520, 780)
 POSES = (("attente", 2.0, 18, 3.25, .92, "attente"), ("ecoute", 3.4, 25, 3.25, .92, "écoute"), ("traque", 1.0, 40, 3.3, .74, "traque", -.24), ("cherche", 4.2, 25, 3.4, .84, "cherche", -.26), ("quatre_pattes", .4, 55, 3.3, .52, "à quatre pattes", -.46),
-         ("cri", 2.0, 20, 3.3, .78, "cri"), ("saisie", .9, 15, 3.4, .92, "saisie"), ("se_deplie", 4.0, 30, 2.8, .56, "se déplie"), ("tissage_vu", 6.5, 30, 3.0, .66, "tisse, et t'a vu"), ("berce", 2.5, 25, 3.25, .92, "berce"))
+         ("cri", 2.0, 20, 3.3, .78, "cri"), ("saisie", .9, 15, 3.4, .92, "saisie"), ("se_deplie", 4.0, 30, 2.8, .56, "se déplie"), ("tissage_vu", 8.6, 198, 3.0, .66, "tisse, et t'a vu"), ("berce", 2.5, 25, 3.25, .92, "berce"))
 
 
 def prendre(k):
