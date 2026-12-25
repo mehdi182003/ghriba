@@ -289,8 +289,13 @@ def materials():
 
 
 # ------------------------------------------------------------------ meshes
-def meshes():
-    man = json.load(open(os.path.join(SRC, "couloir.json")))
+# what lies loose in the corridor (BP_Libre): shape of the collision, kilos, family of sounds
+LIBRES = dict(chaise=("convexe:12", 3.5, "bois"), bidon_bleu=("convexe:1", 7.0, "plastique"), bidon_gris=("convexe:1", 5.0, "plastique"))
+
+
+def meshes(only=None):
+    """only: the names to bring in again, after prepare_couloir.py"""
+    man = {n: d for n, d in json.load(open(os.path.join(SRC, "couloir.json"))).items() if not only or n in only}
     mgr = unreal.InterchangeManager.get_interchange_manager_scripted()
     pipe = unreal.InterchangeGenericAssetsPipeline()
     pipe.get_editor_property("material_pipeline").set_editor_property("import_materials", False)
@@ -318,6 +323,8 @@ def meshes():
         lo = [(d["lo"][i] - d["pivot"][i]) * k for i in (0, 2, 1)]
         err = max(abs(a - c) for a, c in zip((b.min.x, b.min.y, b.min.z), lo))
         assert err < .5, "%s: bounds off by %.2f cm" % (n, err)
+        if n in LIBRES:
+            import build_maison; build_maison.shape(sms, m, LIBRES[n][0])
         EAL.save_loaded_asset(m, False)
     assign()
     log("meshes", len(man))
@@ -373,6 +380,9 @@ def level():
             for m in swap[n][1]:
                 mesh(m.split("/")[-1], m, unreal.Vector(0, 0, 0), folder="Couloir/Murs")
             continue
+        if n in LIBRES and EAL.does_asset_exist("/Game/Commun/Jeu/BP_Libre"):
+            a = spawn(EAL.load_blueprint_class("/Game/Commun/Jeu/BP_Libre"), n, unreal.Vector(x * 100, z * 100, y * 100), None, "Couloir/Objets", tags=[unreal.Name(t) for t in ("couloir", n, "libre", "piece:" + n)]); c = a.get_component_by_class(unreal.StaticMeshComponent)
+            c.set_mobility(unreal.ComponentMobility.MOVABLE); c.set_static_mesh(unreal.load_asset("%s/%s" % (MESH, n))); a.set_editor_property("Masse", LIBRES[n][1]); a.set_editor_property("Son", LIBRES[n][2]); c.set_editor_property("cast_shadow_as_two_sided", True); continue
         clear = n in ("ampoule", "ampoule_morte", "fil_ampoule")          # the socket would print a black disc on the ceiling
         if n == "porte_ancienne":
             mesh(n, "%s/%s" % (MESH, n), ue(-.48, 11.16, .06), folder="Couloir/Portes"); continue
@@ -448,6 +458,8 @@ def level():
         build_joueur.place(spawn, mesh, ue)
         if EAL.does_asset_exist("/Game/Joueur/BP_Etape"):
             import build_enigmes; build_enigmes.place("couloir", lambda cls, name, loc, rot=None, folder="", tags=(), **k: spawn(cls, name, loc, rot, folder, tags=[unreal.Name(str(t)) for t in tags], **k))
+    if EAL.does_asset_exist("/Game/Commun/Jeu/BP_Libre"):
+        import build_physique; build_physique.nommer()
     les.save_current_level()
     log("level", len(act.get_all_level_actors()), "actors")
 

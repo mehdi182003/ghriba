@@ -122,13 +122,16 @@ def group(ps):
     return g
 
 
+LIBRES = ("chaise", "bidon_bleu", "bidon_gris")                 # knocked about by the player and by Teryel: turned around their own middle
+
+
 def export(src, split, man):
     prims = read_glb(os.path.join(MODELS, src + ".glb"))
     ps = [q for pr in prims for q in parts(*pr)]
     g = group(ps) if split else {os.path.basename(src): ps}
     for n, qs in sorted(g.items()):
         lo, hi = np.min([q["lo"] for q in qs], 0), np.max([q["hi"] for q in qs], 0)
-        pv = np.array([(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2], np.float32) if split else np.zeros(3, np.float32)
+        pv = np.array([(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2], np.float32) if split else (lo + hi).astype(np.float32) / 2 if n in LIBRES else np.zeros(3, np.float32)
         write_glb(os.path.join(OUT, "mesh", n + ".glb"), n, qs, pv)
         man[n] = dict(pivot=pv.tolist(), lo=lo.tolist(), hi=hi.tolist(), tris=int(sum(len(q["f"]) for q in qs)), mats=sorted({q["mat"] for q in qs}))
     a, b = sum(len(f) for *_, f in prims), sum(man[n]["tris"] for n in g)
