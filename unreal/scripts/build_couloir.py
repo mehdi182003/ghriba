@@ -1,10 +1,12 @@
 """Builds the corridor inside Unreal. Run in the editor (Python), after prepare_couloir.py.
 
 Can be run again at any time: assets are updated in place and the level is rebuilt from scratch.
-steps: textures, materials, meshes, level  (default: all)
+steps: textures, materials, meshes, joueur, level  (default: all). "joueur" needs the editor in English: -culture=en
 """
 import json, math, os, sys
 import unreal
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_joueur
 
 ROOT = os.path.abspath(os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), "..", ".."))
 SRC = os.path.join(ROOT, "build/unreal")
@@ -14,15 +16,16 @@ P = unreal.MaterialProperty
 
 # ---- same values as game/scripts/matieres.gd. Plain materials: linear colour, roughness, metal
 PLAIN = {
-    "noir": ((.012, .011, .010), .42, 0), "verre": ((.02, .025, .022), .06, 0), "plastique_bleu": ((.025, .075, .17), .46, 0), "plastique_gris": ((.10, .095, .085), .42, 0),
-    "email": ((.50, .48, .42), .22, 0), "fer": ((.09, .075, .065), .62, .85), "ampoule": ((.5, .47, .4), .15, 0), "ampoule_morte": ((.16, .15, .13), .10, 0),
-    "miroir": ((.5, .5, .48), .08, 1), "cuir": ((.05, .03, .02), .5, 0), "fil": ((.27, .23, .17), .95, 0),
+    "verre": ((.02, .025, .022), .06, 0), "plastique_bleu": ((.025, .075, .17), .46, 0), "plastique_gris": ((.10, .095, .085), .42, 0),
+    "email": ((.50, .48, .42), .22, 0), "fer": ((.09, .075, .065), .62, .85), "ampoule": ((.5, .47, .4), .15, 0),
+    "cuir": ((.05, .03, .02), .5, 0),
 }
 SETS = ["carreaux", "enduit", "peinture", "platre_nu", "chaux", "bois_vieux", "bois_verni", "metal_peint", "granito", "pierre", "laine"]
 SINGLE = ["ecaille", "photo1", "photo2", "photo3", "main_henne", "flaque"]
 ADJUST = {"carreaux": (.60, (.82, .80, .78)), "granito": (.8, (.85, .83, .80)), "bois_verni": (1, (.60, .56, .53)), "laine": (1, (.74, .70, .64))}   # roughness, sRGB tint
 DIRT = {"carreaux": (1.0, 1.0, .95), "bois_verni": (.55, 0, 0), "bois_vieux": (.5, 0, 0), "metal_peint": (.5, 0, 0), "laine": (.6, 0, 0), "granito": (.5, 0, 0)}       # grime, water, half width
 
+CLEAR = {"verre", "ampoule", "ampoule_morte"}                  # glass: lets the moon and the lamps through
 SHELL = {"sol", "plafond", "mur_gauche", "mur_droit", "mur_entree", "mur_vieux", "plinthes", "cables", "gravats"}
 
 # ---- light. One candela scale for every lamp keeps the balance of the mock-up; exposure is fixed.
@@ -279,6 +282,9 @@ def materials():
     instance("main_henne", decal, dict(Albedo=tex("main_henne")), dict(Opacite=1.25)); instance("flaque", decal, dict(Albedo=tex("flaque")), dict(Opacite=.7, Rugosite=.12))
     instance("nuit", plain, {}, dict(Rugosite=1), dict(Couleur=(0, 0, 0), Lueur=(.35, .50, .85)))          # sky seen through the window
     instance("vide", plain, {}, dict(Rugosite=1), dict(Couleur=(.004, .004, .004)))                        # stands for the rooms not imported yet
+    man = json.load(open(os.path.join(SRC, "couloir.json")))                                                # what the new props need on top
+    import matieres
+    matieres.ensure(sorted({m for d in man.values() for m in d["mats"]} - set(SETS) - set(PLAIN) - {"mur_c"}))
     log("materials ok")
 
 
@@ -301,19 +307,36 @@ def meshes():
         assert isinstance(m, unreal.StaticMesh), "not imported: " + path
         slots = [str(s.get_editor_property("material_slot_name")) for s in m.get_editor_property("static_materials")]
         assert sorted(slots) == sorted(d["mats"]), "slots of %s: %s, expected %s" % (n, slots, d["mats"])
-        for i, s in enumerate(slots):
-            m.set_material(i, unreal.load_asset(MAT + "/MI_" + s))
         sms = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem); bs = sms.get_lod_build_settings(m, 0)
         bs.set_editor_property("generate_distance_field_as_if_two_sided", n in ("sol", "plafond", "burnous", "console_miroir_telephone"))
         bs.set_editor_property("distance_field_resolution_scale", 2.0 if n in SHELL else 1.0)
         sms.set_lod_build_settings(m, 0, bs)
+        for i, s in enumerate(slots):
+            sms.enable_section_cast_shadow(m, s not in CLEAR, 0, i)
         # check scale and axes against the source file: centimetres, (x, z, y)
         b, k = m.get_bounding_box(), 100
         lo = [(d["lo"][i] - d["pivot"][i]) * k for i in (0, 2, 1)]
         err = max(abs(a - c) for a, c in zip((b.min.x, b.min.y, b.min.z), lo))
         assert err < .5, "%s: bounds off by %.2f cm" % (n, err)
         EAL.save_loaded_asset(m, False)
+    assign()
     log("meshes", len(man))
+
+
+def assign():
+    """Puts MI_<slot> on every slot. Returns the materials that do not exist yet."""
+    man, missing = json.load(open(os.path.join(SRC, "couloir.json"))), set()
+    for n in man:
+        m = unreal.load_asset("%s/%s" % (MESH, n))
+        for i, s in enumerate(m.get_editor_property("static_materials")):
+            s = str(s.get_editor_property("material_slot_name")); mi = unreal.load_asset(MAT + "/MI_" + s)
+            if not mi:
+                missing.add(s)
+            elif m.get_material(i) != mi:
+                m.set_material(i, mi)
+        EAL.save_loaded_asset(m, True)
+    log("missing materials:", " ".join(sorted(missing)) or "none")
+    return sorted(missing)
 
 
 # ------------------------------------------------------------------ level
@@ -340,9 +363,17 @@ def level():
         return a
 
     man = json.load(open(os.path.join(SRC, "couloir.json")))
+    # once the kitchen and the bedroom exist, their walls and skirtings with a doorway take the place of the plain ones
+    swap = {"mur_droit": ("cuisine", ["/Game/Cuisine/Mesh/couloir_mur_d_ouvert"]), "mur_gauche": ("chambre", ["/Game/Chambre/Mesh/couloir_mur_g_ouvert"])}
+    if build_joueur.ready("cuisine") and build_joueur.ready("chambre"):
+        swap["plinthes"] = ("cuisine", ["/Game/Cuisine/Mesh/couloir_plinthe_d_ouverte", "/Game/Chambre/Mesh/couloir_plinthe_g_ouverte"])
     for n, d in man.items():
         x, y, z = d["pivot"]
-        clear = n in ("ampoule", "ampoule_morte", "verre", "fil_ampoule")          # the socket would print a black disc on the ceiling
+        if n in swap and build_joueur.ready(swap[n][0]):
+            for m in swap[n][1]:
+                mesh(m.split("/")[-1], m, unreal.Vector(0, 0, 0), folder="Couloir/Murs")
+            continue
+        clear = n in ("ampoule", "ampoule_morte", "fil_ampoule")          # the socket would print a black disc on the ceiling
         if n == "porte_ancienne":
             mesh(n, "%s/%s" % (MESH, n), ue(-.48, 11.16, .06), folder="Couloir/Portes"); continue
         a = mesh(n, "%s/%s" % (MESH, n), unreal.Vector(x * 100, z * 100 + (4 if n == "encadrement_ancien" else 0), y * 100), folder="Couloir/Murs" if n in SHELL else "Couloir/Objets", shadow=not clear)
@@ -351,12 +382,14 @@ def level():
 
     # stand-ins until the other rooms are imported: dark boxes behind the living-room opening and the old door, night sky at the window
     cube = "/Engine/BasicShapes/Cube"
-    mesh("bouchon_salon", cube, ue(-2.3, 4.475, 1.1), scale=unreal.Vector(.1, 3, 3), folder="Provisoire", mat="vide")
-    for n, y in (("a", 3.2), ("b", 5.75)):
-        mesh("bouchon_salon_" + n, cube, ue(-1.75, y, 1.1), scale=unreal.Vector(1.2, .1, 3), folder="Provisoire", mat="vide")
-    for n, z in (("sol", -.08), ("haut", 2.5)):
-        mesh("bouchon_salon_" + n, cube, ue(-1.75, 4.475, z), scale=unreal.Vector(1.2, 2.7, .1), folder="Provisoire", mat="vide")
-    mesh("bouchon_axxam", cube, ue(0, 11.9, 1.0), scale=unreal.Vector(2.2, .1, 3), folder="Provisoire", mat="vide")
+    if not build_joueur.ready("salon"):
+        mesh("bouchon_salon", cube, ue(-2.3, 4.475, 1.1), scale=unreal.Vector(.1, 3, 3), folder="Provisoire", mat="vide")
+        for n, y in (("a", 3.2), ("b", 5.75)):
+            mesh("bouchon_salon_" + n, cube, ue(-1.75, y, 1.1), scale=unreal.Vector(1.2, .1, 3), folder="Provisoire", mat="vide")
+        for n, z in (("sol", -.08), ("haut", 2.5)):
+            mesh("bouchon_salon_" + n, cube, ue(-1.75, 4.475, z), scale=unreal.Vector(1.2, 2.7, .1), folder="Provisoire", mat="vide")
+    if not EAL.does_asset_exist("/Game/Axxam/Axxam"):
+        mesh("bouchon_axxam", cube, ue(0, 11.9, 1.0), scale=unreal.Vector(2.2, .1, 3), folder="Provisoire", mat="vide")
     mesh("ciel_fenetre", cube, ue(9.0, 7.2, 2.0), scale=unreal.Vector(.1, 14, 8), folder="Provisoire", mat="nuit", shadow=False)
 
     U = unreal.LightUnits.CANDELAS
@@ -377,8 +410,9 @@ def level():
             light(unreal.PointLight, l["name"], p, None, cd, l["color"], l["radius"], l["range"], .5)
     light(unreal.PointLight, "lueur_sous_la_porte", ue(0, 10.99, .075), None, .16 * 2.3 * CANDELA, lin((1.0, .52, .20)), .01, 1.7, 2.0)
 
+    # density x extinction scale is what the rooms see near the eye; the density alone is what hides the mountains and the sky
     fog = spawn(unreal.ExponentialHeightFog, "brouillard", ue(0, 5, 0), folder="Lumieres").component
-    for k, v in dict(fog_density=.3, fog_height_falloff=.001, fog_max_opacity=1.0, enable_volumetric_fog=True, volumetric_fog_scattering_distribution=.45, volumetric_fog_extinction_scale=1.0, volumetric_fog_distance=2200.0,
+    for k, v in dict(fog_density=.015, fog_height_falloff=.001, fog_max_opacity=1.0, fog_cutoff_distance=30000.0, enable_volumetric_fog=True, volumetric_fog_scattering_distribution=.45, volumetric_fog_extinction_scale=20.0, volumetric_fog_distance=2200.0,
                      volumetric_fog_albedo=unreal.Color(r=204, g=209, b=219, a=255)).items():
         fog.set_editor_property(k, v)
     fog.set_editor_property("fog_inscattering_luminance", unreal.LinearColor(0, 0, 0, 1))
@@ -406,6 +440,10 @@ def level():
         c = spawn(unreal.CameraActor, n, p, unreal.MathLibrary.find_look_at_rotation(p, t), "Cameras").camera_component
         c.set_editor_property("field_of_view", math.degrees(2 * math.atan(math.tan(math.radians(34)) * 16 / 9))); c.set_editor_property("aspect_ratio", 16 / 9)
     spawn(unreal.PlayerStart, "depart", ue(0, .8, .95), unreal.Rotator(yaw=-90))
+    if EAL.does_asset_exist("/Game/Joueur/BP_Couloir"):
+        build_joueur.place(spawn, mesh, ue)
+        if EAL.does_asset_exist("/Game/Joueur/BP_Etape"):
+            import build_enigmes; build_enigmes.place("couloir", lambda cls, name, loc, rot=None, folder="", tags=(), **k: spawn(cls, name, loc, rot, folder, tags=[unreal.Name(str(t)) for t in tags], **k))
     les.save_current_level()
     log("level", len(act.get_all_level_actors()), "actors")
 
@@ -413,9 +451,10 @@ def level():
 def run(steps):
     for s in steps:
         with unreal.ScopedSlowTask(1, "Ghriba: " + s):
-            dict(textures=textures, materials=materials, meshes=meshes, level=level)[s]()
+            dict(textures=textures, materials=materials, meshes=meshes, joueur=build_joueur.build, level=level)[s]()
     log("done:", " ".join(steps))
 
 
 if __name__ == "__main__":
-    run([a for a in sys.argv[1:] if a in ("textures", "materials", "meshes", "level")] or ["textures", "materials", "meshes", "level"])
+    ALL = ["textures", "materials", "meshes", "joueur", "level"]
+    run([a for a in sys.argv[1:] if a in ALL] or ALL)

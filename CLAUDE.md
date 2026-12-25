@@ -149,12 +149,23 @@ Ne relancer que si Mehdi le demande. Lire d'abord `docs/OBJETS.md` pour ne pas r
 - Teryel, version à utiliser : `teryel_v3.glb` ; les précédentes restent pour la maquette. Un forum signale qu'Unreal 5.8 découpe parfois un glTF à plusieurs maillages en plusieurs Skeletal Mesh. À vérifier à l'import.
 - `pipeline/` régénère tout depuis Python et Blender (`pipeline/tout.sh`).
 
-## Reconstruire le couloir dans Unreal
+## Reconstruire dans Unreal
 
-- `python unreal/scripts/prepare_couloir.py` : découpe le `.glb` en objets (Lumen l'exige) et convertit les textures, dans `build/unreal/`.
-- `unreal/scripts/build_couloir.py` (dans l'éditeur) : textures, matières, modèles, niveau. **Le niveau est effacé puis refait** : reporter dans le script toute retouche faite à la main.
-- `unreal/scripts/capture.py` : images de contrôle dans `build/unreal/captures/` ; la commande est en tête du fichier.
-- PC cible : RTX 3050 portable 4 Go, 16 Go de RAM. Rendu à 60 % agrandi par TSR, sans ray tracing matériel : 35 images/s en 1080p, mesurées avec la carte bridée à 20 W.
+Tout vient de scripts dans `unreal/scripts/` : ne rien poser à la main dans l'éditeur, les niveaux sont effacés puis refaits.
+
+- **L'éditeur doit être en anglais** (`UnrealEditor.exe ... -culture=en`) : les noms des nœuds de Blueprint sont traduits.
+- Hors ligne d'abord : `prepare_couloir.py` (murs de la maquette et 23 objets), `prepare_matieres.py`, `prepare_maison.py`. Sortie dans `build/unreal/`.
+- Dans l'éditeur : `build_couloir.py` (couloir, avec le joueur), `matieres.py` (matières de tous les lieux), `build_maison.py` (les autres lieux, un niveau chacun).
+- `build_joueur.py` : joueur, interactions, sous-titres, sons, petite scène de la vieille porte. Les Blueprints sont écrits en texte dans ce fichier et refaits à chaque fois. Un avertissement ou un nœud débranché arrête la construction.
+- `enigmes.py` : **tout le contenu des énigmes, en un tableau** (objets à prendre, conditions, textes, portes, trajets entre lieux). Sans Unreal : `python unreal/scripts/enigmes.py` le contrôle. Les lignes `PROPOSITION` attendent l'avis de Mehdi. Après un changement, relancer `build_maison.level(<lieu>)`.
+- `build_enigmes.py` (une étape du tableau), `build_recit.py` (le feu de la vieille maison), `build_mecanismes.py` (moulin, pressoir, lampes de la source) ; les coups à la porte, l'apparition, la sauvegarde et la fin sont dans `build_joueur.corridor()`.
+- Ce que le joueur sait ou porte est une seule liste, `BP_Couloir.Connait` : la sauvegarde ne garde qu'elle, et chaque lieu rechargé se remet en état d'après elle. Tout nouveau mécanisme doit faire pareil.
+- `build_physique.py` (portes, tiroirs, objets qui tombent), `build_teryel.py` (import, matières, cheveux, mouvements).
+- `build_traque.py` : la chasse (elle rôde, entend, poursuit, fouille les cachettes). Lieux et moments dans `enigmes.py` (`CACHETTES`, `HANTISES`). Teryel est posée une seule fois, dans le couloir, cachée ; les scènes l'appellent.
+- `essai_couloir.py` joue le jeu tout seul dans l'éditeur, une minute par essai, et écrit `build/unreal/captures/jeu/essai.json` et des images. Essais : le couloir, l'histoire (`tale=True`), le feu (`"feu"`), la traque (`"traque"`), les énigmes d'un lieu (`["cuisine"]`), la fluidité par lieu (`"mesure"`). À relancer après chaque changement.
+- Niveau de départ : `/Game/Maison/Maison`, qui charge les autres. Ne jamais ajouter deux fois le même lieu : Unreal ouvre une fenêtre qui fige l'éditeur (voir `build_maison.opened`).
+- `capture.py` : images de contrôle du couloir ; la commande est en tête du fichier.
+- PC cible : RTX 3050 portable 4 Go, 16 Go de RAM. Rendu à 60 % agrandi par TSR, sans ray tracing matériel : 35 images/s en 1080p, mesurées sur le premier couloir avec la carte bridée à 20 W.
 
 ## Règles
 
