@@ -31,6 +31,22 @@
   "note": "bouchon et sa chaînette, accrochée au trop-plein : à tirer pour vider la baignoire",
   "montre": 0.0
  },
+ "bracelet_cheveux": {
+  "objet": "bracelet_cheveux",
+  "genre": "rechange",
+  "origine": [
+   5.812,
+   1.955,
+   0.16
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.04,
+  "son": "argent",
+  "note": "objet à prendre au bout des cheveux : la première moitié du bracelet ; ses bords cassés répondent à bracelet_moitie, dans la source (proposition, à confirmer par Mehdi)",
+  "montre": 1
+ },
  "brosse_dents": {
   "objet": "tablette",
   "genre": "libre",
@@ -45,6 +61,22 @@
   "masse": 0.012,
   "son": "plastique",
   "note": "",
+  "montre": 0.0
+ },
+ "buee_miroir_eau": {
+  "objet": "buee_miroir_eau",
+  "genre": "rechange",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "voile translucide à faire monter en fondu quand le chauffe-bain est allumé et le journal arraché ; dessin au doigt : la baignoire, ce qui en sort, un bracelet coupé en deux",
   "montre": 0.0
  },
  "cabinet_turc": {

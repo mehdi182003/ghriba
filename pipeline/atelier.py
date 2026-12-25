@@ -30,7 +30,7 @@ FLAT.update({k: (c, r, 0) for k, (c, r) in CLAIR.items()}); FLAT.update(the=((.0
 
 DECOUPES = ("pochoirs", "toison_poil", "toison_meche", "paille_brins", "cheveux_meches", "grillage_poule", "herbes_seches", "plumes_poule", "empreintes_boue", "dentelle", "toile_araignee", "mains_glace", "griffures", "cheveux_trempes", "feuilles_olivier", "oliviers_loin", "feuilles_figue", "plantes_sauvages", "lierre", "arbres_loin", "feuilles_vigne", "coulures_facade", "boue_rive", "empreintes_moulin", "comptes_moulin", "scourtin", "scourtin_cheveux", "capillaire", "laurier_rose", "cresson", "voile_mariee", "pochoir_source", "pas_mouilles", "cheveux_noyes_brins", "eau_repandue")                              # cut out by the alpha of their colour, seen from both sides
 
-FEUILLAGE = ("feuilles_olivier", "feuilles_figue", "plantes_sauvages", "lierre", "arbres_loin", "feuilles_vigne", "herbes_seches", "oliviers_loin", "capillaire", "laurier_rose", "voile_mariee")
+FEUILLAGE = ("feuilles_olivier", "feuilles_figue", "plantes_sauvages", "lierre", "arbres_loin", "feuilles_vigne", "herbes_seches", "oliviers_loin", "capillaire", "laurier_rose", "voile_mariee", "voile_noye")
 
 EAUX = ("eau_source", "filet_source")                                                          # clear water: what floats on it is painted, the rest lets the bottom through
 

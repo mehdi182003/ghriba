@@ -17,7 +17,7 @@ def liens(X0, R0, raide):
     E = np.vstack(E); return E, np.linalg.norm(P[E[:, 0]] - P[E[:, 1]], axis=1), np.concatenate(c)
 
 
-def tomber(X0, R0=None, cones=None, grille=None, tirer=(), fixes=(), duree=2.0, raide=4e-4, ep=.004, soi=None, mu=.45, sous=14, frein=.997, vent=None, g=9.81, vmax=3.0, bruit=.0015, graine=0, sol=None, laisse=None, relief=None, bavard=""):
+def tomber(X0, R0=None, cones=None, grille=None, tirer=(), fixes=(), duree=2.0, raide=4e-4, ep=.004, soi=None, mu=.45, sous=14, frein=.997, vent=None, g=9.81, vmax=3.0, bruit=.0015, graine=0, sol=None, laisse=None, relief=None, bavard="", couture=None):
     nu, nv = X0.shape[:2]; r = np.random.default_rng(graine); x = X0.reshape(-1, 3).astype(float) + r.normal(0, bruit, (nu * nv, 3)); E, L, c = liens(X0, R0, raide); w = np.ones(nu * nv)
     fixes = np.asarray(fixes, int).ravel(); w[fixes] = 0; x[fixes] = X0.reshape(-1, 3)[fixes]; S = Solveur(x, E, L, c, None, X0.reshape(-1, 3) if R0 is None else np.c_[R0.reshape(-1, 2), np.zeros(nu * nv)], w); n = int(duree * 60 * sous); dt = 1 / (60 * sous); etat = [None] * len(tirer)
     if cones is not None:
@@ -37,6 +37,8 @@ def tomber(X0, R0=None, cones=None, grille=None, tirer=(), fixes=(), duree=2.0, 
             if relief is not None:                                             # uneven ground: heights on a regular grid, x0, y0, step, Z
                 x0, y0, pas, Z = relief; i, j = np.clip((s.x[:, 0] - x0) / pas, 0, Z.shape[0] - 1.001), np.clip((s.x[:, 1] - y0) / pas, 0, Z.shape[1] - 1.001); a, b = i.astype(int), j.astype(int); u, v = i - a, j - b
                 h = Z[a, b] * (1 - u) * (1 - v) + Z[a + 1, b] * u * (1 - v) + Z[a, b + 1] * (1 - u) * v + Z[a + 1, b + 1] * u * v + ep; m = s.x[:, 2] < h; s.x[m, 2] = h[m]; s.x[m, :2] += (s.p[m, :2] - s.x[m, :2]) * .75
+            if couture is not None:                                            # edges sewn together
+                couture(s)
             if sol is not None:
                 b = s.x[:, 2] < sol + ep; s.x[b, 2] = sol + ep; s.x[b, :2] += (s.p[b, :2] - s.x[b, :2]) * .8
         S.pas(dt, grille, ep, mu, cones, soi if soi is not None else .010, .2, 2, g, frein, vmax, vent(t) if vent else (0, 0, 0), main)

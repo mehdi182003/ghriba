@@ -211,6 +211,22 @@
   "note": "renversée",
   "montre": 0.0
  },
+ "cle_secours": {
+  "objet": "cle_secours",
+  "genre": "libre",
+  "origine": [
+   -1.0424,
+   -0.4617,
+   -0.4063
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.022,
+  "son": "clé",
+  "note": "clé de secours de la porte d'entrée, et petite clé de laiton de la boîte aux lettres, sur le même fil de fer : une seule prise ouvre les deux",
+  "montre": 1
+ },
  "cordes_bache": {
   "objet": "voiture_bachee",
   "genre": "fixe",
@@ -273,6 +289,22 @@
   "masse": null,
   "son": "pierre",
   "note": "ferme la rue côté village : on ne repart pas par là",
+  "montre": 0.0
+ },
+ "empreinte_pot": {
+  "objet": "cle_secours",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "empreinte du bidon : terre nue, cerne de rouille, racines, cloportes ; ne se voit que si pot_fleurs_1 est déplacé",
   "montre": 0.0
  },
  "facade_mur_couloir": {

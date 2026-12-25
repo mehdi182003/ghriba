@@ -283,6 +283,22 @@
   "note": "neuf, brillant : quelqu'un a fermé la grille depuis peu ; à retirer quand le joueur a la clé",
   "montre": 0.0
  },
+ "cadenas_tombe": {
+  "objet": "chaine_cassee",
+  "genre": "rechange",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.18,
+  "son": "métal",
+  "note": "le cadenas neuf, toujours fermé, tombé avec la chaîne",
+  "montre": 0.0
+ },
  "chaine_chien": {
   "objet": "chaine_chien",
   "genre": "fixe",
@@ -313,6 +329,22 @@
   "masse": 1.4,
   "son": "métal",
   "note": "passe entre les deux derniers barreaux",
+  "montre": 0.0
+ },
+ "chaine_portail_cassee": {
+  "objet": "chaine_cassee",
+  "genre": "rechange",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.4,
+  "son": "métal",
+  "note": "remplace chaine_portail et cadenas_portail quand la hachette a frappé ; le maillon coupé est en deux morceaux, un à chaque bout",
   "montre": 0.0
  },
  "citerne_toit": {
