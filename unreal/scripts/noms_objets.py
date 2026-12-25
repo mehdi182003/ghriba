@@ -308,6 +308,20 @@ def nom(piece, table):
     return next((table[k] for k in ("_".join(w[:i]) for i in range(len(w), 0, -1)) if k in table), "")
 
 
+# held by a nail, a hook or a cord: does not fall until it is taken or shoved
+TENUS = {"cadre_mur", "ail_1", "ecumoire", "louche", "poele", "rape", "torchon", "bouchon_bain", "planche_clouee_h", "planche_clouee_b"}
+CLOUES = {"planche_clouee_h", "planche_clouee_b"}                              # only the hatchet takes them off (enigmes.py)
+SOLIDAIRES = {"reveil_vitre", "verre_eau_niveau", "eau_dentier", "seau_puits_eau", "lampe_petrole_verre", "hublot_verre"}   # never taken alone
+PORTEURS = {"eau_dentier": "verre_dentier", "henne_coupelle": None, "robe_maison_2": None, "pelle_four": None}
+
+
+def porteur(piece, libres):
+    """The loose object that carries this part: the one whose name begins its own (bouilloire_anse -> bouilloire)."""
+    if piece in PORTEURS:
+        return PORTEURS[piece] if PORTEURS[piece] in libres else None
+    w = piece.split("_"); return next((n for n in ("_".join(w[:i]) for i in range(len(w) - 1, 0, -1)) if n in libres), None)
+
+
 def textes(piece, genre):
     """The variables to give to the BP_Ouvrant or the BP_Libre of this part (its name without the place)."""
     n = nom(piece, OUVRANTS if genre == "ouvrant" else LIBRES)

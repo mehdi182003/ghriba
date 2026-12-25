@@ -7,7 +7,7 @@ import json, math, os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 DOSSIERS = dict(salon="Salon", axxam="Axxam", cuisine="Cuisine", cour="Cour", chambre="Chambre", salle_eau="SalleEau", facade="Facade", dehors="Dehors", cachettes="Cachettes", objets="Objets", sous_sol="SousSol", moulin="Moulin", source="Source")
-DEFAUTS = dict(texte="", portee=170, apres=[], exige=[], manque="", donne=[], perd=[], dit="", duree=4, page="", modele="", loin=45, pose=None, sur="", montre=[], cache=[], ouvre=[], son="", auto=False, garder=False, delai=0, prend=False, pose_la=None, vers=None, cap=0)
+DEFAUTS = dict(texte="", portee=170, apres=[], exige=[], manque="", donne=[], perd=[], dit="", duree=4, page="", modele="", loin=45, pose=None, sur="", montre=[], cache=[], ouvre=[], son="", auto=False, garder=False, delai=0, prend=False, pose_la=None, tourne=[], vers=None, cap=0)
 
 LETTRE = """Ma fille,
 
@@ -24,10 +24,12 @@ Nna Tassadit"""
 
 HACHETTE, HUILE, FEU, MANIVELLE, FUSIBLE, GAZ = ("objet:" + x for x in ("La hachette", "Un peu d'huile d'olive", "Les allumettes", "La manivelle du puits", "Le fusible de la cuisine", "La bouteille de gaz pleine"))
 LAMPES = ["objet:La lampe " + x for x in ("de l'étable", "du moulin", "de l'escalier", "de l'ossuaire")]; HUILE_NEUVE, VIS, CORDE, ENTIER = ("objet:" + x for x in ("L'huile neuve du moulin", "La vis du pressoir", "Une corde", "Le bracelet entier"))
+BOIS, PIERRES, SECOURS = "objet:Des bûches d'olivier", "objet:Quelques pierres", "objet:Les clés de secours"
 CLE_MOULIN, CAHIER, BRACELET = "objet:La clé du moulin", "objet:Le cahier de Nna Tassadit", "objet:La moitié d'un bracelet"
 
 # prend=True: the part leaves the room and goes into the bag
 # pose_la=(place, part, (x, y, z), turn): a copy of a part, hidden until the step is done
+# tourne=[(part, degrees)]: hands of a clock, clockwise for who looks at it
 # vers=(place, (x, y, z), turn): the player walks there, through a black screen; cap: where the eyes point on arrival, degrees around z in Blender axes (0 = +x)
 # PROPOSITION: words or links that docs/LIEUX.md leaves open, to be confirmed by Mehdi
 ETAPES = dict(
@@ -47,7 +49,7 @@ ETAPES = dict(
         dict(nom="fusible_pose", ou=(1.33, .54, 1.61), texte="Remettre le fusible", exige=[FUSIBLE], perd=[FUSIBLE], manque="Le fusible de la cuisine a été retiré.", son="serrure", pose_la=("cour", "fusible_cuisine", (1.31, .54, 1.61), 0)),
         dict(nom="courant", piece="disjoncteur", texte="Relever le disjoncteur", exige=["fusible_pose"], manque="Rien. Il manque un fusible au tableau.", son="serrure", montre=["courant"], dit="Le courant est revenu."),
         dict(nom="gaz", piece="bouteille_gaz", texte="Changer la bouteille de gaz", exige=[GAZ], perd=[GAZ], manque="Vide. Il doit y en avoir une autre, dehors.", son="serrure", dit="Ça sent le gaz. Donc elle est pleine."),
-        dict(nom="buee", piece="bouilloire", texte="Faire chauffer de l'eau", exige=["eau", "gaz", FEU], manque="Il faut de l'eau, du gaz et une flamme.", delai=1, dit="La vitre se couvre de buée. Quelqu'un avait écrit dessus, au doigt :\n« Regarde derrière le drap. »", duree=8),     # PROPOSITION
+        dict(nom="buee", piece="bouilloire", texte="Faire chauffer de l'eau", exige=["eau", "gaz", FEU], manque="Il faut de l'eau, du gaz et une flamme.", delai=1, montre=["piece:buee_cuisine_g", "piece:buee_cuisine_d"], dit="La vitre se couvre de buée. Quelqu'un avait écrit dessus, au doigt :\n« Regarde derrière le drap. »", duree=8),     # PROPOSITION
     ],
     cour=[
         dict(nom="manivelle", piece="manivelle_puits", texte="Prendre la manivelle", prend=True, donne=[MANIVELLE], son="cle", dit="Une manivelle. Celle du puits."),
@@ -60,8 +62,9 @@ ETAPES = dict(
         dict(nom="pompe_amorcee", piece="axe_pompe", texte="Verser le seau dans la pompe", apres=["pompe_huilee", "seau"], cache=["piece:seau_puits_eau"], son="goutte_1", dit="La pompe est amorcée."),
         dict(nom="eau", piece="axe_pompe", auto=True, apres=["pompe_amorcee", "courant"], delai=2, dit="La pompe tourne. L'eau revient. On n'entend plus rien d'autre.", duree=5),
         dict(nom="gaz_plein", piece="bouteille_gaz_pleine", texte="Prendre la bouteille de gaz", prend=True, donne=[GAZ], son="impact", dit="Lourde. Livrée, et jamais rentrée."),
+        dict(nom="bois", ou=(6.69, 5.92, 0.56), texte="Prendre quelques bûches", donne=[BOIS], son="impact", dit="De l'olivier. Il brûlera longtemps."),
         dict(nom="collier", piece="collier_chien", texte="Regarder le collier", garder=True, loin=30, page="Un collier de fer, encore bouclé.\nLa bête n'a pas été détachée."),
-        dict(nom="chaine", piece="cadenas_portail", texte="Casser la chaîne du portail", exige=[HACHETTE], manque="Un cadenas neuf. Quelqu'un a fermé la grille depuis peu.", cache=["piece:cadenas_portail", "piece:chaine_portail"], ouvre=["piece:portail_g", "piece:portail_d"], son="frappe_forte", dit="Le bruit a dû s'entendre jusqu'en bas."),        # PROPOSITION: nothing else opened the way to the mill
+        dict(nom="chaine", piece="cadenas_portail", texte="Casser la chaîne du portail", exige=[HACHETTE], manque="Un cadenas neuf. Quelqu'un a fermé la grille depuis peu.", cache=["piece:cadenas_portail", "piece:chaine_portail"], montre=["piece:chaine_portail_cassee", "piece:cadenas_tombe"], ouvre=["piece:portail_g", "piece:portail_d"], son="frappe_forte", dit="Le bruit a dû s'entendre jusqu'en bas."),        # PROPOSITION: nothing else opened the way to the mill
         dict(nom="vers_le_moulin", ou=(8.3, 9.4, 1.1), texte="Descendre au moulin", apres=["chaine"], exige=[CLE_MOULIN], manque="Le sentier descend au moulin. La porte est fermée, il faudrait la clé.", garder=True, vers=("moulin", (1.8, -4.6, .95), 90)),
     ],
     chambre=[
@@ -69,7 +72,7 @@ ETAPES = dict(
         dict(nom="planche_bas", piece="planche_clouee_b", texte="Arracher la planche", portee=150, exige=[HACHETTE], manque="On a voulu empêcher de sortir.", cache=["piece:planche_clouee_b"], son="griffes_bois_2"),
         dict(nom="chambre_ouverte", piece="porte_chambre", auto=True, apres=["planche_haut", "planche_bas"], ouvre=["piece:porte_chambre"]),
         dict(nom="drap", piece="drap_glace", texte="Tirer le drap", cache=["piece:drap_glace"], montre=["piece:drap_tombe"], son="etoffe_1", dit="Dans la glace, la chambre n'est pas tout à fait la même."),
-        dict(nom="reveil", piece="reveil", texte="Mettre le réveil à l'heure du miroir", apres=["drap"], son="maison_craque_1", portee=140),
+        dict(nom="reveil", piece="reveil", texte="Mettre le réveil à l'heure du miroir", apres=["drap"], son="maison_craque_1", portee=140, tourne=[("reveil_aiguille_heures", 235.5), ("reveil_aiguille_minutes", -54)], dit="Onze heures six. L'heure de l'horloge du salon."),
         dict(nom="peigne", piece="peigne", texte="Poser le peigne sur la table de nuit", apres=["drap"], cache=["piece:peigne"], son="maison_craque_2", pose_la=("chambre", "peigne", (-5.02, 9.28, .635), 40)),
         dict(nom="pantoufles", piece="pantoufle_g", texte="Tourner les pantoufles vers le lit", apres=["drap"], cache=["piece:pantoufle_g", "piece:pantoufle_d"], son="maison_craque_3", pose_la=("chambre", "pantoufle_g", (-4.22, 9.47, .03), 180)),
         dict(nom="armoire", piece="armoire_porte_c", auto=True, apres=["reveil", "peigne", "pantoufles"], delai=1.5, ouvre=["piece:armoire_porte_c", "piece:armoire_porte_d", "piece:armoire_porte_g", "piece:armoire_double_fond"], son="maison_craque_6", dit="L'armoire s'est ouverte."),
@@ -81,7 +84,10 @@ ETAPES = dict(
     ],
     salle_eau=[
         dict(nom="bonde", piece="bouchon_bain", texte="Tirer la chaînette", exige=["eau"], manque="La baignoire est pleine d'une eau noire. Je n'y mets pas la main.", cache=["piece:eau_baignoire", "piece:bouchon_bain"], montre=["piece:eau_baignoire_basse"], son="goutte_2", dit="L'eau descend, puis s'arrête. Quelque chose bouche l'écoulement."),     # PROPOSITION: refuses while the water is cut
-        dict(nom="cheveux", ou=(5.69, 1.94, .15), texte="Tirer sur les cheveux", apres=["bonde"], donne=[BRACELET], cache=["piece:cheveux_bonde"], modele="/Game/Source/Mesh/bracelet_moitie", son="etoffe_2", loin=24, page="Il en vient, et il en vient encore.\nAu bout, noué dedans : la moitié d'un bracelet."),     # PROPOSITION: decision 8
+        dict(nom="cheveux", ou=(5.69, 1.94, .15), texte="Tirer sur les cheveux", apres=["bonde"], cache=["piece:cheveux_bonde"], montre=["piece:bracelet_cheveux"], son="etoffe_2", dit="Il en vient, et il en vient encore. Quelque chose est noué au bout."),
+        dict(nom="bracelet_noye", piece="bracelet_cheveux", texte="Dénouer les cheveux", apres=["cheveux"], prend=True, donne=[BRACELET], son="cle", loin=24, page="La moitié d'un bracelet.\nIl a été brisé, pas ouvert."),     # PROPOSITION: decision 8
+        dict(nom="chauffe_bain", ou=(5.00, 1.99, 0.25), texte="Allumer le chauffe-bain", exige=["eau", BOIS, FEU], perd=[BOIS], manque="Il faudrait de l'eau, du bois et une flamme.", son="maison_craque_1", dit="Il ronfle. L'eau va être brûlante."),
+        dict(nom="buee_miroir", ou=(5.9, 2.6, 1.5), auto=True, apres=["chauffe_bain", "journal"], delai=4, montre=["piece:buee_miroir_eau"], son="souffle_1", dit="Un doigt avait déjà dessiné sur la glace. Une baignoire, ce qui en sort, un bracelet coupé en deux.", duree=6),
         dict(nom="journal", piece="journal_miroir", texte="Arracher le journal", cache=["piece:journal_miroir"], son="papier", dit="Le miroir est dessous."),
     ],
     axxam=[
@@ -91,9 +97,11 @@ ETAPES = dict(
     sous_sol=[
         dict(nom="lampe_escalier", piece="lampe_escalier", texte="Prendre la lampe", prend=True, donne=[LAMPES[2]], son="cle", dit="Elle est encore tiède."),
         dict(nom="lampe_ossuaire", piece="lampe_ossuaire", texte="Prendre la lampe", prend=True, donne=[LAMPES[3]], son="cle", dit="Pardon."),
-        dict(nom="silo_grain", ou=(-4.35, 25.05, -4.2), texte="Écouter le silo", garder=True, son="pas_terre_1", page="Un caillou, lâché par la fente.\nUn bruit sourd, tout de suite. Du grain.", loin=60),
-        dict(nom="silo_eau", ou=(-1.59, 23.1, -4.2), texte="Écouter le silo", garder=True, son="goutte_3", page="Un caillou, lâché par la fente.\nUne éclaboussure. Il y a de l'eau, tout au fond.", loin=60),
-        dict(nom="silo_creve", ou=(-2.2, 25.5, -4.2), texte="Écouter le silo", garder=True, son="os_craque_6", page="Un caillou, lâché dans le trou.\nRien. Puis un écho, très loin.\nEt quelque chose qui se retourne dans son sommeil.", loin=60),
+        dict(nom="pierres", piece="pierre_jeter_1", texte="Ramasser les pierres", prend=True, cache=["piece:pierre_jeter_%d" % i for i in (2, 3, 4)], donne=[PIERRES], son="pas_terre_2", dit="Des galets de rivière. Quelqu'un les a montés jusqu'ici."),
+        dict(nom="corde_alfa", piece="corde_alfa", texte="Prendre la corde", prend=True, donne=[CORDE], son="etoffe_2", dit="De l'alfa. Elle tient encore."),
+        dict(nom="silo_grain", ou=(-4.35, 25.05, -4.2), texte="Écouter le silo", exige=[PIERRES], manque="Un trou noir. Il faudrait y jeter quelque chose, et écouter.", garder=True, son="pas_terre_1", page="Un caillou, lâché par la fente.\nUn bruit sourd, tout de suite. Du grain.", loin=60),
+        dict(nom="silo_eau", ou=(-1.59, 23.1, -4.2), texte="Écouter le silo", exige=[PIERRES], manque="Un trou noir. Il faudrait y jeter quelque chose, et écouter.", garder=True, son="goutte_3", page="Un caillou, lâché par la fente.\nUne éclaboussure. Il y a de l'eau, tout au fond.", loin=60),
+        dict(nom="silo_creve", ou=(-2.2, 25.5, -4.2), texte="Écouter le silo", exige=[PIERRES], manque="Un trou noir. Il faudrait y jeter quelque chose, et écouter.", garder=True, son="os_craque_6", page="Un caillou, lâché dans le trou.\nRien. Puis un écho, très loin.\nEt quelque chose qui se retourne dans son sommeil.", loin=60),
         dict(nom="corde", ou=(-2.2, 24.6, -3.9), texte="Nouer la corde", exige=[CORDE], perd=[CORDE], manque="Trop haut pour remonter par là, sans corde.", montre=["piece:corde_silo"], son="etoffe_4", dit="De quoi remonter vite."),
         dict(nom="remonter", ou=(-2.2, 25.4, -8.9), texte="Remonter par la corde", apres=["corde"], garder=True, vers=("sous_sol", (-2.2, 23.2, -3.5), -90), son="corde_puits_boucle"),
         dict(nom="chaussure", piece="chaussure_enfant", texte="Regarder la chaussure", garder=True, loin=30, page="Une seule. Pied droit.\nElle est neuve."),
@@ -104,7 +112,8 @@ ETAPES = dict(
         dict(nom="lampe_moulin", piece="lampe_moulin", texte="Prendre la lampe", prend=True, donne=[LAMPES[1]], son="cle", dit="Une mèche neuve. Quelqu'un l'a préparée."),
         dict(nom="huile_neuve", ou=(7.45, 2.9, .5), texte="Remplir d'huile neuve", apres=["presse"], donne=[HUILE_NEUVE], son="goutte_2", dit="De quoi tenir quatre lampes jusqu'au matin."),
         dict(nom="scourtin", piece="scourtin_cheveux", texte="Défaire la pile", apres=["presse"], garder=True, cache=["piece:scourtins_haut"], son="etoffe_1", loin=60, page="Celui-ci n'est pas en alfa.\nIl est tressé en cheveux.\nDes cheveux de plusieurs femmes."),
-        dict(nom="corde_mulet", piece="mulet_licol", ou=(3.2, -1.0, 1.1), texte="Prendre la corde du licol", donne=[CORDE], cache=["piece:mulet_licol"], son="etoffe_2", dit="On l'a laissé mourir attaché. L'eau était à une encolure de trop."),     # PROPOSITION: no rope was modelled to be taken
+        dict(nom="corde_moulin", piece="corde_moulin", texte="Prendre la corde", prend=True, donne=[CORDE], son="etoffe_2", dit="Huit mètres de bonne corde."),
+        dict(nom="mulet", piece="mulet_licol", ou=(3.2, -1.0, 1.1), texte="Regarder le licol", garder=True, dit="On l'a laissé mourir attaché. L'eau était à une encolure de trop."),
         dict(nom="miroir_settut", piece="miroir_settut", texte="Regarder l'éclat de miroir", garder=True, loin=26, page="Il est tourné vers la porte.\nElle voit entrer sans bouger de son lit."),
         dict(nom="vers_maison_m", ou=(1.8, -5.6, 1.1), texte="Remonter à la maison", garder=True, vers=("cour", (6.6, 9.4, 1.0), 180)),
         dict(nom="vers_source", ou=(5.6, -5.6, 1.1), texte="Descendre à la source", garder=True, exige=["huile_neuve"], manque="Le sentier de la source. Sans huile pour les lampes, je n'y verrais rien.", vers=("source", (-2.9, -5.4, .95), 90)),
@@ -118,8 +127,10 @@ ETAPES = dict(
         dict(nom="vers_moulin", ou=(-2.9, -5.9, 1.1), texte="Remonter au moulin", garder=True, vers=("moulin", (5.6, -4.6, .95), 90)),
     ],
     facade=[
-        dict(nom="facture", piece="lettre_boite_1", texte="Lire la facture", garder=True, loin=32, son="papier", page="Électricité et gaz. Dernier rappel.\nLe courant sera coupé le 30 novembre 1989 si la facture n'est pas payée."),
-        dict(nom="carte_postale", piece="lettre_boite_3", texte="Lire la carte postale", garder=True, loin=28, son="papier", page="« Ici tout va bien. Le travail est dur mais je pense à la maison.\nFerme bien la porte le soir et ne réponds à personne. Je rentre pour les olives. »"),
+        dict(nom="pot", piece="pot_fleurs_1", texte="Soulever le pot", cache=["piece:pot_fleurs_1"], son="impact", pose_la=("facade", "pot_fleurs_1", (-1.42, -.50, -.1803), 25), dit="La terre est nue, dessous. On l'a souvent soulevé."),
+        dict(nom="cle_secours", piece="cle_secours", texte="Prendre les clés", apres=["pot"], prend=True, donne=[SECOURS], son="cle", loin=26, page="Deux clés sur le même fil de fer.\nLa porte, et la boîte aux lettres."),
+        dict(nom="facture", piece="lettre_boite_1", texte="Lire la facture", exige=[SECOURS], manque="La boîte aux lettres est fermée à clé.", garder=True, loin=32, son="papier", page="Électricité et gaz. Dernier rappel.\nLe courant sera coupé le 30 novembre 1989 si la facture n'est pas payée."),
+        dict(nom="carte_postale", piece="lettre_boite_3", texte="Lire la carte postale", exige=[SECOURS], manque="La boîte aux lettres est fermée à clé.", garder=True, loin=28, son="papier", page="« Ici tout va bien. Le travail est dur mais je pense à la maison.\nFerme bien la porte le soir et ne réponds à personne. Je rentre pour les olives. »"),
     ],
 )
 # doors locked and parts out of sight when the game starts
@@ -162,6 +173,10 @@ def tenu(face, haut):
     return tuple(round(math.degrees(a), 2) for a in (math.atan2(dot(Z, s), dot(Y, s)), pitch, yaw))
 
 
+def piece(lieu, n):
+    return pieces(lieu)[n]
+
+
 def pieces(lieu):
     p = os.path.join(ROOT, "game/assets/models", lieu, "pieces.json"); return json.load(open(p, encoding="utf8")) if os.path.exists(p) else {}
 
@@ -184,8 +199,9 @@ def etapes(lieu):
             if d["page"] and not d["modele"]:
                 d["modele"] = "/Game/%s/Mesh/%s" % (DOSSIERS[lieu], n)
         d["pose"] = d["pose"] or (tenu(*FACES[d["modele"].split("/")[-1]]) if d["modele"].split("/")[-1] in FACES else (0, 0, 0))
-        if d["pose_la"]:
+        if d["pose_la"] or d["tourne"]:
             d["montre"] = d["montre"] + ["pose:" + e["nom"]]
+        d["cache"] = d["cache"] + ["piece:" + p for p, _ in d["tourne"]]
         d["page"], d["dit"] = d["page"].replace("\n", "|"), d["dit"].replace("\n", "|"); out.append(d)
     return out
 

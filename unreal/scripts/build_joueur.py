@@ -123,7 +123,7 @@ def blueprint(name, parent, variables=(), components=()):
 # Finding a node by its name costs the editor 0.1 to 0.4 s, making it from its function 1 ms. A shortcut that does not give the node of that name is reported once, then no longer used.
 _A, _S, _P, _K, _M, _L, _H = ("/Script/Engine.%s:" % c for c in ("Actor", "SceneComponent", "PlayerController", "KismetSystemLibrary", "KismetMathLibrary", "KismetStringLibrary", "HUD")); _G = "/Script/Engine.GameplayStatics:"
 DIRECT = {"Actor|GetActorOfClass": _G + "GetActorOfClass", "Actor|GetAllActorsOfClass": _G + "GetAllActorsOfClass", "Actor|GetAllActorswithTag": _G + "GetAllActorsWithTag", "Game|GetPlayerPawn": _G + "GetPlayerPawn", "Game|GetPlayerController": _G + "GetPlayerController",
-          "Audio|PlaySoundatLocation": _G + "PlaySoundAtLocation", "Actor|GetComponentbyClass": _A + "GetComponentByClass", "Transformation|GetActorLocation": _A + "K2_GetActorLocation", "Transformation|SetActorLocation": _A + "K2_SetActorLocation",
+          "Audio|PlaySoundatLocation": _G + "PlaySoundAtLocation", "Pawn|Components|CharacterMovement|StopMovementImmediately": "/Script/Engine.MovementComponent:StopMovementImmediately", "Actor|GetComponentbyClass": _A + "GetComponentByClass", "Transformation|GetActorLocation": _A + "K2_GetActorLocation", "Transformation|SetActorLocation": _A + "K2_SetActorLocation",
           "Transformation|GetActorRotation": _A + "K2_GetActorRotation", "Transformation|SetActorRotation": _A + "K2_SetActorRotation", "Transformation|SetActorScale3D": _A + "SetActorScale3D", "Rendering|SetActorHiddenInGame": _A + "SetActorHiddenInGame",
           "Collision|SetActorEnableCollision": _A + "SetActorEnableCollision", "Rendering|SetVisibility": _S + "SetVisibility", "Transformation|GetWorldLocation": _S + "K2_GetComponentLocation", "Transformation|GetWorldRotation": _S + "K2_GetComponentRotation",
           "Transformation|GetForwardVector": _S + "GetForwardVector", "Transformation|GetRightVector": _S + "GetRightVector", "Transformation|GetUpVector": _S + "GetUpVector", "Transformation|SetWorldLocation": _S + "K2_SetWorldLocation",
@@ -329,7 +329,7 @@ def corridor(BI, BS):
     stop = lambda v, d=.8: bed("FadeOut", v, d, ":FadeVolumeLevel 0.0")
     here = "(Transformation|GetActorLocation :self $Cible)"; at_him = "(Transformation|GetActorLocation :self (Game|GetPlayerPawn 0))"
     LEGS = '(Actor|GetComponentbyClass :self (Game|GetPlayerPawn 0) :ComponentClass "/Script/Engine.CharacterMovementComponent")'
-    # she takes his face in her hands ("saisie": the hands close after 0.4 s, 85 cm in front of her). She steps back to the right distance; when he was hidden, he is pulled in front of her instead
+    # she takes his face in her hands ("saisie": the hands close after 0.4 s, 85 cm in front of her). She steps back to the right distance; when he was hidden, he is pulled in front of her instead. She comes in at full speed: without the stop she slides through him
     if T:
         import importlib, build_teryel; importlib.reload(build_teryel)
         func(bp, "Empoigner", [], """
@@ -345,8 +345,9 @@ def corridor(BI, BS):
         (Collision|SetActorEnableCollision :self (Game|GetPlayerPawn 0) :bNewActorEnableCollision false)
         (Transformation|SetActorLocation :self (Game|GetPlayerPawn 0) :NewLocation (- (+ $OuPrise (%(v)s 0.0 0.0 86.0)) (* (Math|Vector|GetForwardVector (%(rot)s :Roll 0.0 :Pitch 0.0 :Yaw $CapSaisi)) %(loin)s)) :bTeleport true))
       (@Saisi true)
-      (Elle::Montrer :self $Elle :Ou $OuPrise :Vers (- $OuPrise (* (Math|Vector|GetForwardVector (%(rot)s :Roll 0.0 :Pitch 0.0 :Yaw $CapSaisi)) 100.0)) :Geste "saisie")"""
-             % dict(lui=at_him, v=V3, rot=ROT, jambes=LEGS, demi=build_teryel.HALF, loin=85.0 * getattr(build_teryel, "S", 1.0)))
+      (Elle::Montrer :self $Elle :Ou $OuPrise :Vers (- $OuPrise (* (Math|Vector|GetForwardVector (%(rot)s :Roll 0.0 :Pitch 0.0 :Yaw $CapSaisi)) 100.0)) :Geste "saisie")
+      (Pawn|Components|CharacterMovement|StopMovementImmediately :self %(siennes)s)"""
+             % dict(lui=at_him, v=V3, rot=ROT, jambes=LEGS, siennes=LEGS.replace("(Game|GetPlayerPawn 0)", "$Elle"), demi=build_teryel.HALF, loin=85.0 * getattr(build_teryel, "S", 1.0)))
     func(bp, "Dire", [("Phrase", "string"), ("Duree", "float")], """
       (@SousTitre Phrase)
       (@FinSousTitre (+ $Temps Duree))""")
@@ -815,7 +816,7 @@ def player(BI, BC):
       (@Cible)
       (@Invite (select $Retient "" "[E]  sortir          [Espace]  retenir son souffle"))
       (if %(sort)s (@Cache false) (@Invite ""))""" % dict(v=V3, sin=SIN, rot=ROT, sort=pressed("E", "Gamepad_FaceButton_Bottom"), retient='(or (Game|Player|IsInputKeyDown :self pc :Key "SpaceBar") (Game|Player|IsInputKeyDown :self pc :Key "Gamepad_RightTrigger"))'))
-    # caught (BP_Couloir.Empoigner): the head is turned to her, then the feet leave the ground, up to her own eyes
+    # caught (BP_Couloir.Empoigner): the head is turned to her, then the feet leave the ground. Measured on "saisie": her palms close at 0.4 s, 1.02 m in front of her and 1.80 m up; the face has to be there by then
     import importlib, build_teryel; importlib.reload(build_teryel)
     func(bp, "Soulever", [("Dt", "float")], look + """
       (@Empoigne (+ $Empoigne Dt))
@@ -823,10 +824,10 @@ def player(BI, BC):
       (@Allumee true)
       (@Invite "")
       (@Yaw (.yaw (Math|Interpolation|RInterpTo (%(rot)s :Roll 0.0 :Pitch 0.0 :Yaw $Yaw) (%(rot)s :Roll 0.0 :Pitch 0.0 :Yaw (Couloir::GetCapSaisi :self $Couloir)) Dt 15.0)))
-      (@Pitch (Math|Interpolation|FInterpTo $Pitch (select serre (* 1.6 (%(sin)s (* $Temps 47.0))) 6.0) Dt 14.0))
-      (@Hauteur (Math|Interpolation|FInterpTo $Hauteur (select serre %(haut)s %(debout)s) Dt 5.5))
+      (@Pitch (Math|Interpolation|FInterpTo $Pitch (select serre (+ 11.0 (* 1.6 (%(sin)s (* $Temps 47.0)))) 7.0) Dt 14.0))
+      (@Hauteur (Math|Interpolation|FInterpTo $Hauteur (select (> $Empoigne 0.1) %(haut)s %(debout)s) Dt 9.0))
       (Pawn|SetControlRotation :self pc :NewRotation (%(rot)s :Roll 0.0 :Pitch $Pitch :Yaw (+ $Yaw (select serre (* 0.9 (%(sin)s (* $Temps 61.0))) 0.0))))"""
-         % dict(rot=ROT, sin=SIN, haut=158.0 * getattr(build_teryel, "S", 1.0), debout=85.0 + EYE))
+         % dict(rot=ROT, sin=SIN, haut=150.0 * getattr(build_teryel, "S", 1.0), debout=85.0 + EYE))
     events(bp, """
     (event EventBeginPlay
       (@Yaw (.yaw (Transformation|GetActorRotation)))

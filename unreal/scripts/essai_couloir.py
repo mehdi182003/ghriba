@@ -339,8 +339,15 @@ class Run:
         yield from self.tap("E"); yield .4; ok("sort du placard", not self.p("Cache") and self.me.get_actor_location().x < 20, self.me.get_actor_location())
         self.go(0, -200, -90); h.set_editor_property("Eveil", -.6); she.call_method("Montrer", (unreal.Vector(0, -1000, 0), unreal.Vector(0, 0, 0), "attente")); h.set_editor_property("Moment", 1); yield .1; self.me.set_editor_property("Allumee", True); seen = []
         yield from self.until(lambda: seen.append(m()) or m() == 4, 12); ok("elle le remarque d'abord, puis elle charge", 2 in seen and m() == 4, "moments %s à %.0f cm" % (sorted(set(seen)), far())); yield .5; self.photo("t_course")
-        slow = lambda k: GS.set_global_time_dilation(self.world(), k); yield from self.until(lambda: self.c("Saisi"), 12); slow(.08); z = self.hall_eye();          # a picture stops the game for a second: slowly, or the scene is over before it is seen
-        ok("elle l'empoigne", self.c("Saisi") and s("EnCours") == "saisie", s("EnCours")); yield .2; self.photo("t_saisie_0"); yield .3; self.photo("t_saisie_1"); yield .5; self.photo("t_saisie_2")
+        def snap(name):                                                       # who is where at that moment
+            cam = GS.get_player_camera_manager(self.world(), 0); c, r, e, hd = cam.get_camera_location(), cam.get_camera_rotation(), she.get_actor_location(), she.mesh.get_socket_location("head")
+            self.log.append("%s t %.2f | joueur %.0f %.0f %.0f cam %.0f %.0f %.0f lacet %.0f tangage %.0f | elle %.0f %.0f %.0f lacet %.0f tete %.0f %.0f %.0f cachee %s | %s saisi %s empoigne %.2f noir %.2f" % (
+                name, GS.get_time_seconds(self.world()), *(getattr(self.me.get_actor_location(), k) for k in "xyz"), c.x, c.y, c.z, r.yaw, r.pitch, e.x, e.y, e.z, she.get_actor_rotation().yaw, hd.x, hd.y, hd.z, she.get_editor_property("hidden"), s("EnCours"), self.c("Saisi"), self.p("Empoigne"), self.c("Noir")))
+        slow = lambda k: GS.set_global_time_dilation(self.world(), k); yield from self.until(lambda: self.c("Saisi"), 12); snap("prise"); slow(.12); z = self.hall_eye();          # a picture stops the game for a second: slowly, or the scene is over before it is seen
+        ok("elle l'empoigne", self.c("Saisi") and s("EnCours") == "saisie", s("EnCours")); 
+        t0 = GS.get_time_seconds(self.world())
+        for i, t1 in enumerate((.25, .6, 1.1)):
+            yield from self.until(lambda: GS.get_time_seconds(self.world()) - t0 > t1, 20); snap("photo %d" % i); self.photo("t_saisie_%d" % i); yield .5; snap("apres %d" % i)
         ok("soulevé, face à elle", self.hall_eye() - z > 10, "%.0f cm plus haut, à %.0f cm de ses yeux" % (self.hall_eye() - z, (she.mesh.get_socket_location("head") - GS.get_player_camera_manager(self.world(), 0).get_camera_location()).length())); slow(1.0)
         yield from self.until(lambda: "senti" in self.c("Message"), 12); ok("puis le noir", "senti" in self.c("Message"), self.c("Message")); yield from self.until(lambda: not self.c("Occupe"), 8); yield .5; ok("on repart, elle n'est plus là", not s("Visible") and m() == 0, m())
         q = self.me.get_actor_location(); self.key("Z", True); yield 1.0; self.key("Z", False); ok("on remarche", (self.me.get_actor_location() - q).length() > 50 and abs(self.me.get_actor_location().z - 87) < 8, self.me.get_actor_location())

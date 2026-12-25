@@ -34,6 +34,7 @@ def etape(BI, BJ, BC):
         (Rendering|SetVisibility :self %(root)s :bNewVisibility true :bPropagateToChildren true)))
       (for t $Cache %(tous)s
         (Rendering|SetVisibility :self %(root)s :bNewVisibility false :bPropagateToChildren true)
+        (Rendering|SetActorHiddenInGame :self a :bNewHidden true)
         (Collision|SetActorEnableCollision :self a :bNewActorEnableCollision false)))
       %(ouvre)s""" % dict(tous=tous, root=root, ouvre='' if not EAL.does_asset_exist(OUVRANT) else """(for t $Ouvre %s
         (Utilities|Casting|CastToBP_Ouvrant :Object a
@@ -121,6 +122,11 @@ def place(lieu, spawn):
             l, n, (x, y, z), turn = e["pose_la"]
             c = spawn(unreal.StaticMeshActor, "pose_" + e["nom"], unreal.Vector(100 * x, -100 * y, 100 * z), unreal.Rotator(yaw=-turn), "Enigmes", [lieu, "pose:" + e["nom"]]).static_mesh_component
             c.set_mobility(unreal.ComponentMobility.MOVABLE); c.set_static_mesh(unreal.load_asset("/Game/%s/Mesh/%s" % (enigmes.DOSSIERS[l], n))); c.set_collision_profile_name("NoCollision"); c.set_visibility(False)
+        for n, turn in e["tourne"]:                                          # a hand of the clock: its copy, already turned, takes its place (degrees, clockwise for who looks at it)
+            old = next(a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors() if "piece:" + n in [str(t) for t in a.tags]).get_component_by_class(unreal.StaticMeshComponent)
+            ax, ay, az = enigmes.piece(lieu, n)["axe"]; T = old.get_world_transform(); L = unreal.MathLibrary
+            c = spawn(unreal.StaticMeshActor, "tourne_" + n, T.translation, L.compose_rotators(T.rotation.rotator(), L.rotator_from_axis_and_angle(unreal.Vector(ax, -ay, az), turn)), "Enigmes", [lieu, "pose:" + e["nom"]]).static_mesh_component
+            c.set_mobility(unreal.ComponentMobility.MOVABLE); c.set_static_mesh(old.static_mesh); c.set_collision_profile_name("NoCollision"); c.set_visibility(False)
     lock, away = ({"piece:" + n for n in D.get(lieu, ())} for D in (enigmes.VERROUS, enigmes.ABSENTS))
     for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors():
         t = {str(x) for x in a.tags}
