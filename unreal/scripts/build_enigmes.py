@@ -96,7 +96,7 @@ def build():
     want = {e["son"].replace("_boucle", ""): e["son"] for l in enigmes.ETAPES for e in enigmes.etapes(l) if e["son"]}
     bj.import_sounds({n: f for n, f in want.items() if not EAL.does_asset_exist(snd(n))})
     BI, BJ, BC = (unreal.load_asset("%s/BP_%s" % (DIR, n)) for n in ("Interaction", "Joueur", "Couloir"))
-    bp = etape(BI, BJ, BC); B.compile_blueprint(bp); EAL.save_loaded_asset(bp, False)
+    bp = bj.first(etape(BI, BJ, BC)); B.compile_blueprint(bp); EAL.save_loaded_asset(bp, False)
     unreal.log("GHRIBA etapes ok"); return bp
 
 

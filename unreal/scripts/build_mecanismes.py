@@ -180,6 +180,8 @@ def build():
     want = ("maison_craque_3", "maison_craque_5", "goutte_1", "goutte_4", "cle", "frappe_forte")
     bj.import_sounds({n: n for n in want if not EAL.does_asset_exist(snd(n))})
     BI, BJ, BC = (unreal.load_asset("%s/BP_%s" % (DIR, n)) for n in ("Interaction", "Joueur", "Couloir")); BL = lampe(BI, BJ, BC); out = [BL, meule(BI, BJ, BC), presse(BI, BJ, BC), bassins(BJ, BC, BL)]
+    for b in out[:3]:
+        bj.first(b)
     for b in out:
         B.compile_blueprint(b); EAL.save_loaded_asset(b, False)
     unreal.log("GHRIBA mecanismes ok"); return out

@@ -248,7 +248,7 @@ def lamps(lieu, P_):
         L = [q if q[1] != "foyer" else q[:5] + ((1.0, .50, .19),) + q[6:] for q in L]
     if lieu == "cuisine":
         L += [soft("lampe", (2.6, 1.3, 1.6), 9, (1.0, .66, .36), 4.5), soft("fenetre", (3.3, 3.0, 1.7), 6, (.50, .66, 1.0), 3.5), ("rect", "ciel_cuisine", (3.45, 4.7, 2.3), (3.3, 2.6, 1.0), 60.0, (.45, .60, 1), 0, 6, 0.0, dict(w=1.6, h=1.6)),
-              ("rect", "neon", (2.90, 1.80, 2.735), (2.90, 1.80, 0), 400.0, (.90, 1, .92), 0, 8, .5, dict(w=1.1, h=.05, tag="courant"))]; oil("lampe_petrole", 25.0, tag="lampe_petrole")
+              ("rect", "neon", (2.90, 1.80, 2.735), (2.90, 1.80, 0), 130.0, (.90, 1, .92), 0, 8, .5, dict(w=1.1, h=.05, tag="courant"))]; oil("lampe_petrole", 25.0, tag="lampe_petrole")
     if lieu == "cour":
         L.append(("point", "applique", at("applique_cour_ampoule"), None, 200.0, BULB, .045, 10, 1.0, dict(tag="courant")))
     if lieu == "chambre":
@@ -423,9 +423,10 @@ AREAS = dict(couloir=None, cachettes=None, objets=None, salon=((-7, -1, -1), (1.
              facade=((-20, -15, -4), (20, 3, 10)), dehors=((-20, -15, -1), (20, 20, 10)), sous_sol=((-8, 15, -13), (8, 38, 1.5)), moulin=((-60, -60, -20), (60, 60, 30)), source=((-60, -60, -20), (60, 60, 30)))
 
 
-def maison(only=None):
-    """only: list of places (all those that have a level by default). The mill and the spring have their own frame: they stand far away (enigmes.LOIN), the game carries the player there."""
-    D = data(); les, act = opened(HOME + "/Maison"); spawn, X = spawner(act), unreal; world = OF(X.UnrealEditorSubsystem).get_editor_world()
+def maison(only=None, name="Maison"):
+    """only: list of places (all those that have a level by default). The mill and the spring have their own frame: they stand far away (enigmes.LOIN), the game carries the player there.
+    name: another level than Maison, to look at some places together without touching the game."""
+    D = data(); les, act = opened(HOME + "/" + name); spawn, X = spawner(act), unreal; world = OF(X.UnrealEditorSubsystem).get_editor_world()
     spawn(X.PlayerStart, "depart", ue(0, .8, .95), R(yaw=-90)); todo_ = []
     if only and "couloir" not in only:
         picture(spawn, (0, 5, 1))
@@ -441,7 +442,7 @@ def maison(only=None):
         s = X.EditorLevelUtils.add_level_to_world_with_transform(world, p, X.LevelStreamingDynamic if v else X.LevelStreamingAlwaysLoaded, X.Transform(location=ue(*enigmes.monde(l, (0, 0, 0))))); assert s, "not added: " + p
         if v:
             s.set_editor_property("editor_streaming_volumes", [v])
-    les.set_current_level_by_name("Maison")
+    les.set_current_level_by_name(name)
     # where Teryel may walk: the house and its yard, then the cellar. Built while the game runs (DefaultEngine.ini), because the places come and go
     for n, p, q in (("maison", (-7, -.5, -.6), (18, 20, 3)), ("sous_sol", (-8, 15, -13), (8, 38, 1.5))):
         v = spawn(X.NavMeshBoundsVolume, "chemins_" + n, ue(*[(u + w) / 2 for u, w in zip(p, q)]), folder="Zones"); v.set_actor_scale3d(V(*[(w - u) / 2 for u, w in zip(p, q)]))

@@ -84,10 +84,19 @@ def beam():
 CLASSES = {}                                                                 # (Blueprint, variable) -> class of the Blueprint it points to
 
 
+def first(bp, much=.07):
+    """What the story needs is aimed at before the small things lying around it."""
+    B.get_default_object(bp).set_editor_property("Priorite", much); return bp
+
+
 def blueprint(name, parent, variables=(), components=()):
     """Empty Blueprint with its variables. variables: (name, type or class, default)."""
     p = "%s/%s" % (DIR, name)
     bp = unreal.load_asset(p) or B.create(DIR, name, parent if isinstance(parent, unreal.Class) else parent.static_class())
+    for g in B.list_graphs(bp):                                              # a cast to a Blueprint that was never saved comes back broken, and nothing compiles until it is gone
+        for n in B.find_nodes(g):
+            if "bad cast" in str(n.get_node_title()).lower():
+                B.delete_node(n)
     have = B.list_variables(bp)
     for n, t, _ in variables:
         k = (t[0] if isinstance(t, list) else t)
@@ -167,7 +176,7 @@ MADE = os.path.join(ROOT, "build/unreal/graphes.json")
 def write(graph, code):
     """write_graph(), unless the same text already made this graph: an editor stuck two minutes for one line changed elsewhere is two minutes lost for everyone."""
     done = json.load(open(MADE, encoding="utf8")) if os.path.exists(MADE) else {}; key = graph.get_path_name(); mark = hashlib.md5(code.encode()).hexdigest(); nodes = B.find_nodes(graph)
-    if not FORCE and done.get(key) == [mark, len(nodes)]:
+    if not FORCE and done.get(key) == [mark, len(nodes)] and not any("bad cast" in str(n.get_node_title()).lower() for n in nodes):       # a cast to a Blueprint that was never saved comes back broken
         return
     done.pop(key, None); json.dump(done, open(MADE, "w", encoding="utf8")); write_graph(graph, code)
     done[key] = [mark, len(B.find_nodes(graph))]; json.dump(done, open(MADE, "w", encoding="utf8"), indent=0)
@@ -265,7 +274,7 @@ ID = dict(telephone=1, miroir=2, entree=3, salon=4, porte=5, ecouter=6)
 
 def interaction():
     """Utilise: E was pressed on it (the object clears it). Tenu: E is held on it. Souris: the object takes the mouse. Garde: it stays the target until it lets go."""
-    return blueprint("BP_Interaction", unreal.Actor, [("Id", "int", 0), ("Texte", "string", None), ("Portee", "float", 150.0), ("Actif", "bool", True), ("Utilise", "bool", False), ("Tenu", "bool", False), ("Souris", "bool", False), ("Garde", "bool", False)])
+    return blueprint("BP_Interaction", unreal.Actor, [("Priorite", "float", 0.0), ("Id", "int", 0), ("Texte", "string", None), ("Portee", "float", 150.0), ("Actif", "bool", True), ("Utilise", "bool", False), ("Tenu", "bool", False), ("Souris", "bool", False), ("Garde", "bool", False)])
 
 
 # ------------------------------------------------------------------ the corridor: bulb, sounds, subtitles, the old door
@@ -418,6 +427,7 @@ def corridor(BI, BS):
       (@Noir 1.0)
       (@NoirBut 1.0)
       %(hide)s
+      (@FinSousTitre 0.0)
       (@Message "Elle t'a senti avant de te voir.")
       %(w1)s
       (Transformation|SetActorLocation :self (Game|GetPlayerPawn 0) :NewLocation $Retour :bTeleport true)
@@ -487,6 +497,7 @@ def corridor(BI, BS):
       %(w05)s
       (@Noir 1.0)
       (@NoirBut 1.0)
+      (@FinSousTitre 0.0)
       (@Message "Tu as ouvert à la voix.")
       %(w1)s
       (@AngleBut 0.0)
@@ -639,8 +650,8 @@ def player(BI, BC):
       (bind tous (Actor|GetAllActorsOfClass :ActorClass "%(cls)s"))
       (for p tous
         (bind d (- (Transformation|GetActorLocation :self p) cam))
-        (if (and (and (Cible::GetActif :self p) (< (Math|Vector|VectorLengthXY d) (Cible::GetPortee :self p))) (> (Math|Vector|DotProduct (Math|Vector|Normalize d) devant) $Score))
-          (@Score (Math|Vector|DotProduct (Math|Vector|Normalize d) devant))
+        (if (and (and (Cible::GetActif :self p) (< (Math|Vector|VectorLengthXY d) (Cible::GetPortee :self p))) (> (+ (Math|Vector|DotProduct (Math|Vector|Normalize d) devant) (Cible::GetPriorite :self p)) $Score))
+          (@Score (+ (Math|Vector|DotProduct (Math|Vector|Normalize d) devant) (Cible::GetPriorite :self p)))
           (@Cible p)))""" % dict(cls=DIR + "/BP_Interaction.BP_Interaction_C"))
     # an object held up to the eyes: the mouse turns it, E or a click puts it down (BP_Etape chooses the mesh and the text)
     func(bp, "Lire", [], look + """
@@ -755,7 +766,7 @@ def screen(BJ, BC):
         (if (> noir 0.0) (HUD|DrawRect :RectColor (Utilities|Struct|MakeLinearColor :R 0.0 :G 0.0 :B 0.0 :A noir) :ScreenX 0.0 :ScreenY 0.0 :ScreenW SizeX :ScreenH SizeY))
         (if (> (Couloir::GetNoir :self $Couloir) 0.0) (HUD|DrawRect :RectColor (Utilities|Struct|MakeLinearColor :R 0.0 :G 0.0 :B 0.0 :A (Couloir::GetNoir :self $Couloir)) :ScreenX 0.0 :ScreenY 0.0 :ScreenW SizeX :ScreenH SizeY)
           (if (or (Couloir::GetTitre :self $Couloir) (Couloir::GetFini :self $Couloir)) %(titre)s (else %(message)s)))
-        (if (< (Couloir::GetTemps :self $Couloir) (Couloir::GetFinSousTitre :self $Couloir))
+        (if (and (< (Couloir::GetTemps :self $Couloir) (Couloir::GetFinSousTitre :self $Couloir)) (not (Joueur::GetLit :self $Joueur)))
           (bind (haut bas deux) (Utilities|String|Split :SourceString (Couloir::GetSousTitre :self $Couloir) :InStr "|"))
           (if deux %(l1)s %(l2)s (else %(l0)s)))
         (if (Joueur::GetPause :self $Joueur) %(pause)s
@@ -763,7 +774,7 @@ def screen(BJ, BC):
           (elif (Couloir::GetTitre :self $Couloir) %(aide)s
           (else
             (if (Joueur::GetSac :self $Joueur) (CallFunction|Sac :X SizeX :Y SizeY))
-            %(invite)s
+            (if (< (Couloir::GetNoir :self $Couloir) 0.5) %(invite)s)
             %(aide)s
             (HUD|DrawRect :RectColor (Utilities|Struct|MakeLinearColor :R 0.86 :G 0.82 :B 0.74 :A 0.35) :ScreenX (- (/ SizeX 2) 1.5) :ScreenY (- (/ SizeY 2) 1.5) :ScreenW 3.0 :ScreenH 3.0)))))))"""
            % dict(j=DIR + "/BP_Joueur.BP_Joueur_C", c=DIR + "/BP_Couloir.BP_Couloir_C", message=put("(Couloir::GetMessage :self $Couloir)", .5, .0015), titre=put("(Couloir::GetMessage :self $Couloir)", .44, .0052), l1=put("haut", .83, .00125), l2=put("bas", .875, .00125), l0=put("(Couloir::GetSousTitre :self $Couloir)", .85, .00125),

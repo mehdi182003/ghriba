@@ -3,11 +3,11 @@
 A step sits on a part ("piece": it takes its place) or at a point ("ou": metres, Blender axes). See DEFAUTS for the fields and build_enigmes.py for what they do.
 Names: "piece:<part>" is the tag of a part. A known thing called "objet:..." shows in the bag (Tab).
 """
-import json, os
+import json, math, os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 DOSSIERS = dict(salon="Salon", axxam="Axxam", cuisine="Cuisine", cour="Cour", chambre="Chambre", salle_eau="SalleEau", facade="Facade", dehors="Dehors", cachettes="Cachettes", objets="Objets", sous_sol="SousSol", moulin="Moulin", source="Source")
-DEFAUTS = dict(texte="", portee=170, apres=[], exige=[], manque="", donne=[], perd=[], dit="", duree=4, page="", modele="", loin=45, pose=(0, 0, 0), montre=[], cache=[], ouvre=[], son="", auto=False, garder=False, delai=0, prend=False, pose_la=None, vers=None, cap=0)
+DEFAUTS = dict(texte="", portee=170, apres=[], exige=[], manque="", donne=[], perd=[], dit="", duree=4, page="", modele="", loin=45, pose=None, montre=[], cache=[], ouvre=[], son="", auto=False, garder=False, delai=0, prend=False, pose_la=None, vers=None, cap=0)
 
 LETTRE = """Ma fille,
 
@@ -145,6 +145,21 @@ HANTISES = dict(
 )
 
 
+# page objects held up to the eyes: (side that faces the player, side that points up), Blender axes. Read from the texture of each page; None: as it lies in the room
+FACES = dict(lettre=((0, 0, 1), (0, 1, 0)), cle=((0, -.35, 1), (0, 1, 0)), calendrier=((1, 0, 0), (0, 0, 1)), collier_chien=((0, -.7, 1), (0, 1, 0)), cahier_ouvert=((0, 0, 1), (-.1, 1, 0)), cle_moulin=((.3, -1, 0), (0, 0, 1)), photo_datee=((-.05, -1, -.2), (0, -.2, 1)),
+             ordonnance=((0, 0, 1), (-.22, -.98, 0)), bracelet_moitie=((0, -.6, 1), (0, 1, 0)), chaussure_enfant=((.3, -1, .6), (0, 0, 1)), scourtin_cheveux=((0, -.25, 1), (0, 1, 0)), voile_source=((0, -.6, 1), (0, 1, 0)), pot_feves=((0, -1, .8), (0, 0, 1)),
+             lettre_boite_1=((0, -1, 0), (0, 0, 1)), lettre_boite_3=((0, -1, 0), (0, 0, 1)), miroir_settut=((1, 0, 0), (0, 0, 1)), bague_source=((0, -1, .4), (0, 0, 1)))
+
+
+def tenu(face, haut):
+    """(face, up) -> roll, pitch, yaw in Unreal, for an object seen by a camera that looks along +x."""
+    dot = lambda a, b: sum(x * y for x, y in zip(a, b)); unit = lambda a: [x / math.sqrt(dot(a, a)) for x in a]; cross = lambda a, b: [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+    f = unit((face[0], -face[1], face[2])); h = (haut[0], -haut[1], haut[2]); h = unit([a - dot(h, f) * b for a, b in zip(h, f)]); r = cross(h, f)          # f goes to -x, h to +z, r to +y or -y whichever keeps the hand
+    image = lambda v: (-dot(v, f), -dot(v, r), dot(v, h)); X, Y, Z = (image(v) for v in ((1, 0, 0), (0, 1, 0), (0, 0, 1)))
+    pitch, yaw = math.atan2(X[2], math.hypot(X[0], X[1])), math.atan2(X[1], X[0]); s = (-math.sin(yaw), math.cos(yaw), 0)
+    return tuple(round(math.degrees(a), 2) for a in (math.atan2(dot(Z, s), dot(Y, s)), pitch, yaw))
+
+
 def pieces(lieu):
     p = os.path.join(ROOT, "game/assets/models", lieu, "pieces.json"); return json.load(open(p, encoding="utf8")) if os.path.exists(p) else {}
 
@@ -166,6 +181,7 @@ def etapes(lieu):
                 d["cache"] = d["cache"] + ["piece:" + n]
             if d["page"] and not d["modele"]:
                 d["modele"] = "/Game/%s/Mesh/%s" % (DOSSIERS[lieu], n)
+        d["pose"] = d["pose"] or (tenu(*FACES[d["modele"].split("/")[-1]]) if d["modele"].split("/")[-1] in FACES else (0, 0, 0))
         if d["pose_la"]:
             d["montre"] = d["montre"] + ["pose:" + e["nom"]]
         d["page"], d["dit"] = d["page"].replace("\n", "|"), d["dit"].replace("\n", "|"); out.append(d)

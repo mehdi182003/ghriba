@@ -111,24 +111,29 @@ def hantise(BI, BJ, BC, BT, BK):
       %(p)s
       %(c)s
       %(poursuit)s""" % dict(crie=play("cri_teryel_1", SHE), vu=play("reperee", HE), p=fade("Presence", "", .5), c=fade("Course", ".9", .3), poursuit=to(POURSUIT)))
-    events(bp, """
-    (event EventTick (DeltaSeconds)
-      %(find)s
-      (elif (not (SystemLibrary!!Utilities|IsValid $Elle)) (@Elle (Actor|GetActorOfClass :ActorClass "%(elle)s"))
-      (elif (== $Moment 0)
-        (@Repos (- $Repos DeltaSeconds))
-        (if (and (< $Repos 0.0) (not %(fait)s)) (CallFunction|Guetter))
-      (elif (not (Elle::GetVisible :self $Elle)) (CallFunction|Finir :Pour false)
+    # in front of the hiding place: the scene is played whole, and cut short if the player gives himself away while she looks
+    func(bp, "Fouiller", [], """
+      (if (not (and (Joueur::GetCache :self $Joueur) (SystemLibrary!!Utilities|IsValid $Planque)))
+        %(finc)s
+        (@Trahi false)
+        (Elle::Arreter :self $Elle :Geste "cherche")
+        %(cherche)s
+      (elif (!= $Derniere $Planque)
+        (@Derniere $Planque)
+        (@Depuis 0.0)
+        (if (or $Trahi (>= (Planque::GetFois :self $Planque) 3))
+          (@Trahi true)
+          (Elle::Montrer :self $Elle :Ou (Planque::GetOuvreDevant :self $Planque) :Vers (Planque::GetOeil :self $Planque) :Geste (Planque::GetOuvre :self $Planque))
+        (else
+          (Elle::Montrer :self $Elle :Ou (Planque::GetDevant :self $Planque) :Vers (Planque::GetVers :self $Planque) :Geste (Planque::GetPasse :self $Planque))))
+      (elif $Trahi
+        (if (> $Depuis 2.4) (@Trahi false) (@Derniere) (Joueur::SetCache :self $Joueur :Cache false) %(finc)s (Elle::SetAttrape :self $Elle :Attrape true))
       (else
-        (@Chrono (+ $Chrono DeltaSeconds))
-        (@Depuis (+ $Depuis DeltaSeconds))
-        (@Perdu (+ $Perdu DeltaSeconds))
-        (CallFunction|Situer)
-        (if (and (Elle::GetVoitJoueur :self $Elle) (not (Joueur::GetCache :self $Joueur)))
-          (@Perdu 0.0)
-          (@Vu %(he)s)
-          (if (and $Ici (< $Moment 4)) (CallFunction|Rugir)))
-        (CallFunction|Suivre :Dt DeltaSeconds)))))))""" % dict(find=FIND, elle="%s.BP_Teryel_C" % bj.TERYEL, fait=knows("$Nom"), he=HE))
+        (if (and (and (> $Depuis (Planque::GetDebut :self $Planque)) (< $Depuis (Planque::GetFin :self $Planque))) (or (Joueur::GetAllumee :self $Joueur) (not (Joueur::GetRetient :self $Joueur))))
+          (@Trahi true)
+          (@Depuis 0.0)
+          (Elle::Montrer :self $Elle :Ou (Planque::GetOuvreDevant :self $Planque) :Vers (Planque::GetOeil :self $Planque) :Geste (Planque::GetOuvre :self $Planque))
+        (elif (> $Depuis (Planque::GetDuree :self $Planque)) %(finc)s (CallFunction|Finir :Pour true)))))))""" % dict(finc=fade("Cachee", "", 1.5), cherche=to(CHERCHE)))
     func(bp, "Suivre", [("Dt", "float")], """
       (if (and (> (Couloir::GetBruitForce :self $Couloir) 0.0) (< $Moment 4))
         (if (< (Math|Vector|VectorLengthXY (- (Couloir::GetBruit :self $Couloir) %(she)s)) (Couloir::GetBruitForce :self $Couloir))
@@ -174,36 +179,31 @@ def hantise(BI, BJ, BC, BT, BK):
           (Elle::Arreter :self $Elle :Geste "recule_noir")
           %(disparait)s))))))))""" % dict(she=SHE, he=HE, grogne=play("grogne_1", SHE), rale=play("rale_2", SHE), va=to(VA), cherche=to(CHERCHE), part=to(PART), rode=to(RODE), fouille=to(FOUILLE), finc=fade("Course", "", 1.5), cache=fade("Cachee", ".9", .6), presence=fade("Presence", ".8", 2.0),
                                           disparait=play("disparait", SHE)))
-    # in front of the hiding place: the scene is played whole, and cut short if the player gives himself away while she looks
-    func(bp, "Fouiller", [], """
-      (if (not (and (Joueur::GetCache :self $Joueur) (SystemLibrary!!Utilities|IsValid $Planque)))
-        %(finc)s
-        (@Trahi false)
-        (Elle::Arreter :self $Elle :Geste "cherche")
-        %(cherche)s
-      (elif (!= $Derniere $Planque)
-        (@Derniere $Planque)
-        (@Depuis 0.0)
-        (if (or $Trahi (>= (Planque::GetFois :self $Planque) 3))
-          (@Trahi true)
-          (Elle::Montrer :self $Elle :Ou (Planque::GetOuvreDevant :self $Planque) :Vers (Planque::GetOeil :self $Planque) :Geste (Planque::GetOuvre :self $Planque))
-        (else
-          (Elle::Montrer :self $Elle :Ou (Planque::GetDevant :self $Planque) :Vers (Planque::GetVers :self $Planque) :Geste (Planque::GetPasse :self $Planque))))
-      (elif $Trahi
-        (if (> $Depuis 2.4) (@Trahi false) (@Derniere) (Joueur::SetCache :self $Joueur :Cache false) %(finc)s (Elle::SetAttrape :self $Elle :Attrape true))
+    events(bp, """
+    (event EventTick (DeltaSeconds)
+      %(find)s
+      (elif (not (SystemLibrary!!Utilities|IsValid $Elle)) (@Elle (Actor|GetActorOfClass :ActorClass "%(elle)s"))
+      (elif (== $Moment 0)
+        (@Repos (- $Repos DeltaSeconds))
+        (if (and (< $Repos 0.0) (not %(fait)s)) (CallFunction|Guetter))
+      (elif (not (Elle::GetVisible :self $Elle)) (CallFunction|Finir :Pour false)
       (else
-        (if (and (and (> $Depuis (Planque::GetDebut :self $Planque)) (< $Depuis (Planque::GetFin :self $Planque))) (or (Joueur::GetAllumee :self $Joueur) (not (Joueur::GetRetient :self $Joueur))))
-          (@Trahi true)
-          (@Depuis 0.0)
-          (Elle::Montrer :self $Elle :Ou (Planque::GetOuvreDevant :self $Planque) :Vers (Planque::GetOeil :self $Planque) :Geste (Planque::GetOuvre :self $Planque))
-        (elif (> $Depuis (Planque::GetDuree :self $Planque)) %(finc)s (CallFunction|Finir :Pour true)))))))""" % dict(finc=fade("Cachee", "", 1.5), cherche=to(CHERCHE)))
+        (@Chrono (+ $Chrono DeltaSeconds))
+        (@Depuis (+ $Depuis DeltaSeconds))
+        (@Perdu (+ $Perdu DeltaSeconds))
+        (CallFunction|Situer)
+        (if (and (Elle::GetVoitJoueur :self $Elle) (not (Joueur::GetCache :self $Joueur)))
+          (@Perdu 0.0)
+          (@Vu %(he)s)
+          (if (and $Ici (< $Moment 4)) (CallFunction|Rugir)))
+        (CallFunction|Suivre :Dt DeltaSeconds)))))))""" % dict(find=FIND, elle="%s.BP_Teryel_C" % bj.TERYEL, fait=knows("$Nom"), he=HE))
     return bp
 
 
 def build():
     bj.import_sounds({n: f for n, f in SOUNDS.items() if not EAL.does_asset_exist(snd(n))})
     BI, BJ, BC = (unreal.load_asset("%s/BP_%s" % (DIR, n)) for n in ("Interaction", "Joueur", "Couloir")); BT = unreal.load_asset(bj.TERYEL)
-    k = cachette(BI, BJ, BC); h = hantise(BI, BJ, BC, BT, k)
+    k = bj.first(cachette(BI, BJ, BC), .04); h = hantise(BI, BJ, BC, BT, k)
     for b in (k, h):
         B.compile_blueprint(b); EAL.save_loaded_asset(b, False)
     unreal.log("GHRIBA traque ok"); return h
