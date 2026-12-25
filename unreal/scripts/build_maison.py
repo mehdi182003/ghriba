@@ -205,6 +205,9 @@ def fire():
         MEL.update_material_instance(i); EAL.save_loaded_asset(i, False)
     if EAL.does_asset_exist(MAT + "/MI_ecran"):
         inst("ecran_allume", MAT + "/MI_ecran", Allume=1.0)
+    for n, src, k in (("ciel_vif", "ciel_nuit", 5.5), ("montagnes_vives", "fond_montagnes", 5.0)):      # brighter than the texture says, to go with the moon
+        if EAL.does_asset_exist(MAT + "/MI_" + src):
+            inst(n, MAT + "/MI_" + src, Intensite=k)
     for k in range(4):
         inst("bougie_%d" % k, "M_Bougie", Phase=k * .37, Largeur=2.1 + .1 * k, Hauteur=4.4 - .3 * k)
         inst("feu_%d" % k, "M_Feu", Phase=k * .61 + .1, Largeur=(34, 27, 22, 17)[k], Hauteur=(46, 36, 28, 20)[k])
@@ -247,33 +250,35 @@ def lamps(lieu, P_):
         L += [soft("foyer", (.25, 14.9, 1.7), 20, (1.0, .62, .34), 6.5), soft("etable", (-3.3, 15.4, 1.1), 9, (.58, .68, .95), 4.5), soft("toit", (-.6, 15.2, 2.9), 7, (1.0, .66, .40), 5.0)]
         L = [q if q[1] != "foyer" else q[:5] + ((1.0, .50, .19),) + q[6:] for q in L]
     if lieu == "cuisine":
-        L += [soft("lampe", (2.6, 1.3, 1.6), 9, (1.0, .66, .36), 4.5), soft("fenetre", (3.3, 3.0, 1.7), 6, (.50, .66, 1.0), 3.5), ("rect", "ciel_cuisine", (3.45, 4.7, 2.3), (3.3, 2.6, 1.0), 60.0, (.45, .60, 1), 0, 6, 0.0, dict(w=1.6, h=1.6)),
+        L += [soft("lampe", (2.6, 1.3, 1.6), 9, (1.0, .66, .36), 4.5), soft("fenetre", (3.3, 3.0, 1.7), 6, (.50, .66, 1.0), 3.5), ("rect", "ciel_cuisine", (3.45, 4.02, 1.75), (3.3, 2.0, .7), 60.0, (.45, .60, 1), 0, 6, 0.0, dict(w=.9, h=.8)),
               ("rect", "neon", (2.90, 1.80, 2.735), (2.90, 1.80, 0), 130.0, (.90, 1, .92), 0, 8, .5, dict(w=1.1, h=.05, tag="courant"))]; oil("lampe_petrole", 25.0, tag="lampe_petrole")
     if lieu == "cour":
-        L.append(("point", "applique", at("applique_cour_ampoule"), None, 200.0, BULB, .045, 10, 1.0, dict(tag="courant")))
+        L += [("point", "applique", at("applique_cour_ampoule"), None, 130.0, BULB, .045, 10, 1.0, dict(tag="courant")), soft("ciel", (4.3, 7.4, 2.6), 26, (.42, .60, 1.0), 6.5), soft("puits", (3.4, 9.7, 2.0), 7, (.42, .60, 1.0), 4.0), soft("four", (5.0, 7.2, 1.7), 28, (.42, .60, 1.0), 4.0)]
     if lieu == "chambre":
-        L += [soft("fenetre", (-4.3, 9.4, 1.6), 8, (.50, .66, 1.0), 4.5), moonbeam("lune_chambre", (-5.35, 9.83, 1.60), 100, 7, 7, (4.25, 1.3, -3.65)), ("rect", "ciel_chambre", (-5.95, 9.83, 1.7), (-3, 9.83, 1.2), 30.0, (.45, .60, 1), 0, 6, 0.0, dict(w=1.4, h=1.4)), ("point", "plafonnier", (-3.25, 9.325, 2.20), None, 60.0, BULB, .03, 8, .5, dict(tag="courant"))]
+        L += [soft("fenetre", (-4.3, 9.4, 1.6), 9, (.50, .66, 1.0), 4.5), soft("armoire", (-2.6, 9.1, 1.4), 22, (.80, .76, .84), 4.5), moonbeam("lune_chambre", (-5.35, 9.83, 1.60), 100, 7, 7, (4.25, 1.3, -3.65)), ("rect", "ciel_chambre", (-5.95, 9.83, 1.7), (-3, 9.83, 1.2), 30.0, (.45, .60, 1), 0, 6, 0.0, dict(w=1.4, h=1.4)), ("point", "plafonnier", (-3.25, 9.325, 2.20), None, 60.0, BULB, .03, 8, .5, dict(tag="courant"))]
     if lieu == "salle_eau":
-        L += [soft("fenetre", (6.2, 2.4, 1.8), 6, (.52, .70, .95), 3.5), moonbeam("lune_eau", (7.10, 2.06, 2.03), 100, 4.5, 7), ("rect", "ciel_eau", (7.45, 2.06, 2.1), (5, 2.06, 1.5), 20.0, (.45, .60, 1), 0, 5, 0.0, dict(w=.7, h=.6)), ("point", "hublot", (5.95, 3.46, 2.345), None, 50.0, BULB, .05, 6, .5, dict(tag="courant"))]
+        L += [soft("fenetre", (6.3, 2.3, 1.7), 9, (.52, .70, .95), 3.5), soft("sol", (5.5, 2.8, 1.1), 6, (.55, .72, .90), 3.0), moonbeam("lune_eau", (7.10, 2.06, 2.03), 100, 4.5, 7), ("rect", "ciel_eau", (7.45, 2.06, 2.1), (5, 2.06, 1.5), 20.0, (.45, .60, 1), 0, 5, 0.0, dict(w=.7, h=.6)), ("point", "hublot", (5.95, 3.46, 2.345), None, 50.0, BULB, .05, 6, .5, dict(tag="courant"))]
     if lieu == "facade":
-        x, y, z = at("lampadaire_ampoule"); L.append(("spot", "lampadaire", (x, y, z - .12), (x, y, z - 5), 900.0, (1, .70, .36), .05, 14, 2.0, dict(angle=75, tag="courant")))
+        x, y, z = at("lampadaire_ampoule"); L += [soft("rue", (1.0, -3.0, 2.4), 16, (.42, .60, 1.0), 7.0), soft("jardin", (-4.5, -2.6, 2.4), 14, (.42, .60, 1.0), 6.0), soft("ruelle", (9.0, 4.0, 2.4), 16, (.42, .60, 1.0), 7.0)]; L.append(("spot", "lampadaire", (x, y, z - .12), (x, y, z - 5), 900.0, (1, .70, .36), .05, 14, 2.0, dict(angle=75, tag="courant")))
     if lieu == "dehors":
-        L.append(("sun", "lune", MOON_AT, (0, 0, 0), 6.0, (.58, .72, 1), 0, 0, 1.0, {}))
+        L.append(("sun", "lune", MOON_AT, (0, 0, 0), 25.0, (.50, .67, 1), 0, 0, .6, {}))
     if lieu == "sous_sol":
         for n in P_:
             if n.startswith(("lampe_", "bougie_")):
                 oil(n, 16.0 if n[0] == "l" else 5.0)
         L.append(("point", "braises", (-3.95, 25.35, -10.02), None, 30.0, (1, .30, .06), .10, 8, .5, {}))
+        L += [soft("silos", (-2.2, 24.2, -2.9), 8, (.80, .70, .56), 5.0), soft("galerie", (2.4, 28.2, -4.3), 4, (.72, .70, .64), 4.0), soft("ossuaire", (3.2, 33.6, -4.7), 7, (.90, .72, .50), 3.5),
+              soft("caverne", (-1.8, 27.0, -7.8), 12, (.50, .62, .70), 7.0), soft("nid", (-3.2, 24.8, -8.4), 9, (1.0, .52, .26), 4.0)]
     if lieu == "moulin":
-        oil("bougies_settut", 5.0); L.append(("sun", "lune_moulin", (3.16, -.79, 2.80), (0, 0, 0), 6.0, (.58, .72, 1), 0, 0, 1.0, {}))   # the hole of the roof puts it on the millstone (checked with rays)
+        oil("bougies_settut", 5.0); L.append(("sun", "lune_moulin", (3.16, -.79, 2.80), (0, 0, 0), 25.0, (.50, .67, 1), 0, 0, .6, {}))   # the hole of the roof puts it on the millstone (checked with rays)
         L += [moonbeam("rayon_meule", (7.30, 1.98, 3.60), 100, 4.5, 6, (-3.16, .79, -2.80)), ("point", "cendres", (8.98, 5.18, .20), None, 6.0, (1, .30, .07), .10, 4, .4, {}), soft("lune", (4.0, 2.9, 2.3), 9, (.50, .66, 1.0), 5.5), soft("bougies", (1.4, 4.7, 1.2), 5, (1.0, .62, .34), 3.5)]
     if lieu == "source":                                    # the lamps are the puzzle's (build_mecanismes)
-        L += [("sun", "lune_source", (-2.05, -3.60, 2.50), (0, 0, 0), 6.0, (.58, .72, 1), 0, 0, 1.0, {}), soft("voute", (0, 2.2, 1.7), 5, (.45, .66, .85), 5.0)]
+        L += [("sun", "lune_source", (-2.05, -3.60, 2.50), (0, 0, 0), 25.0, (.50, .67, 1), 0, 0, .6, {}), soft("voute", (0, 2.2, 1.7), 5, (.45, .66, .85), 5.0)]
     return L
 
 
 LIT = {"tele", "lampe_petrole"}                                              # tags already on when the level opens
-GLOWS = {"television": {"ecran": "ecran_allume"}, "metier_tissage": {"laine_filee": "fil_chaine"}}           # part -> slot -> instance of /Game/Maison/Feu, when it starts lit
+GLOWS = {"television": {"ecran": "ecran_allume"}, "metier_tissage": {"laine_filee": "fil_chaine"}, "ciel_nuit": {"ciel_nuit": "ciel_vif"}, "fond_montagnes": {"fond_montagnes": "montagnes_vives"}}           # part -> slot -> instance of /Game/Maison/Feu, when it starts lit
 UNLIT = {"lampe_huile_2", "poterie_tombe_2", "poterie_tombe_6", "lampe_moulin", "offrande_bougies"} | {"place_lampe_%d" % i for i in range(1, 10)}            # wicks without a flame at the start
 # the mill and the spring stand far from the house: they bring their own horizon (part of dehors, turn in degrees), so that the moon is where its light comes from
 SKY = dict(moulin=dict(ciel_nuit=0, lune=0, fond_montagnes=0), source=dict(ciel_nuit=-104, lune=-104, fond_montagnes=40))
@@ -281,7 +286,7 @@ BLAZES = dict(axxam=[(1.21, 14.70, -.17, 0), (1.12, 14.62, -.17, 1), (1.31, 14.6
 CAMERAS = dict(salon=[("tele", (-4.95, 3.70, 1.58), (-1.75, 6.05, .80)), ("salon", (-1.85, 3.75, 1.60), (-4.75, 6.95, .65)), ("buffet", (-2.05, 6.55, 1.50), (-3.45, 3.10, 1.05)), ("entree", (.25, 4.05, 1.60), (-3.6, 5.75, .70))],
                axxam=[("axxam", (-1.05, 12.15, 1.55), (.75, 17.40, .75)), ("metier", (.45, 13.75, 1.45), (-.10, 17.30, .95)), ("foyer", (-.75, 13.55, 1.30), (1.75, 15.35, .15)), ("etable", (1.05, 17.0, 1.50), (-3.20, 13.9, .85))],
                cuisine=[("cuisine", (1.75, .45, 1.60), (3.95, 3.35, .95)), ("buffet", (3.55, 2.95, 1.55), (2.45, .15, 1.10)), ("porte", (3.9, .9, 1.55), (1.4, 2.6, 1.0))],
-               cour=[("puits", (5.5, 6.35, 1.45), (2.7, 9.0, 1.05)), ("four", (4.0, 7.6, 1.45), (6.6, 6.9, .60)), ("maison", (6.5, 10.3, 1.45), (3.0, 4.6, 1.30))],
+               cour=[("puits", (5.5, 6.35, 1.45), (2.7, 9.0, 1.05)), ("four", (3.9, 8.0, 1.45), (6.7, 7.0, .45)), ("maison", (6.5, 10.3, 1.45), (3.0, 4.6, 1.30))],
                chambre=[("lit", (-1.65, 9.75, 1.60), (-4.9, 8.75, .80)), ("armoire", (-1.75, 8.55, 1.55), (-4.35, 10.6, 1.05)), ("commode", (-3.7, 10.0, 1.50), (-2.4, 7.9, .80))],
                salle_eau=[("bain", (5.15, 3.35, 1.60), (6.2, 1.75, .70)), ("lavabo", (5.0, 2.55, 1.55), (6.95, 3.05, 1.10))],
                facade=[("porte", (1.4, -3.0, 1.15), (.0, -.2, .95)), ("rue", (-4.9, -4.4, 1.25), (3.2, -.8, 1.0)), ("vallee", (-1.0, -1.6, 1.25), (4.0, -30, 4.0)), ("treille", (5.5, -4.6, 1.2), (-2.5, -.6, 1.3))],
@@ -367,6 +372,14 @@ def flame(spawn, name, pos, kind, tag):
 
 
 def level(lieu):
+    """Rebuilds the level of a place. If anything fails nothing is saved, and the old level comes back from the disk."""
+    try:
+        return build(lieu)
+    except Exception:
+        D = data(); root = folder(lieu, D); OF(unreal.LevelEditorSubsystem).load_level("%s/%s" % (root, root.split("/")[-1])); raise
+
+
+def build(lieu):
     D = data(); P_ = parts(lieu, D); root = folder(lieu, D); path = "%s/%s" % (root, root.split("/")[-1]); les, act = opened(path); spawn = spawner(act); lack = []; glow = {}; taken = set(enigmes.pris(lieu))      # what goes into the player's bag: moved by BP_Etape, not by physics
     game = {g: unreal.load_asset("%s/%s" % (JEU, b)).generated_class() for g, b in (("ouvrant", "BP_Ouvrant"), ("libre", "BP_Libre")) if EAL.does_asset_exist("%s/%s" % (JEU, b))}
     for n, p in P_.items():
@@ -408,19 +421,24 @@ def level(lieu):
         a = folder("dehors", D) + "/Mesh/" + n
         if EAL.does_asset_exist(a):
             c = spawn(unreal.StaticMeshActor, n, ue(4.5, -6, -1), R(yaw=-turn), "Horizon", [lieu, "horizon"]).static_mesh_component; c.set_static_mesh(unreal.load_asset(a)); c.set_collision_profile_name("NoCollision")
+            for i, k in enumerate(names_of(unreal.load_asset(a))):
+                if k in GLOWS.get(n, ()):
+                    c.set_material(i, unreal.load_asset("%s/Feu/MI_%s" % (HOME, GLOWS[n][k])))
             put(c, cast_shadow=False, affect_dynamic_indirect_lighting=False, affect_distance_field_lighting=False)
         else:
             lack.append("dehors/" + n)
     if lieu == "dehors" or lieu in SKY:
-        s = spawn(unreal.SkyLight, "ciel", ue(0, 0, 3), folder="Lumieres").light_component; s.set_mobility(unreal.ComponentMobility.MOVABLE); put(s, sky_distance_threshold=35000.0, intensity=1.0); s.recapture_sky()
+        s = spawn(unreal.SkyLight, "ciel", ue(0, 0, 3), folder="Lumieres").light_component; s.set_mobility(unreal.ComponentMobility.MOVABLE); put(s, sky_distance_threshold=35000.0, intensity=3.0); s.recapture_sky()
     if EAL.does_asset_exist("/Game/Joueur/BP_Etape"):
         import build_enigmes; build_enigmes.place(lieu, spawn)
+    if game:                                                # "Prendre le vase" rather than "Prendre" (noms_objets.py)
+        import build_physique; build_physique.nommer()
     les.save_current_level(); log("level", lieu, len(act.get_all_level_actors()), "actors", "not imported: " + " ".join(lack) if lack else ""); return lack
 
 
 # where the player stands for a place to be loaded (metres, Blender axes: from, to). None: always there. A shut door is enough warning to load the next room
 AREAS = dict(couloir=None, cachettes=None, objets=None, salon=((-7, -1, -1), (1.3, 11.2, 4)), axxam=((-7, 6, -6), (4, 20, 6)), cuisine=((-1.2, -1, -1), (8, 11.5, 4)), cour=((-1.2, -8, -1), (18, 15, 8)), chambre=((-7, 5, -1), (1.3, 13, 4)), salle_eau=((1, 0, -1), (9, 11.5, 4)),
-             facade=((-20, -15, -4), (20, 3, 10)), dehors=((-20, -15, -1), (20, 20, 10)), sous_sol=((-8, 15, -13), (8, 38, 1.5)), moulin=((-60, -60, -20), (60, 60, 30)), source=((-60, -60, -20), (60, 60, 30)))
+             facade=((-20, -15, -4), (20, 3, 10)), dehors=((-60, -60, -30), (60, 60, 40)), sous_sol=((-8, 15, -13), (8, 38, 1.5)), moulin=((-60, -60, -20), (60, 60, 30)), source=((-60, -60, -20), (60, 60, 30)))
 
 
 def maison(only=None, name="Maison"):

@@ -18,13 +18,13 @@ PLACES = dict(salon=("Salon", (-5.7, 2.7, -.3), (-1.0, 7.9, 3.1)), axxam=("Axxam
               cachettes=("Cachettes", (.3, 7.1, -.1), (1.0, 8.6, 2.2)), objets=("Objets", (-4, 5, -.3), (1.2, 17.4, .6)), sous_sol=("SousSol", (-8, 16, -12), (8, 37, .2)), moulin=("Moulin", (-6, -12, -4), (18, 12, 8)), source=("Source", (-26, -26, -14), (26, 26, 14)))
 LIMIT = 400000                                              # triangles per place agreed with the modelling session (the basement counts as three)
 # a "rechange" part takes over from this one. None: appears on its own. "couloir/...": belongs to the corridor level
-SWAPS = dict(paille_ecartee="paille_etable", couloir_mur_d_ouvert="couloir/mur_droit", couloir_plinthe_d_ouverte="couloir/plinthes", couloir_mur_g_ouvert="couloir/mur_gauche", couloir_plinthe_g_ouverte="couloir/plinthes",
+SWAPS = dict(cadenas_tombe="cadenas_portail", chaine_portail_cassee="chaine_portail", bracelet_cheveux="cheveux_bonde", buee_cuisine_g=None, buee_cuisine_d=None, buee_miroir_eau=None, paille_ecartee="paille_etable", couloir_mur_d_ouvert="couloir/mur_droit", couloir_plinthe_d_ouverte="couloir/plinthes", couloir_mur_g_ouvert="couloir/mur_gauche", couloir_plinthe_g_ouverte="couloir/plinthes",
              cahier_ouvert="cahier_nna", cle_moulin=None, drap_tombe="drap_glace", forme_couverte="couverture_lit", mains_glace=None, eau_baignoire_basse="eau_baignoire", rideau_bain_ouvert="rideau_bain")
 GLASS = {"verre", "verre_vitre", "verre_the", "verre_vert", "verre_lampe", "verre_martele", "the", "ampoule", "ampoule_morte", "ampoule_poudree"}      # no shadow: the lamps and the moon go through
-WATER = {"eau_noire", "eau_mare", "eau_flaque"}
-FADING = {"coulures_facade", "boue_rive", "mains_glace", "toile_araignee", "griffures", "empreintes_boue", "empreintes_moulin", "comptes_moulin", "mains_roche", "pochoirs"}      # veils laid on another part: no shadow either
+WATER = {"eau_noire", "eau_mare", "eau_flaque", "eau_source", "eau_repandue", "filet_source"}
+FADING = {"coulures_facade", "boue_rive", "mains_glace", "toile_araignee", "griffures", "empreintes_boue", "empreintes_moulin", "comptes_moulin", "mains_roche", "pochoirs", "pochoir_source", "pas_mouilles", "buee_cuisine", "buee_miroir", "buee_vitre"}      # veils laid on another part: no shadow either
 CLOTH = {"velours_uni", "dentelle", "drap_lave", "robe_fleurie", "robe_fete", "amendil", "linceul", "toile_bain", "vichy_rouge", "coton", "drap", "jute", "tissage_axxam", "couverture_laine", "toile_matelas"}
-LITTER = ("gravats", "miettes", "eclats", "tache", "empreinte", "coulure", "toile_araignee", "feuille", "herbe", "lierre", "ortie", "ronce", "plume", "cailloux", "grain_repandu", "farine", "paille", "flaque", "rideau", "poussiere", "sel")
+LITTER = ("gravats", "miettes", "eclats", "tache", "empreinte", "coulure", "toile_araignee", "feuille", "herbe", "lierre", "ortie", "ronce", "plume", "cailloux", "grain_repandu", "farine", "paille", "flaque", "rideau", "poussiere", "sel", "cheveux_bonde", "cheveux_grille")
 RULES = 3                                                   # raise it to import everything again after a change of rules
 DT = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 
