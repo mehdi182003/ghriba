@@ -49,17 +49,20 @@ def se_glisser(a, marge=.004, tours=9, plie=.70, large=True, r=6, s=4):
     a.resoudre(); return gene(a)
 
 
+PLI = dict(R=A([[84, 0, 0], [66, 12, 0], [50, 25, 0], [9, 62, 0]]), L=A([[84, 6, 4], [66, 20, 2], [48, 34, 1], [2, 74, 0]])); TENDU = A([-20, 6, 6])      # how each finger folds round an edge: the first joint clears it, the next two lie flat on the far face
+
+
 def au_linteau(a, n, x, prise, lache, z=None):
     """A hand hooked over the edge of the lintel: the palm under it, the fingers folded up on the room's side. prise, lache: (start, end) of the arrival and of the leaving; fingers land and leave one by one."""
-    lint, ep, large, y0 = a.porte; c = SIGNE[n]; L = np.linalg.norm(SQ.bout["hand" + n] - SQ.tete["hand" + n]); y = -y0 - ep + L + .020; m = ss(a.t, prise[0], prise[1]) * (1 - ss(a.t, lache[1], lache[1] + .55)); des = .10 * (1 - ss(a.t, prise[0], prise[1])) + .05 * ss(a.t, lache[1], lache[1] + .4)
+    lint, ep, large, y0 = a.porte; c = SIGNE[n]; L = np.linalg.norm(SQ.bout["hand" + n] - SQ.tete["hand" + n]); y = -y0 - ep + L + .002; m = ss(a.t, prise[0], prise[1]) * (1 - ss(a.t, lache[1], lache[1] + .55)); des = .10 * (1 - ss(a.t, prise[0], prise[1])) + .05 * ss(a.t, lache[1], lache[1] + .4)
     a.tenir(n, np.stack([np.full(a.n, x), np.full(a.n, y) + .10 * (1 - m), np.full(a.n, (z or lint) - .036) - des], 1), m, unit(A(-c * .10, -1, .10)), A(0, .05, 1), A(c * .22, .8, -.55)); d = (prise[1] - prise[0]) * .35; e = (lache[1] - lache[0]) / 4
-    w = np.stack([ss(a.t, prise[1] - .1 + d * (3 - i), prise[1] + .22 + d * (3 - i)) * (1 - ss(a.t, lache[0] + e * i, lache[0] + e * i + max(e, .08))) for i in range(4)], 1); a.doigts[n] = a.doigts[n] * (1 - m[:, None, None]) + m[:, None, None] * np.stack([-20 + 92 * w, 6 + 34 * w, 6 + 22 * w], -1); a.pouce[n] = a.pouce[n] * (1 - m) - 14 * m; a.ecart[n] = a.ecart[n] + 4 * m; return m, w
+    w = np.stack([ss(a.t, prise[1] - .1 + d * (3 - i), prise[1] + .22 + d * (3 - i)) * (1 - ss(a.t, lache[0] + e * i, lache[0] + e * i + max(e, .08))) for i in range(4)], 1); a.doigts[n] = a.doigts[n] * (1 - m[:, None, None]) + m[:, None, None] * (TENDU + (PLI[n] - TENDU) * w[..., None]); a.pouce[n] = a.pouce[n] * (1 - m) - 14 * m; a.ecart[n] = a.ecart[n] + 4 * m; return m, w
 
 
 def au_montant(a, n, z, prise, lache, avance=0.0):
     """A hand wrapped round the jamb of its own side, fingers folded on the room's face."""
-    lint, ep, large, y0 = a.porte; c = SIGNE[n]; L = np.linalg.norm(SQ.bout["hand" + n] - SQ.tete["hand" + n]); y = -y0 - ep + L + .018; m = ss(a.t, *prise) * (1 - ss(a.t, *lache)); a.tenir(n, np.stack([np.full(a.n, c * (large / 2 - .034)) - c * .10 * (1 - m), np.full(a.n, y) - avance, np.full(a.n, z) + .05 * (1 - m)], 1), m, unit(A(0, -1, .16)), A(c, .05, 0), A(-c * .2, 1, -.5))
-    w = np.stack([ss(a.t, prise[1] - .1 + .10 * i, prise[1] + .15 + .10 * i) * (1 - ss(a.t, lache[0] - .1, lache[0] + .15)) for i in range(4)], 1); a.doigts[n] = a.doigts[n] * (1 - m[:, None, None]) + m[:, None, None] * np.stack([-14 + 84 * w, 8 + 30 * w, 6 + 22 * w], -1); a.ecart[n] = a.ecart[n] + 5 * m; return m
+    lint, ep, large, y0 = a.porte; c = SIGNE[n]; L = np.linalg.norm(SQ.bout["hand" + n] - SQ.tete["hand" + n]); y = -y0 - ep + L + .002; m = ss(a.t, *prise) * (1 - ss(a.t, *lache)); a.tenir(n, np.stack([np.full(a.n, c * (large / 2 - .034)) - c * .10 * (1 - m), np.full(a.n, y) - avance, np.full(a.n, z) + .05 * (1 - m)], 1), m, unit(A(0, -1, .16)), A(c, .05, 0), A(-c * .2, 1, -.5))
+    w = np.stack([ss(a.t, prise[1] - .1 + .10 * i, prise[1] + .15 + .10 * i) * (1 - ss(a.t, lache[0] - .1, lache[0] + .15)) for i in range(4)], 1); a.doigts[n] = a.doigts[n] * (1 - m[:, None, None]) + m[:, None, None] * (TENDU + (PLI[n] - TENDU) * w[..., None]); a.ecart[n] = a.ecart[n] + 5 * m; return m
 
 
 def _fin(a, t0, t1):
@@ -86,8 +89,8 @@ def _chasse(lint, ep, large, duree=1.5):
     for n in "LR":
         c = SIGNE[n]; s_ = np.sin(2 * np.pi * t / .62 + (0 if n == "L" else np.pi) + .8) * (1 - b); a.mou[n] = (4.5, .6); a.bras[n] = [30 + 34 * s_ + 40 * ss(t, .85, 1.05), 15 + 6 * s_ ** 2, np.full(a.n, 8.0), 44 - 18 * s_]; a.griffes(n, .85); a.ep[n][0] += 9; a.ep[n][1] += 12
     a.bl += 9 * np.sin(2 * np.pi * t / .62) * (1 - b); a.dl -= 16 * np.sin(2 * np.pi * t / .62) * (1 - b)
-    lint, ep, large, y0 = a.porte; g = {n: a.doigts[n].copy() for n in "LR"}; L = np.linalg.norm(SQ.bout["handR"] - SQ.tete["handR"]); m = ss(t, .10, .25) * (1 - ss(t, .72, .84)); a.tenir("R", np.stack([np.full(a.n, -.12), np.full(a.n, -y0 - ep + L + .02), np.full(a.n, lint - .036)], 1), m, unit(A(.10, -1, .10)), A(0, .05, 1), A(-.25, .8, -.55)); w = ss(t, .20, .27)[:, None, None]; a.doigts["R"] = g["R"] * (1 - m[:, None, None]) + m[:, None, None] * (A(-24, 10, 8) * (1 - w) + A(74, 42, 30) * w); a.ecart["R"] = a.ecart["R"] * (1 - m) + 7 * m
-    m2 = ss(t, .30, .44) * (1 - ss(t, .78, .90)); a.tenir("L", np.stack([np.full(a.n, large / 2 - .034), np.full(a.n, -y0 - ep + L + .02), np.full(a.n, 1.18)], 1), m2, unit(A(0, -1, .16)), A(1, .05, 0), A(-.2, 1, -.5)); w = ss(t, .40, .47)[:, None, None]; a.doigts["L"] = g["L"] * (1 - m2[:, None, None]) + m2[:, None, None] * (A(-20, 10, 8) * (1 - w) + A(70, 38, 28) * w)
+    lint, ep, large, y0 = a.porte; g = {n: a.doigts[n].copy() for n in "LR"}; L = np.linalg.norm(SQ.bout["handR"] - SQ.tete["handR"]); m = ss(t, .10, .25) * (1 - ss(t, .72, .84)); a.tenir("R", np.stack([np.full(a.n, -.12), np.full(a.n, -y0 - ep + L + .002), np.full(a.n, lint - .036)], 1), m, unit(A(.10, -1, .10)), A(0, .05, 1), A(-.25, .8, -.55)); w = ss(t, .20, .27)[:, None, None]; a.doigts["R"] = g["R"] * (1 - m[:, None, None]) + m[:, None, None] * (A(-24, 10, 8) * (1 - w) + PLI["R"] * w); a.ecart["R"] = a.ecart["R"] * (1 - m) + 7 * m
+    m2 = ss(t, .30, .44) * (1 - ss(t, .78, .90)); a.tenir("L", np.stack([np.full(a.n, large / 2 - .034), np.full(a.n, -y0 - ep + L + .002), np.full(a.n, 1.18)], 1), m2, unit(A(0, -1, .16)), A(1, .05, 0), A(-.2, 1, -.5)); w = ss(t, .40, .47)[:, None, None]; a.doigts["L"] = g["L"] * (1 - m2[:, None, None]) + m2[:, None, None] * (A(-20, 10, 8) * (1 - w) + PLI["L"] * w)
     ch = coup(t, .235, .03, .16) + 1.3 * coup(t, .56, .03, .20); a.dr += 7 * ch * np.cos((t - .23) * 60) - 9 * coup(t, .56, .04, .25); a.tr += 8 * coup(t, .56, .05, .25); a.tl += -6 * coup(t, .56, .04, .2) + 3 * np.sin(a.t * 40) * ss(t, .75, .9); a.dl += 30 * np.exp(-((t - .58) / .16) ** 2); a.gene = se_glisser(a, tours=9, plie=.6, r=2, s=1.6); return a
 
 

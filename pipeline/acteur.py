@@ -34,6 +34,37 @@ def _pied(k):
     return _MAIN["p" + k]
 
 
+def coude_continu(S, W, pole, l1, l2, bas, haut, seuil=40, demi=7):
+    """The elbow turns round the line from the shoulder to the hand. Where it would jump from one side to the other between two frames, it goes round in half a second instead, away from the trunk. Elsewhere nothing changes."""
+    n = len(S)
+    if n < 4:
+        return pole
+    d = W - S; L = np.linalg.norm(d, axis=1); u = d / np.maximum(L, 1e-6)[:, None]; h = unit(pole - u * (pole * u).sum(1, keepdims=True)); e = np.empty((n, 3)); e[0] = h[0]
+    for i in range(1, n):                                                        # a frame carried along without spinning
+        v = e[i - 1] - u[i] * (e[i - 1] @ u[i]); e[i] = v / max(np.linalg.norm(v), 1e-9)
+    g = np.cross(u, e); p = np.degrees(np.arctan2((h * g).sum(1), (h * e).sum(1))); f = np.degrees(np.unwrap(np.radians(p))); r = np.clip((l1 * l1 + L * L - l2 * l2) / (2 * l1 * np.maximum(L, 1e-6)), -1, 1); saut = [i for i in range(1, n) if abs(f[i] - f[i - 1]) > (seuil if np.linalg.norm(d[i] - d[i - 1]) > .02 else seuil / 2) and l1 * np.sqrt(1 - r[i] ** 2) * np.radians(abs(f[i] - f[i - 1])) > .09 + 1.2 * np.linalg.norm(d[i] - d[i - 1])]
+    if not saut:
+        return pole
+    lots = [[saut[0], saut[0]]]
+    for i in saut[1:]:
+        if i - lots[-1][1] <= 4:
+            lots[-1][1] = i
+        else:
+            lots.append([i, i])
+    F = f.copy()
+    for a, b in lots:
+        for _ in range(8):                                                       # the quick turns next to the jump belong to it
+            a = a - 1 if a > 1 and abs(f[a - 1] - f[a - 2]) > 12 else a; b = b + 1 if b < n - 1 and abs(f[b + 1] - f[b]) > 12 else b
+        i, j = max(a - demi, 0), min(b + demi, n - 1); D = f[j] - f[i]; D = (D + 180) % 360 - 180; m = (i + j) // 2
+        def loin(q):                                                             # how far from the trunk the elbow passes halfway
+            q = np.radians(q); k = e[m] * np.cos(q) + g[m] * np.sin(q); E = S[m] + u[m] * l1 * r[m] + k * l1 * np.sqrt(1 - r[m] ** 2); t = haut[m] - bas[m]; z = np.clip(((E - bas[m]) @ t) / (t @ t), -.8, 1.4); return np.linalg.norm(E - bas[m] - z * t) - .25 * max(0, k[2])
+        autre = D - 360 * np.sign(D or 1)
+        if abs(D) > 110 and loin(f[i] + autre / 2) > loin(f[i] + D / 2) + .03:
+            D = autre
+        t = np.linspace(0, 1, j - i + 1); F[i:j + 1] = f[i] + D * t * t * t * (t * (6 * t - 15) + 10); F[j + 1:] += f[i] + D - f[j]
+    q = np.radians(F); return e * np.cos(q)[:, None] + g * np.sin(q)[:, None]
+
+
 class Acteur:
     def __init__(s, duree, boucle=False):
         s.boucle = duree if boucle else None; s.n = int(round(duree * IPS)) + 1; s.t = np.arange(s.n) / IPS; s.duree = duree; z = lambda *k: np.zeros((s.n,) + k)
@@ -191,6 +222,8 @@ class Acteur:
             pole = unit(pole * .5 + ap(Rc, A(c * .35, 1, -.1)) * .5); m = s.main[k]; w = None
             if m is not None:
                 w = N(m.get("w", 1.0))[:, None]; W = W * (1 - w) + np.asarray(m["p"], float) * w; pole = unit(pole * (1 - w) + unit(np.broadcast_to(np.asarray(m.get("pole", ap(Rc, A(c * .6, .7, -.5))), float), (n, 3))) * w)
+            if QUATRE:
+                pole = coude_continu(S, W, pole, q["l1"], q["l2"], P["chest"], P["neck"] if "neck" in P else P["chest"] + A(0, 0, .3))
             G1, G2, E, W = SQ.deux_os("arm" + k, S, W, pole); f = unit(W - E)
             cu, co_, tw = (N(x) for x in s.poignet[k]); Gh = G2 @ rot(A(0, 1, 0), c * cu) @ rot(GAUCHE, co_) @ rot(HAUT, c * tw)
             if m is not None and "vers" in m:                                    # fingers towards `vers`, palm towards `paume`
