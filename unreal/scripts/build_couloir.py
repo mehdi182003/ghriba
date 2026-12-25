@@ -16,9 +16,9 @@ P = unreal.MaterialProperty
 
 # ---- same values as game/scripts/matieres.gd. Plain materials: linear colour, roughness, metal
 PLAIN = {
-    "noir": ((.012, .011, .010), .42, 0), "verre": ((.02, .025, .022), .06, 0), "plastique_bleu": ((.025, .075, .17), .46, 0), "plastique_gris": ((.10, .095, .085), .42, 0),
-    "email": ((.50, .48, .42), .22, 0), "fer": ((.09, .075, .065), .62, .85), "ampoule": ((.5, .47, .4), .15, 0), "ampoule_morte": ((.16, .15, .13), .10, 0),
-    "miroir": ((.5, .5, .48), .08, 1), "cuir": ((.05, .03, .02), .5, 0), "fil": ((.27, .23, .17), .95, 0),
+    "verre": ((.02, .025, .022), .06, 0), "plastique_bleu": ((.025, .075, .17), .46, 0), "plastique_gris": ((.10, .095, .085), .42, 0),
+    "email": ((.50, .48, .42), .22, 0), "fer": ((.09, .075, .065), .62, .85), "ampoule": ((.5, .47, .4), .15, 0),
+    "cuir": ((.05, .03, .02), .5, 0),
 }
 SETS = ["carreaux", "enduit", "peinture", "platre_nu", "chaux", "bois_vieux", "bois_verni", "metal_peint", "granito", "pierre", "laine"]
 SINGLE = ["ecaille", "photo1", "photo2", "photo3", "main_henne", "flaque"]

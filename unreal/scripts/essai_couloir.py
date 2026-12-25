@@ -6,6 +6,7 @@ essai_couloir.start("/Game/Maison/Maison", tale="feu")                      the 
 essai_couloir.start("/Game/Maison/Maison", tale="traque")                   she walks the corridor, one hides, one is caught
 essai_couloir.start("/Game/Maison/Maison", tale=["cuisine", "cour"])         every step of enigmes.py in these places, in the order a player can do them; what only another place gives is lent, and said so
 essai_couloir.start("/Game/Maison/Maison", tale="mesure")                   frame time in each place, looking all around (fluidite.json)
+essai_couloir.start("/Game/Maison/Maison", tale="visite")                   the visit (V on the title screen): every stop, a picture of each, flying
 About one minute each; results in build/unreal/captures/jeu/essai.json, pictures next to it
 """
 import json, math, os, time, traceback
@@ -254,6 +255,16 @@ class Run:
                 t = w.get_actor_location(); self.look(s[0], s[1], (t.x, t.y, t.z - s[2])); q = self.me.get_actor_location(); self.me.set_actor_location(unreal.Vector(q.x, q.y, s[2] + 87), False, True); yield .4; yield from self.tap("E"); yield .4; ok("lampe %d posée" % n, w.get_editor_property("Eclaire"), self.p("Invite")); self.photo("s_lampe_%d" % n); yield .3
         yield from self.until(lambda: self.knows("source_ouverte"), 4); ok("les cinq bassins gardent la lumière", self.knows("source_ouverte"), [x for x in map(str, self.c("Connait")) if "bassin" in x]); yield 3.0; self.photo("s_ouverte"); yield .3
 
+    # ---- the visit: every stop, then flying
+    def visit(self):
+        ok = self.ok; yield .8; ok("titre propose la visite", "visiter" in self.c("Aide"), self.c("Aide")); yield from self.tap("V"); yield 1.0; ok("la visite commence", self.c("Visite") and not self.c("Titre")); names = [str(x) for x in self.p("Noms")]; points = list(self.p("Points"))
+        for k in range(len(names)):
+            if k:
+                yield from self.tap("T")
+            yield 1.4; yield from self.until(lambda: not self.p("Retombe"), 6); yield .5; q = self.me.get_actor_location(); d = q - points[k]; ok(names[k], math.hypot(d.x, d.y) < 60 and abs(d.z) < 160 and not self.p("Retombe") and self.p("Lieu") == k, "écart %.0f cm, hauteur %.0f, regarde %s" % (math.hypot(d.x, d.y), d.z, self.p("Regarde"))); self.photo("v_%02d" % k); yield .35
+        yield from self.tap("V"); z = self.me.get_actor_location().z; self.key("SpaceBar", True); yield .8; self.key("SpaceBar", False); up = self.me.get_actor_location().z - z; ok("V vole, Espace monte", self.p("Vole") and up > 80, "%.0f cm" % up)
+        yield from self.tap("L"); yield .4; ok("L éclaire", self.p("Eclaire")); self.photo("v_eclaire"); yield .3; yield from self.tap("V"); yield 1.2; ok("V marche", not self.p("Vole") and self.me.get_actor_location().z < z + 40, "%.0f cm" % (self.me.get_actor_location().z - z)); ok("rien n'est sauvegardé, personne ne chasse", self.c("Essai") and self.c("Traque"))
+
     # ---- frame time of each place, turning on the spot: the worst direction is what counts
     def measure(self):
         import enigmes
@@ -303,7 +314,7 @@ class Run:
                     self.ok("la partie va au bout", False, "arrêtée après : " + (self.checks[-1]["essai"] if self.checks else "rien")); self.end()
                 return
             if not hasattr(self, "me"):
-                self.me, self.hall = GS.get_player_pawn(self.world(), 0), self.find("BP_Couloir_C")[0]; self.hall.set_editor_property("Essai", True); self.steps = self.puzzles(self.tale) if isinstance(self.tale, list) else self.hunt() if self.tale == "traque" else self.measure() if self.tale == "mesure" else self.fire() if self.tale == "feu" else self.story() if self.tale else self.play()
+                self.me, self.hall = GS.get_player_pawn(self.world(), 0), self.find("BP_Couloir_C")[0]; self.hall.set_editor_property("Essai", True); self.steps = self.puzzles(self.tale) if isinstance(self.tale, list) else self.hunt() if self.tale == "traque" else self.measure() if self.tale == "mesure" else self.visit() if self.tale == "visite" else self.fire() if self.tale == "feu" else self.story() if self.tale else self.play()
             now, game = time.time(), GS.get_time_seconds(self.world())       # waits follow the game's clock, speed is read on the wall clock: Slate cuts its own at 125 ms
             if self.last:
                 self.ms.append((now - self.last) * 1000)
