@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 GAME, SRC = os.path.join(ROOT, "game/assets"), os.path.join(ROOT, "build/unreal/teryel")
 DIR = "/Game/Teryel"
 ANIM, TEX, MAT, SND, MESH, HAIR = (DIR + "/" + d for d in ("Mouvements", "Textures", "Matieres", "Sons", "Mesh", "Cheveux"))
-SK, BRACELETS = MESH + "/SK_Teryel", MESH + "/SK_Teryel_Bracelets"
+SK, BRACELETS, OMBRE = MESH + "/SK_Teryel", MESH + "/SK_Teryel_Bracelets", MESH + "/SK_Teryel_Ombre"
 
 SKIN = ["teryel_tete", "teryel_main", "teryel_bras", "teryel_jambe"]
 SETS = SKIN + ["teryel_bouche", "teryel_ongles", "teryel_parure", "teryel_robe", "teryel_fouta"]
@@ -87,16 +87,21 @@ def write_glb(path, J, blobs):
         open(path, "wb").write(data); return True
 
 
-def subset(g, prims, m=None, stained=False):
+def subset(g, prims, m=None, stained=False, hair=None):
     """glTF with only these primitives, and this movement (name, Geste)."""
     acc, blobs, new = [], [], {}
     def take(i):
         if i not in new:
             a = dict(g.j["accessors"][i]); v = g.j["bufferViews"][a["bufferView"]]; o = v.get("byteOffset", 0); new[i] = len(acc); a["bufferView"] = len(blobs); blobs.append(g.b[o:o + v["byteLength"]]); acc.append(a)
         return new[i]
+    def spare(*q):
+        import numpy as np
+        for x in q:
+            acc.append(dict(bufferView=len(blobs), componentType=5126, count=len(x), type="VEC2")); blobs.append(np.asarray(x, "<f4").tobytes())
+        return {"TEXCOORD_%d" % (k + 1): len(acc) - len(q) + k for k in range(len(q))}
     def paint(p):
         import numpy as np
-        x = stains(g.j["materials"][p["material"]]["name"], g.acc(p["attributes"]["POSITION"]).astype(float)); acc.append(dict(bufferView=len(blobs), componentType=5126, count=len(x), type="VEC4")); blobs.append(np.asarray(x, "<f4").tobytes()); return len(acc) - 1
+        x = stains(g.j["materials"][p["material"]]["name"], g.acc(p["attributes"]["POSITION"]).astype(float)); return spare(x[:, :2], x[:, 2:])
     def outwards(p, d):
         """The eyes of the source file are inside out: their red back was seen through the front."""
         import numpy as np
@@ -105,10 +110,17 @@ def subset(g, prims, m=None, stained=False):
         acc.append(dict(bufferView=len(blobs), componentType=5125, count=i.size, type="SCALAR")); blobs.append(np.asarray(i, "<u4").tobytes()); d["indices"] = len(acc) - 1
     mats = sorted({p["material"] for p in prims}); sk = g.j["skins"][0]
     J = dict(asset=g.j["asset"], scene=0, scenes=g.j["scenes"], nodes=g.nodes, materials=[g.j["materials"][m] for m in mats], skins=[dict(sk, inverseBindMatrices=take(sk["inverseBindMatrices"]))],
-             meshes=[dict(name=g.j["meshes"][0]["name"], primitives=[dict(attributes=dict({k: take(i) for k, i in p["attributes"].items()}, **({"COLOR_0": paint(p)} if stained else {})), indices=take(p["indices"]), material=mats.index(p["material"])) for p in prims])], accessors=acc)
+             meshes=[dict(name=g.j["meshes"][0]["name"], primitives=[dict(attributes=dict({k: take(i) for k, i in p["attributes"].items()}, **(paint(p) if stained else {})), indices=take(p["indices"]), material=mats.index(p["material"])) for p in prims])], accessors=acc)
     for p, d in zip(prims, J["meshes"][0]["primitives"]):
         if stained and g.j["materials"][p["material"]]["name"] == "oeil":
             outwards(p, d)
+    if hair:                                                                     # one more part, on the bones of the head and the chest
+        import numpy as np
+        P, N, U, K, T, W = hair; names = [g.nodes[j]["name"] for j in g.joints]; j = np.zeros((len(P), 4), "<u2"); j[:, 0], j[:, 1] = names.index("head"), names.index("chest"); w = np.zeros((len(P), 4), "<f4"); w[:, 0], w[:, 1] = 1 - W, W
+        def more(x, kind, comp=5126, **k):
+            acc.append(dict(bufferView=len(blobs), componentType=comp, count=x.size if kind == "SCALAR" else len(x), type=kind, **k)); blobs.append(x.tobytes()); return len(acc) - 1
+        f = lambda x: np.asarray(x, "<f4"); J["materials"].append(dict(name="teryel_meches")); lo, hi = f(P).min(0), f(P).max(0)
+        J["meshes"][0]["primitives"].append(dict(attributes=dict(POSITION=more(f(P), "VEC3", min=lo.tolist(), max=hi.tolist()), NORMAL=more(f(N), "VEC3"), TEXCOORD_0=more(f(U), "VEC2"), TEXCOORD_1=more(f(K[:, :2]), "VEC2"), TEXCOORD_2=more(f(K[:, 2:]), "VEC2"), JOINTS_0=more(j, "VEC4", 5123), WEIGHTS_0=more(w, "VEC4")), indices=more(np.asarray(T, "<u4"), "SCALAR", 5125), material=len(J["materials"]) - 1))
     if m:
         import numpy as np
         def add(x, kind, **k):
@@ -371,7 +383,7 @@ def step(x, a, b):
 
 
 def stains(mat, v):
-    """What life in the earth left on her, one colour per point: red = wet, green = earth, blue = ash. Metres, axes of the source file (y up, z in front)."""
+    """What life in the earth left on her, three numbers per point: wet, earth, ash. They travel in spare texture coordinates: Nanite forgets the colours of the points of a skinned mesh. Metres, axes of the source file (y up, z in front)."""
     import numpy as np
     near = lambda c, r: np.exp(-(((v - np.array(c)) / r) ** 2).sum(1)); x, y, z = v.T; n1, n2 = noise(v, .11), noise(v, .028); n = .6 * n1 + .4 * n2; wet = earth = ash = np.zeros(len(v))
     if mat in ("teryel_robe", "teryel_fouta"):
@@ -387,11 +399,17 @@ def stains(mat, v):
     elif mat == "teryel_tete":
         eyes = near((.032, 1.846, .212), .017) + near((-.032, 1.846, .212), .017); wet = np.clip(.9 * near((0, 1.774, .225), (.036, .020, .05)) + .8 * eyes + .5 * near((0, 1.735, .20), (.018, .035, .05)), 0, 1)          # the mouth, what runs from it, the rims of the eyes
         earth = np.clip(step(n, .50, .80) * .45 + step(y, 1.72, 1.58) * .5 + .45 * eyes + step(y, 1.90, 1.95) * .5, 0, 1); ash = step(noise(v + 5, .035), .55, .80) * step(y, 1.80, 1.90) * .45
+        if ROOTS:
+            from scipy.spatial import cKDTree
+            under = step(cKDTree(ROOTS[0]).query(v)[0], .013, .005); earth = np.maximum(earth, under); ash = ash * (1 - under)
     return np.stack([wet, earth, ash, np.ones(len(v))], 1)
 
 
 LOCKS = [(-.084, .80), (-.074, .46), (-.066, .62), (-.057, .30), (-.012, .17), (.004, .16), (.014, .20), (.021, .58), (.028, .40), (.035, .74), (.042, .33), (.050, .66), (.058, .50), (.067, .78), (.078, .60)]        # where each lock hangs (x at the brow, metres) and how long it is: her right eye and the mouth stay free
 FRONT = {"teryel_v2_cheveux": .075, "teryel_v2_cheveux_gris": .085, "teryel_v2_cheveux_laine": 0}      # part of the strands that comes down in front of the face
+
+
+ROOTS = []                                                                   # where the hair grows, filled by prepare()
 
 
 def strands(b):
@@ -436,6 +454,42 @@ def greasy(p, c, face, share, seed):
     return q, of
 
 
+def ribbons(q, c, of, share, seed, g):
+    """The locks as flat strips, for every graphic mode: position, normal, uv (across: one of the four drawings; along: 0 root, 1 tip), colour (chance, grey), triangles, how much each point follows the chest instead of the head."""
+    import numpy as np
+    rng = np.random.default_rng(seed); s = np.r_[0, np.cumsum(c)[:-1]]; P, N, U, K, T, W = [], [], [], [], [], []; unit_ = lambda v: v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-9); n = 0
+    todo = [(i, .030, 0) for i in np.unique(of[of >= 0]) if (of == i).sum() > 4]
+    for k in range(len(LOCKS)):                                              # in front of the face: narrow, two or three deep, so that the skin shows between them
+        i = np.where(of == -1 - k)[0]; todo += [(j, .0105, .0015 * e) for e, j in enumerate(rng.permutation(i)[:2 if share else 0])]
+    for i, width, lift in todo:
+        l = q[s[i]:s[i] + c[i]]; d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(l, axis=0), axis=1))]; m = int(np.clip(d[-1] / .055, 5, 15)); t = np.linspace(0, 1, m + 1); l = np.stack([np.convolve(np.pad(l[:, e], 3, mode="edge"), np.ones(7) / 7, "valid") for e in range(3)], 1); l[0] = q[s[i]]
+        x = np.stack([np.interp(t * d[-1], d, l[:, e]) for e in range(3)], 1); go = unit_(np.gradient(x, axis=0)); out = x - np.c_[np.zeros(m + 1), np.minimum(x[:, 1], 1.86), np.where(x[:, 1] > 1.62, .10, .02)]
+        out = unit_(out - go * (out * go).sum(1, keepdims=True)); side = unit_(np.cross(go, out)); side = np.stack([np.convolve(np.pad(side[:, e], 1, mode="edge"), np.ones(3) / 3, "valid") for e in range(3)], 1)
+        w = width * rng.uniform(.75, 1.3) * (.50 + .50 * step(t, 0, .22)) * (1 - .55 * step(t, .55, 1)); x = x + out * (.002 + lift); v = rng.integers(0, 4); grey = float(seed % 2); luck = rng.random()
+        for e, u in ((-1, .02), (0, .5), (1, .98)):
+            P.append(x + side * (e * w / 2)[:, None] + out * (.18 * w * (e == 0))[:, None]); N.append(unit_(out + side * e * .55)); U.append(np.stack([(v + u) / 4 + 0 * t, t], 1)); K.append(np.stack([0 * t + luck, 0 * t + grey, t, 0 * t + 1], 1)); W.append(.72 * step(x[:, 1], 1.64, 1.22) * step(t, .15, .5))
+        a = np.arange(m)[:, None] + n; m1 = m + 1
+        for e in (0, 1):
+            b = a + e * m1; T.append(np.concatenate([np.c_[b, b + m1, b + 1], np.c_[b + 1, b + m1, b + m1 + 1]]))
+        n += 3 * m1
+    return [np.concatenate(z) for z in (P, N, U, K, T, W)]
+
+
+def bundle(size=1024, seed=5):
+    """Four drawings of a greasy lock side by side: strands that stick together and leave holes. Grey: brightness of the strand; alpha: cut-out."""
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFilter
+    rng = np.random.default_rng(seed); k = 2; Z = size * k; col, cut = Image.new("L", (Z, Z), 90), Image.new("L", (Z, Z), 0); dc, da = ImageDraw.Draw(col), ImageDraw.Draw(cut); t = np.linspace(0, 1, 90); C = Z // 4
+    for v in range(4):
+        heads = np.sort(rng.uniform(.12, .88, rng.integers(5, 8)))                                      # the smaller locks the strip is made of
+        for j in range(74):
+            h = heads[rng.integers(len(heads))]; own = rng.uniform(.03, .97); glue = step(t, .02, rng.uniform(.25, .6)) * rng.uniform(.80, .97); x = own * (1 - glue) + (h + rng.normal(0, .030)) * glue; x = x + .012 * np.sin(t * rng.uniform(5, 13) + rng.uniform(0, 6)) * t; x = .5 + (x - .5) * (1 - .25 * t); end = int(90 * min(1, rng.uniform(.55, 1.25)))
+            pts = [(float(v * C + np.clip(a, .02, .98) * C), float(b * Z)) for a, b in zip(x[:end], t[:end])]; w = int(rng.integers(5, 11)); lum = int(np.clip(rng.normal(125, 42), 35, 240))
+            for e in range(0, len(pts) - 1):                                                              # thinner towards the tip
+                q = max(2, int(w * (1 - .6 * e / 90))); dc.line(pts[e:e + 2], fill=lum, width=q + 4); da.line(pts[e:e + 2], fill=255, width=q)
+    col = col.filter(ImageFilter.GaussianBlur(1.2)); c = np.asarray(col.resize((size, size), Image.LANCZOS)); a = np.asarray(cut.resize((size, size), Image.LANCZOS)); return Image.fromarray(np.dstack([c, c, c, a]))
+
+
 def fill(a):
     """Colour under the cut-out parts taken from the nearest threads, so that the small mips have no black or white edge."""
     import numpy as np
@@ -449,15 +503,22 @@ def prepare():
     for d in ("tex", "anim", "cheveux"):
         os.makedirs(os.path.join(SRC, d), exist_ok=True)
     g = Glb(os.path.join(GAME, "models/teryel_v3.glb")); prims = g.j["meshes"][0]["primitives"]; names = [q["name"] for q in g.j["materials"]]; new = 0
-    new += bool(write_glb(os.path.join(SRC, "SK_Teryel.glb"), *subset(g, prims, None, True)))
     face = np.concatenate([g.acc(p["attributes"]["POSITION"]).astype(float) for p in prims if names[p["material"]] in ("teryel_tete", "oeil", "teryel_bouche")])
+    cards = []; ROOTS.clear()
     for k, (n, share) in enumerate(FRONT.items()):
         b = bytearray(open(os.path.join(GAME, "models", n + ".abc"), "rb").read()); at, p, c = strands(bytes(b))
         if share:
-            x = np.asarray(greasy(p, c, face, share, 7 + k)[0], "<f4").tobytes(); b[at:at + len(x)] = x; b[at - 16:at] = hashlib.md5(x).digest()
+            q, of = greasy(p, c, face, share, 7 + k); x = np.asarray(q, "<f4").tobytes(); b[at:at + len(x)] = x; b[at - 16:at] = hashlib.md5(x).digest(); cards.append(ribbons(q, c, of, share, 20 + k, g)); ROOTS.append(p[np.r_[0, np.cumsum(c)[:-1]]])
         o = os.path.join(SRC, "cheveux", n + ".abc")
         if not os.path.exists(o) or open(o, "rb").read() != bytes(b):
             open(o, "wb").write(b); new += 1
+    ROOTS[:] = [np.concatenate(ROOTS)]; at = len(cards[0][0]); cards = [np.concatenate([a, b + at * (i == 4)]) for i, (a, b) in enumerate(zip(*cards))]; print("cards:", len(cards[4]), "triangles")
+    new += bool(write_glb(os.path.join(SRC, "SK_Teryel.glb"), *subset(g, prims, None, True, cards)))
+    P, T = cards[0], cards[4]; mid = P[T].mean(1); face_ = (abs(mid[:, 0]) < .11) & (mid[:, 2] > .08) & (mid[:, 1] > 1.40)                # what casts her shadow: one plain skin, no holes, nothing hanging in front of the face
+    J_, blobs = subset(g, [p for p in prims if names[p["material"]] not in ("oeil", "teryel_bouche", "teryel_ongles", "teryel_parure")], None, False, cards[:4] + [T[~face_]] + cards[5:]); J_["materials"] = [dict(name="ombre")]
+    for d in J_["meshes"][0]["primitives"]:
+        d["material"] = 0; d["attributes"] = {k: v for k, v in d["attributes"].items() if k in ("POSITION", "NORMAL", "TEXCOORD_0", "JOINTS_0", "WEIGHTS_0")}
+    new += bool(write_glb(os.path.join(SRC, "SK_Teryel_Ombre.glb"), J_, blobs))
     b = Glb(os.path.join(GAME, "models/teryel_v3_bracelets.glb")); new += bool(write_glb(os.path.join(SRC, "SK_Teryel_Bracelets.glb"), *subset(b, b.j["meshes"][0]["primitives"], None)))
     small = [min(prims, key=lambda p: g.j["accessors"][p["indices"]]["count"])]                        # a movement needs a skinned mesh to be recognised: the lightest part
     info = {}
@@ -470,7 +531,9 @@ def prepare():
     tris = {names[p["material"]]: g.j["accessors"][p["indices"]]["count"] // 3 for p in prims}
     k = [g.nodes[j]["name"] for j in g.joints].index("head"); M = np.linalg.inv(g.acc(g.j["skins"][0]["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1).astype(float)[k]); Q = np.array([[1, 0, 0], [0, 0, 1], [0, 1, 0.0]]); R = Q @ M[:3, :3] @ Q      # the head at rest, Unreal axes
     json.dump(dict(scalp=dict(axes=R.round(5).tolist(), at=(-R.T @ (Q @ M[:3, 3]) * 100).round(3).tolist()), bones=[g.nodes[j]["name"] for j in g.joints], triangles=tris, moves=info), open(os.path.join(SRC, "teryel.json"), "w"), indent=0)
-    conv = 0
+    conv = 0; o = os.path.join(SRC, "tex", "teryel_meches_albedo.png")
+    if not os.path.exists(o):
+        bundle().save(o); conv += 1
     for n in [s + "_" + k for s in SETS for k in ("albedo", "normal", "orm")] + ["oeil_albedo"]:
         s, o = os.path.join(GAME, "textures", n + ".webp"), os.path.join(SRC, "tex", n + ".png")
         if os.path.exists(o) and os.path.getmtime(o) >= os.path.getmtime(s):
@@ -526,12 +589,13 @@ def importer(src, dest, skeleton=None, move=False):
 def body():
     """Mesh and bracelets, on one skeleton. Checks that nothing was split or lost."""
     I = info(); out = []
-    for path in (SK, BRACELETS):
+    for path in (SK, BRACELETS, OMBRE):
         n = path.split("/")[-1]; src = os.path.join(SRC, n + ".glb"); f = fingerprint(src); m = unreal.load_asset(path)
         if fresh(m, f) and m.skeleton:
             continue
         importer(src, MESH, unreal.load_asset(SK).skeleton if EAL.does_asset_exist(SK) else None); m = unreal.load_asset(path); assert isinstance(m, unreal.SkeletalMesh), "not imported: %s, folder has %s" % (path, EAL.list_assets(MESH))
         assert m.skeleton, "no skeleton: " + path
+        q = m.get_editor_property("nanite_settings"); q.set_editor_property("enabled", True); m.set_editor_property("nanite_settings", q)       # measured at 2 m: without it her shadow alone took 94 ms and her body 35
         EAL.save_loaded_asset(m.skeleton, False); seal(m, f); out.append(n)
     return out
 
@@ -579,7 +643,8 @@ def tex(n):
 
 def textures():
     C = unreal.TextureCompressionSettings; todo = []
-    for n in [s + "_" + k for s in SETS for k in ("albedo", "normal", "orm")] + ["oeil_albedo"]:
+    names_ = [s + "_" + k for s in SETS for k in ("albedo", "normal", "orm")] + ["oeil_albedo", "teryel_meches_albedo"]
+    for n in names_:
         src = os.path.join(SRC, "tex", n + ".png"); f = fingerprint(src); p = TEX + "/T_" + n
         if not fresh(unreal.load_asset(p) if EAL.does_asset_exist(p) else None, f):
             todo.append((n, src, f))
@@ -589,9 +654,13 @@ def textures():
         put(t, srgb=k == "albedo", compression_settings=dict(albedo=C.TC_DEFAULT, normal=C.TC_NORMALMAP, orm=C.TC_MASKS)[k])
         if k == "normal":
             t.set_editor_property("flip_green_channel", True)                     # OpenGL relief -> DirectX
-        if n in ("teryel_robe_albedo", "teryel_fouta_albedo"):
+        if n in ("teryel_robe_albedo", "teryel_fouta_albedo", "teryel_meches_albedo"):
             put(t, do_scale_mips_for_alpha_coverage=True, alpha_coverage_thresholds=unreal.Vector4(0, 0, 0, .5))      # the threads of the hem survive in the small mips
         seal(t, f)
+    for n in names_:                                             # 4096 only for the face, seen at 37 cm: the card has 4 GB for the whole house
+        t, most = tex(n), 4096 if n.startswith("teryel_tete") else 1024 if n.startswith(("teryel_ongles", "teryel_parure", "teryel_bouche", "teryel_jambe")) or n.endswith("_orm") else 2048
+        if t.get_editor_property("max_texture_size") != most:
+            t.set_editor_property("max_texture_size", most); EAL.save_loaded_asset(t, False)
     return [n for n, _, _ in todo]
 
 
@@ -616,10 +685,18 @@ def profile(n, **k):
 def collection():
     """The torch, as the eyes see it: written every frame by BP_Teryel."""
     c = asset("MPC_Lampe", MAT, unreal.MaterialParameterCollection, unreal.MaterialParameterCollectionFactoryNew())
-    if not c.get_editor_property("vector_parameters"):
-        c.set_editor_property("vector_parameters", [put(unreal.CollectionVectorParameter(), parameter_name=n, default_value=unreal.LinearColor(0, 0, 0, 0)) for n in ("Lieu", "Sens")])       # Lieu.w: candelas
+    if len(c.get_editor_property("vector_parameters")) < 4:
+        c.set_editor_property("vector_parameters", [put(unreal.CollectionVectorParameter(), parameter_name=n, default_value=unreal.LinearColor(0, 0, 0, 0)) for n in ("Lieu", "Sens", "Meches", "Ampoule")])       # Lieu.w: candelas; Meches.x: 1 when the real strands replace the strips; Ampoule: the nearest bulb
         EAL.save_loaded_asset(c, False)
     return c
+
+
+NEARLY = "(lerp(1.0, lerp(0.15, 1.0, smoothstep(18.0, 130.0, distance(W, Ampoule.xyz))), Ampoule.w) * clamp(pow(distance(W, O) / 150.0, 2.0), 0.22, 1.0))"
+
+
+def near_by(m, bc, c):
+    X = lambda k: getattr(unreal, "MaterialExpression" + k)
+    bc.link(bc.node(m, X("WorldPosition"), -1000, 1900), "", c, "W"); bc.link(bc.node(m, X("CameraPositionWS"), -1000, 2100), "", c, "O"); bc.link(bc.node(m, X("CollectionParameter"), -1000, 2000, collection=collection(), parameter_name="Ampoule"), "", c, "Ampoule")
 
 
 def common_nodes(m, bc, shade=.35, stained=True):
@@ -629,17 +706,19 @@ def common_nodes(m, bc, shade=.35, stained=True):
     no = bc.node(m, X("TextureSampleParameter2D"), -1000, 300, parameter_name="Normal", texture=tex("teryel_tete_normal"), sampler_type=S.SAMPLERTYPE_NORMAL)
     orm = bc.node(m, X("TextureSampleParameter2D"), -1000, 600, parameter_name="ORM", texture=tex("teryel_tete_orm"), sampler_type=S.SAMPLERTYPE_MASKS)
     code = "Relief_ = normalize(float3(N.xy * Relief, max(N.z, 0.05))); float3 a = A * Teinte * lerp(1.0, ORM.r, Creux); float r = ORM.g * Rugosite; "
-    if stained:                                                                # vertex colours, made by stains()
-        code += "a = lerp(a, float3(.040, .027, .017) * (0.45 + 1.4 * dot(A, float3(.3, .6, .1))), Tache.g * Salete); a = lerp(a, float3(.20, .19, .17), Tache.b * Salete * 0.6); r = lerp(r, 0.95, saturate(Tache.g + Tache.b) * Salete * 0.5); a *= lerp(1.0, 0.45, Tache.r); r = lerp(r, Mouille, Tache.r); "
-    c = bc.custom(m, code + "Rugosite_ = clamp(r, 0.04, 1.0); return a;", ["A", "N", "ORM", "Teinte", "Relief", "Rugosite", "Creux"] + (["Tache", "Salete", "Mouille"] if stained else []), [("Relief_", 3), ("Rugosite_", 1)], "Teryel")
+    if stained:                                                                # made by stains()
+        code += "float3 Tache = saturate(float3(T1.xy, T2.x)); a = lerp(a, float3(.040, .027, .017) * (0.45 + 1.4 * dot(A, float3(.3, .6, .1))), Tache.g * Salete); a = lerp(a, float3(.11, .104, .092), Tache.b * Salete * 0.6); r = lerp(r, 0.95, saturate(Tache.g + Tache.b) * Salete * 0.5); a *= lerp(1.0, 0.45, Tache.r); r = lerp(r, Mouille, Tache.r); "
+    code += "Loin_ = lerp(1.0, lerp(0.05, 1.0, smoothstep(18.0, 130.0, distance(W, Ampoule.xyz))), Ampoule.w) * clamp(pow(distance(W, O) / 150.0, 2.0), 0.10, 1.0); Loin_ = lerp(1.0, Loin_, Retenue); a *= Loin_; "         # her shoulders touch the bulbs, which are set for the walls: at 30 cm they burnt everything white. Same for his lamp, when she is against him
+    c = bc.custom(m, code + "Rugosite_ = clamp(r, 0.04, 1.0); return a;", ["A", "N", "ORM", "Teinte", "Relief", "Rugosite", "Creux", "W", "Ampoule", "O", "Retenue"] + (["T1", "T2", "Salete", "Mouille"] if stained else []), [("Relief_", 3), ("Rugosite_", 1), ("Loin_", 1)], "Teryel")
+    bc.link(bc.node(m, X("WorldPosition"), -1000, 1900), "", c, "W"); bc.link(bc.node(m, X("CollectionParameter"), -1000, 2000, collection=collection(), parameter_name="Ampoule"), "", c, "Ampoule"); bc.link(bc.node(m, X("CameraPositionWS"), -1000, 2100), "", c, "O"); bc.link(bc.node(m, X("ScalarParameter"), -1000, 2200, parameter_name="Retenue", default_value=1.0), "", c, "Retenue")
     if stained:
-        bc.link(bc.node(m, X("VertexColor"), -1000, 1500), "", c, "Tache"); bc.link(bc.node(m, X("ScalarParameter"), -1000, 1600, parameter_name="Salete", default_value=1.0), "", c, "Salete"); bc.link(bc.node(m, X("ScalarParameter"), -1000, 1700, parameter_name="Mouille", default_value=.22), "", c, "Mouille")
+        bc.link(bc.node(m, X("TextureCoordinate"), -1000, 1500, coordinate_index=1), "", c, "T1"); bc.link(bc.node(m, X("TextureCoordinate"), -1000, 1550, coordinate_index=2), "", c, "T2"); bc.link(bc.node(m, X("ScalarParameter"), -1000, 1600, parameter_name="Salete", default_value=1.0), "", c, "Salete"); bc.link(bc.node(m, X("ScalarParameter"), -1000, 1700, parameter_name="Mouille", default_value=.22), "", c, "Mouille")
     bc.link(al, "RGB", c, "A"); bc.link(no, "RGB", c, "N"); bc.link(orm, "RGB", c, "ORM")
     bc.link(bc.node(m, X("VectorParameter"), -1000, 850, parameter_name="Teinte", default_value=unreal.LinearColor(1, 1, 1, 1)), "", c, "Teinte")
     for k, (n, v) in enumerate((("Relief", 1.0), ("Rugosite", 1.0), ("Creux", shade))):
         bc.link(bc.node(m, X("ScalarParameter"), -1000, 1050 + 100 * k, parameter_name=n, default_value=v), "", c, n)
     bc.to(c, "return", P.MP_BASE_COLOR); bc.to(c, "Relief_", P.MP_NORMAL); bc.to(c, "Rugosite_", P.MP_ROUGHNESS); bc.to(orm, "R", P.MP_AMBIENT_OCCLUSION)
-    bc.to(bc.node(m, X("ScalarParameter"), -400, 700, parameter_name="Speculaire", default_value=.4), "", P.MP_SPECULAR)
+    bc.to(bc.mul(m, bc.node(m, X("ScalarParameter"), -400, 700, parameter_name="Speculaire", default_value=.4), "", c, "Loin_", -200, 700), "", P.MP_SPECULAR)
     return al, orm, c
 
 
@@ -680,19 +759,30 @@ def matieres():
     bc.link(bc.node(m, X("WorldPosition"), -900, 700), "", c, "W"); bc.link(bc.node(m, X("CameraVectorWS"), -900, 800), "", c, "V"); bc.link(bc.node(m, X("TextureCoordinate"), -900, 900), "", c, "UV")
     bc.link(bc.node(m, X("VectorParameter"), -900, 1000, parameter_name="Couleur", default_value=unreal.LinearColor(1.0, .90, .66, 1)), "", c, "Couleur"); bc.link(bc.node(m, X("ScalarParameter"), -900, 1200, parameter_name="Retro", default_value=.55), "", c, "Retro")
     bc.to(c, "", P.MP_EMISSIVE_COLOR); bc.finish(m); oeil = m
+    meches(bc); m = material("M_Vide", blend_mode=BM.BLEND_MASKED, used_with_skeletal_mesh=True, used_with_nanite=True); bc.to(bc.node(m, X("Constant"), -300, 0, r=0.0), "", P.MP_OPACITY_MASK); bc.finish(m)
+    m = material("M_Ombre", used_with_skeletal_mesh=True, used_with_nanite=True); bc.to(bc.node(m, X("Constant3Vector"), -300, 0), "", P.MP_BASE_COLOR); bc.finish(m); instance("ombre", m)
     # instances. relief, roughness, specular
     sets = lambda n: dict(Albedo=tex(n + "_albedo"), Normal=tex(n + "_normal"), ORM=tex(n + "_orm"))
     for n in SKIN:
-        instance(n, peau, sets(n), dict(Relief=1.0, Rugosite=1.0, Speculaire=.42, Chair=.6, Creux=.35), dict(Teinte=(.71, .67, .64)))      # the tint of the mock-up, linear
+        face = n == "teryel_tete"; instance(n, peau, sets(n), dict(Relief=1.0, Rugosite=1.0 if face else 1.25, Speculaire=.42 if face else .22, Chair=.6, Creux=.35 if face else .7, Retenue=.35 if face else 1.0), dict(Teinte=dict(teryel_tete=(.71, .67, .64), teryel_main=(.40, .355, .32)).get(n, (.27, .235, .205))))      # the face keeps the tint of the mock-up; arms and shoulders, nearer to the lamp, burnt white
     instance("teryel_ongles", peau, sets("teryel_ongles"), dict(Relief=1.0, Rugosite=.9, Speculaire=.5, Chair=.5, Creux=.35))
-    instance("teryel_bouche", peau, sets("teryel_bouche"), dict(Relief=1.0, Rugosite=.75, Speculaire=.6, Chair=.8, Creux=.6))
+    instance("teryel_bouche", peau, sets("teryel_bouche"), dict(Relief=1.0, Rugosite=.75, Speculaire=.6, Chair=.8, Creux=.6, Retenue=.35))
     b = put(unreal.load_asset(MAT + "/MI_teryel_bouche"), override_subsurface_profile=True, subsurface_profile=flesh); EAL.save_loaded_asset(b, False)
-    for n, t in (("teryel_robe", (.31, .255, .185)), ("teryel_fouta", (.40, .36, .33))):        # wool that has lain in the earth: the lamp must not bleach it
-        instance(n, etoffe, sets(n), dict(Relief=1.0, Rugosite=1.0, Speculaire=.20, Creux=.85, Transparence=.10, Mouille=.34), dict(Teinte=t))
+    for n, t in (("teryel_robe", (.20, .162, .117)), ("teryel_fouta", (.30, .265, .235))):        # wool that has lain in the earth: the lamp must not bleach it
+        instance(n, etoffe, sets(n), dict(Relief=1.0, Rugosite=1.2, Speculaire=.12, Creux=.9, Transparence=.10, Mouille=.34), dict(Teinte=t))
     for n in ["teryel_parure"] + COMMON:
         instance(n, parure, sets(n), dict(Relief=1.0, Rugosite=1.0, Speculaire=.4, Creux=.35))
     instance("oeil", oeil)
     dress()
+
+
+def meches(bc):
+    """The strips of hair: greasy, black at the root, dirty grey further on, earth at the tips. Pres: thinned out when the real strands are drawn over them."""
+    X = lambda c: getattr(unreal, "MaterialExpression" + c); m = material("M_Meches", blend_mode=unreal.BlendMode.BLEND_MASKED, two_sided=True, opacity_mask_clip_value=.42, used_with_skeletal_mesh=True, used_with_nanite=True)
+    a = bc.node(m, X("TextureSampleParameter2D"), -1000, 0, parameter_name="Albedo", texture=tex("teryel_meches_albedo"), sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_COLOR)
+    c = bc.custom(m, "float l = UV.y; float3 c = lerp(Noir.rgb, Gris.rgb, V.y * smoothstep(0.02, 0.30, l)) * lerp(0.6, 1.4, V.x) * (0.35 + 3.2 * T.r) * lerp(0.35, 1.0, smoothstep(0.0, 0.4, l)); c = lerp(c, float3(.040, .029, .019), 0.6 * frac(V.x * 5.3) * smoothstep(0.4, 1.0, l)); Rugosite_ = lerp(0.42, 0.75, smoothstep(0.2, 0.9, l)); return c * " + NEARLY + ";", ["T", "V", "UV", "Noir", "Gris", "W", "O", "Ampoule"], [("Rugosite_", 1)], "Meches grasses")
+    near_by(m, bc, c); bc.link(a, "RGB", c, "T"); bc.link(bc.node(m, X("TextureCoordinate"), -1000, 300, coordinate_index=1), "", c, "V"); bc.link(bc.node(m, X("TextureCoordinate"), -1000, 450), "", c, "UV"); bc.link(bc.node(m, X("VectorParameter"), -1000, 600, parameter_name="Noir", default_value=unreal.LinearColor(.017, .0125, .011, 1)), "", c, "Noir"); bc.link(bc.node(m, X("VectorParameter"), -1000, 800, parameter_name="Gris", default_value=unreal.LinearColor(.085, .074, .060, 1)), "", c, "Gris")
+    bc.to(c, "return", P.MP_BASE_COLOR); bc.to(c, "Rugosite_", P.MP_ROUGHNESS); h = bc.custom(m, "return A * (1.0 - step(0.5, Meches.x));", ["A", "Meches"], [], "Rien de tout pres"); bc.link(a, "A", h, "A"); bc.link(bc.node(m, X("CollectionParameter"), -700, 500, collection=collection(), parameter_name="Meches"), "", h, "Meches"); bc.to(h, "", P.MP_OPACITY_MASK); bc.to(bc.node(m, X("ScalarParameter"), -400, 700, parameter_name="Speculaire", default_value=.18), "", P.MP_SPECULAR); bc.finish(m); instance("teryel_meches", m, dict(Albedo=tex("teryel_meches_albedo")))
 
 
 def instance(n, parent, tx={}, sc={}, ve={}):
@@ -709,7 +799,7 @@ def instance(n, parent, tx={}, sc={}, ve={}):
 
 def dress():
     """Slots are named after the materials."""
-    for p in (SK, BRACELETS):
+    for p in (SK, BRACELETS, OMBRE):
         m = unreal.load_asset(p); sl = list(m.get_editor_property("materials"))
         for s in sl:
             s.set_editor_property("material_interface", unreal.load_asset("%s/MI_%s" % (MAT, s.get_editor_property("material_slot_name"))))
@@ -721,6 +811,7 @@ def dress():
 GROOMS = dict(GR_Noir=("teryel_v2_cheveux.abc", (.017, .0125, .011), .35, .0340, .35), GR_Gris=("teryel_v2_cheveux_gris.abc", (.074, .064, .052), .34, .0340, .35), GR_Laine=("teryel_v2_cheveux_laine.abc", (.095, .014, .011), .25, .0300, .80))
 
 
+NEAR, AGAINST = 220.0, 130.0                                    # cm: the real strands are only drawn this close, over the strips; closer still, alone. In Bas and Moyen they only appear for that. Never through r.HairStrands.Strands: started at 0, the strands do not exist for the rest of the game
 KEEP = (.30, .35)                                              # part of the strands, and of the points of each, that is left
 
 
@@ -728,9 +819,9 @@ def hair_material(bc):
     X = lambda c: getattr(unreal, "MaterialExpression" + c)
     m = material("M_Cheveux", shading_model=unreal.MaterialShadingModel.MSM_HAIR, used_with_hair_strands=True, two_sided=True)
     h = bc.node(m, X("HairAttributes"), -900, 0)
-    c = bc.custom(m, "float g = lerp(1.0 - Ecart, 1.0 + Ecart, Graine); float a = frac(Graine * 7.31), b = frac(Graine * 13.7); float3 c = Couleur.rgb * g * lerp(0.32, 1.0, smoothstep(0.0, 0.45, Long)); c = lerp(c, float3(.050, .036, .024), Poussiere * a * smoothstep(0.30, 0.95, Long)); return lerp(c, float3(.21, .20, .18), Poussiere * 0.7 * step(0.86, b) * smoothstep(0.05, 0.2, Long) * smoothstep(0.65, 0.35, Long));", ["Couleur", "Ecart", "Graine", "Poussiere", "Long"], [], "Cheveux gras, sombres a la racine, terre aux pointes, un peu de cendre")
+    c = bc.custom(m, "float g = lerp(1.0 - Ecart, 1.0 + Ecart, Graine); float a = frac(Graine * 7.31), b = frac(Graine * 13.7); float3 c = Couleur.rgb * g * lerp(0.32, 1.0, smoothstep(0.0, 0.45, Long)); c = lerp(c, float3(.050, .036, .024), Poussiere * a * smoothstep(0.30, 0.95, Long)); c = lerp(c, float3(.21, .20, .18), Poussiere * 0.7 * step(0.86, b) * smoothstep(0.05, 0.2, Long) * smoothstep(0.65, 0.35, Long)); return c * " + NEARLY + ";", ["Couleur", "Ecart", "Graine", "Poussiere", "Long", "W", "O", "Ampoule"], [], "Cheveux gras, sombres a la racine, terre aux pointes, un peu de cendre")
     bc.link(bc.node(m, X("VectorParameter"), -900, 300, parameter_name="Couleur", default_value=unreal.LinearColor(.017, .0125, .011, 1)), "", c, "Couleur"); bc.link(bc.node(m, X("ScalarParameter"), -900, 500, parameter_name="Ecart", default_value=.3), "", c, "Ecart")
-    bc.link(h, "Seed", c, "Graine"); bc.link(h, "U", c, "Long"); bc.link(bc.node(m, X("ScalarParameter"), -900, 600, parameter_name="Poussiere", default_value=.5), "", c, "Poussiere"); bc.to(c, "", P.MP_BASE_COLOR)
+    near_by(m, bc, c); bc.link(h, "Seed", c, "Graine"); bc.link(h, "U", c, "Long"); bc.link(bc.node(m, X("ScalarParameter"), -900, 600, parameter_name="Poussiere", default_value=.5), "", c, "Poussiere"); bc.to(c, "", P.MP_BASE_COLOR)
     for k, (n, v, p) in enumerate((("Rugosite", .46, P.MP_ROUGHNESS), ("Speculaire", .16, P.MP_SPECULAR), ("Diffusion", .10, P.MP_METALLIC))):
         bc.to(bc.node(m, X("ScalarParameter"), -400, 300 + 100 * k, parameter_name=n, default_value=v), "", p)
     bc.finish(m); return m
@@ -759,6 +850,63 @@ def cheveux(only=None, force=False):
             q = x.get_editor_property("geometry_settings"); put(q, hair_width=w, hair_width_override=True, hair_root_scale=1.0, hair_tip_scale=tip); x.set_editor_property("geometry_settings", q); x.import_text('(MaterialSlotName="cheveux")')
         g.set_editor_property("hair_groups_rendering", r); g.set_editor_property("hair_groups_materials", [put(unreal.HairGroupsMaterial(), material=mi, slot_name="cheveux")]); seal(g, tag)
     return out
+
+
+# ------------------------------------------------------------------ sounds
+# family: number of files (0: one, without number), range in metres, V from the mouth or S left on the spot, loudness. docs/SONS.md
+BANK = dict(pas_nu_carreaux=(6, 14, "S", .8), pas_nu_terre=(6, 14, "S", .8), main_sol=(6, 12, "S", .8), etoffe=(4, 6, "S", .6), collier=(3, 6, "S", .5), souffle=(4, 4, "V", .8), renifle=(3, 5, "V", 1), rale=(4, 15, "V", .8), grogne=(3, 18, "V", .9),
+            cri_teryel=(3, 60, "V", 1), cri_brulee=(2, 60, "V", 1), os_craque=(5, 10, "S", .8), os_craque_6=(0, 10, "S", .9), se_deplie=(0, 15, "V", 1), griffes_bois=(3, 15, "S", .9), griffes_mur=(3, 18, "S", .9), griffes_longues=(0, 18, "S", .9),
+            chute_plafond=(0, 12, "S", 1), s_effondre=(0, 12, "V", 1), craque_bois=(6, 14, "S", .9), mange=(2, 10, "V", .9), pleure=(3, 12, "V", .9), rire=(3, 20, "V", .9))
+BEDS = dict(berceuse_boucle=15, robe_traine_boucle=8)                            # heard as long as the movement lasts
+# what is heard in each movement besides the feet and the hands, which come from the source file: (seconds, family)
+HEARD = dict(ecoute=[(2.2, "grogne"), (4.6, "os_craque")], cherche=[(3.0, "grogne"), (6.4, "souffle")], demi_tour=[(.3, "os_craque_6")], renifle=[(.6, "renifle"), (3.0, "renifle")], colle_oreille=[(1.5, "souffle"), (4.8, "griffes_bois")],
+             passe_cachette=[(.6, "griffes_longues"), (8.0, "renifle"), (9.4, "os_craque")], sous_lit=[(4.9, "griffes_mur"), (6.8, "souffle")], ouvre_armoire=[(.2, "griffes_bois"), (2.0, "cri_teryel")], main_porte=[(4.5, "souffle")], saisie=[(.3, "cri_teryel")],
+             jaillit=[(.05, "os_craque"), (.4, "cri_teryel")], griffe=[(.6, "griffes_bois")], brulee=[(.1, "cri_brulee")], cri=[(1.2, "cri_teryel")], bloquee=[(1.2, "souffle"), (4.6, "grogne")], se_deplie=[(.02, "se_deplie")],
+             descend_plafond=[(.02, "chute_plafond"), (5.6, "os_craque_6")], s_effondre=[(.02, "s_effondre")], tissage_vu=[(2.6, "os_craque"), (4.2, "os_craque")], mange=[(.1, "mange")])
+UNDER = dict(berce="berceuse_boucle", tissage="berceuse_boucle", traine="robe_traine_boucle", traque="robe_traine_boucle")
+BARE = ["terre", "axxam_sol", "boue", "caverne"]                                # floors that are not tiled, by what the name of their material contains
+
+
+def files(n, k):
+    return ["%s_%d" % (n, i + 1) for i in range(k)] if k else [n]
+
+
+def doors_heard():
+    """The hand on the lintel, the wood that gives, the bones, the breath while she looks in."""
+    out = {}
+    for n, d in info()["moves"].items():
+        if "clear" in d:
+            (a, b), hurry = d["clear"]["grip"]["R"], n.startswith("force_"); mid = (a + b) / 2
+            out[n] = [(a, "griffes_bois"), (a + .10, "craque_bois"), (a + .9, "os_craque")] + ([(a + .12, "linteau"), (mid, "craque_bois"), (mid + .1, "linteau"), (b - .2, "os_craque_6"), (.2, "rale")] if hurry else [(mid - .6, "renifle"), (mid + .9, "souffle"), (b - .3, "craque_bois"), (b + .1, "os_craque_6"), (b - .1, "linteau")])
+    return out
+
+
+def sons(most=40):
+    """One sound asset per file, each with the attenuation of its family. Nobody has listened to them yet."""
+    import build_joueur as J
+    todo, tasks, out = {f: far for n, (k, far, _, _) in BANK.items() for f in files(n, k)}, [], []; todo.update(BEDS)
+    for m in sorted(set(todo.values())):
+        a = asset("ATT_Teryel_%d" % m, SND, unreal.SoundAttenuation, unreal.SoundAttenuationFactory()); a.set_editor_property("attenuation", J.attenuation(m * 12, m * 88)); EAL.save_loaded_asset(a, False)
+    for f in todo:
+        src = os.path.join(GAME, "audio/teryel", f + ".ogg") if not f.startswith("craque_bois") else os.path.join(GAME, "audio/maison", f.replace("craque_bois", "maison_craque") + ".ogg"); tag = fingerprint(src) + "a%d" % todo[f]; q = SND + "/S_" + f
+        if not fresh(unreal.load_asset(q) if EAL.does_asset_exist(q) else None, tag):
+            tasks.append((f, src, tag))
+    print("sounds left:", len(tasks)); tasks = tasks[:most]
+    AT.import_asset_tasks([put(unreal.AssetImportTask(), filename=src, destination_path=SND, destination_name="S_" + f, automated=True, replace_existing=True, save=False) for f, src, _ in tasks])
+    for f, _, tag in tasks:
+        w = unreal.load_asset(SND + "/S_" + f); assert isinstance(w, unreal.SoundWave), "sound not imported: " + f
+        put(w, looping=f.endswith("_boucle"), attenuation_settings=unreal.load_asset(SND + "/ATT_Teryel_%d" % todo[f])); seal(w, tag); out.append(f)
+    return out
+
+
+def score(names):
+    """Everything that is heard, movement after movement: seconds, family, and where each movement begins and ends in the list."""
+    I, fam = info()["moves"], list(BANK); when, what, frm, to = [], [], [], []; heard = dict(HEARD, **doors_heard())
+    for n in names:
+        d = I[n]; feet = sorted(d["footL"] + d["footR"]); L = (d["frames"] - 1) / 30
+        ev = [(t, "pas_nu_carreaux") for t in feet] + [(t, "main_sol") for t in d["handL"] + d["handR"]] + [(t - .12, "etoffe") for t in feet[::2]] + [(t + .05, "collier") for t in feet[1::4]] + heard.get(n, [])
+        ev = sorted((min(max(t, .01), L - .01), f) for t, f in ev); frm.append(len(when)); when += [t for t, _ in ev]; what += [fam.index(f) if f in fam else -1 for _, f in ev]; to.append(len(when))
+    return when, what, frm, to
 
 
 # ------------------------------------------------------------------ Blueprint
@@ -812,21 +960,36 @@ def animation_blueprint(J):
     B.compile_blueprint(bp); EAL.save_loaded_asset(bp, False); return bp
 
 
+def has_any(var, words):
+    e = '(Utilities|String|Contains %s "%s")' % (var, words[0])
+    return e if len(words) == 1 else "(or %s %s)" % (e, has_any(var, words[1:]))
+
+
+COULOIR = "/Game/Joueur/BP_Couloir"                                          # its bulb hangs at (0, 2.6): Scintille, seconds of flicker
+CHOCS, OUVRANT = "/Game/Commun/Jeu/BP_Chocs", "/Game/Commun/Jeu/BP_Ouvrant"           # build_physique.py: what falls, what opens
+
+
 def blueprint():
     import build_joueur as J
-    B, V3, ROT = J.B, J.V3, J.ROT; I = info(); abp = animation_blueprint(J); J.DIR = DIR; names = list(I["moves"]); names.remove("attente"); names.insert(0, "attente"); floor = lambda p: unreal.Vector(100 * p[0], -100 * p[1], 0)
+    B, V3, ROT = J.B, J.V3, J.ROT; I = info(); abp = animation_blueprint(J); J.DIR = DIR; names = list(I["moves"]); names.remove("attente"); names.insert(0, "attente"); floor = lambda p: unreal.Vector(100 * p[0], -100 * p[1], 0); when, what, frm, to = score(names); bank, start = [], []
+    for n, (k, _, _, _) in BANK.items():
+        start.append(len(bank)); bank += [unreal.load_asset(SND + "/S_" + f) for f in files(n, k)]
+    assert all(bank), "sounds missing: run sons() first"
     try:
         bp = J.blueprint("BP_Teryel", unreal.Character, [
-            ("Visible", "bool", False), ("Attrape", "bool", False), ("EnCours", "string", None), ("Numero", "int", 0), ("Temps", "float", 0.0), ("Fin", "float", 0.0), ("Regard", "float", 0.0), ("Bracelets", "bool", True), ("Oriente", "Rotator", None), ("Longueur", "float", 1.0),
+            ("Visible", "bool", False), ("Attrape", "bool", False), ("EnCours", "string", None), ("Numero", "int", 0), ("Temps", "float", 0.0), ("Fin", "float", 0.0), ("Regard", "float", 0.0), ("Bracelets", "bool", True), ("Oriente", "Rotator", None), ("Longueur", "float", 1.0), ("Pres", "bool", True), ("Contre", "bool", True), ("Ballant", "Vector", None), ("BallantV", "Vector", None), ("Lancee", "Vector", None), ("Secousse", "float", 3.0), ("Guet", "float", 0.0), ("Proche", unreal.Actor, None), ("Vide", "bool", False), ("Couloir", unreal.load_asset(COULOIR).generated_class(), None), ("Regie", unreal.load_asset(CHOCS).generated_class(), None), ("Battant", unreal.load_asset(OUVRANT).generated_class(), None), ("Coup", "float", 0.0), ("Frappe", "float", 0.0), ("Frapper", "bool", False), ("Barre", "bool", False), ("Butee", "bool", False), ("Attendu", "float", 0.0), ("Recal", "float", 0.45),
+            ("Quand", ["float"], when), ("Quoi", ["int"], what), ("De", ["int"], frm), ("Jusque", ["int"], to), ("Banque", [unreal.SoundBase], bank), ("BancDe", ["int"], start), ("BancN", ["int"], [max(1, v[0]) for v in BANK.values()]),
+            ("BancBouche", ["bool"], [v[2] == "V" for v in BANK.values()]), ("BancFort", ["float"], [float(v[3]) for v in BANK.values()]), ("Dernier", ["int"], [0] * len(BANK)), ("Souffler", "float", 3.0), ("Raler", "float", 6.0),
+            ("Fond", [unreal.SoundBase], [unreal.load_asset(SND + "/S_" + UNDER[n]) if n in UNDER else None for n in names]),
             ("But", "Vector", None), ("Allant", "int", -1), ("Arrivee", "bool", False), ("Bloquee", "bool", False), ("VoitJoueur", "bool", False), ("Points", ["Vector"], None), ("Rang", "int", 0), ("Recalcul", "float", 0.0),
             ("Anim", abp.generated_class(), None), ("Noms", ["string"], names), ("Mouvements", [unreal.AnimSequence], [unreal.load_asset(ANIM + "/" + n) for n in names]), ("Tours", ["int"], [1000 if n in LOOPS else 1 for n in names]),
             ("Tenu", ["bool"], [n in HELD for n in names]), ("Baisse", ["float"], [DROP.get(n, 0.0) for n in names]), ("Passe", "bool", False), ("Porte", "int", -1), ("Patience", "float", 0.0), ("Depart", "Vector", None), ("Cap", "Vector", None), ("Avance", ["float"], sum((I["moves"][n].get("axis", []) for n in names), [])), ("AvanceDe", ["int"], [sum(len(I["moves"][q].get("axis", [])) for q in names[:k]) for k in range(len(names))]), ("Cadence", "float", 1.0), ("Ensuite", "string", None),
             ("SeuilA", ["Vector"], [floor(d["a"]) for d in DOORS.values()]), ("SeuilB", ["Vector"], [floor(d["b"]) for d in DOORS.values()]), ("Large", ["float"], [d["width"] * 50.0 + 12 for d in DOORS.values()]), ("Entre", ["bool"], [d["goes"] for d in DOORS.values()]),
-            ("GesteLent", ["string"], [("passe_" if d["goes"] else "guette_") + n for n, d in DOORS.items()]), ("GesteVite", ["string"], [("force_" if d["goes"] else "guette_") + n for n, d in DOORS.items()])], [(unreal.AudioComponent, "Voix")])
+            ("GesteLent", ["string"], [("passe_" if d["goes"] else "guette_") + n for n, d in DOORS.items()]), ("GesteVite", ["string"], [("force_" if d["goes"] else "guette_") + n for n, d in DOORS.items()])], [(unreal.AudioComponent, "Voix"), (unreal.AudioComponent, "Corps")])
     finally:
         J.DIR = "/Game/Joueur"
     there = {x.get_name().replace("_GEN_VARIABLE", "") for x in J.ActorTools.get_components(B.get_default_object(bp))}
-    for cls, n in [(unreal.SkeletalMeshComponent, "Bijoux")] + [(unreal.GroomComponent, g) for g in GROOMS]:          # children of the body
+    for cls, n in [(unreal.SkeletalMeshComponent, "Bijoux"), (unreal.SkeletalMeshComponent, "Ombre")] + [(unreal.GroomComponent, g) for g in GROOMS]:          # children of the body
         if n not in there:
             J.ActorTools.add_component(B.get_default_object(bp).mesh, cls.static_class(), n)
     B.compile_blueprint(bp)
@@ -839,12 +1002,15 @@ def blueprint():
     put(mov, run_physics_with_no_controller=True, max_walk_speed=340.0, max_acceleration=1200.0, orient_rotation_to_movement=False, max_step_height=20.0)
     put(d, hidden=True, auto_possess_ai=unreal.AutoPossessAI.DISABLED, use_controller_rotation_yaw=False)
     put(c["Bijoux"], skeletal_mesh_asset=unreal.load_asset(BRACELETS)); c["Bijoux"].set_collision_profile_name("NoCollision")
+    put(c["Ombre"], skeletal_mesh_asset=unreal.load_asset(OMBRE), hidden_in_game=True, cast_hidden_shadow=True, cast_shadow=True, bounds_scale=1.6); c["Ombre"].set_collision_profile_name("NoCollision"); mesh.set_cast_shadow(False); c["Bijoux"].set_cast_shadow(False)      # never seen, only its shadow: the holes of the dress and of the hair cost 10 ms in the shadow maps
     a = info()["scalp"]; back = unreal.MathLibrary.make_rotation_from_axes(*[unreal.Vector(*x) for x in a["axes"]])
     for n in GROOMS:                                           # hung on the head bone by BeginPlay; until then the strands are where the file has them, so the rest pose of the head is taken off
         put(c[n], groom_asset=unreal.load_asset(HAIR + "/" + n), cast_shadow=False, attachment_name="", relative_location=unreal.Vector(*a["at"]), relative_rotation=back)
-    put(c["Voix"], auto_activate=False)
+    put(c["Voix"], auto_activate=False, relative_location=unreal.Vector(25, 0, 65)); put(c["Corps"], auto_activate=False)
     M, CM = "(Variables|Character|GetMesh)", "(Variables|Character|GetCharacterMovement)"
     ANIMI = "(Components|SkeletalMesh|GetAnimInstance :self %s)" % M; FEET = "(- (Transformation|GetActorLocation) (%s 0.0 0.0 %s))" % (V3, HALF - 5)
+    A, fam = "AudioComponent!!Audio|Components|Audio|", list(BANK).index; shown = lambda v: "".join("(Rendering|SetVisibility :self $%s :bNewVisibility %s)" % (g, v) for g in GROOMS); slots = [str(x.get_editor_property("material_slot_name")) for x in unreal.load_asset(SK).get_editor_property("materials")]
+    worn = lambda f: "".join('(Rendering|Material|SetMaterial :self %s :ElementIndex %d :Material "%s")' % (M, i, J.ref(f % (MAT, n) if "%" in f else f)) for i, n in enumerate(slots) if n not in ("teryel_robe", "teryel_fouta", "teryel_parure"))      # Nanite cannot hide a part: it gets a material with nothing in it
     # one movement, blended in Fondu seconds; the last image of the ones that end the scene is kept by EventTick
     J.func(bp, "Lancer", [("Nom", "string"), ("Fondu", "float")], """
       (@Numero (Math|Integer|Max(Integer) 0 (Utilities|Array|FindItem :TargetArray $Noms :ItemToFind Nom)))
@@ -852,10 +1018,15 @@ def blueprint():
       (@Temps 0.0)
       (bind anim (Utilities|Array|Get(acopy) $Mouvements $Numero))
       (@Longueur (Animation|GetPlayLength :self anim))
-      (@Fin (select (Utilities|Array|Get(acopy) $Tenu $Numero) (- (Animation|GetPlayLength :self anim) 0.08) 1000000.0))
-      (Components|SkinnedMesh|ShowAllMaterialSections :self %(m)s :LODIndex 0)
+      (@Fin (select (Utilities|Array|Get(acopy) $Tenu $Numero) (- (Animation|GetPlayLength :self anim) 0.2) 1000000.0))
+      (if $Vide (@Vide false) %(peau)s %(poil)s)
       (Animation|Montage|PlaySlotAnimationasDynamicMontage :self (Components|SkeletalMesh|GetAnimInstance :self %(m)s) :Asset anim :SlotNodeName "DefaultSlot" :BlendInTime Fondu :BlendOutTime (select (Utilities|Array|Get(acopy) $Tenu $Numero) 0.0 0.25) :InPlayRate $Cadence
-        :LoopCount (Utilities|Array|Get(acopy) $Tours $Numero) :BlendOutTriggerTime -1.0 :InTimeToStartMontageAt 0.0)""" % dict(m=M))
+        :LoopCount (Utilities|Array|Get(acopy) $Tours $Numero) :BlendOutTriggerTime -1.0 :InTimeToStartMontageAt 0.0)
+      (bind fond (Utilities|Array|Get(acopy) $Fond $Numero))
+      (if (SystemLibrary!!Utilities|IsValid fond)
+        (%(a)sSetSound :self $Corps :NewSound fond)
+        (%(a)sFadeIn :self $Corps :FadeInDuration 0.4 :FadeVolumeLevel 0.7)
+      (else (%(a)sFadeOut :self $Corps :FadeOutDuration 0.3 :FadeVolumeLevel 0.0)))""" % dict(poil=shown("$Pres"), m=M, a=A, peau=worn("%s/MI_%s")))
     J.func(bp, "Jouer", [("Geste", "string")], "      (if $Visible (@Allant -1) (@Passe false) (@Porte -1) (@Cadence 1.0) (CallFunction|Lancer :Nom Geste :Fondu 0.2))")
     ticks = lambda on: "(for x (Actor|GetComponentsByClass :ComponentClass \"/Script/Engine.ActorComponent\") (Components|Tick|SetComponentTickEnabled :self x :bEnabled %s))" % on
     solid = lambda r: "".join('(Collision|SetCollisionResponsetoChannel :self (Variables|Character|GetCapsuleComponent) :Channel "%s" :NewResponse "%s")' % (ch, r) for ch in ("ECC_WorldStatic", "ECC_WorldDynamic"))      # a scene goes where it was told to, walls or not
@@ -875,6 +1046,7 @@ def blueprint():
       (Pawn|Components|CharacterMovement|SetMovementMode :self %(cm)s :NewMovementMode "MOVE_Flying")
       (Transformation|SetActorLocationAndRotation :NewLocation (+ Ou (%(v)s 0.0 0.0 (+ %(h)s (Utilities|Array|Get(acopy) $Baisse (Math|Integer|Max(Integer) 0 (Utilities|Array|FindItem :TargetArray $Noms :ItemToFind Geste)))))) :NewRotation (%(rot)s :Roll 0.0 :Pitch 0.0 :Yaw (.yaw (Math|Rotator|FindLookatRotation Ou Vers))) :bTeleport true)
       (Rendering|SetVisibility :self $Bijoux :bNewVisibility $Bracelets)
+      (Rendering|SetCastHiddenShadow :self $Ombre :NewCastHiddenShadow true)
       %(libre)s
       (CallFunction|Lancer :Nom Geste :Fondu 0.0)""" % dict(on=ticks("true"), libre=solid("ECR_Ignore"), cm=CM, v=V3, rot=ROT, h=HALF))
     J.func(bp, "Cacher", [], """
@@ -885,8 +1057,10 @@ def blueprint():
       (@Porte -1)
       (@VoitJoueur false)
       (Rendering|SetActorHiddenInGame :bNewHidden true)
+      (Rendering|SetCastHiddenShadow :self $Ombre :NewCastHiddenShadow false)
       (Collision|SetActorEnableCollision :bNewActorEnableCollision false)
       (AudioComponent!!Audio|Components|Audio|Stop :self $Voix)
+      (AudioComponent!!Audio|Components|Audio|Stop :self $Corps)
       (Animation|Montage|MontageStop :self (Components|SkeletalMesh|GetAnimInstance :self %(m)s) :InBlendOutTime 0.0)
       (Pawn|Components|CharacterMovement|StopMovementImmediately :self %(cm)s)
       (Pawn|Components|CharacterMovement|DisableMovement :self %(cm)s)
@@ -900,6 +1074,10 @@ def blueprint():
       (bind presA (< (Math|Vector|Distance2D(Vector) ici a) (Math|Vector|Distance2D(Vector) ici b)))
       (@Porte Seuil)
       (@Patience 0.0)
+      (@Attendu 0.0)
+      (@Butee false)
+      (@Barre false)
+      (@Coup 0.0)
       (@Cap (Math|Vector|Normalize (select presA (- b a) (- a b))))
       (@Depart (- (select presA a b) (* $Cap %s)))""" % STAND)
     # does the way cross one of the openings, and is it the next thing on it
@@ -919,6 +1097,47 @@ def blueprint():
               (bind x (+ p (* (- q p) (/ sp (- sp sq)))))
               (if (and (< (Math|Vector|Distance2D(Vector) x milieu) (Utilities|Array|Get(acopy) $Large d)) (< (Math|Vector|Distance2D(Vector) (Transformation|GetActorLocation) milieu) 330.0))
                 (CallFunction|Viser :Seuil d))))))""")
+    # a door leaf in front of her, Barre: at one of the openings (looked at on the axis of the opening, wherever she is) Franchir waits for it (Buter), or for the planks nailed across it, which never yield; anywhere else it is pushed when she prowls, struck when she hunts
+    J.func(bp, "Pousser", [], """
+      (@Coup 0.12)
+      (@Barre false)
+      (bind p (- (Transformation|GetActorLocation) (%(v)s 0.0 0.0 5.0)))
+      (bind d (Math|Integer|Max(Integer) 0 $Porte))
+      (bind (dx dy dz) (Math|Vector|BreakVector (+ $Depart (* $Cap %(stand)s))))
+      (bind axe (- (%(v)s dx dy (.z p)) (* $Cap 20.0)))
+      (bind fond (+ 30.0 (Math|Vector|Distance2D(Vector) (Utilities|Array|Get(acopy) $SeuilA d) (Utilities|Array|Get(acopy) $SeuilB d))))
+      (bind (h touche) (Collision|SphereTraceByChannel :Start (select (>= $Porte 0) axe p) :End (select (>= $Porte 0) (+ axe (* $Cap fond)) (+ p (* (Transformation|GetActorForwardVector) 120.0))) :Radius 12.0))
+      (bind (bloque dedans temps loin lieu impact n1 n2 phys acteur) (Collision|BreakHitResult h))
+      (if touche
+        (Utilities|Casting|CastToBP_Ouvrant :Object acteur
+          (:then
+            (@Battant _asbp_ouvrant)
+            (if (and (not (Battant::GetGlisse :self $Battant)) (< (Battant::GetPos :self $Battant) (* 0.75 (Battant::GetFin :self $Battant))))
+              (@Barre true)
+              (if (and (< $Porte 0) (< $Frappe 0.0))
+                (@Frappe (select (== $Allant %(course)d) 0.8 1.5))
+                (if (== $Allant %(course)d) (Battant::Enfoncer :self $Battant :Force 1.0 :Depuis p)
+                (elif (not (Battant::GetVerrou :self $Battant)) (Battant::Aller :self $Battant :Part 1.0 :Force 0.5))))))
+          (:CastFailed (if (and (>= $Porte 0) (!= acteur (Game|GetPlayerPawn 0))) (@Battant) (@Barre true)))))""" % dict(stand=STAND, v=V3, course=names.index("course")))
+    # in front of a shut door: she opens it and waits, or claws at it until it gives way. One that never will (a lock of the story) sends her elsewhere
+    J.func(bp, "Buter", [("Dt", "float")], """
+      (@Butee true)
+      (@Patience 0.0)
+      (@Attendu (+ $Attendu Dt))
+      (Transformation|SetActorRotation :NewRotation (Math|Interpolation|RInterpTo (Transformation|GetActorRotation) (%(rot)s :Roll 0.0 :Pitch 0.0 :Yaw (.yaw (Math|Rotator|FindLookatRotation (%(v)s 0.0 0.0 0.0) $Cap))) Dt 8.0) :bTeleportPhysics false)
+      (if (> $Attendu (select (and (== $Allant %(course)d) (SystemLibrary!!Utilities|IsValid $Battant)) 12.0 4.0))
+        (bind geste (select (== $Allant %(course)d) "bloquee" "colle_oreille"))
+        (@Bloquee true)
+        (@Arrivee true)
+        (CallFunction|Jouer :Geste geste)
+      (elif (== $Allant %(course)d)
+        (if (< $Frappe 0.0) (@Frappe 1.6) (@Frapper true) (CallFunction|Lancer :Nom "griffe" :Fondu 0.12))
+        (if (and (and $Frapper (< $Frappe 1.05)) (SystemLibrary!!Utilities|IsValid $Battant)) (@Frapper false) (Battant::Enfoncer :self $Battant :Force 1.0 :Depuis (Transformation|GetActorLocation)))
+      (else
+        (if (!= $Numero 0) (CallFunction|Lancer :Nom "attente" :Fondu 0.3))
+        (if (and (< $Frappe 0.0) (SystemLibrary!!Utilities|IsValid $Battant))
+          (@Frappe 3.0)
+          (if (not (Battant::GetVerrou :self $Battant)) (Battant::Aller :self $Battant :Part 1.0 :Force 0.5))))))""" % dict(v=V3, rot=ROT, course=names.index("course")))
     # the way there; Bloquee when there is none or when it stops short of the point
     J.func(bp, "Chemin", [], """
       (@Recalcul 0.3)
@@ -952,12 +1171,16 @@ def blueprint():
     J.func(bp, "Franchir", [("Dt", "float")], """
       (bind ici (Transformation|GetActorLocation))
       (bind reste (- $Depart ici))
-      (if (not $Passe)
+      (if (and (not $Passe) (and $Barre (or (or $Butee (> $Patience 3.0)) (< (Math|Vector|Distance2D(Vector) ici $Depart) (select (== $Allant %(course)d) 60.0 30.0)))))
+        (CallFunction|Buter :Dt Dt)
+      (elif (not $Passe)
         (@Patience (+ $Patience Dt))
+        (if $Butee (@Butee false) (@Patience 1.0) (CallFunction|Lancer :Nom (Utilities|Array|Get(acopy) $Noms (Math|Integer|Max(Integer) 0 $Allant)) :Fondu 0.2))
         (bind vers (.yaw (Math|Rotator|FindLookatRotation (%(v)s 0.0 0.0 0.0) (select (> (Math|Vector|Distance2D(Vector) ici $Depart) 45.0) (%(v)s (.x reste) (.y reste) 0.0) $Cap))))
         (Transformation|SetActorRotation :NewRotation (Math|Interpolation|RInterpTo (Transformation|GetActorRotation) (%(rot)s :Roll 0.0 :Pitch 0.0 :Yaw vers) Dt (select (== $Allant %(course)d) 10.0 5.0)) :bTeleportPhysics false)
-        (if (or (> $Patience 3.0) (< (Math|Vector|Distance2D(Vector) ici $Depart) (select (== $Allant %(course)d) 45.0 25.0)))
+        (if (and (not $Barre) (or (> $Patience 3.0) (< (Math|Vector|Distance2D(Vector) ici $Depart) (select (== $Allant %(course)d) 45.0 25.0))))
           (@Passe true)
+          (@Recal (Math|Float|Clamp(Float) (/ (Math|Vector|Distance2D(Vector) ici $Depart) 130.0) 0.45 0.8))
           %(libre)s
           (Pawn|Components|CharacterMovement|SetMovementMode :self %(cm)s :NewMovementMode "MOVE_Flying")
           (bind vite (== $Allant %(course)d))
@@ -970,8 +1193,8 @@ def blueprint():
         (bind x0 (Utilities|Array|Get(acopy) $Avance ici_))
         (bind x1 (Utilities|Array|Get(acopy) $Avance (+ ici_ 1)))
         (bind du (+ reste (* $Cap (+ x0 (* (- x1 x0) (- pas rang))))))
-        (bind avant (Math|Float|Clamp(Float) (/ (- $Temps (* Dt $Cadence)) 0.45) 0.0 0.98))
-        (bind part (Math|Float|Clamp(Float) (/ (- (/ $Temps 0.45) avant) (- 1.0 avant)) 0.0 1.0))
+        (bind avant (Math|Float|Clamp(Float) (/ (- $Temps (* Dt $Cadence)) $Recal) 0.0 0.98))
+        (bind part (Math|Float|Clamp(Float) (/ (- (/ $Temps $Recal) avant) (- 1.0 avant)) 0.0 1.0))
         (Transformation|AddActorWorldOffset :DeltaLocation (* (%(v)s (.x du) (.y du) 0.0) part) :bSweep false :bTeleport false)
         (Transformation|SetActorRotation :NewRotation (Math|Interpolation|RInterpTo (Transformation|GetActorRotation) (%(rot)s :Roll 0.0 :Pitch 0.0 :Yaw (.yaw (Math|Rotator|FindLookatRotation (%(v)s 0.0 0.0 0.0) $Cap))) Dt (* 12.0 $Cadence)) :bTeleportPhysics false)
         (if (> $Temps (- $Longueur (select (== $Allant %(course)d) 1.2 0.3)))
@@ -982,10 +1205,13 @@ def blueprint():
           %(plein)s
           (Pawn|Components|CharacterMovement|SetMovementMode :self %(cm)s :NewMovementMode "MOVE_Walking")
           (if (Utilities|String|IsEmpty $Ensuite) (CallFunction|Lancer :Nom (Utilities|Array|Get(acopy) $Noms (Math|Integer|Max(Integer) 0 $Allant)) :Fondu 0.25)
-            (else (CallFunction|Jouer :Geste $Ensuite) (@Ensuite ""))))))""" % dict(v=V3, rot=ROT, cm=CM, course=names.index("course"), force=RUSH, libre=solid("ECR_Ignore"), plein=solid("ECR_Block")))
+            (else (CallFunction|Jouer :Geste $Ensuite) (@Ensuite "")))))))""" % dict(v=V3, rot=ROT, cm=CM, course=names.index("course"), force=RUSH, libre=solid("ECR_Ignore"), plein=solid("ECR_Block")))
     # turned towards the next corner of the way; the movement itself carries her forward
     J.func(bp, "Suivre", [("Dt", "float")], """
       (@Recalcul (- $Recalcul Dt))
+      (@Coup (- $Coup Dt))
+      (@Frappe (- $Frappe Dt))
+      (if (< $Coup 0.0) (CallFunction|Pousser))
       (if (and (<= $Recalcul 0.0) (< $Porte 0)) (CallFunction|Chemin))
       (bind ici (Transformation|GetActorLocation))
       (if (>= $Porte 0) (CallFunction|Franchir :Dt Dt)
@@ -996,12 +1222,25 @@ def blueprint():
         (if (and (< $Rang (- (Utilities|Array|Length $Points) 1)) (< (Math|Vector|Distance2D(Vector) ici (Utilities|Array|Get(acopy) $Points $Rang)) 30.0)) (@Rang (+ $Rang 1)))
         (bind cap (.yaw (Math|Rotator|FindLookatRotation ici (Utilities|Array|Get(acopy) $Points $Rang))))
         (Transformation|SetActorRotation :NewRotation (Math|Interpolation|RInterpTo (Transformation|GetActorRotation) (%(rot)s :Roll 0.0 :Pitch 0.0 :Yaw cap) Dt (select (== $Allant %(course)d) 9.0 4.5)) :bTeleportPhysics false))))""" % dict(rot=ROT, course=names.index("course")))
+    # Ballant: the head hangs from the neck like a weight on a spring: thrown forward when she stops, back when she starts, and shaken now and then by a jerk
     # her eyes, the player's, and what stands between. The third axis of the head bone is where the face looks
     J.func(bp, "Observer", [("Dt", "float")], """
       (bind oeil (Transformation|GetSocketLocation :self %(m)s :InSocketName "head"))
       (bind lui (Camera|GetCameraLocation :self (Game|GetPlayerCameraManager 0)))
       (bind loin (Math|Vector|Distance(Vector) oeil lui))
       (bind face (Math|Vector|DotProduct (Math|Vector|Normalize (- lui oeil)) (Math|Vector|RotateVector (%(v)s 0.0 0.9796 0.2009) (Transformation|GetSocketRotation :self %(m)s :InSocketName "head"))))
+      (bind pres (< loin (select (> (Development|GetConsoleVariableIntValue :VariableName "sg.ShadowQuality") 2) %(meches)s %(peu)s)))
+      (bind contre (< loin %(contre)s))
+      (if (!= pres $Pres) (@Pres pres) %(voir)s)
+      (if (!= contre $Contre) (@Contre contre) (MaterialLibrary!!Rendering|Material|SetVectorParameterValue :Collection "%(mpc)s" :ParameterName "Meches" :ParameterValue (Utilities|Struct|MakeLinearColor (select contre 1.0 0.0) 0.0 0.0 0.0)))
+      (@Guet (- $Guet Dt))
+      (if (< $Guet 0.0)
+        (@Guet 0.25)
+        (bind (ecartement lampion) (Actor|FindNearestActor :Origin oeil :ActorsToCheck (Actor|GetAllActorsOfClass :ActorClass "/Script/Engine.PointLight")))
+        (@Proche lampion)
+        (if (SystemLibrary!!Utilities|IsValid lampion)
+          (bind la (Transformation|GetActorLocation :self $Proche))
+          (MaterialLibrary!!Rendering|Material|SetVectorParameterValue :Collection "%(mpc)s" :ParameterName "Ampoule" :ParameterValue (Utilities|Struct|MakeLinearColor (.x la) (.y la) (.z la) 1.0))))
       (@VoitJoueur false)
       (bind lampe (Actor|GetComponentbyClass :self (Game|GetPlayerPawn 0) :ComponentClass "/Script/Engine.SpotLightComponent"))
       (bind portee (select (SystemLibrary!!Utilities|IsValid lampe) (select (> (Class|LightComponentBase|GetIntensity :self lampe) 1.0) %(lampe)s %(loin)s) %(loin)s))
@@ -1009,13 +1248,86 @@ def blueprint():
         (bind (h touche) (Collision|LineTraceByChannel :Start oeil :End lui))
         (@VoitJoueur (not touche)))
       (if (and (== $Allant %(course)d) (< (Math|Vector|Distance2D(Vector) (Transformation|GetActorLocation) (Transformation|GetActorLocation :self (Game|GetPlayerPawn 0))) %(prise)s)) (@Attrape true))
+      (bind garde (select (and $VoitJoueur (or (>= $Allant 0) (or (== $Numero 0) (== $Numero %(ecoute)d)))) (Math|Float|Max(Float) $Regard 0.85) $Regard))
       (bind ecart (Math|Rotator|Delta(Rotator) (Math|Rotator|FindLookatRotation oeil lui) (Transformation|GetActorRotation)))
-      (@Oriente (Math|Interpolation|RInterpTo $Oriente (%(rot)s :Roll 0.0 :Pitch (* $Regard (Math|Float|Clamp(Float) (.pitch ecart) -30.0 30.0)) :Yaw (* $Regard (Math|Float|Clamp(Float) (.yaw ecart) -65.0 65.0))) Dt 5.0))
-      (Anim::SetCou :self $Anim :Cou (%(rot)s :Roll (* 0.4 (.pitch $Oriente)) :Pitch 0.0 :Yaw (* 0.4 (.yaw $Oriente))))
-      (Anim::SetTete :self $Anim :Tete (%(rot)s :Roll (* 0.6 (.pitch $Oriente)) :Pitch 0.0 :Yaw (* 0.6 (.yaw $Oriente))))""" % dict(m=M, v=V3, rot=ROT, prise=CATCH, course=names.index("course"), loin=SIGHT["loin"], lampe=SIGHT["lampe"], pres=SIGHT["pres"], cone=round(math.cos(math.radians(SIGHT["cone"])), 4), cpres=round(math.cos(math.radians(SIGHT["cone_pres"])), 4)))
+      (@Oriente (Math|Interpolation|RInterpTo $Oriente (%(rot)s :Roll 0.0 :Pitch (* garde (Math|Float|Clamp(Float) (.pitch ecart) -30.0 30.0)) :Yaw (* garde (Math|Float|Clamp(Float) (.yaw ecart) -65.0 65.0))) Dt 5.0))
+      (bind pas (Math|Float|Clamp(Float) Dt 0.001 0.05))
+      (bind vit (Transformation|GetVelocity))
+      (bind acc (Math|Vector|ClampVectorSize (* (- vit $Lancee) (/ 1.0 pas)) 0.0 2500.0))
+      (@Lancee vit)
+      (@Secousse (- $Secousse Dt))
+      (bind coup (< $Secousse 0.0))
+      (if coup (@Secousse (Math|Random|RandomFloatinRange 1.6 5.5)))
+      (bind heurt (select (and coup (not $Passe)) (%(v)s (Math|Random|RandomFloatinRange -70.0 70.0) (Math|Random|RandomFloatinRange -150.0 150.0) (Math|Random|RandomFloatinRange -90.0 90.0)) (%(v)s 0.0 0.0 0.0)))
+      (bind force (%(v)s (* -0.7 (Math|Vector|DotProduct acc (Transformation|GetActorForwardVector))) (* 0.5 (Math|Vector|DotProduct acc (Transformation|GetActorRightVector))) 0.0))
+      (@BallantV (+ (+ $BallantV heurt) (* (- force (+ (* $Ballant 90.0) (* $BallantV 6.5))) pas)))
+      (@Ballant (Math|Vector|ClampVectorSize (+ $Ballant (* $BallantV pas)) 0.0 24.0))
+      (bind haut (+ (.pitch $Oriente) (.x $Ballant)))
+      (bind tour (+ (.yaw $Oriente) (.z $Ballant)))
+      (Anim::SetCou :self $Anim :Cou (%(rot)s :Roll (* 0.4 haut) :Pitch (* 0.4 (.y $Ballant)) :Yaw (* 0.4 tour)))
+      (Anim::SetTete :self $Anim :Tete (%(rot)s :Roll (* 0.6 haut) :Pitch (* 0.6 (.y $Ballant)) :Yaw (* 0.6 tour)))""" % dict(m=M, v=V3, rot=ROT, prise=CATCH, ecoute=names.index("ecoute"), meches=NEAR, peu=AGAINST + 10, contre=AGAINST, mpc=J.ref(MAT + "/MPC_Lampe"), voir="".join("(Rendering|SetVisibility :self $%s :bNewVisibility pres)" % g for g in GROOMS), course=names.index("course"), loin=SIGHT["loin"], lampe=SIGHT["lampe"], pres=SIGHT["pres"], cone=round(math.cos(math.radians(SIGHT["cone"])), 4), cpres=round(math.cos(math.radians(SIGHT["cone_pres"])), 4)))
+    # where the torch is, for her eyes to throw it back
+    J.func(bp, "Luire", [], """
+      (bind lampe (Actor|GetComponentbyClass :self (Game|GetPlayerPawn 0) :ComponentClass "/Script/Engine.SpotLightComponent"))
+      (if (SystemLibrary!!Utilities|IsValid lampe)
+        (bind ou (Transformation|GetWorldLocation :self lampe))
+        (bind sens (Transformation|GetForwardVector :self lampe))
+        (MaterialLibrary!!Rendering|Material|SetVectorParameterValue :Collection "%(mpc)s" :ParameterName "Lieu" :ParameterValue (Utilities|Struct|MakeLinearColor (.x ou) (.y ou) (.z ou) (Class|LightComponentBase|GetIntensity :self lampe)))
+        (MaterialLibrary!!Rendering|Material|SetVectorParameterValue :Collection "%(mpc)s" :ParameterName "Sens" :ParameterValue (Utilities|Struct|MakeLinearColor (.x sens) (.y sens) (.z sens) 0.0)))""" % dict(mpc=J.ref(MAT + "/MPC_Lampe")))
+    # one sound of a family, never twice the same in a row, a little higher or lower, louder or softer
+    J.func(bp, "Bruiter", [("Famille", "int"), ("Fort", "float")], """
+      (bind n (Utilities|Array|Get(acopy) $BancN Famille))
+      (bind k (Math|Integer|%%(Integer) (+ (Utilities|Array|Get(acopy) $Dernier Famille) (Math|Random|RandomIntegerinRange (Math|Integer|Min(Integer) 1 (- n 1)) (- n 1))) n))
+      (Utilities|Array|SetArrayElem :TargetArray $Dernier :Index Famille :Item k)
+      (bind son (Utilities|Array|Get(acopy) $Banque (+ (Utilities|Array|Get(acopy) $BancDe Famille) (Utilities|Array|Get(acopy) $Dernier Famille))))
+      (bind vol (* (* Fort (Utilities|Array|Get(acopy) $BancFort Famille)) (Math|Random|RandomFloatinRange 0.8 1.26)))
+      (if (Utilities|Array|Get(acopy) $BancBouche Famille)
+        (%(a)sSetSound :self $Voix :NewSound son)
+        (%(a)sSetVolumeMultiplier :self $Voix :NewVolumeMultiplier vol)
+        (%(a)sSetPitchMultiplier :self $Voix :NewPitchMultiplier (Math|Random|RandomFloatinRange 0.94 1.06))
+        (%(a)sPlay :self $Voix :StartTime 0.0)
+      (else (Audio|PlaySoundatLocation :Sound son :Location %(feet)s :VolumeMultiplier vol :PitchMultiplier (Math|Random|RandomFloatinRange 0.94 1.06))))""" % dict(feet=FEET, a=A))
+    J.func(bp, "Racler", [], """
+      (if (SystemLibrary!!Utilities|IsValid $Regie)
+        (Regie::Poussiere :self $Regie :Ou (+ (Transformation|GetSocketLocation :self %(m)s :InSocketName "handR") (%(v)s 0.0 0.0 -4.0)) :Force (select (> $Cadence 1.5) 1.0 0.5)))""" % dict(m=M, v=V3))
+    J.func(bp, "Pas", [], """
+      (if (SystemLibrary!!Utilities|IsValid $Regie)
+        (Regie::Pas :self $Regie :Ou %(feet)s :Force (select (or (== $Numero %(course)d) (> $Cadence 1.5)) 1.0 0.4)))
+      (bind p (Transformation|GetActorLocation))
+      (if (and (SystemLibrary!!Utilities|IsValid $Couloir) (< (Math|Vector|Distance(Vector) p (%(v)s 0.0 -260.0 90.0)) 600.0)) (Couloir::SetScintille :self $Couloir :Scintille (Math|Float|Max(Float) 0.18 (Couloir::GetScintille :self $Couloir))))
+      (bind (h touche) (Collision|LineTraceByChannel :Start p :End (- p (%(v)s 0.0 0.0 130.0))))
+      (bind (bloque dedans temps loin lieu impact n1 n2 phys acteur piece) (Collision|BreakHitResult h))
+      (bind fort (select (== $Numero %(course)d) 1.0 0.6))
+      (if (SystemLibrary!!Utilities|IsValid piece)
+        (bind nom (Utilities|GetObjectName (Rendering|Material|GetMaterial :self piece :ElementIndex 0)))
+        (CallFunction|Bruiter :Famille (select %(terre)s %(ft)d %(fc)d) :Fort fort)
+      (else (CallFunction|Bruiter :Famille %(fc)d :Fort fort)))""" % dict(feet=FEET, v=V3, course=names.index("course"), ft=fam("pas_nu_terre"), fc=fam("pas_nu_carreaux"), terre=has_any("nom", BARE)))
+    # the sounds written for this movement; breath all the time, a rattle now and then
+    J.func(bp, "Entendre", [("Dt", "float")], """
+      (bind t1 (Math|Float|%%(Float) $Temps $Longueur))
+      (bind t0 (- t1 Dt))
+      (for i (range (Utilities|Array|Get(acopy) $De $Numero) (Utilities|Array|Get(acopy) $Jusque $Numero))
+        (bind q (Utilities|Array|Get(acopy) $Quand i))
+        (if (or (and (> q t0) (<= q t1)) (> q (+ t0 $Longueur)))
+          (if (== (Utilities|Array|Get(acopy) $Quoi i) %(pas)d) (CallFunction|Pas) (elif (< (Utilities|Array|Get(acopy) $Quoi i) 0) (CallFunction|Racler) (else (CallFunction|Bruiter :Famille (Utilities|Array|Get(acopy) $Quoi i) :Fort 1.0))))))
+      (@Souffler (- $Souffler Dt))
+      (@Raler (- $Raler Dt))
+      (if (not (%(a)sIsPlaying :self $Voix))
+        (if (< $Raler 0.0)
+          (@Raler (Math|Random|RandomFloatinRange 8.0 20.0))
+          (if (or (== $Numero 0) (or (== $Numero %(traque)d) (== $Numero %(marche)d))) (CallFunction|Bruiter :Famille %(rale)d :Fort 1.0))
+        (elif (< $Souffler 0.0)
+          (@Souffler (Math|Random|RandomFloatinRange 2.2 4.0))
+          (if (not (or (== $Numero %(noir)d) (== $Numero %(vide)d))) (CallFunction|Bruiter :Famille %(souffle)d :Fort 0.8)))))""" % dict(a=A, traque=names.index("traque"), marche=names.index("marche"), noir=names.index("recule_noir"), vide=names.index("s_effondre"), pas=fam("pas_nu_carreaux"), rale=fam("rale"), souffle=fam("souffle")))
+    # s_effondre: the body is gone at 0.42 s, the clothes and the jewels fall alone
+    J.func(bp, "Vider", [], """
+      (@Vide true)
+      %(peau)s
+      %(cheveux)s""" % dict(cheveux=shown("false"), peau=worn(MAT + "/M_Vide")))
     J.events(bp, """
     (event EventBeginPlay
       (Components|SkinnedMesh|SetLeaderPoseComponent :self $Bijoux :NewLeaderBoneComponent %(m)s)
+      (Components|SkinnedMesh|SetLeaderPoseComponent :self $Ombre :NewLeaderBoneComponent %(m)s)
       %(cheveux)s
       (if (not $Visible) (CallFunction|Cacher))
       (Utilities|Casting|CastToABP_Teryel :Object %(anim)s (:then (@Anim _asabp_teryel)) (:CastFailed)))
@@ -1023,9 +1335,14 @@ def blueprint():
       (if $Visible
         (@Temps (+ $Temps (* DeltaSeconds $Cadence)))
         (if (> $Temps $Fin) (@Fin 1000000.0) (Animation|Montage|MontagePause :self %(anim)s))
+        (if (and (and (== $Numero %(vide)d) (> $Temps 0.42)) (not $Vide)) (CallFunction|Vider))
+        (if (or (< $Temps $Longueur) (> (Utilities|Array|Get(acopy) $Tours $Numero) 1)) (CallFunction|Entendre :Dt DeltaSeconds))
+        (CallFunction|Luire)
+        (if (SystemLibrary!!Utilities|IsValid $Regie) (Regie::Passer :self $Regie :Ou (Transformation|GetActorLocation) :Vers (Transformation|GetVelocity) :Rayon 38.0 :Haut %(h)s)
+          (else (@Regie (Actor|GetActorOfClass :ActorClass "%(chocs)s_C")) (@Couloir (Actor|GetActorOfClass :ActorClass "%(couloir)s_C"))))
         (if (>= $Allant 0) (CallFunction|Suivre :Dt DeltaSeconds))
         (if (SystemLibrary!!Utilities|IsValid $Anim) (CallFunction|Observer :Dt DeltaSeconds))))
-    """ % dict(m=M, anim=ANIMI, cheveux="".join('(Transformation|AttachComponentToComponent :self $%s :Parent %s :SocketName "head" :LocationRule "KeepRelative" :RotationRule "KeepRelative" :ScaleRule "KeepRelative" :bWeldSimulatedBodies false)' % (n, M) for n in GROOMS)))
+    """ % dict(h=HALF, chocs=CHOCS + ".BP_Chocs", couloir=COULOIR + ".BP_Couloir", vide=names.index("s_effondre"), m=M, anim=ANIMI, cheveux="".join('(Transformation|AttachComponentToComponent :self $%s :Parent %s :SocketName "head" :LocationRule "KeepRelative" :RotationRule "KeepRelative" :ScaleRule "KeepRelative" :bWeldSimulatedBodies false)' % (n, M) for n in GROOMS)))
     B.compile_blueprint(bp); EAL.save_loaded_asset(bp, False); return bp
 
 
