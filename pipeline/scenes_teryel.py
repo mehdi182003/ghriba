@@ -3,12 +3,14 @@
 usage: scenes_teryel.py <scene> image t0,t1,.. [--res=960x540] [--spp=24]          media/scenes/<scene>_<n>.png
        scenes_teryel.py <scene> video [--ips=12] [--res=640x360] [--spp=10] [--part=0/2]   frames in build/scenes/<scene>/, then `montage`
        scenes_teryel.py <scene> montage                                            media/scenes/<scene>.mp4, with its sound
-Scenes: passage, recule, effondre, plafond, dessous, jaillit.
+With TERYEL=4 in the environment, the fourth version. Scenes: porte, passage, recule, effondre, plafond, dessous, jaillit.
 """
 import sys, os, math, subprocess, importlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from vue_piece import *
 import teryel_v3
+if os.environ.get("TERYEL") == "4":
+    import teryel_v4, carrure                                                    # the fourth one, brought to her true size in the scene
 from teryel_v3 import Clip, Marionnette, BLEND3, IPS
 
 SORTIES = os.path.join(ROOT, "media/scenes"); A = np.array
@@ -131,18 +133,28 @@ class Dessous(Scene):
     pas = (9, 9, 9, 9)
 
 
-SCENES = dict(passage=Passage, recule=Recule, effondre=Effondre, plafond=Plafond, dessous=Dessous)
+class Porte(Scene):
+    """You are in the bedroom, on the far side of the bed, and she wants in."""
+    clip, yaw, pos, angle, expo, f, torche = "passe_porte_lent", -90, (.25, 9.45, 0), 62, 1.5, 0, 260
+    def decor(s):
+        P = carnet("chambre"); charger("chambre", [k for k, v in P.items() if v["genre"] != "rechange" and k != "porte_chambre" and "planche" not in k]); charger("chambre", ["porte_chambre"], 1.0); fond((.25, .36, .60), .02); lumieres("chambre"); chambre({})
+        make("sol_couloir", [(-1.0, 8.2, .0), (1.0, 8.2, .0), (1.0, 10.7, .0), (-1.0, 10.7, .0)], [(0, 1, 2, 3)], "granito"); make("mur_couloir", [(.95, 7.8, 0), (.95, 11.2, 0), (.95, 11.2, 2.85), (.95, 7.8, 2.85)], [(0, 3, 2, 1)], "chaux"); nappe_lumiere("lune_couloir", (.2, 7.4, 2.1), (-.2, 9.6, 1.4), (.50, .66, 1), 22, .8, .8)
+    def camera(s, t, D):
+        return (-3.45, 8.75, 1.42), (-1.2, 9.42, 1.50)
+
+
+SCENES = dict(porte=Porte, passage=Passage, recule=Recule, effondre=Effondre, plafond=Plafond, dessous=Dessous)
 
 
 # ---------------------------------------------------------------- filming
 def installer(s, res, spp):
     preparer(); room("vue"); s.decor(); a = set(bpy.data.objects)
-    with bpy.data.libraries.load(BLEND3) as (src, dst):
+    with bpy.data.libraries.load(teryel_v3.BLEND3) as (src, dst):
         dst.objects = [n for n in src.objects]
     for o in dst.objects:
         if o and o.type in ("MESH", "CURVES"):
             bpy.context.scene.collection.objects.link(o)
-    M = Marionnette(False); W = Matrix.Translation(s.pos) @ Matrix.Rotation(math.radians(s.yaw), 4, "Z")
+    M = Marionnette(False); W = Matrix.Translation(s.pos) @ Matrix.Rotation(math.radians(s.yaw), 4, "Z") @ Matrix.Scale(carrure.GRANDEUR if "carrure" in globals() else 1, 4)
     for o in [q[0] for q in M.pieces] + [M.cheveux]:
         o.matrix_world = W
     sc = bpy.context.scene; cd = bpy.data.cameras.new("oeil"); cd.clip_start = .02; cd.sensor_fit = "HORIZONTAL"; cd.angle = math.radians(s.angle); co = bpy.data.objects.new("oeil", cd); sc.collection.objects.link(co); sc.camera = co

@@ -46,6 +46,17 @@ python pipeline/paysage.py rendu
 python pipeline/paysage.py ciel compose lune
 python pipeline/objets_dehors.py --image      # slope, trees, mountains, sky, moon
 python pipeline/objets_cachettes.py --image   # slatted cupboard of the corridor
+python pipeline/textures_moulin.py            # materials of the oil mill
+python pipeline/objets_moulin.py --image      # building, millstone, press
+python pipeline/objets_olives.py --image      # jars, sacks, tools, Settut's corner, the mule
+python pipeline/objets_terrain_moulin.py --image   # land, road, bank, olive trees around the mill
+python pipeline/textures_source.py            # materials of the spring
+python pipeline/objets_source.py --image      # vault, basins, washing place, rock
+python pipeline/objets_tala.py --image        # what stands and grows there
+python pipeline/textures_enigmes.py           # steam on the panes
+python pipeline/objets_enigmes.py --image     # pieces asked for by the riddles, in every place
+for a in loin pres; do python pipeline/mariee.py $a; done   # her veil and her dress fall, cached in build/
+python pipeline/objets_mariee.py --image      # the bride of the spring
 python pipeline/robe.py                   # cloth simulation, cached in build/
 python pipeline/cheveux.py
 python pipeline/teryel.py peindre
@@ -60,6 +71,16 @@ python pipeline/drape.py os
 python pipeline/drape.py tours tout
 python pipeline/teryel_v3.py
 python pipeline/teryel_v3.py export
+export TERYEL=4                                # fourth Teryel: broader, taller, same bones; about an hour as well
+python pipeline/teryel_v4.py corps
+python pipeline/teryel_v4.py pres
+python pipeline/drape.py simuler tout
+python pipeline/drape.py os
+python pipeline/drape.py tours tout
+python pipeline/teryel_v4.py
+python pipeline/teryel_v4.py cheveux
+python pipeline/teryel_v4.py export
+unset TERYEL
 python pipeline/portraits.py                  # the family sits for its pictures: modelled and draped people, photographed in the courtyard
 python pipeline/textures_tissus.py            # the prints
 python pipeline/textures_chambre.py tirage_date
@@ -68,8 +89,10 @@ python pipeline/objets_salon.py cadres_buffet cadre_mur --image
 python pipeline/objets_commode.py photo_datee --image
 python pipeline/fiche_teryel.py                # docs/TERYEL.md
 for s in passage effondre recule plafond dessous; do python pipeline/scenes_teryel.py $s video --ips=12 --res=640x360 --spp=8; python pipeline/scenes_teryel.py $s montage --ips=12; done      # short films of her scenes, hours
+TERYEL=4 SORTIE=media/teryel python pipeline/scenes_teryel.py porte image 1.7,4.8,6.3 --res=1600x900 --spp=32      # the fourth one in the bedroom door
 python pipeline/planche_teryel.py              # media/teryel/mouvements.png, ten poses on one sheet
 python pipeline/sons_teryel.py                 # her voice, the house, the chase
+python pipeline/sons_objets.py                 # mechanisms and water
 python pipeline/fiche.py                       # docs/OBJETS.md, written from the delivered files
 python pipeline/export.py
 unset OMP_NUM_THREADS

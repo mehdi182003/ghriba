@@ -238,7 +238,7 @@ Au fond de la cour, à droite, derrière la porte bleue. Trois mètres sur deux,
 
 | Limites (x ; y) | Ce qu'on y voit |
 |---|---|
-| 4,76 à 7,05 ; 1,55 à 3,60 ; 2,80 m de haut | Baignoire pleine d'une eau noire, à moitié cachée par un rideau de toile. Une corde de cheveux mouillés en sort et file dans la grille du sol. Le miroir du lavabo est couvert d'un journal du 15 novembre 1989. Un dentier dans un verre. Des griffures sur la porte, **à l'intérieur** |
+| 4,76 à 7,05 ; 1,55 à 3,60 ; 2,80 m de haut | Baignoire pleine d'une eau noire, à moitié cachée par un rideau de toile. Des cheveux mouillés en sortent, par paquets, collent à l'émail et filent dans la grille du sol. Le miroir du lavabo est couvert d'un journal du 15 novembre 1989. Un dentier dans un verre. Des griffures sur la porte, **à l'intérieur** |
 
 ### Passage du joueur
 
@@ -250,7 +250,7 @@ Pièce étroite, et c'est voulu : mesuré avec un rayon de 25 cm, il reste envir
 
 1. La porte se ferme par un crochet, **côté cour**. Les griffures sont de l'autre côté.
 2. Tant que la pompe de la cour est arrêtée, les robinets crachent de l'air et la baignoire reste pleine. Une fois l'eau revenue, on tire la **chaînette du bouchon** : l'eau descend, puis s'arrête (`eau_baignoire` laisse la place à `eau_baignoire_basse`). Quelque chose bouche l'écoulement.
-3. On tire sur les **cheveux**. Il en vient, et il en vient encore. Au bout, un objet noué dedans : `bracelet_cheveux`, **la première moitié du bracelet** (proposition, à confirmer par Mehdi). L'autre moitié est à la source.
+3. On tire sur les **cheveux**. Il en vient, et il en vient encore. Au bout, un objet noué dedans, `cheveux_grille` et `eau_cheveux` montrent le chemin sur le carrelage : `bracelet_cheveux`, **la première moitié du bracelet** (proposition, à confirmer par Mehdi). L'autre moitié est à la source.
 4. Si on arrache le **journal**, le miroir est dessous, et la règle de la chambre s'applique. Le bruit du papier s'entend de loin.
 5. On peut aussi rallumer le **chauffe-bain** avec le bois de la cour. La buée monte et cache tout, sauf ce qu'un doigt a déjà tracé : `buee_miroir_eau` montre une baignoire, des cheveux qui en sortent et un bracelet coupé en deux.
 
@@ -364,7 +364,7 @@ Ce qu'on voit de la rue, par-dessus les murs de la cour et par les fenêtres : u
 
 Règles proposées : on retient son souffle avec une touche, pas plus de dix secondes ; elle ne fouille jamais deux fois de suite le même endroit ; une cachette déjà utilisée trois fois finit par être ouverte. Dans les contes, Teryel reconnaît les gens à l'odeur : porter la gandoura de la grand-mère (armoire de la chambre) pourrait lui faire perdre la trace. Tout cela est inventé, sauf l'odorat de l'ogresse.
 
-## Le moulin à huile (en cours)
+## Le moulin à huile (modélisé)
 
 Accordé par Mehdi. Le moulin du village, à dix minutes à pied sous la maison. On y a pressé les olives jusqu'à la fin des années 1970 ; ensuite le village est allé au moulin à moteur de la vallée. En novembre 1989, c'est la saison des olives, et quelqu'un a recommencé à s'en servir.
 
@@ -389,13 +389,14 @@ La figure du lieu est **Settut**, la vieille qui ment toujours. On ne la voit pa
 
 | Zone | Où | Ce qu'on y voit |
 |---|---|---|
-| Aire | y de -6 à -0,6 | sol noirci, tas de grignons, vieille meule usée contre le mur, abreuvoir, muret |
+| Aire | y de -6 à -0,6 | sol noirci, tas de grignons, vieille meule usée contre le mur, muret. **Le squelette du mulet**, encore attaché à l'anneau de la façade, l'abreuvoir à une encolure de trop |
+| Autour | jusqu'à 124 m | chemin qui descend vers le village depuis la brèche du muret (1,95 ; -6,2), talus et mur de soutènement éboulé derrière le moulin (y ≈ 8,7), trois vieux oliviers, broussailles, rochers |
 | Meule | centre (4,15 ; 2,95), piste jusqu'à 2,6 m de rayon | bassin de pierre, meule debout de 1,24 m, axe vertical, flèche pour le mulet |
 | Pressoir | x = 8,55 | deux montants, traverse taraudée, table de pierre à rigole, pile de scourtins. **La vis manque** |
 | Bacs | x 7,0 à 7,9 | deux bacs de décantation : l'huile monte, l'eau noire reste dessous |
 | Jarres, foyer | mur du fond et angle nord-est | grandes jarres à huile, chaudron pour l'eau chaude |
 | Cases à olives | pignon ouest | une case par famille, avec sa marque. La troisième n'a pas d'olives : Settut y dort |
-| Toit | faîte à 4,50 m | tuiles sur roseaux ; un trou laisse tomber la lune sur la meule |
+| Toit | faîte à 4,50 m | tuiles sur roseaux ; un trou, vers x = 7,8, laisse tomber la lune sur la meule debout |
 
 ### Passage du joueur
 
@@ -410,6 +411,8 @@ Rayon du joueur : 30 cm. Porte de 1,40 m. On fait le tour complet de la meule pa
 5. On remonte la vis, on presse la dernière pile de scourtins. Il coule d'abord un jus rouge sombre, puis l'huile. **Cette huile sert aux lampes de la source.**
 6. En défaisant la pile, on trouve un scourtin qui n'est pas en alfa : il est tressé en cheveux de femmes, comme les ballots du garde-manger.
 
+**Le mulet** : il est mort attaché, et depuis longtemps. Dans la piste, pourtant, ses sabots sont frais. Rien ne l'explique.
+
 ### Le son
 
 Pierre qui roule sur les noyaux, bois qui grince à chaque tour au même endroit, goutte dans le bac. Settut parle toujours **dans le dos** du joueur, plus près à chaque tour. Quand on la contrarie, elle se tait ; c'est ce silence qui doit faire peur.
@@ -419,6 +422,8 @@ Pierre qui roule sur les noyaux, bois qui grince à chaque tour au même endroit
 - `moulin_axe` tourne autour de z, dans les deux sens, sans limite. `moulin_meule` est son enfant : elle roule autour de la flèche, d'un tour pour 0,62 m de rayon.
 - `vis_moulin` se livre suspendue. Sa note donne sa place dans le pressoir.
 - `huile_moulin` et `jus_moulin` sont masqués au départ.
+- `moulin_terrain` remplace le sol de `prepare_terrain.py`. Le relief continue celui des montagnes peintes : poser `dehors/fond_montagnes` et `ciel_nuit` autour, comme à la maison. Le joueur peut marcher sur `moulin_chemin` ; le fermer dans le noir, vers 40 m, par un muret invisible ou un brouillard.
+- `moulin_arbres` et `moulin_herbes` : cartes à deux faces, sans collision, hors de Lumen.
 - Tout le reste comme pour la maison : mêmes règles, `pieces.json`, matières par leur nom.
 
 ### Tradition et invention
@@ -428,9 +433,9 @@ Pierre qui roule sur les noyaux, bois qui grince à chaque tour au même endroit
 | Meules tournées par des mulets, pâte en couches dans des sacs ronds d'alfa ou de jonc empilés autour d'une « aiguille », décantation d'un jour et demi à deux jours, eaux noires (margines) à part, grignons brûlés | Vérifié dans un reportage sur un moulin de Lakhdaria (algerie360.com, 2016) |
 | Presses en bois à vis, scourtins, tissu pour ramasser l'huile sur l'eau | Vérifié pour le nord du Maroc (Revue d'ethnoécologie, 2017) ; le dessin exact du pressoir kabyle est reconstitué de mémoire, à vérifier par quelqu'un qui en a connu un |
 | Settut, la vieille des contes, qui noue l'énigme avec le héros | Contes kabyles, vérifié dans l'article cité pour la source |
-| Settut ment toujours, conseils à inverser, corde sur l'axe, scourtin de cheveux | **Inventé** pour le jeu |
+| Settut ment toujours, conseils à inverser, corde sur l'axe, scourtin de cheveux, mulet mort attaché | **Inventé** pour le jeu |
 
-## La source, *tala* (en cours)
+## La source, *tala* (modélisée)
 
 Accordée par Mehdi. La fontaine du village, en contrebas, là où descend la brèche du mur de la rue (x ≈ -5,9). C'était l'endroit des femmes : les hommes n'y passaient qu'au petit matin, pour leurs ablutions. Le mur du sentier cache la fontaine à qui vient du village, et il cache aussi le village à celle qui est à la fontaine.
 
@@ -475,6 +480,8 @@ Escalier de 1,1 m entre le mur écran et le talus. Arcs de 1,9 m. Sous la voûte
 4. Quand les cinq bassins gardent un reflet, l'eau du bassin 1 baisse et découvre le passage. Il suit l'eau dans la roche ; il peut rejoindre la mare de la caverne, sous la maison.
 5. À trouver : le petit pot plein de fèves de l'offrande, le voile dans le lavoir, la bague au fond du bassin 3, et la **seconde moitié du bracelet** dans le bassin de l'œil.
 
+**Ce qui inquiète sans attaquer** : des pieds nus mouillés vont du lavoir au bassin de l'œil et n'en reviennent pas (`pas_source`). Des savates de femme sont rangées au bord du lavoir (`savates_source`). Au figuier sauvage, parmi les vieux chiffons votifs, une bande arrachée au voile de la mariée, et le nœud est frais (`chiffon_voile`).
+
 ### Le son
 
 L'eau couvre tout : on n'entend plus les bracelets de Teryel. La peur vient de là. Quand un bassin s'éteint, son filet d'eau s'arrête.
@@ -483,6 +490,9 @@ L'eau couvre tout : on n'entend plus les bracelets de Teryel. La peur vient de l
 
 - Une nappe d'eau par bassin (`eau_source_1` à `eau_source_5`), à plat, à part, pour les reflets. Lumen suffit de près ; un plan de réflexion se garde pour le bassin qu'on regarde.
 - `eau_source_1` descend de 40 cm à la fin de l'énigme.
+- **La mariée** : deux attitudes, jamais ensemble, masquées au départ. `mariee_loin` : debout, tête penchée, tant qu'un seul bassin est noir. `mariee_pres` : les paumes et la bouche ouverte contre le voile, quand il est trop tard. Origine entre les pieds, elle regarde vers -Y.
+- **Son reflet d'abord** : pour qu'on ne la voie que dans l'eau, poser une copie retournée sous la nappe (échelle z = -1 autour du plan d'eau), visible seulement à travers le bassin noir ; ne montrer la vraie qu'ensuite, ailleurs que là où le joueur regardait.
+- Ses voiles (`_voile`) : transparents, deux faces, sans collision ni ombre dure.
 - Les places de lampe sont dans `pieces.json` sous le nom `place_lampe_1` à `place_lampe_9`.
 
 ### Tradition et invention
@@ -493,7 +503,8 @@ L'eau couvre tout : on n'entend plus les bracelets de Teryel. La peur vient de l
 | La mariée y dépose une offrande (*waâda*), puis un petit pot rempli de fèves, signe de fécondité | Même article |
 | Dans les contes, l'eau est le bord entre les mondes, et la rencontre avec Settut s'y fait souvent | Même article |
 | Voûte, arcs, niches, nombre de bassins | Reconstitué d'après l'allure générale des fontaines de village ; à comparer avec celle que Mehdi ou sa famille connaît |
-| La mariée qui n'est pas remontée, la règle des reflets, le passage vers la caverne | **Inventé** pour le jeu |
+| Chiffons votifs noués aux branches près d'un lieu sacré | Usage attesté en Afrique du Nord |
+| La mariée qui n'est pas remontée, son voile noué à l'arbre, les pas mouillés, la règle des reflets, le passage vers la caverne, l'année 1926 et l'interdiction de la commune | **Inventé** pour le jeu |
 
 ## Autres lieux proposés
 
@@ -503,8 +514,8 @@ Classés dans l'ordre où je les ferais. Chacun ajoute **une règle** au jeu, so
 |---|---|---|---|---|---|
 | 1 | **Cour et cuisine** de la maison (**fait**, voir plus haut) : figuier, puits, four à pain, cuisine de 1980 | Aucun monstre : c'est le refuge, où l'on revient entre deux lieux | Remettre l'eau et le courant : fusible en porcelaine, pompe du puits, bouteille de gaz | Fusible, manivelle, huile, allumettes | 1 salon |
 | 2 | **Chambre de Nna Tassadit** (**faite**, voir plus haut), condamnée depuis l'enterrement | **Le miroir** : le découvrir montre la pièce telle qu'elle est vraiment, mais elle te voit aussi | La chambre n'est pas rangée pareil dans le miroir. Remettre les objets à leur place réelle ouvre l'armoire | Cahier de la grand-mère, photo datée, clé du moulin | 1 salon |
-| 3 | **Moulin à huile** du village (**en cours**, voir plus haut) : meule, pressoir à vis, jarres | **Settut**, la vieille qui ment toujours. Ses conseils s'inversent | Faire tourner la meule en suivant l'inverse de ce qu'elle dit | Huile pour les lampes, vis du pressoir | 1,5 salon |
-| 4 | **La source** (*tala*) (**en cours**, voir plus haut) : bassins, voûte, lavoir, nuit | **La mariée de la source**. Elle n'approche que si l'eau ne reflète aucune lumière | Placer des lampes pour que chaque bassin garde un reflet jusqu'au passage | Voile, bague, seconde moitié du bracelet | 1,5 salon |
+| 3 | **Moulin à huile** du village (**fait**, voir plus haut) : meule, pressoir à vis, jarres | **Settut**, la vieille qui ment toujours. Ses conseils s'inversent | Faire tourner la meule en suivant l'inverse de ce qu'elle dit | Huile pour les lampes, vis du pressoir | 1,5 salon |
+| 4 | **La source** (*tala*) (**faite**, voir plus haut) : bassins, voûte, lavoir, nuit | **La mariée de la source**. Elle n'approche que si l'eau ne reflète aucune lumière | Placer des lampes pour que chaque bassin garde un reflet jusqu'au passage | Voile, bague, seconde moitié du bracelet | 1,5 salon |
 | 5 | **École abandonnée**, fermée en cours d'année | **Bou Berrak**, qui pèse sur les dormeurs. Quand il est là, ne plus bouger ni respirer | Reconstituer la dernière leçon au tableau pour savoir quel enfant manquait | Registre d'appel, cloche, chaussure d'enfant | 2 salons |
 | 6 | **Forêt de l'Akfadou** et fin du jeu : cèdres, brouillard, entrée de la grotte | **Teryel** chez elle. Toutes les règles à la fois | Reconnaître la vraie voix parmi trois, bracelets compris | (fin) | 3 salons |
 
@@ -537,6 +548,6 @@ Ce que disent les traditions sur Settut, Bou Berrak et la mariée de la source v
 5. Le chien et les empreintes de la cour : les garder dès le début, ou les faire apparaître après une étape ?
 6. Qui sont les deux femmes voilées de la photo du **21 novembre 1959** ? L'une peut être Nna Tassadit jeune. L'autre reste à choisir. Et qui se tient derrière la couverture, sur la photo du couloir ?
 7. Qui a cloué la porte de la chambre, et qui a posé le sel derrière ?
-8. Quel objet est noué dans les cheveux de la baignoire ? Il n'est pas encore modélisé.
+8. L'objet noué dans les cheveux de la baignoire : la première moitié du bracelet est modélisée et jouable. Est-ce que ça te va ?
 9. Qui a écrit les deux lettres de France, et de quand date la dernière que Nna Tassadit a ouverte ?
 10. Qui a tenu la plume pour la **lettre du salon** ? Elle est signée Nna Tassadit et écrite en français, alors que son cahier montre qu'elle ne savait pas écrire. Proposition : elle l'a dictée à l'écrivain public ou à l'institutrice du village, qui en saurait donc long. La lettre reste en français parce que le joueur doit pouvoir la lire.
