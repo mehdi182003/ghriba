@@ -188,7 +188,7 @@ class Run:
                     z = h[4].z; hit = self.ray(V(x, y, z + (LOW if low else EYE)), t)
                     if hit and (hit[4] - t).length() > 24 and not (sur and hit[9] and hit[9].actor_has_tag(sur)):
                         no("vue: " + name(hit[9])); continue
-                    c = unreal.SystemLibrary.capsule_overlap_actors(self.world(), V(x, y, z + (52 if low else 92)), 28.0, 44.0 if low else 82.0, kinds, None, [self.me])
+                    c = unreal.SystemLibrary.capsule_overlap_actors(self.world(), V(x, y, z + (64 if low else 104)), 26.0, 34.0 if low else 70.0, kinds, None, [self.me])
                     if c:
                         no("place: " + name(c[0])); continue
                     return x, y, z, low
@@ -219,10 +219,11 @@ class Run:
             if e["auto"]:
                 yield from self.until(lambda: self.knows(n), e["delai"] + 4); ok("%s : %s (seule)" % (l, n), self.knows(n)); continue
             t = a.get_actor_location(); s = self.spot(t, e["portee"], e["sur"], True)
-            for _ in range(5):                                              # the floor belongs to another place, still loading
+            for _ in range(9):                                              # the floor belongs to another place, still loading
                 if s or not self.why.startswith("pas de sol"):
                     break
-                yield 1.0; s = self.spot(t, e["portee"], e["sur"], True)
+                self.me.character_movement.set_movement_mode(unreal.MovementMode.MOVE_FLYING); self.me.set_actor_location(t + unreal.Vector(0, 0, 60), False, True)      # or he falls out of the zone that loads it
+                yield 1.0; s = self.spot(t, e["portee"], e["sur"], True); self.me.character_movement.set_movement_mode(unreal.MovementMode.MOVE_WALKING)
             if not s:
                 ok("%s : %s" % (l, n), False, "aucune place d'où on la voie | " + self.why); hall.set_editor_property("Connait", know() + [n] + e["donne"]); yield .2; continue
             self.look(s[0], s[1], (t.x, t.y, t.z - s[2])); q = self.me.get_actor_location(); self.me.set_actor_location(unreal.Vector(q.x, q.y, s[2] + 87), False, True); self.key("C", s[3]); yield .35
@@ -236,8 +237,9 @@ class Run:
             page = self.p("Lit")
             if page:
                 self.console('HighResShot 960x540 filename="%s/%s_%s_page.png"' % (shots.replace("\\", "/"), l, n)); yield .3; yield from self.tap("E")
-            if e["vers"]:
-                q = self.me.get_actor_location(); yield from self.until(lambda: (self.me.get_actor_location() - q).length() > 300 and not self.c("Occupe"), 8); ok("%s : %s emmène ailleurs" % (l, n), (self.me.get_actor_location() - q).length() > 300)
+            if e["vers"]:                                                      # there, on his feet, with the picture back: the step is unloaded on the way
+                q = self.me.get_actor_location(); far = lambda: (self.me.get_actor_location() - q).length(); yield from self.until(lambda: far() > 300 and not self.c("Occupe") and self.c("Noir") < .05, 14); yield .5
+                ok("%s : %s emmène ailleurs" % (l, n), far() > 300 and not self.c("Occupe") and self.c("Noir") < .05 and abs(self.me.get_velocity().z) < 5, "%.0f m, noir %.1f, vitesse %.0f" % (far() / 100, self.c("Noir"), self.me.get_velocity().length())); self.photo("va_" + n); yield .3
             ok("%s : %s" % (l, n), aim == a and self.knows(n) and bool(page) == bool(e["page"]) and not self.p("Lit"), seen if aim == a else "vise %s (%s)" % (aim.get_actor_label() if aim else "rien", seen)); self.checks[-1]["vu"] += " (accroupi)" * s[3] + " (2e appui)" * again + ("" if self.knows(n) else " | pas fait, dit : %s | place %s, joueur %s, objet %s" % (self.c("SousTitre"), tuple(round(v) for v in s[:3]), self.me.get_actor_location().to_tuple(), t.to_tuple())); self.key("C", False)
 
     # ---- mechanisms of build_mecanismes.py, used the way a player does
@@ -380,7 +382,7 @@ class Run:
         for n, x, y, yaw, pitch in self.tale["vues"]:
             z = self.tale.get("z", {}).get(n, 0); self.me.character_movement.set_movement_mode(unreal.MovementMode.MOVE_FLYING); self.me.set_actor_location(V(100 * x, -100 * y, 100 * z + 87), False, True)
             self.me.set_editor_property("Yaw", yaw); self.me.set_editor_property("Pitch", pitch); yield 3.0; t = len(self.ms); yield 1.5; ms = sorted(self.ms[t:]) or [0]
-            self.photo("v_" + n); self.ok("vue " + n, True, "%.0f ms" % ms[len(ms) // 2]); yield .8
+            self.photo("v_" + n); self.ok("vue " + n, True, "%.0f ms, vise %s" % (ms[len(ms) // 2], self.p("Invite") or "rien")); yield .8
 
     def paths(self):
         ok, hall, w = self.ok, self.hall, self.world(); nav, V = unreal.NavigationSystemV1, unreal.Vector; yield .5

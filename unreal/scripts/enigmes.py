@@ -117,7 +117,7 @@ ETAPES = dict(
         dict(nom="mulet", piece="mulet_licol", ou=(3.2, -1.0, 1.1), texte="Regarder le licol", garder=True, dit="On l'a laissé mourir attaché. L'eau était à une encolure de trop."),
         dict(nom="miroir_settut", piece="miroir_settut", texte="Regarder l'éclat de miroir", garder=True, loin=26, page="Il est tourné vers la porte.\nElle voit entrer sans bouger de son lit."),
         dict(nom="vers_maison_m", ou=(1.8, -5.6, 1.1), texte="Remonter à la maison", garder=True, vers=("cour", (6.6, 9.4, 1.0), 180)),
-        dict(nom="vers_source", ou=(5.6, -5.6, 1.1), texte="Descendre à la source", garder=True, exige=["huile_neuve"], manque="Le sentier de la source. Sans huile pour les lampes, je n'y verrais rien.", vers=("source", (-2.9, -5.4, .95), 90)),
+        dict(nom="vers_source", ou=(5.6, -5.6, 1.1), texte="Descendre à la source", garder=True, exige=["huile_neuve"], manque="Le sentier de la source. Sans huile pour les lampes, je n'y verrais rien.", vers=("source", (-2.9, -5.4, .95), 58)),
     ],
     source=[
         dict(nom="voile", piece="voile_source", texte="Prendre le voile", prend=True, donne=["objet:Le voile de la mariée"], son="etoffe_3", loin=60, page="Un voile de mariée, trempé.\nUne main au henné y est imprimée.\nIl en manque une bande."),
@@ -152,7 +152,8 @@ CACHETTES = dict(
 )
 # when she walks the house. PROPOSITION: moments, routes and lengths. zone: she never leaves this box, so what lies outside is a refuge (the kitchen and the yard, always); declenche, rayon: where the player must be for it to start
 HANTISES = dict(
-    couloir=[dict(nom="hantise_couloir", apres=["courant", HACHETTE], sauf=["chambre_ouverte"], depart=(0, 10.5, 0), rondes=[(0, 8.9, 0), (0, 6.4, 0), (0, 3.6, 0), (0, 5.6, 0)], zone=((-6.4, 0, -.5), (.95, 11, 3)), declenche=(0, 4.0, 0), rayon=4.5, duree=70),
+    # she comes out of the old house, bent under its lintel: from beside the door, where the corridor does not see her stand up
+    couloir=[dict(nom="hantise_couloir", apres=["courant", HACHETTE], sauf=["chambre_ouverte"], depart=(1.3, 12.6, -.15), rondes=[(0, 8.9, 0), (0, 6.4, 0), (0, 3.6, 0), (0, 5.6, 0)], zone=((-6.4, 0, -.5), (1.6, 13.5, 3)), declenche=(0, 5.6, 0), rayon=3.0, duree=70),
              dict(nom="hantise_retour", apres=["cle_moulin"], depart=(0, 1.2, 0), rondes=[(0, 4.0, 0), (0, 7.0, 0), (0, 9.4, 0), (-2.2, 9.45, 0), (0, 9.4, 0)], zone=((-6.4, 0, -.5), (.95, 11, 3)), declenche=(-3.5, 9.6, 0), rayon=3.2, duree=60)],
     # the shoe wakes her: the rope of the broken silo is the quick way out, the stairs the slow one
     sous_sol=[dict(nom="hantise_nid", apres=["chaussure"], depart=(-3.4, 27.2, -10.2), rondes=[(-2.4, 26.2, -10.18), (-.6, 24.5, -10.29), (-.5, 27.5, -10.19), (-3.2, 27.0, -10.18)], zone=((-6.5, 21.7, -10.8), (4.2, 30.6, -6.4)), declenche=(.3, 26.3, -10.1), rayon=4.5, duree=45)],

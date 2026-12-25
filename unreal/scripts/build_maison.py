@@ -437,7 +437,7 @@ def build(lieu):
 
 
 # where the player stands for a place to be loaded (metres, Blender axes: from, to). None: always there. A shut door is enough warning to load the next room
-AREAS = dict(couloir=None, cachettes=None, objets=None, salon=((-7, -1, -1), (1.3, 11.2, 4)), axxam=((-7, 6, -6), (4, 20, 6)), cuisine=((-1.2, -1, -1), (8, 11.5, 4)), cour=((-1.2, -8, -1), (18, 15, 8)), chambre=((-7, 5, -1), (1.3, 13, 4)), salle_eau=((1, 0, -1), (9, 11.5, 4)),
+AREAS = dict(couloir=None, cachettes=None, objets=None, salon=((-7, -1, -1), (1.3, 11.2, 4)), axxam=((-7, 2.6, -6), (4, 20, 6)), cuisine=((-1.2, -1, -1), (8, 11.5, 4)), cour=((-1.2, -8, -1), (18, 15, 8)), chambre=((-7, 5, -1), (1.3, 13, 4)), salle_eau=((1, 0, -1), (9, 11.5, 4)),
              facade=((-20, -15, -4), (20, 3, 10)), dehors=((-60, -60, -30), (60, 60, 40)), sous_sol=((-8, 15, -13), (8, 38, 1.5)), moulin=((-60, -60, -20), (60, 60, 30)), source=((-60, -60, -20), (60, 60, 30)))
 
 

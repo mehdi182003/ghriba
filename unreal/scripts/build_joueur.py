@@ -317,7 +317,7 @@ def corridor(BI, BS):
         ("Ampoule", unreal.PointLight, None), ("VerreAmpoule", unreal.StaticMeshActor, None), ("Force", "float", 300.0), ("Niveau", "float", 1.0), ("Scintille", "float", 0.0),
         ("Pluie", A, None), ("Vent", A, None), ("Nappe", A, None), ("Tonalite", A, None), ("Souffle", A, None), ("Coeur", A, None), ("Ecouter", BI.generated_class(), None), ("Porte", "Vector", None),
         ("Connait", ["string"], None), ("Depuis", "float", 0.0), ("Coups", "float", 0.0), ("AEcoute", "bool", False), ("EtatCoup", "int", 0), ("Battant", unreal.StaticMeshActor, None), ("Angle", "float", 0.0), ("AngleBut", "float", 0.0), ("VitessePorte", "float", 34.0),
-        ("Noir", "float", 0.0), ("NoirBut", "float", 0.0), ("Message", "string", None), ("Feu", "float", 1.0), ("Tele", "float", 0.0), ("Retour", "Vector", unreal.Vector(-20, -800, 90)), ("Fini", "bool", False), ("Titre", "bool", True), ("Essai", "bool", False), ("Existe", "bool", False), ("Connus", "int", 0), ("Garde", BS.generated_class(), None), ("Traque", "bool", False), ("Bruit", "Vector", None), ("BruitForce", "float", 0.0), ("Visite", "bool", False), ("Saisi", "bool", False), ("CapSaisi", "float", 0.0), ("OuPrise", "Vector", None)] + ([("Elle", T.generated_class(), None)] if T else []))
+        ("Noir", "float", 0.0), ("NoirBut", "float", 0.0), ("Voyage", "bool", False), ("Arrivee", "bool", False), ("But", "Vector", None), ("Message", "string", None), ("Feu", "float", 1.0), ("Tele", "float", 0.0), ("Retour", "Vector", unreal.Vector(-20, -800, 90)), ("Fini", "bool", False), ("Titre", "bool", True), ("Essai", "bool", False), ("Existe", "bool", False), ("Connus", "int", 0), ("Garde", BS.generated_class(), None), ("Traque", "bool", False), ("Bruit", "Vector", None), ("BruitForce", "float", 0.0), ("Visite", "bool", False), ("Saisi", "bool", False), ("CapSaisi", "float", 0.0), ("OuPrise", "Vector", None)] + ([("Elle", T.generated_class(), None)] if T else []))
     joueur = "(Game|GetPlayerPawn 0)"
     show = lambda x, y, z, g: '(Elle::Montrer :self $Elle :Ou (%s %s %s %s) :Vers (Transformation|GetActorLocation :self %s) :Geste "%s")' % (V3, x, y, z, joueur, g) if T else ""
     hide = "(Elle::Cacher :self $Elle)" if T else ""
@@ -448,6 +448,10 @@ def corridor(BI, BS):
       (CallFunction|Tourner :Dt DeltaSeconds)
       %(attrapee)s
       (if (and (and (not $Titre) (not $Occupe)) (!= $Connus (Utilities|Array|Length $Connait))) (CallFunction|Sauver))
+      (if (and $Voyage (not $Occupe)) (@Voyage false) (@Occupe true) (CallFunction|Voyager))
+      (if $Arrivee
+        (bind (hs sol) (Collision|LineTraceByChannel :Start (+ $But (%(v)s 0.0 0.0 60.0)) :End (- $But (%(v)s 0.0 0.0 200.0))))
+        (if sol (@Arrivee false) (CallFunction|Arriver)))
       (if $Titre
         (bind pc (Game|GetPlayerController 0))
         (if %(oui)s (if $Existe (CallFunction|Continuer) (else (CallFunction|Commencer)))
@@ -482,6 +486,20 @@ def corridor(BI, BS):
       (CallFunction|Television :Allumee false)
       %(w1)s
       %(sait_vue)s)
+    (event Custom|Voyager
+      (@NoirBut 1.0)
+      (Utilities|FlowControl|Delay 1.0)
+      (Pawn|Components|CharacterMovement|DisableMovement :self %(jambes)s)
+      (Transformation|SetActorLocation :self (Game|GetPlayerPawn 0) :NewLocation $But :bTeleport true)
+      (@Retour $But)
+      (Utilities|FlowControl|Delay 1.0)
+      (@Arrivee true))
+    (event Custom|Arriver
+      (Utilities|FlowControl|Delay 1.2)
+      (Transformation|SetActorLocation :self (Game|GetPlayerPawn 0) :NewLocation $But :bTeleport true)
+      (Pawn|Components|CharacterMovement|SetMovementMode :self %(jambes)s :NewMovementMode "MOVE_Walking")
+      (@NoirBut 0.0)
+      (@Occupe false))
     (event Custom|Attraper
       (Utilities|FlowControl|Delay 0.06)
       %(empoigne)s
