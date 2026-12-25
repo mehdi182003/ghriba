@@ -42,7 +42,7 @@ def cachette(BI, BJ, BC):
           (@Dedans false)
           (Transformation|SetActorLocation :self $Joueur :NewLocation $Sortie :bTeleport true)
           (Collision|SetActorEnableCollision :self $Joueur :bNewActorEnableCollision true)
-          (Pawn|Components|CharacterMovement|SetMovementMode :self (Variables|Character|GetCharacterMovement :self $Joueur) :NewMovementMode "MOVE_Walking"))
+          (Pawn|Components|CharacterMovement|SetMovementMode :self (Actor|GetComponentbyClass :self $Joueur :ComponentClass "/Script/Engine.CharacterMovementComponent") :NewMovementMode "MOVE_Walking"))
       (else
         (@Actif true)
         (if $Utilise
@@ -55,7 +55,7 @@ def cachette(BI, BJ, BC):
           (Joueur::SetPitch :self $Joueur :Pitch 0.0)
           (Joueur::SetSouffle :self $Joueur :Souffle 10.0)
           (Joueur::SetCache :self $Joueur :Cache true)
-          (Pawn|Components|CharacterMovement|DisableMovement :self (Variables|Character|GetCharacterMovement :self $Joueur))
+          (Pawn|Components|CharacterMovement|DisableMovement :self (Actor|GetComponentbyClass :self $Joueur :ComponentClass "/Script/Engine.CharacterMovementComponent"))
           (Collision|SetActorEnableCollision :self $Joueur :bNewActorEnableCollision false)
           (Transformation|SetActorLocation :self $Joueur :NewLocation $Oeil :bTeleport true)
           %(entre)s)))))""" % dict(find=FIND, entre=play("etoffe_2", "$Oeil", .6)))
