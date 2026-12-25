@@ -1,6 +1,6 @@
 """Plays with the doors, the drawers and the loose objects of the real living room by itself, inside the open editor.
 
-import essai_physique; essai_physique.level(); essai_physique.start()       about three minutes; results in build/unreal/captures/physique/essai.json, pictures next to it
+import essai_physique as e; e.joueur(); e.level(); e.start()       about three minutes; results in build/unreal/captures/physique/essai.json, pictures next to it
 level()    /Game/Essais/Physique/Physique: the living room as build_maison makes it, 80 cubes on a slab 30 m away, and a copy of the player with build_physique.viser()
 start(only=("tiroir",))   only the tests whose name contains one of these words
 """
@@ -19,31 +19,52 @@ V = unreal.Vector
 
 # ------------------------------------------------------------------ the player and the level
 def joueur():
-    """A copy of the player that lives here, so that /Game/Joueur is never written."""
-    old, ev = bj.blueprint, bj.events; swap = lambda t: t.replace("/Game/Joueur/BP_Joueur.", DIR + "/BP_Joueur_Essai.")
-    BI, BC = unreal.load_asset("/Game/Joueur/BP_Interaction"), unreal.load_asset("/Game/Joueur/BP_Couloir")
-    bj.blueprint, bj.events = lambda n, *a: bq.blueprint(DIR, n + "_Essai", *a), lambda bp, t: ev(bp, swap(t))
+    """A copy of the player that lives here, so that /Game/Joueur is never written. It has no corridor to talk to, so no text on screen either."""
+    old, fn, ev = bj.blueprint, bj.func, bj.events; BI, BC = unreal.load_asset("/Game/Joueur/BP_Interaction"), unreal.load_asset("/Game/Joueur/BP_Couloir")
+
+    def alone(t):
+        for x, y in (("(Couloir::SetCible :self $Couloir :Cible $Cible)", ""), ("(Couloir::Agir :self $Couloir)", ""), ("(Couloir::GetTitre :self $Couloir)", "false")):
+            t = t.replace(x, y)
+        while "(if (< (Couloir::" in t:                                      # the noise of the steps, told to the corridor
+            a = b = t.index("(if (< (Couloir::"); d = 0
+            while True:
+                d += (t[b] == "(") - (t[b] == ")"); b += 1
+                if not d:
+                    break
+            t = t[:a] + t[b:]
+        return t
+
+    def here(n, *a):
+        keep, bj.DIR = bj.DIR, DIR
+        try:
+            return old(n + "_Essai", *a)
+        finally:
+            bj.DIR = keep
+    bj.blueprint, bj.func, bj.events = here, lambda bp, n, p, t: fn(bp, n, p, alone(t)), lambda bp, t: ev(bp, alone(t))
     try:
         BJ = bj.player(BI, BC); bq.viser(BJ); m = bj.B.get_default_object(BJ).character_movement
         for k, v in bq.PUSH.items():
             m.set_editor_property(k, v)
-        BE = bj.screen(BJ, BC); BG = bj.game(BJ, BE)
+        BG = bj.blueprint("BP_Partie", unreal.GameModeBase); bj.B.get_default_object(BG).set_editor_property("default_pawn_class", BJ.generated_class())
     finally:
-        bj.blueprint, bj.events = old, ev
-    for b in (BJ, BE, BG):
+        bj.blueprint, bj.func, bj.events = old, fn, ev
+    for b in (BJ, BG):
         bj.B.compile_blueprint(b); bj.EAL.save_loaded_asset(b, False)
     return BG
 
 
 def level():
+    """After joueur()."""
     import build_maison as bm
-    BG = joueur(); old = bm.opened; bm.opened = lambda path: old(LEVEL)
+    BG = unreal.load_asset(DIR + "/BP_Partie_Essai")
+    import build_enigmes as be
+    old, place = bm.opened, be.place; bm.opened, be.place = lambda path: old(LEVEL), lambda *a: None       # no puzzle here: it needs the corridor
     try:
         lack = bm.level("salon")
     finally:
-        bm.opened = old
+        bm.opened, be.place = old, place
     act = bm.OF(unreal.EditorActorSubsystem); spawn = bm.spawner(act); cube = unreal.load_asset("/Engine/BasicShapes/Cube")
-    bm.picture(spawn, (-3, 5, 1)); spawn(unreal.PlayerStart, "depart", V(-150, -447, 95), unreal.Rotator(yaw=180))
+    bq.nommer(); bm.picture(spawn, (-3, 5, 1)); spawn(unreal.PlayerStart, "depart", V(-150, -447, 95), unreal.Rotator(yaw=180))
 
     def box(name, at, size, cls=unreal.StaticMeshActor, tags=(), **k):
         a = spawn(cls, name, V(*at), None, "Essai", tags, **k); c = a.get_component_by_class(unreal.StaticMeshComponent); c.set_static_mesh(cube); c.set_world_scale3d(V(*[s / 100 for s in size])); return c
@@ -121,7 +142,7 @@ class Run(Base):
                 self.move(); yield .3
 
     def before(self, a, far=105, side=0.0):                                  # stands before a part of the sideboard, looking at its middle
-        o, _ = self.box(a); s = V(-self.front.y, self.front.x, 0); p = o + self.front * far + s * side; self.stand(p.x, p.y, o); return o
+        o, e = self.box(a); s = V(-self.front.y, self.front.x, 0); o = o + self.front * (abs(self.front.x) * e.x + abs(self.front.y) * e.y - 1); p = o + self.front * far + s * side; self.stand(p.x, p.y, o); return o
 
     def t_porte(self):
         ok, g = self.ok, self.g
@@ -207,7 +228,7 @@ class Run(Base):
             top = max(top, g(v, "Dernier")); yield .1
         yield from self.rest(v, 10); w = b.get_world_location(); _, e = self.box(v)
         ok("lancé : vole, cogne, s'arrête sur le sol", g(v, "Etat") == 0 and dist(w, p) > 60 and -2 < w.z - e.z < 60, "parti à %.0f cm/s, arrêté à %.0f cm, bas à %.1f cm du sol, chocs %d, le plus fort %.0f cm/s, sons %d" % (speed, dist(w, p), w.z - e.z, g(v, "Chocs"), top, self.regie.get_editor_property("Nombre") - n))
-        ok("le bruit est noté pour Teryel", self.regie.get_editor_property("BruitForce") > .2, "force %.2f" % self.regie.get_editor_property("BruitForce")); b.set_world_location_and_rotation(p, r, False, True); yield .5
+        ok("le bruit est noté pour Teryel", self.regie.get_editor_property("Portee") > 400, "entendu à %.0f cm" % self.regie.get_editor_property("Portee")); b.set_world_location_and_rotation(p, r, False, True); yield .5
 
     def t_find(self, a):
         p, _ = self.box(a)

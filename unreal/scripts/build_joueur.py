@@ -273,8 +273,8 @@ ID = dict(telephone=1, miroir=2, entree=3, salon=4, porte=5, ecouter=6)
 
 
 def interaction():
-    """Utilise: E was pressed on it (the object clears it). Tenu: E is held on it. Souris: the object takes the mouse. Garde: it stays the target until it lets go."""
-    return blueprint("BP_Interaction", unreal.Actor, [("Priorite", "float", 0.0), ("Id", "int", 0), ("Texte", "string", None), ("Portee", "float", 150.0), ("Actif", "bool", True), ("Utilise", "bool", False), ("Tenu", "bool", False), ("Souris", "bool", False), ("Garde", "bool", False)])
+    """Utilise: E was pressed on it (the object clears it). Tenu: E is held on it. Souris: the object takes the mouse. Garde: it stays the target until it lets go. Sur: tag of the thing it belongs to, which never hides it."""
+    return blueprint("BP_Interaction", unreal.Actor, [("Priorite", "float", 0.0), ("Sur", "name", None), ("Id", "int", 0), ("Texte", "string", None), ("Portee", "float", 150.0), ("Actif", "bool", True), ("Utilise", "bool", False), ("Tenu", "bool", False), ("Souris", "bool", False), ("Garde", "bool", False)])
 
 
 # ------------------------------------------------------------------ the corridor: bulb, sounds, subtitles, the old door
@@ -580,6 +580,9 @@ def player(BI, BC):
     d.capsule_component.set_editor_property("capsule_radius", 24.0); d.capsule_component.set_editor_property("capsule_half_height", 85.0)
     for k, v in dict(max_walk_speed=WALK, max_acceleration=900.0, max_walk_speed_crouched=85.0, crouched_half_height=50.0, braking_deceleration_walking=700.0, ground_friction=6.0, max_step_height=20.0).items():
         d.character_movement.set_editor_property(k, v)
+    import build_physique
+    for k, v in build_physique.PUSH.items():                                 # walking into a pot pushes it, does not throw it
+        d.character_movement.set_editor_property(k, v)
     c = {x.get_name().replace("_GEN_VARIABLE", ""): x for x in ActorTools.get_components(d)}
     for k, v in dict(relative_location=unreal.Vector(0, 0, EYE), field_of_view=100.3, use_pawn_control_rotation=False).items():
         c["Camera"].set_editor_property(k, v)
@@ -641,18 +644,8 @@ def player(BI, BC):
       (bind (bloque dedans temps loin) (Collision|BreakHitResult h))
       (@Pupille (Math|Interpolation|FInterpTo $Pupille (Math|Float|Clamp(Float) (Math|Float|Power (/ (select touche loin 1200.0) 300.0) 1.5) 0.08 1.0) Dt 5.0))
       (Rendering|Components|Light|SetIntensity :self $Lampe :NewIntensity (select $Allumee (* (* %(cd)s $Pupille) (+ 1.0 (* 0.02 (%(sin)s (* $Temps 31.0))))) 0.0))""" % dict(v=V3, sin=SIN, cos=COS, cd=TORCH))
-    # what is under the eyes and close enough
-    func(bp, "Chercher", [], """
-      (@Cible)
-      (@Score 0.80)
-      (bind cam (Transformation|GetWorldLocation :self $Camera))
-      (bind devant (Transformation|GetForwardVector :self $Camera))
-      (bind tous (Actor|GetAllActorsOfClass :ActorClass "%(cls)s"))
-      (for p tous
-        (bind d (- (Transformation|GetActorLocation :self p) cam))
-        (if (and (and (Cible::GetActif :self p) (< (Math|Vector|VectorLengthXY d) (Cible::GetPortee :self p))) (> (+ (Math|Vector|DotProduct (Math|Vector|Normalize d) devant) (Cible::GetPriorite :self p)) $Score))
-          (@Score (+ (Math|Vector|DotProduct (Math|Vector|Normalize d) devant) (Cible::GetPriorite :self p)))
-          (@Cible p)))""" % dict(cls=DIR + "/BP_Interaction.BP_Interaction_C"))
+    # what is under the eyes and close enough: Chercher, written with the doors and the loose objects
+    import importlib, build_physique; importlib.reload(build_physique).viser(bp)
     # an object held up to the eyes: the mouse turns it, E or a click puts it down (BP_Etape chooses the mesh and the text)
     func(bp, "Lire", [], look + """
       (bind cam (Transformation|GetWorldLocation :self $Camera))
@@ -856,4 +849,6 @@ def place(spawn, mesh, ue):
     lamp = next(a for a in every if isinstance(a, unreal.PointLight) and a.get_actor_label() == "ampoule")
     glass = next(a for a in every if isinstance(a, unreal.StaticMeshActor) and a.get_actor_label() == "ampoule")
     old = next(a for a in every if isinstance(a, unreal.StaticMeshActor) and a.get_actor_label() == "porte_ancienne"); old.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE)
+    if EAL.does_asset_exist(TERYEL):                                         # one in the whole game: hidden far below, called by the scenes and the hunts
+        spawn(EAL.load_blueprint_class(TERYEL), "teryel", ue(0, -20, -30), folder="Jeu")
     spawn(cls("BP_Couloir"), "couloir", ue(0, 5, 1), folder="Jeu", Battant=old, Ampoule=lamp, VerreAmpoule=glass, Force=lamp.light_component.get_editor_property("intensity"), Ecouter=use["ecouter"], Porte=door, **beds)

@@ -196,7 +196,7 @@ def body():
 
 def moves(names=None):
     """The movements that changed, root motion where the root travels or turns."""
-    I = info()["moves"]; sk = unreal.load_asset(SK).skeleton; out = []
+    I = info()["moves"]; sk = unreal.load_asset(SK).skeleton; out = []; assert sk, "no skeleton: run body() first"
     for n, d in I.items():
         if names is not None and n not in names:
             continue
@@ -204,6 +204,7 @@ def moves(names=None):
         if fresh(a, f) and a.get_editor_property("skeleton") == sk:
             continue
         importer(src, ANIM, sk, True); a = unreal.load_asset(path); assert isinstance(a, unreal.AnimSequence), "not imported: %s, folder has %s" % (path, EAL.list_assets(ANIM))
+        assert a.get_editor_property("skeleton") == sk, "%s has lost its skeleton and a new import keeps it that way: remove the file with the editor closed" % n
         moving = abs(d["travel"][1]) > .02 or abs(d["turn"]) > 5
         ABL.set_root_motion_enabled(a, moving); ABL.set_root_motion_lock_type(a, unreal.RootMotionRootLock.REF_POSE)
         seal(a, f); out.append(n)
@@ -220,8 +221,8 @@ def check():
         return T.translation
     for n, d in I["moves"].items():
         a = unreal.load_asset(ANIM + "/" + n)
-        if not a:
-            bad.append((n, "absent")); continue
+        if not a or not a.get_editor_property("skeleton"):       # reading a movement without skeleton brings the whole editor down
+            bad.append((n, "no skeleton" if a else "absent")); continue
         L = a.get_play_length(); e = ABL.extract_root_track_transform(a, L); s = ABL.extract_root_track_transform(a, 0.0); go = e.translation - s.translation; turn = unreal.MathLibrary.normalized_delta_rotator(e.rotation.rotator(), s.rotation.rotator()).yaw; h = head(a, 0.0)
         for what, got, want, tol in (("length", L, (d["frames"] - 1) / 30, .002), ("x", go.x, d["travel"][0] * 100, .2), ("y", go.y, -d["travel"][1] * 100, .2), ("turn", abs(turn), abs(d["turn"]), .5), ("head x", h.x, d["head"][0] * 100, .5), ("head y", h.y, -d["head"][1] * 100, .5), ("head z", h.z, d["head"][2] * 100, .5)):
             if abs(got - want) > tol:
@@ -383,11 +384,13 @@ def hair_material(bc):
     bc.finish(m); return m
 
 
-def cheveux(force=False):
+def cheveux(only=None, force=False):
     """The three files, turned into the mesh's axes (the file is Y up and mirrored for Unreal), widths rewritten in centimetres."""
     import build_couloir as bc
     m = hair_material(bc); out = []
     for n, (f, col, spread, w, tip) in GROOMS.items():
+        if only and n not in only:
+            continue
         mi = instance("Cheveux_" + n[3:], m, sc=dict(Ecart=spread, Poussiere=.22 if n != "GR_Laine" else .35, Rugosite=.34 if n != "GR_Laine" else .6), ve=dict(Couleur=col))
         src = os.path.join(GAME, "models", f); p = HAIR + "/" + n; g = unreal.load_asset(p) if EAL.does_asset_exist(p) else None; tag = fingerprint(src) + "a"
         if force or not fresh(g, tag):
@@ -396,7 +399,7 @@ def cheveux(force=False):
             g = unreal.load_asset(p); assert isinstance(g, unreal.GroomAsset), "groom not imported: " + n; out.append(n)
         r = list(g.get_editor_property("hair_groups_rendering"))
         for x in r:
-            q = x.get_editor_property("geometry_settings"); put(q, hair_width=w, hair_width_override=True, hair_root_scale=1.0, hair_tip_scale=tip); x.set_editor_property("geometry_settings", q); x.set_editor_property("material_slot_name", "cheveux")
+            q = x.get_editor_property("geometry_settings"); put(q, hair_width=w, hair_width_override=True, hair_root_scale=1.0, hair_tip_scale=tip); x.set_editor_property("geometry_settings", q); x.import_text('(MaterialSlotName="cheveux")')
         g.set_editor_property("hair_groups_rendering", r); g.set_editor_property("hair_groups_materials", [put(unreal.HairGroupsMaterial(), material=mi, slot_name="cheveux")]); seal(g, tag)
     return out
 
@@ -449,16 +452,23 @@ def blueprint():
         bp = J.blueprint("BP_Teryel", unreal.Character, [
             ("Visible", "bool", False), ("Attrape", "bool", False), ("EnCours", "string", None), ("Numero", "int", 0), ("Temps", "float", 0.0), ("Fin", "float", 0.0), ("Regard", "float", 0.0), ("Bracelets", "bool", True), ("Oriente", "Rotator", None),
             ("Anim", abp.generated_class(), None), ("Noms", ["string"], names), ("Mouvements", [unreal.AnimSequence], [unreal.load_asset(ANIM + "/" + n) for n in names]), ("Tours", ["int"], [1000 if n in LOOPS else 1 for n in names]),
-            ("Tenu", ["bool"], [n in HELD for n in names])], [(unreal.SkeletalMeshComponent, "Bijoux"), (unreal.AudioComponent, "Voix")])
+            ("Tenu", ["bool"], [n in HELD for n in names])], [(unreal.AudioComponent, "Voix")])
     finally:
         J.DIR = "/Game/Joueur"
+    there = {x.get_name().replace("_GEN_VARIABLE", "") for x in J.ActorTools.get_components(B.get_default_object(bp))}
+    for cls, n in [(unreal.SkeletalMeshComponent, "Bijoux")] + [(unreal.GroomComponent, g) for g in GROOMS]:          # children of the body
+        if n not in there:
+            J.ActorTools.add_component(B.get_default_object(bp).mesh, cls.static_class(), n)
+    B.compile_blueprint(bp)
     d = B.get_default_object(bp); c = {x.get_name().replace("_GEN_VARIABLE", ""): x for x in J.ActorTools.get_components(d)}; cap, mesh, mov = d.capsule_component, d.mesh, d.character_movement
     cap.set_editor_property("capsule_radius", 30.0); cap.set_editor_property("capsule_half_height", HALF)
     put(mesh, skeletal_mesh_asset=unreal.load_asset(SK), animation_mode=unreal.AnimationMode.ANIMATION_BLUEPRINT, relative_location=unreal.Vector(0, 0, -HALF), relative_rotation=unreal.Rotator(0, 0, -90), visibility_based_anim_tick_option=unreal.VisibilityBasedAnimTickOption.ALWAYS_TICK_POSE_AND_REFRESH_BONES, bounds_scale=1.6)
     mesh.set_editor_property("anim_class", abp.generated_class()); mesh.set_collision_profile_name("NoCollision")
     put(mov, run_physics_with_no_controller=True, max_walk_speed=340.0, max_acceleration=1200.0, orient_rotation_to_movement=False, max_step_height=20.0)
     put(d, hidden=True, auto_possess_ai=unreal.AutoPossessAI.DISABLED, use_controller_rotation_yaw=False)
-    put(c["Bijoux"], skeletal_mesh_asset=unreal.load_asset(BRACELETS)); c["Bijoux"].set_collision_profile_name("NoCollision"); J.ActorTools.attach_component(c["Bijoux"], mesh) if hasattr(J.ActorTools, "attach_component") else None
+    put(c["Bijoux"], skeletal_mesh_asset=unreal.load_asset(BRACELETS)); c["Bijoux"].set_collision_profile_name("NoCollision")
+    for n in GROOMS:                                           # follow the head bone; no binding asset needed for that
+        put(c[n], groom_asset=unreal.load_asset(HAIR + "/" + n), attachment_name="head")
     put(c["Voix"], auto_activate=False)
     M, CM = "(Variables|Character|GetMesh)", "(Variables|Character|GetCharacterMovement)"
     # one movement, blended in Fondu seconds; the last image of the ones that end the scene is kept by EventTick
@@ -498,9 +508,81 @@ def blueprint():
       (Actor|Tick|SetActorTickEnabled :bEnabled false)""" % dict(m=M, cm=CM, off=ticks("false")))
     J.events(bp, """
     (event EventBeginPlay
+      (Components|SkinnedMesh|SetLeaderPoseComponent :self $Bijoux :NewLeaderBoneComponent %(m)s)
       (if (not $Visible) (CallFunction|Cacher)))
     (event EventTick (DeltaSeconds)
       (@Temps (+ $Temps DeltaSeconds))
       (if (> $Temps $Fin) (@Fin 1000000.0) (Animation|Montage|MontagePause :self (Components|SkeletalMesh|GetAnimInstance :self %(m)s))))
     """ % dict(m=M))
     B.compile_blueprint(bp); EAL.save_loaded_asset(bp, False); return bp
+
+
+# ------------------------------------------------------------------ a dark room to look at her, and the pictures
+ROOM = "/Game/Essais/Teryel"
+PHOTOS = os.path.join(ROOT, "build/unreal/captures/teryel")
+VIEW = dict(actor=None, extra=[], rt=None)
+
+
+def essai():
+    """A bare room of 6 x 7 m, same exposure as the corridor, a dying ember behind her, a camera and BP_Teryel. She faces -y in metres, like the source file."""
+    import build_maison as bm, build_couloir as bc
+    les, act = bm.opened(ROOM); spawn = bm.spawner(act); cube = unreal.load_asset("/Engine/BasicShapes/Cube"); V = unreal.Vector
+    for n, at, size, mat in (("sol", (0, 0, -.10), (6, 7, .2), "MI_granito_salon"), ("plafond", (0, 0, 2.95), (6, 7, .2), "MI_chaux"), ("mur_fond", (0, 3.6, 1.42), (6, .2, 2.85), "MI_chaux"), ("mur_devant", (0, -3.6, 1.42), (6, .2, 2.85), "MI_chaux"),
+                             ("mur_g", (-3.1, 0, 1.42), (.2, 7.4, 2.85), "MI_chaux"), ("mur_d", (3.1, 0, 1.42), (.2, 7.4, 2.85), "MI_chaux")):
+        c = spawn(unreal.StaticMeshActor, n, bm.ue(*at), folder="Piece").static_mesh_component; c.set_static_mesh(cube); c.set_world_scale3d(V(*size)); c.set_material(0, unreal.load_asset("/Game/Commun/Matieres/" + mat)); c.set_collision_profile_name("BlockAll")
+    bm.picture(spawn, (0, 0, 1)); bm.light(spawn, "point", "braise", (1.9, 2.6, .35), None, 6.0, (1, .36, .10), .08, 6, 1, {})
+    spawn(unreal.load_asset(BP).generated_class(), "Teryel", V(0, 0, HALF), unreal.Rotator(0, 0, 90)); cam = spawn(unreal.CameraActor, "camera", bm.ue(0, -2.6, 1.62), unreal.Rotator(0, 0, -90)); cam.set_editor_property("auto_activate_for_player", unreal.AutoReceiveInput.PLAYER0)
+    l = spawn(unreal.SpotLight, "torche", bm.ue(.2, -2.6, 1.40), unreal.MathLibrary.find_look_at_rotation(bm.ue(.2, -2.6, 1.40), bm.ue(0, 0, 1.1)), "Lumieres").light_component; torch(l)
+    spawn(unreal.PlayerStart, "depart", bm.ue(0, -2.8, .95), unreal.Rotator(0, 0, -90)); les.save_current_level(); return ROOM
+
+
+def torch(l, cd=260.0):
+    """The player's lamp."""
+    l.set_mobility(unreal.ComponentMobility.MOVABLE); put(l, intensity_units=unreal.LightUnits.CANDELAS, inner_cone_angle=26.0, outer_cone_angle=30.0, attenuation_radius=1600.0, source_radius=1.2, volumetric_scattering_intensity=.35, cast_volumetric_shadow=True, light_function_material=unreal.load_asset("/Game/Commun/Matieres/M_Faisceau"))
+    l.set_editor_property("intensity", cd); l.set_light_color(unreal.LinearColor(1, .79, .51, 1))
+
+
+def pose(name="attente", t=0.0, hair=True, at=(0, 0, 0), yaw=0.0):
+    """She stands in the editor in one image of a movement. Never saved: leave() takes her away."""
+    import build_maison as bm
+    leave(); act = unreal.get_editor_subsystem(unreal.EditorActorSubsystem); p = bm.ue(*at); a = act.spawn_actor_from_class(unreal.load_asset(BP).generated_class(), p + unreal.Vector(0, 0, HALF), unreal.Rotator(0, 0, 90 + yaw)); VIEW["actor"] = a
+    a.set_actor_hidden_in_game(False); m = a.mesh; anim = unreal.load_asset(ANIM + "/" + name); assert anim and anim.get_editor_property("skeleton"), "no movement " + name
+    b = next(c for c in a.get_components_by_class(unreal.SkeletalMeshComponent) if c.get_name() == "Bijoux")
+    for c in (m, b):
+        c.set_animation_mode(unreal.AnimationMode.ANIMATION_SINGLE_NODE); c.set_update_animation_in_editor(True); c.set_animation(anim); c.set_play_rate(0.0); c.set_position(t, False)
+    for c in a.get_components_by_class(unreal.GroomComponent):
+        c.set_visibility(hair)
+    unreal.get_editor_subsystem(unreal.EditorActorSubsystem).set_selected_level_actors([]); return a
+
+
+def camera(cam, to, fov=45.0, lamp=(20, -22), cd=260.0, size=(1280, 720)):
+    """Camera in metres, Blender axes. lamp: right and up of the eye, in cm, or None. Then shot() a few seconds later."""
+    import build_maison as bm
+    act = unreal.get_editor_subsystem(unreal.EditorActorSubsystem); act.destroy_actors([x for x in VIEW["extra"] if x]); VIEW["extra"] = []; p, t = bm.ue(*cam), bm.ue(*to); r = unreal.MathLibrary.find_look_at_rotation(p, t)
+    unreal.SystemLibrary.execute_console_command(None, "r.Streaming.FullyLoadUsedTextures 1")
+    a = act.spawn_actor_from_class(unreal.SceneCapture2D, p, r); c = a.capture_component2d; VIEW["extra"].append(a); VIEW["cap"] = c; world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    VIEW["rt"] = unreal.RenderingLibrary.create_render_target2d(world, *size, unreal.TextureRenderTargetFormat.RTF_RGBA8_SRGB)
+    put(c, texture_target=VIEW["rt"], fov_angle=fov, capture_source=unreal.SceneCaptureSource.SCS_FINAL_COLOR_LDR, capture_every_frame=False, capture_on_movement=False, always_persist_rendering_state=True); q = c.get_editor_property("post_process_settings")
+    for k, v in dict(dynamic_global_illumination_method=unreal.DynamicGlobalIlluminationMethod.LUMEN, reflection_method=unreal.ReflectionMethod.LUMEN).items():
+        q.set_editor_property("override_" + k, True); q.set_editor_property(k, v)
+    put(c, post_process_settings=q, post_process_blend_weight=1.0, show_flag_settings=[unreal.EngineShowFlagsSetting(n, True) for n in ("LocalExposure", "VolumetricFog", "LumenGlobalIllumination", "LumenReflections")])
+    col = collection(); L = unreal.MaterialLibrary
+    if lamp:
+        f, s = r.get_forward_vector(), r.get_right_vector(); o = p + s * lamp[0] + unreal.Vector(0, 0, lamp[1]); d = unreal.MathLibrary.find_look_at_rotation(o, t); x = act.spawn_actor_from_class(unreal.SpotLight, o, d); VIEW["extra"].append(x); l = x.light_component
+        torch(l, cd); g = d.get_forward_vector(); eye = (unreal.LinearColor(o.x, o.y, o.z, cd), unreal.LinearColor(g.x, g.y, g.z, 0))
+    else:
+        eye = (unreal.LinearColor(0, 0, 0, 0),) * 2
+    for n, v in zip(("Lieu", "Sens"), eye):
+        L.set_vector_parameter_value(world, col, n, v)
+    for _ in range(4):
+        c.capture_scene()
+
+
+def shot(name, n=24):
+    for _ in range(n):
+        VIEW["cap"].capture_scene()
+    os.makedirs(PHOTOS, exist_ok=True); unreal.RenderingLibrary.export_render_target(unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world(), VIEW["rt"], PHOTOS, name + ".png")
+
+
+def leave():
+    unreal.get_editor_subsystem(unreal.EditorActorSubsystem).destroy_actors([a for a in [VIEW["actor"]] + VIEW["extra"] if a]); VIEW.update(actor=None, extra=[], cap=None); unreal.SystemLibrary.execute_console_command(None, "r.Streaming.FullyLoadUsedTextures 0")

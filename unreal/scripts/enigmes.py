@@ -7,7 +7,7 @@ import json, math, os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 DOSSIERS = dict(salon="Salon", axxam="Axxam", cuisine="Cuisine", cour="Cour", chambre="Chambre", salle_eau="SalleEau", facade="Facade", dehors="Dehors", cachettes="Cachettes", objets="Objets", sous_sol="SousSol", moulin="Moulin", source="Source")
-DEFAUTS = dict(texte="", portee=170, apres=[], exige=[], manque="", donne=[], perd=[], dit="", duree=4, page="", modele="", loin=45, pose=None, montre=[], cache=[], ouvre=[], son="", auto=False, garder=False, delai=0, prend=False, pose_la=None, vers=None, cap=0)
+DEFAUTS = dict(texte="", portee=170, apres=[], exige=[], manque="", donne=[], perd=[], dit="", duree=4, page="", modele="", loin=45, pose=None, sur="", montre=[], cache=[], ouvre=[], son="", auto=False, garder=False, delai=0, prend=False, pose_la=None, vers=None, cap=0)
 
 LETTRE = """Ma fille,
 
@@ -142,6 +142,8 @@ CACHETTES = dict(
 HANTISES = dict(
     couloir=[dict(nom="hantise_couloir", apres=["courant", HACHETTE], sauf=["chambre_ouverte"], depart=(0, 10.5, 0), rondes=[(0, 8.9, 0), (0, 6.4, 0), (0, 3.6, 0), (0, 5.6, 0)], zone=((-6.4, 0, -.5), (.95, 11, 3)), declenche=(0, 4.0, 0), rayon=4.5, duree=70),
              dict(nom="hantise_retour", apres=["cle_moulin"], depart=(0, 1.2, 0), rondes=[(0, 4.0, 0), (0, 7.0, 0), (0, 9.4, 0), (-2.2, 9.45, 0), (0, 9.4, 0)], zone=((-6.4, 0, -.5), (.95, 11, 3)), declenche=(-3.5, 9.6, 0), rayon=3.2, duree=60)],
+    # the shoe wakes her: the rope of the broken silo is the quick way out, the stairs the slow one
+    sous_sol=[dict(nom="hantise_nid", apres=["chaussure"], depart=(-3.4, 27.2, -10.2), rondes=[(-2.4, 26.2, -10.18), (-.6, 24.5, -10.29), (-.5, 27.5, -10.19), (-3.2, 27.0, -10.18)], zone=((-6.5, 21.7, -10.8), (4.2, 30.6, -6.4)), declenche=(.3, 26.3, -10.1), rayon=4.5, duree=45)],
 )
 
 
@@ -176,7 +178,7 @@ def etapes(lieu):
         d = dict(DEFAUTS, **e); n = e.get("piece")
         if n:
             assert n in P, "%s: no part %s in %s" % (e["nom"], n, lieu)
-            d["ou"] = e.get("ou", P[n]["origine"])
+            d["ou"] = e.get("ou", P[n]["origine"]); d["sur"] = P[n]["objet"]
             if d["prend"]:
                 d["cache"] = d["cache"] + ["piece:" + n]
             if d["page"] and not d["modele"]:

@@ -4,12 +4,12 @@ build()        /Game/Commun/Jeu: sounds (run sons_chocs.py first), physical mate
 viser(bp)      rewrites "Chercher" in the player: a ray first, then the points without geometry; neither goes through a wall
 run()          build() on the BP_Interaction that already exists
 
-BP_Ouvrant   E tapped: opens or closes with its own weight. E held: the mouse pulls it, slowly and without a sound. Verrou: it rattles. From another Blueprint: Aller(Part 0..1, Force 1 = normal, 4 = burst open).
+BP_Ouvrant   E tapped: opens or closes with its own weight. E held: the mouse pulls it, slowly and without a sound. Verrou: it rattles. From another Blueprint: Aller(Part 0..1, Force 1 = normal), Forcer() bursts it open in 0.4 s.
 BP_Libre     asleep until touched. E takes it, E puts it down where one looks, click throws it, right click turns it over. Too big or too heavy: E pushes it. Suspendu: swings when brushed.
-BP_Chocs     one per game, made by the first part that needs it: sounds by material, and the last noise (BruitLieu, BruitForce 0..1, BruitTemps) for whoever listens.
+BP_Chocs     one per game, made by the first part that needs it: sounds by material; a loud one is told to BP_Couloir (Bruit: where, BruitForce: heard from how many cm; 400 light, 900 loud, 1600 crash).
 Lengths in centimetres, masses in kilograms. Axe, Course, Glisse, Masse, Son, Suspendu are set by build_maison.level().
 """
-import json, os, sys
+import importlib, json, os, sys
 import unreal
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_joueur as bj
@@ -147,11 +147,11 @@ def blueprint_changed(bp):
 
 
 def chocs(files, pm):
-    """The sounds of the objects and the last noise made."""
-    F = list(FAMILY)
+    """The sounds of the objects. A loud one is written in BP_Couloir (Bruit, BruitForce: how far it is heard, in cm) for the one who hunts."""
+    F = list(FAMILY); BC = unreal.load_asset(bj.DIR + "/BP_Couloir"); told = bool(BC) and {"Bruit", "BruitForce"} <= set(B.list_variables(BC))
     bp = blueprint(JEU, "BP_Chocs", unreal.Actor, [
         ("Noms", ["string"], None), ("Vers", ["int"], None), ("Sons", [unreal.SoundBase], None), ("Boucles", [unreal.SoundBase], None), ("Prises", [unreal.SoundBase], None), ("Loquets", [unreal.SoundBase], None), ("Declics", [unreal.SoundBase], None), ("Physiques", [unreal.PhysicalMaterial], None),
-        ("Reserve", "float", 6.0), ("Dernier", "float", 0.0), ("BruitLieu", "Vector", None), ("BruitForce", "float", 0.0), ("BruitTemps", "float", -100.0), ("Nombre", "int", 0)], [(unreal.PointLightComponent, "Veilleuse")])
+        ("Reserve", "float", 6.0), ("Dernier", "float", 0.0), ("Lieu", "Vector", None), ("Portee", "float", 0.0), ("Nombre", "int", 0)] + ([("Couloir", BC.generated_class(), None)] if told else []), [(unreal.PointLightComponent, "Veilleuse")])
     # at most twelve sounds a second, six at once: a shelf that falls does not saturate
     func(bp, "Choc", [("F", "int"), ("Ou", "Vector"), ("Force", "float"), ("Ton", "float")], T("""
       (@Reserve ({MIN} 6.0 (+ $Reserve (* 12.0 (- {NOW} $Dernier)))))
@@ -161,10 +161,17 @@ def chocs(files, pm):
         (@Nombre (+ $Nombre 1))
         (Audio|PlaySoundatLocation :Sound ({NTH} $Sons (+ (* F 6) (+ (Math|Integer|SelectInt :A 3 :B 0 :bPickA (> Force 0.4)) (Math|Random|RandomIntegerinRange 0 2)))) :Location Ou
           :VolumeMultiplier (select (> Force 0.4) (+ 0.35 (* 0.65 Force)) (+ 0.06 (* 2.35 Force))) :PitchMultiplier (* Ton ({RAND} 0.94 1.06)) :AttenuationSettings "{ATT}"))
-      (if (> Force 0.2)
-        (@BruitLieu Ou)
-        (@BruitForce Force)
-        (@BruitTemps {NOW}))""")); written()
+      (if (> Force 0.25)
+        (@Lieu Ou)
+        (@Portee (+ 400.0 (* 1600.0 (- Force 0.25)))){dit})""", dit="" if not told else T("""
+        (if (not ({VALID} $Couloir)) (@Couloir (Actor|GetActorOfClass :ActorClass "{couloir}")))
+        (if ({VALID} $Couloir)
+          (if (< (Couloir::GetBruitForce :self $Couloir) $Portee)
+            (Couloir::SetBruit :self $Couloir :Bruit Ou)
+            (Couloir::SetBruitForce :self $Couloir :BruitForce $Portee)))""", couloir=ref(bj.DIR + "/BP_Couloir") + "_C"))); written()
+    for n in ("BruitLieu", "BruitForce", "BruitTemps"):                      # from an older version
+        if n in B.list_variables(bp):
+            B.remove_variable(bp, n)
     d = B.get_default_object(bp); snd = lambda n: unreal.load_asset(files[n]); words = [(w, i) for i, f in enumerate(F) for w in WORDS[f]]
     words.sort(key=lambda x: x[0] != "")                                     # "" first: an unknown word falls on it
     for k, v in dict(Noms=[w for w, _ in words], Vers=[i for _, i in words], Physiques=pm, Sons=[snd("choc_%s%s_%d" % (f, "_fort" * (s and f not in SOFT), i)) for f in F for s in (0, 1) for i in (1, 2, 3)], Boucles=[snd(n + "_boucle") for f in F for n in FAMILY[f][2:]],
@@ -193,13 +200,13 @@ REPOS = "({PACE} :TickInterval (select (< ({LEN} (- (Transformation|GetActorLoca
 
 def libre(BI, BR):
     bp = blueprint(JEU, "BP_Libre", BI.generated_class(), [
-        ("Masse", "float", 1.0), ("Son", "string", None), ("Suspendu", "bool", False),
+        ("Masse", "float", 1.0), ("Son", "string", None), ("Suspendu", "bool", False), ("Nom", "string", None),
         ("Etat", "int", 0), ("Pret", "bool", False), ("Regie", BR.generated_class(), None), ("Fam", "int", 0), ("Ton", "float", 1.0), ("Rayon", "float", 0.0), ("Mince", "float", 0.0), ("Moyen", "float", 0.0), ("Bas", "float", 0.0),
         ("Prenable", "bool", True), ("Inerte", "bool", False), ("Etoffe", "bool", False), ("Pendule", "bool", False), ("Passe", "bool", False), ("Depart", "Vector", None), ("Repos", "Rotator", None), ("Centre", "Vector", None), ("Depuis", "float", 0.0),
         ("Oeil", unreal.SceneComponent, None), ("Suit", "Rotator", None), ("Rel", "Rotator", None), ("RelBut", "Rotator", None), ("Vue", "float", 0.0), ("Recul", "float", 100.0), ("But", "Vector", None), ("Tourne", "Rotator", None),
         ("Pivot", "Vector", None), ("Longueur", "float", 50.0), ("Angle", "Vector", None), ("Elan", "Vector", None), ("Frole", "float", -10.0), ("Choque", "float", -10.0), ("Dernier", "float", 0.0), ("Chocs", "int", 0)], [(unreal.StaticMeshComponent, "Piece")])
     object_types(bp, "Types", [unreal.ObjectTypeQuery.ECC_PHYSICS_BODY])
-    c = parts_of(bp)["Piece"]; c.set_mobility(unreal.ComponentMobility.MOVABLE); c.set_collision_profile_name("PhysicsActor"); c.set_editor_property("generate_overlap_events", False)
+    c = parts_of(bp)["Piece"]; c.set_mobility(unreal.ComponentMobility.MOVABLE); c.set_collision_profile_name("PhysicsActor"); c.set_editor_property("generate_overlap_events", False); c.set_editor_property("can_ever_affect_navigation", False)
     b = c.get_editor_property("body_instance")
     for k, v in dict(simulate_physics=False, start_awake=False, notify_rigid_body_collision=True, linear_damping=.08, angular_damping=.9).items():
         b.set_editor_property(k, v)
@@ -222,13 +229,13 @@ def libre(BI, BR):
       (if $Pendule
         (@Pivot (select $Suspendu $Depart (+ o ({V3} 0.0 0.0 (.z e)))))
         (@Longueur ({MAX} 15.0 (* 1.3 (- (.z $Pivot) (.z o)))))
-        (if (Utilities|String|IsEmpty $Texte) (@Texte "Toucher"))
+        (if (Utilities|String|IsEmpty $Texte) (@Texte (Utilities|String|Append "Toucher " $Nom)))
         {passe}
       (elif $Etoffe
         (@Actif false)
         (@Inerte true)
       (else
-        (if (Utilities|String|IsEmpty $Texte) (@Texte (select $Prenable "Prendre" "Pousser")))
+        (if (Utilities|String|IsEmpty $Texte) (@Texte (Utilities|String|Append (select $Prenable "Prendre " "Pousser ") $Nom)))
         (if (< $Rayon 12.0) {passe})
         (Physics|SetMassOverrideinKg :self $Piece :MassInKg ({MAX} $Masse 0.02) :bOverrideMass true)
         (Physics|SetSimulatePhysics :self $Piece :bSimulate (<= $Masse 25.0))
@@ -339,7 +346,7 @@ def libre(BI, BR):
       (@Garde false)
       (@Souris false)
       (@Utilise false)
-      (@Texte "Prendre")
+      (@Texte (Utilities|String|Append "Prendre " $Nom))
       (@Depuis {NOW})
       (Rendering|SetVisibility :self (Regie::GetVeilleuse :self $Regie) :bNewVisibility false)
       (Collision|SetCollisionEnabled :self $Piece :NewType "QueryAndPhysics")
@@ -403,7 +410,7 @@ def libre(BI, BR):
       (elif (== $Etat 3) (CallFunction|Deposer :Dt dt)
       (elif $Pendule (CallFunction|Balancer :Dt dt)
       (else (CallFunction|Vivre)))))))
-    (event EventHit (MyComp Other OtherComp bSelfMoved HitLocation HitNormal NormalImpulse Hit)
+    (event Collision|EventHit (MyComp Other OtherComp bSelfMoved HitLocation HitNormal NormalImpulse Hit)
       (bind dv (/ ({LEN} NormalImpulse) ({MAX} $Masse 0.02)))
       (if (and (and $Pret (< $Etat 2)) (and (> dv 60.0) (> (- {NOW} $Choque) 0.13)))
         (@Choque {NOW})
@@ -415,19 +422,26 @@ def libre(BI, BR):
 
 def ouvrant(BI, BR, BL):
     bp = blueprint(JEU, "BP_Ouvrant", BI.generated_class(), [
-        ("Axe", "Vector", unreal.Vector(0, 0, 1)), ("Course", "float", 90.0), ("Glisse", "bool", False), ("Masse", "float", 5.0), ("Son", "string", None), ("Verrou", "bool", False),
+        ("Axe", "Vector", unreal.Vector(0, 0, 1)), ("Course", "float", 90.0), ("Glisse", "bool", False), ("Masse", "float", 5.0), ("Son", "string", None), ("Verrou", "bool", False), ("Ouvre", "string", None), ("Ferme", "string", None),
         ("Etat", "int", 0), ("Pret", "bool", False), ("Regie", BR.generated_class(), None), ("Fam", "int", 0), ("Ton", "float", 1.0), ("Petit", "bool", False), ("Depart", "Vector", None), ("Repos", "Rotator", None), ("Sens", "float", 1.0), ("Fin", "float", 90.0),
         ("Pos", "float", 0.0), ("Vit", "float", 0.0), ("But", "float", 0.0), ("Vmax", "float", 90.0), ("Acc", "float", 200.0), ("Allure", "float", 1.0), ("T", "float", 0.0), ("Vise", "float", 0.0), ("Avant", "float", 0.0), ("Gene", "bool", False), ("Rebond", "bool", False), ("Attend", "float", 0.0), ("Chocs", "int", 0),
         ("Voix", unreal.AudioComponent, None), ("Oeil", unreal.SceneComponent, None), ("Objet", BL.generated_class(), None), ("Meres", ["name"], None), ("Filles", ["name"], None), ("Colles", ["bool"], None)], [(unreal.StaticMeshComponent, "Piece")])
+    blueprint(JEU, "BP_Ouvrant", BI.generated_class(), [("Autre", bp.generated_class(), None)])
     object_types(bp, "Types", [unreal.ObjectTypeQuery.ECC_PAWN, unreal.ObjectTypeQuery.ECC_PHYSICS_BODY])
-    c = parts_of(bp)["Piece"]; c.set_mobility(unreal.ComponentMobility.MOVABLE); c.set_collision_profile_name("BlockAllDynamic"); c.set_editor_property("generate_overlap_events", False); c.set_editor_property("can_character_step_up_on", unreal.CanBeCharacterBase.ECB_NO)
+    c = parts_of(bp)["Piece"]; c.set_mobility(unreal.ComponentMobility.MOVABLE); c.set_collision_profile_name("BlockAllDynamic"); c.set_editor_property("generate_overlap_events", False); c.set_editor_property("can_ever_affect_navigation", False); c.set_editor_property("can_character_step_up_on", unreal.CanBeCharacterBase.ECB_NO)
     d = B.get_default_object(bp); d.set_editor_property("Portee", 175.0)
     for k, v in dict(Meres=[unreal.Name("piece:" + a) for a, _, _ in RIDERS], Filles=[unreal.Name("piece:" + b) for _, b, _ in RIDERS], Colles=[s for _, _, s in RIDERS]).items():
         d.set_editor_property(k, v)
     F = list(FAMILY)
 
     func(bp, "Nommer", [], """
-      (@Texte (select $Petit "Actionner" (select (> $Pos (* $Fin 0.5)) "Fermer" "Ouvrir")))""")
+      (@Texte (select (> $Pos (* $Fin 0.5)) $Ferme $Ouvre))
+      (if (Utilities|String|IsEmpty $Texte)
+        (@Texte (select $Petit "Actionner" (select (> $Pos (* $Fin 0.5)) "Fermer" "Ouvrir"))))""")
+    # carried by another part; Colle: the hand opens the carrier instead
+    func(bp, "Suivre", [("Colle", "bool")], """
+      (@Pret false)
+      (if Colle (@Actif false))""")
     # the pose is relative to the carrier, so a bolt slides on a door that turns
     func(bp, "Preparer", [], T("""
       (@Pret true)""" + REGLER + """
@@ -446,8 +460,8 @@ def ouvrant(BI, BR, BL):
             (Transformation|AttachActorToActor :self a :ParentActor self {KEEP} :bWeldSimulatedBodies false)
             (Utilities|Casting|CastToBP_Ouvrant :Object a
               (:then
-                (Class|BP_Ouvrant|SetPret :self _as_bp_ouvrant :Pret false)
-                (if ({NTH} $Colles i) (Class|BP_Ouvrant|SetActif :self _as_bp_ouvrant :Actif false)))))))""", n=len(RIDERS), pierre=F.index("pierre")))
+                (@Autre _asbp_ouvrant)
+                (Autre::Suivre :self $Autre :Colle ({NTH} $Colles i)))))))""", n=len(RIDERS), pierre=F.index("pierre")))
     func(bp, "Placer", [("P", "float")], T("""
       (@Pos P)
       (if $Glisse
@@ -462,8 +476,8 @@ def ouvrant(BI, BR, BL):
       (for a autour
         (Utilities|Casting|CastToPawn :Object a
           (:then
-            (if (Pawn|IsPlayerControlled :self _as_pawn)
-              (bind p (Transformation|GetActorLocation :self _as_pawn))
+            (if (Pawn|IsPlayerControlled :self _aspawn)
+              (bind p (Transformation|GetActorLocation :self _aspawn))
               (bind (bord loin) (Collision|GetClosestPointonCollision :self $Piece :Point p))
               (bind w ({TURN} $Axe (Transformation|GetActorRotation)))
               (bind pousse (* (select $Glisse w (Math|Vector|CrossProduct w (- p (Transformation|GetActorLocation)))) (* $Sens $Vit)))
@@ -471,9 +485,10 @@ def ouvrant(BI, BR, BL):
           (:CastFailed
             (Utilities|Casting|CastToBP_Libre :Object a
               (:then
-                (if (not ({VALID} (Actor|GetAttachParentActor :self _as_bp_libre)))
-                  (Physics|WakeRigidBody :self (Class|BP_Libre|GetPiece :self _as_bp_libre))
-                  (if (> (Class|BP_Libre|GetMasse :self _as_bp_libre) (+ 1.0 (* 0.6 $Masse))) (@Gene true))))))))
+                (@Objet _asbp_libre)
+                (if (not ({VALID} (Actor|GetAttachParentActor :self $Objet)))
+                  (Physics|WakeRigidBody :self (Objet::GetPiece :self $Objet))
+                  (if (> (Objet::GetMasse :self $Objet) (+ 1.0 (* 0.6 $Masse))) (@Gene true))))))))
       (if $Gene
         (CallFunction|Placer :P $Avant)
         (@Vit 0.0))"""))
@@ -483,8 +498,8 @@ def ouvrant(BI, BR, BL):
       (if (and (and (> s 0.10) (not $Petit)) (not ({VALID} $Voix)))
         (@Voix (Audio|SpawnSoundAttached :Sound ({NTH} (Regie::GetBoucles :self $Regie) (+ (* $Fam 2) (Math|Integer|SelectInt :A 1 :B 0 :bPickA $Glisse))) :AttachToComponent $Piece :VolumeMultiplier 0.01 :StartTime ({RAND} 0.0 2.0) :AttenuationSettings "{ATT}" :bAutoDestroy true)))
       (if ({VALID} $Voix)
-        (AudioComponent!!Audio|Components|Audio|SetVolumeMultiplier :self $Voix :VolumeMultiplier ({MAX} 0.001 (* (select $Glisse 0.75 0.55) ({CLAMP} (- s 0.10) 0.0 1.2))))
-        (AudioComponent!!Audio|Components|Audio|SetPitchMultiplier :self $Voix :PitchMultiplier (* $Ton (+ 0.78 (* 0.40 ({CLAMP} s 0.0 1.5))))))"""))
+        (AudioComponent!!Audio|Components|Audio|SetVolumeMultiplier :self $Voix :NewVolumeMultiplier ({MAX} 0.001 (* (select $Glisse 0.75 0.55) ({CLAMP} (- s 0.10) 0.0 1.2))))
+        (AudioComponent!!Audio|Components|Audio|SetPitchMultiplier :self $Voix :NewPitchMultiplier (* $Ton (+ 0.78 (* 0.40 ({CLAMP} s 0.0 1.5))))))"""))
     func(bp, "Taire", [], T("""
       (if ({VALID} $Voix)
         (AudioComponent!!Audio|Components|Audio|FadeOut :self $Voix :FadeOutDuration 0.12 :FadeVolumeLevel 0.0)
@@ -512,7 +527,7 @@ def ouvrant(BI, BR, BL):
           (if (and (and (< ({ABS} (.x d)) (.x e)) (< ({ABS} (.y d)) (.y e))) (and (< ({ABS} (.z d)) (+ (.z e) 1.0)) (not ({VALID} (Actor|GetAttachParentActor :self a)))))
             (Utilities|Casting|CastToBP_Libre :Object a
               (:then
-                (@Objet _as_bp_libre)
+                (@Objet _asbp_libre)
                 (Objet::Accrocher :self $Objet :Quoi self))
               (:CastFailed (Transformation|AttachActorToActor :self a :ParentActor self {KEEP} :bWeldSimulatedBodies false))))))"""))
     # Part: 0 shut, 1 open. Force: 1 as a hand does, 4 thrown open
@@ -528,6 +543,11 @@ def ouvrant(BI, BR, BL):
       (@Souris false)
       ({PACE} :TickInterval 0.0)
       (CallFunction|Ramasser)"""))
+    # thrown wide open in 0.4 s, for the one who hunts: nothing if it is locked
+    func(bp, "Forcer", [], T("""
+      (if (not $Verrou)
+        (Regie::Choc :self $Regie :F $Fam :Ou (Transformation|GetActorLocation) :Force 0.85 :Ton $Ton)
+        (CallFunction|Aller :Part 1.0 :Force ({MAX} 1.0 (/ $Fin (* 0.3 $Vmax)))))"""))
     # by itself: speeds up, slows down before the end, knocks and comes back a little when it opens
     func(bp, "Rouler", [("Dt", "float")], T("""
       (bind reste (- $But $Pos))
@@ -604,6 +624,7 @@ def ouvrant(BI, BR, BL):
       (bind dt ({MIN} DeltaSeconds 0.05))
       (if (not $Pret) (CallFunction|Preparer)
       (else
+        (if (and $Utilise (or (== $Etat 2) (== $Etat 4))) (@Utilise false))
         (if $Utilise
           (@Utilise false)
           (@T 0.0)
@@ -624,10 +645,11 @@ def ouvrant(BI, BR, BL):
 
 # ------------------------------------------------------------------ what the player looks at
 def viser(bp):
-    """Rewrites Chercher (called at every image by the player): sets Cible to the BP_Interaction under the eyes, or to nothing."""
+    """Rewrites Chercher (called at every image by the player): sets Cible to the BP_Interaction under the eyes, or to nothing.
+    The ray comes first; a point (step of a puzzle, small part without a shape) wins over the door behind it when it is looked at closely. Nothing is seen through a wall, nor through a closed drawer."""
     BI = unreal.load_asset(bj.DIR + "/BP_Interaction")
     have = B.list_variables(bp)
-    for n, t in (("Proches", BI.generated_class()), ("Relu", "float")):
+    for n, t in (("Proches", BI.generated_class()), ("Relu", "float"), ("Devant", "bool")):
         if n not in have:
             B.add_variable(bp, n, t, None, None) if isinstance(t, str) else B.add_object_variable(bp, n, t, None, bj.ContainerType.ARRAY)
     B.compile_blueprint(bp)
@@ -641,14 +663,11 @@ def viser(bp):
           (Utilities|Array|Add $Proches p)))""", inter=ref(bj.DIR + "/BP_Interaction") + "_C", cam=cam))
     # the part hit by the ray, or the one that carries it (the mirror on the door of the wardrobe)
     func(bp, "Retenir", [("Quoi", unreal.Actor), ("Distance", "float")], """
-      (bind a (Utilities|Casting|CastToBP_Interaction :Object Quoi
+      (Utilities|Casting|CastToBP_Interaction :Object Quoi
         (:then
-          (if (Cible::GetActif :self a)
-            (if (< Distance (Cible::GetPortee :self a)) (@Cible a))
-            (else
-              (bind b (Utilities|Casting|CastToBP_Interaction :Object (Actor|GetAttachParentActor :self Quoi)
-                (:then
-                  (if (and (Cible::GetActif :self b) (< Distance (Cible::GetPortee :self b))) (@Cible b))))))))))""")
+          (if (Cible::GetActif :self _asbp_interaction)
+            (if (< Distance (Cible::GetPortee :self _asbp_interaction)) (@Cible _asbp_interaction))
+            (else (CallFunction|Retenir :Quoi (Actor|GetAttachParentActor :self Quoi) :Distance Distance)))))""")
     func(bp, "Chercher", [], T("""
       (@Cible)
       (bind cam {cam})
@@ -656,19 +675,24 @@ def viser(bp):
       (bind (h touche) (Collision|LineTraceByChannel :Start cam :End (+ cam (* devant 260.0))))
       (bind (bloque dedans temps loin lieu impact normale pente matiere acteur) (Collision|BreakHitResult h))
       (if touche (CallFunction|Retenir :Quoi acteur :Distance ({FLAT} (- impact cam))))
-      (if (not ({VALID} $Cible))
-        (if (> (- {NOW} $Relu) 0.2) (CallFunction|Recenser))
-        (@Score 0.80)
-        (for p $Proches
-          (if ({VALID} p)
-            (bind d (- (Transformation|GetActorLocation :self p) cam))
-            (bind net ({DOT} ({UNIT} d) devant))
-            (if (and (and (Cible::GetActif :self p) (< ({FLAT} d) (Cible::GetPortee :self p))) (and (> net $Score) (or (> net 0.985) (not (Actor|ActorHasTag :self p :Tag "libre")))))
-              (bind (h2 mur) (Collision|LineTraceByChannel :Start cam :End (Transformation|GetActorLocation :self p)))
-              (bind (b2 d2 t2 l2 lieu2 impact2 n2 pente2 m2 acteur2) (Collision|BreakHitResult h2))
-              (if (or (not mur) (< ({LEN} (- (Transformation|GetActorLocation :self p) impact2)) 25.0))
-                (@Score net)
-                (@Cible p))))))""", cam=cam))
+      (if (> (- {NOW} $Relu) 0.2) (CallFunction|Recenser))
+      (@Devant ({VALID} $Cible))
+      (@Score 0.80)
+      (for p $Proches
+        (if ({VALID} p)
+          (bind d (- (Transformation|GetActorLocation :self p) cam))
+          (bind vu ({DOT} ({UNIT} d) devant))
+          (bind net (+ vu (Cible::GetPriorite :self p)))
+          (bind petit (Actor|ActorHasTag :self p :Tag "libre"))
+          (if (and (and (Cible::GetActif :self p) (< ({FLAT} d) (Cible::GetPortee :self p))) (and (> net $Score) (> vu (select $Devant (select petit 0.996 0.97) (select petit 0.985 0.80)))))
+            (bind (h2 mur) (Collision|LineTraceByChannel :Start cam :End (Transformation|GetActorLocation :self p)))
+            (bind (b2 d2 t2 l2 lieu2 impact2 n2 pente2 m2 acteur2) (Collision|BreakHitResult h2))
+            (if (or (not mur) (Actor|ActorHasTag :self acteur2 :Tag (Cible::GetSur :self p)))
+              (@Score net)
+              (@Cible p)
+            (elif (or (== acteur2 p) (< ({LEN} (- (Transformation|GetActorLocation :self p) impact2)) (select (or petit (Actor|ActorHasTag :self acteur2 :Tag "ouvrant")) 4.0 25.0)))
+              (@Score net)
+              (@Cible p))))))""", cam=cam))
     written(); return bp
 
 
@@ -676,6 +700,18 @@ def viser(bp):
 def words():
     """Words of pieces.json that no family knows."""
     P = json.load(open(os.path.join(ROOT, "build/unreal/maison.json"), encoding="utf8"))["pieces"].values(); known = {w for l in WORDS.values() for w in l}; return sorted({p["son"] for p in P} - known)
+
+
+def nommer():
+    """Gives every part of the open level its text ("Prendre le bol"): noms_objets.py. The level is not saved here."""
+    import noms_objets; importlib.reload(noms_objets); n = 0
+    for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors():
+        g = {"BP_Ouvrant_C": "ouvrant", "BP_Libre_C": "libre"}.get(a.get_class().get_name()); p = [str(t)[6:] for t in a.tags if str(t).startswith("piece:")]
+        if g and p:
+            for k, v in noms_objets.textes(p[0], g).items():
+                a.set_editor_property(k, v)
+            n += 1
+    return n
 
 
 def build(BI=None):

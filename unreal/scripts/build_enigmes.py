@@ -105,11 +105,11 @@ def place(lieu, spawn):
     cls = EAL.load_blueprint_class(DIR + "/BP_Etape"); names = lambda l: [unreal.Name(x) for x in l]
     steps = list(enigmes.etapes(lieu))
     if lieu != "cuisine" and any("courant" in [str(t) for t in a.tags] for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()):
-        steps.append(dict(enigmes.DEFAUTS, nom="courant_" + lieu, ou=(0, 0, 0), auto=True, apres=["courant"], montre=["courant"]))      # the breaker is in the kitchen: a place loaded later has to light up too
+        steps.append(dict(enigmes.DEFAUTS, pose=(0, 0, 0), nom="courant_" + lieu, ou=(0, 0, 0), auto=True, apres=["courant"], montre=["courant"]))      # the breaker is in the kitchen: a place loaded later has to light up too
     for e in steps:
         x, y, z = e["ou"]
         k = dict(Nom=e["nom"], Texte=e["texte"], Portee=float(e["portee"]), Actif=False, Apres=e["apres"], Exige=e["exige"], Manque=e["manque"], Donne=e["donne"], Perd=e["perd"], Dit=e["dit"], Duree=float(e["duree"]), Page=e["page"], Loin=float(e["loin"]),
-                 Pose=unreal.Rotator(roll=e["pose"][0], pitch=e["pose"][1], yaw=e["pose"][2]), Montre=names(e["montre"]), Cache=names(e["cache"]), Ouvre=names(e["ouvre"]), Auto=e["auto"], Garder=e["garder"], Delai=float(e["delai"]))
+                 Pose=unreal.Rotator(roll=e["pose"][0], pitch=e["pose"][1], yaw=e["pose"][2]), Montre=names(e["montre"]), Cache=names(e["cache"]), Ouvre=names(e["ouvre"]), Auto=e["auto"], Garder=e["garder"], Delai=float(e["delai"]), Sur=unreal.Name(e["sur"]))
         if e["vers"]:
             l, p, turn = e["vers"]; x1, y1, z1 = enigmes.monde(l, p); k.update(Va=True, Aller=unreal.Vector(100 * x1, -100 * y1, 100 * z1 + 6), Cap=float(-turn))
         if e["modele"]:
