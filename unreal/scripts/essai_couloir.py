@@ -5,6 +5,7 @@ essai_couloir.start("/Game/Maison/Maison", tale=True)                       the 
 essai_couloir.start("/Game/Maison/Maison", tale="feu")                      the old house, from the bracelets to what waits in the corridor
 essai_couloir.start("/Game/Maison/Maison", tale="traque")                   she walks the corridor, one hides, one is caught
 essai_couloir.start("/Game/Maison/Maison", tale=["cuisine", "cour"])         every step of enigmes.py in these places, in the order a player can do them; what only another place gives is lent, and said so
+essai_couloir.start("/Game/Maison/Maison", tale="image")                    the four picture modes: keys, frame time, pictures (modes.json)
 essai_couloir.start("/Game/Maison/Maison", tale="mesure")                   frame time in each place, looking all around (fluidite.json)
 essai_couloir.start("/Game/Maison/Maison", tale="visite")                   the visit (V on the title screen): every stop, a picture of each, flying
 About one minute each; results in build/unreal/captures/jeu/essai.json, pictures next to it
@@ -287,6 +288,22 @@ class Run:
             self.table.append(dict(lieu=l, ou=[round(q.x / 100, 1), round(-q.y / 100, 1)], ms=[a for a, _ in seen], pire=worst)); self.ok("%s (%.1f, %.1f)" % (l, q.x / 100, -q.y / 100), True, "médiane %.0f ms, pire %.0f ms vers %d°" % (sorted(a for a, _ in seen)[3], *worst))
         json.dump(self.table, open(os.path.join(OUT, "fluidite.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
 
+    # ---- the four picture modes: the keys, then the time and the look of each in three places
+    def pictures(self):
+        ok, h = self.ok, lambda n: self.hud.get_editor_property(n); yield 1.0; names = [str(x) for x in h("Modes")]; yield from self.tap("G"); yield .3; ok("G montre le réglage sans le changer", h("Mode") == 2 and h("Montre") > 0, h("Mode")); self.photo("i_titre"); yield .5
+        yield from self.tap("G"); yield .3; ok("G encore passe au suivant", h("Mode") == 3, names[h("Mode")]); yield from self.tap("H"); yield .2; ok("H affiche le compteur", h("Compteur")); yield from self.tap("H")
+        for k, v in dict(Titre=False, Message="", Aide="", Noir=0.0, NoirBut=0.0, Etat=5, AngleBut=104.0).items():
+            self.hall.set_editor_property(k, v)
+        self.hall.set_editor_property("Connait", ["porte_ouverte", "feu_ranime", "cuisine_ouverte", "courant"]); self.table = []
+        for place, x, y, yaw in (("couloir", 0, 1.0, -90), ("axxam", 0, 13.4, -60)):
+            yield from self.land(x, y); self.me.set_editor_property("Yaw", float(yaw))
+            for m, name in enumerate(names):
+                self.hud.call_method("Regler", (m,)); yield 2.5; n = len(self.ms); yield 2.0; a = sorted(self.ms[n:]) or [0]; self.table.append(dict(lieu=place, mode=name, ms=round(a[len(a) // 2], 1))); self.photo("i_%s_%d" % (place, m)); yield .6
+        self.hud.call_method("Regler", (2,)); self.console("r.ScreenPercentage 0"); t = {p: [r["ms"] for r in self.table if r["lieu"] == p] for p in ("couloir", "axxam")}
+        for p, v in t.items():
+            ok("%s : chaque mode coûte plus que le précédent" % p, v == sorted(v), "  ".join("%s %.0f ms" % (a, b) for a, b in zip(names, v)))
+        json.dump(self.table, open(os.path.join(OUT, "modes.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
+
     # ---- the hunt: she comes, he hides and holds his breath, she goes; then he is seen and caught
     def hunt(self):
         ok, hall = self.ok, self.hall; yield .5
@@ -314,7 +331,8 @@ class Run:
                     self.ok("la partie va au bout", False, "arrêtée après : " + (self.checks[-1]["essai"] if self.checks else "rien")); self.end()
                 return
             if not hasattr(self, "me"):
-                self.me, self.hall = GS.get_player_pawn(self.world(), 0), self.find("BP_Couloir_C")[0]; self.hall.set_editor_property("Essai", True); self.steps = self.puzzles(self.tale) if isinstance(self.tale, list) else self.hunt() if self.tale == "traque" else self.measure() if self.tale == "mesure" else self.visit() if self.tale == "visite" else self.fire() if self.tale == "feu" else self.story() if self.tale else self.play()
+                self.me, self.hall = GS.get_player_pawn(self.world(), 0), self.find("BP_Couloir_C")[0]; self.hall.set_editor_property("Essai", True); self.hud = GS.get_player_controller(self.world(), 0).get_hud(); self.hud.set_editor_property("Epreuve", True); self.hud.call_method("Regler", (2,))     # always checked with the picture meant for the game
+                self.steps = self.pictures() if self.tale == "image" else self.puzzles(self.tale) if isinstance(self.tale, list) else self.hunt() if self.tale == "traque" else self.measure() if self.tale == "mesure" else self.visit() if self.tale == "visite" else self.fire() if self.tale == "feu" else self.story() if self.tale else self.play()
             now, game = time.time(), GS.get_time_seconds(self.world())       # waits follow the game's clock, speed is read on the wall clock: Slate cuts its own at 125 ms
             if self.last:
                 self.ms.append((now - self.last) * 1000)
