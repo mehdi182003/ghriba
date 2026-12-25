@@ -337,6 +337,65 @@ def feuilles_houx():
     planche3d("feuilles_houx", [cel] * 4, .34, .44, 21951)
 
 
+# ------------------------------------------------------------------ what the forest guard wrote
+PAPIERS_G = {"panneau": (0, 0, 1340, 640), "couverture": (1500, 0, 480, 680), "page_1": (0, 660, 700, 1000), "page_2": (720, 660, 700, 1000), "dos": (1500, 700, 480, 680), "blanc": (1500, 1400, 480, 260)}
+
+
+def g_panneau(w, h):
+    """Board of the forest service, lettered by hand with a flat brush."""
+    from imprimerie import Etiquette
+    e = Etiquette(w, h, (52, 74, 50), 171, 2, 0); b = e.encre((206, 198, 168), .94); b.rect(26, 26, w - 26, h - 26, 8, 7); b.ar("غابة أكفادو", w / 2, 226, 112, .92, plume=50, tire=.8); b.fr("FORÊT DE L'AKFADOU", w / 2, 378, 66, gras=.17, etroit=.92); b.rect(150, 412, w - 150, 417); r = e.encre((168, 58, 40), .92, (0, 0)); r.ar("ممنوع إشعال النار", w * .71, 506, 54, .84); r.fr("FEU INTERDIT", w * .28, 502, 40, gras=.18); b.ar("مصلحة الغابات", w / 2, 590, 34, .72); return e.tirage(.9)
+
+
+def g_couverture(w, h):
+    from imprimerie import Etiquette
+    e = Etiquette(w, h, (74, 66, 50), 172, 3, .6); k = e.encre((26, 24, 22), .9); k.rect(20, 20, w - 20, h - 20, 4, 3); k.ar("مصلحة الغابات", w / 2, 96, 38, .78); k.fr("SERVICE DES FORÊTS", w / 2, 136, 15, gras=.18); k.ar_dans("سجل الدوريات", w / 2, 258, 350, 50, gras=.86, plume=50); k.fr("CARNET DE TOURNÉES", w / 2, 316, 21, gras=.19); k.rect(70, 372, w - 70, 548, 3, 2); k.ar("القطاع", w - 90, 424, 22, .68, cote="droite"); k.fr("SECTEUR", 90, 420, 11, gras=.17, cote="gauche"); k.ar("السنة", w - 90, 502, 22, .68, cote="droite"); k.fr("ANNÉE", 90, 498, 11, gras=.17, cote="gauche")
+    from imprimerie import griffonne
+    p = e.encre((36, 40, 92), .92, (0, 0)); griffonne(p, "Akfadou", 168, 424, 14, 200, .13, graine=21); griffonne(p, "1989", 200, 502, 17, 200, .13, graine=22); return e.tirage(.9)
+
+
+PAGES_G = ("""Lundi 6 nov. Ronde du haut. Brouillard. Rien à signaler.
+
+Mardi 7. Cinq chaises pliantes dans la clairière, sous la falaise. Des chaises de veillée. Personne autour.
+
+Mercredi 8. J'ai ramené les chaises au poste.
+
+Jeudi 9. Les chaises sont revenues. Il y a aussi trois portes, là où il n'y avait que du rocher.""", """Vendredi 10. Ma mère m'a appelé derrière la porte du milieu. Elle est morte en 71.
+
+Samedi 11. J'ai écouté aux trois portes. Trois voix. Deux ne font que parler. Derrière la troisième, quand elle parle, on entend tinter.
+
+Une voix n'a pas de bras. Elle, si.
+
+Je n'ouvrirai pas.""")
+
+
+def g_page(w, h, i):
+    """A ruled page, ballpoint, the last lines pressed hard."""
+    from imprimerie import Etiquette, griffonne
+    e = Etiquette(w, h, (206, 196, 164), 173 + i, 2, 0); l = e.encre((120, 140, 160), .55); [l.rect(0, 92 + k * 37.05, w, 93.4 + k * 37.05) for k in range(24)]; m = e.encre((170, 70, 60), .5, (0, 0)); m.rect(78, 0, 80, h); k = e.encre((32, 36, 88), .94, (0, 0)); y = 92.0
+    for n, t in enumerate(PAGES_G[i].split("\n\n")):
+        y += 37.05 * (1 + griffonne(k, t, 96, y, 12.5, w - 150, .135 if n < 2 or i == 0 else .19, 37.05 / 12.5, graine=30 + 7 * i + n))
+    return e.tirage(.5)
+
+
+@mat(1.0, "nouvelle matière : panneau de la forêt et carnet du garde (planche)", 2048, True)
+def papiers_foret():
+    """The painted board and the guard's log-book. Texts: docs/TEXTES.md."""
+    n = 2048; P = PAPIERS_G; c = np.full((n, n, 3), (150 / 255, 140 / 255, 112 / 255), np.float32); a, b, f = champ(n, 17111, 2.0, 5), champ(n, 17112, 1.7, 14), spectral(n, 17113, .9, 80); u, v = grid(n); X, Y = u * n, v * n
+    for k, im in dict(panneau=g_panneau(1340, 640), couverture=g_couverture(480, 680), page_1=g_page(700, 1000, 0), page_2=g_page(700, 1000, 1), dos=np.full((680, 480, 3), (74 / 255, 66 / 255, 50 / 255), np.float32), blanc=np.full((260, 480, 3), (200 / 255, 190 / 255, 158 / 255), np.float32)).items():
+        x, y, w, h = P[k]; c[y:y + h, x:x + w] = im[:h, :w]
+    def boite(k):
+        x, y, w, h = P[k]; return ((X >= x) & (X < x + w) & (Y >= y) & (Y < y + h)).astype(np.float32), np.minimum(np.minimum(X - x, x + w - X), np.minimum(Y - y, y + h - Y))
+    m, d = boite("panneau"); veine = champ(n, 17114, 1.5, 26, None, (.06, 1)); bois = mix(rgb(112, 100, 84), rgb(64, 54, 44), veine); joint = np.zeros((n, n), np.float32)
+    for q in (.335, .668):                                                      # three boards
+        joint = np.maximum(joint, np.exp(-((Y - 640 * q - 2.5 * np.sin(X * .006)) / 2.6) ** 2))
+    ec = m * smooth(champ(n, 17115, 1.6, 9) * .8 + .2 * champ(n, 17119, 1.4, 40) + .26 * np.exp(-((Y - 640 * .335) / 16) ** 2) * champ(n, 17120, 1.6, 12) + .26 * np.exp(-((Y - 640 * .668) / 16) ** 2) * champ(n, 17120, 1.6, 12) + .24 * np.exp(-np.clip(d, 0, 999) / 26) + .10 * (veine - .5), .665, .69); c = mix(c, bois, ec); c = mix(c, rgb(20, 17, 14), m * joint * .85); c = mix(c, rgb(66, 74, 38), m * smooth(champ(n, 17116, 2.0, 7) + .35 * (Y / 640 - .5), .66, .90) * .55); co = m * smooth(champ(n, 17117, 1.4, 30, None, (1, .05)), .66, .95); c = c * (1 - .30 * co)[..., None]
+    pa = 1 - m; c = c * (1 + f * .02)[..., None]; c = mix(c, rgb(140, 118, 80), pa * (.06 + smooth(a, .5, .95) * .25)); c = mix(c, rgb(72, 60, 42), pa * smooth(b, .74, .95) * .35); au = np.exp(-((champ(n, 17118, 2.4, 3) - .56) / .012) ** 2); c = mix(c, rgb(118, 92, 58), pa * au * .4)
+    for k in ("page_1", "page_2", "couverture", "dos"):                          # damp has come in from the edges
+        w_, d = boite(k); c = mix(c, rgb(104, 84, 54), w_ * np.exp(-np.clip(d, 0, 999) / 16) * .45)
+    save("papiers_foret", c, f * .00002 * pa - ec * .0009 - m * joint * .0030 + m * veine * .0003 * ec, .84 - .16 * m * (1 - ec), size=1.0, ao_k=.4)
+
+
 if __name__ == "__main__":
     for k in sys.argv[1:] or NOMS:
         globals()[k](); print("fini", k, flush=True)

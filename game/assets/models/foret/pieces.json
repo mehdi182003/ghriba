@@ -15,6 +15,58 @@
   "note": "des babouches d'homme",
   "montre": 0.0
  },
+ "barriere_foret": {
+  "objet": "barriere_foret",
+  "genre": "ouvrant",
+  "origine": [
+   -7.9471,
+   -56.4313,
+   -3.9473
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 95,
+  "unite": "degres",
+  "masse": 34,
+  "son": "bois",
+  "note": "tourne sur sa broche ; à livrer entrouverte de 40° : quelqu'un est passé",
+  "montre": 0.0
+ },
+ "barriere_poteaux": {
+  "objet": "barriere_foret",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "besace_garde": {
+  "objet": "besace_garde",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "toile",
+  "note": "tient le carnet au départ si on préfère ; ne s'ouvre pas",
+  "montre": 0.0
+ },
  "bol_grotte_1": {
   "objet": "table_grotte",
   "genre": "libre",
@@ -207,6 +259,38 @@
   "note": "",
   "montre": 0.0
  },
+ "carnet_garde": {
+  "objet": "carnet_garde",
+  "genre": "libre",
+  "origine": [
+   0.3362,
+   -20.4683,
+   -1.9736
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.16,
+  "son": "papier",
+  "note": "à lire : carnet_garde_ouvert",
+  "montre": 0.0
+ },
+ "carnet_garde_ouvert": {
+  "objet": "carnet_garde_ouvert",
+  "genre": "rechange",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.16,
+  "son": "papier",
+  "note": "à montrer quand le joueur lit le carnet ; texte dans docs/TEXTES.md",
+  "montre": 0.0
+ },
  "chaise_foret_1": {
   "objet": "chaises_clairiere",
   "genre": "libre",
@@ -285,6 +369,54 @@
   "masse": 3.4,
   "son": "métal et bois",
   "note": "les mêmes que devant la maison",
+  "montre": 0.0
+ },
+ "chene_creux": {
+  "objet": "chene_creux",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "cachette : entrée de 0,72 m tournée vers le sentier, creux de 1,25 m",
+  "montre": 0.0
+ },
+ "chene_creux_lierre": {
+  "objet": "chene_creux",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "deux faces, découpé par l'alpha",
+  "montre": 0.0
+ },
+ "chene_creux_sol": {
+  "objet": "chene_creux",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuilles",
+  "note": "",
   "montre": 0.0
  },
  "chevilles_mur": {
@@ -413,6 +545,22 @@
   "masse": null,
   "son": "pierre",
   "note": "bouche de la grotte : 6,5 m de large, 2,8 m de haut",
+  "montre": 0.0
+ },
+ "feuilles_mortes_foret": {
+  "objet": "feuilles_mortes_foret",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuilles",
+  "note": "deux faces, découpé par l'alpha, sans ombre portée ni collision",
   "montre": 0.0
  },
  "foret_sentier": {
@@ -623,6 +771,22 @@
   "note": "allumée",
   "montre": 0.0
  },
+ "lanterne_garde": {
+  "objet": "lanterne_garde",
+  "genre": "libre",
+  "origine": [
+   0.5301,
+   -21.2371,
+   -1.8675
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.9,
+  "son": "métal",
+  "note": "éteinte, vide ; verre_lampe comme les autres lampes",
+  "montre": 0.0
+ },
  "miroir_grotte": {
   "objet": "miroir_grotte",
   "genre": "fixe",
@@ -687,6 +851,22 @@
   "note": "neuve",
   "montre": 0.0
  },
+ "panneau_foret": {
+  "objet": "panneau_foret",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "texte dans docs/TEXTES.md",
+  "montre": 0.0
+ },
  "pantoufles_seuil": {
   "objet": "chaussures_seuils",
   "genre": "libre",
@@ -701,6 +881,70 @@
   "masse": 0.24,
   "son": "tissu",
   "note": "les pantoufles rouges de Nna Tassadit",
+  "montre": 0.0
+ },
+ "passerelle": {
+  "objet": "passerelle",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "collision : une rampe simple de 1,1 m de large",
+  "montre": 0.0
+ },
+ "passerelle_garde_corps": {
+  "objet": "passerelle",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "passerelle_pierres": {
+  "objet": "passerelle",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "passerelle_planche": {
+  "objet": "passerelle",
+  "genre": "libre",
+  "origine": [
+   3.0506,
+   -42.0986,
+   -4.7613
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 5,
+  "son": "bois",
+  "note": "tombe dans le ruisseau au premier passage",
   "montre": 0.0
  },
  "pierres_lampes": {
@@ -813,6 +1057,86 @@
   "masse": 31,
   "son": "tôle",
   "note": "porte de tôle des maisons neuves ; derrière, le passage",
+  "montre": 0.0
+ },
+ "racines_sentier": {
+  "objet": "racines_sentier",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "font trébucher : ralentir un peu le joueur s'il court",
+  "montre": 0.0
+ },
+ "rochers_foret": {
+  "objet": "rochers_foret",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "ruisseau_eau": {
+  "objet": "foret_ruisseau",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "eau",
+  "note": "translucide, comme les bassins de la source ; faire glisser l'image vers +x",
+  "montre": 0.0
+ },
+ "ruisseau_fond": {
+  "objet": "foret_ruisseau",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "gravier",
+  "note": "",
+  "montre": 0.0
+ },
+ "ruisseau_pierres": {
+  "objet": "foret_ruisseau",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
   "montre": 0.0
  },
  "savates_seuil": {
@@ -1069,6 +1393,38 @@
   "masse": 0.32,
   "son": "argent",
   "note": "suspendue par son origine ; tinte quand on la frôle",
+  "montre": 0.0
+ },
+ "tronc_couche": {
+  "objet": "tronc_couche",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "0,95 m sous le tronc : on passe accroupi",
+  "montre": 0.0
+ },
+ "tronc_couche_racines": {
+  "objet": "tronc_couche",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "",
   "montre": 0.0
  },
  "voix_niche": {
