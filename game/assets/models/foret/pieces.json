@@ -1,4 +1,164 @@
 {
+ "babouches_seuil": {
+  "objet": "chaussures_seuils",
+  "genre": "libre",
+  "origine": [
+   -2.0176,
+   -0.5217,
+   0.0322
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.7,
+  "son": "cuir",
+  "note": "des babouches d'homme",
+  "montre": 0.0
+ },
+ "bol_grotte_1": {
+  "objet": "table_grotte",
+  "genre": "libre",
+  "origine": [
+   -0.9781,
+   10.8845,
+   -0.0588
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.22,
+  "son": "terre cuite",
+  "note": "ébréché par l'usage",
+  "montre": 0.0
+ },
+ "bol_grotte_2": {
+  "objet": "table_grotte",
+  "genre": "libre",
+  "origine": [
+   -0.4615,
+   11.0746,
+   -0.058
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.22,
+  "son": "terre cuite",
+  "note": "neuf : il attend quelqu'un",
+  "montre": 0.0
+ },
+ "bracelets_pendus_1": {
+  "objet": "bracelets_pendus",
+  "genre": "libre",
+  "origine": [
+   -3.05,
+   -0.95,
+   2.9169
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "argent",
+  "note": "suspendus par leur origine ; le vent les fait tinter",
+  "montre": 0.0
+ },
+ "bracelets_pendus_2": {
+  "objet": "bracelets_pendus",
+  "genre": "libre",
+  "origine": [
+   -1.22,
+   -0.62,
+   2.7762
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "argent",
+  "note": "suspendus par leur origine ; le vent les fait tinter",
+  "montre": 0.0
+ },
+ "bracelets_pendus_3": {
+  "objet": "bracelets_pendus",
+  "genre": "libre",
+  "origine": [
+   -0.86,
+   -0.86,
+   2.9598
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "argent",
+  "note": "suspendus par leur origine ; le vent les fait tinter",
+  "montre": 0.0
+ },
+ "bracelets_pendus_4": {
+  "objet": "bracelets_pendus",
+  "genre": "libre",
+  "origine": [
+   0.92,
+   -0.7,
+   2.7869
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "argent",
+  "note": "suspendus par leur origine ; le vent les fait tinter",
+  "montre": 0.0
+ },
+ "bracelets_pendus_5": {
+  "objet": "bracelets_pendus",
+  "genre": "libre",
+  "origine": [
+   1.18,
+   -0.98,
+   3.0655
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "argent",
+  "note": "suspendus par leur origine ; le vent les fait tinter",
+  "montre": 0.0
+ },
+ "bracelets_pendus_6": {
+  "objet": "bracelets_pendus",
+  "genre": "libre",
+  "origine": [
+   3.02,
+   -0.8,
+   2.7816
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "argent",
+  "note": "suspendus par leur origine ; le vent les fait tinter",
+  "montre": 0.0
+ },
+ "bracelets_pendus_7": {
+  "objet": "bracelets_pendus",
+  "genre": "libre",
+  "origine": [
+   -0.1,
+   -1.42,
+   3.284
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "argent",
+  "note": "suspendus par leur origine ; le vent les fait tinter",
+  "montre": 0.0
+ },
  "cadre_porte_voix_1": {
   "objet": "cadre_voix_1",
   "genre": "fixe",
@@ -44,6 +204,150 @@
   "unite": null,
   "masse": null,
   "son": "tôle",
+  "note": "",
+  "montre": 0.0
+ },
+ "chaise_foret_1": {
+  "objet": "chaises_clairiere",
+  "genre": "libre",
+  "origine": [
+   -2.4451,
+   -3.2606,
+   0.4193
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 3.4,
+  "son": "métal et bois",
+  "note": "les mêmes que devant la maison",
+  "montre": 0.0
+ },
+ "chaise_foret_2": {
+  "objet": "chaises_clairiere",
+  "genre": "libre",
+  "origine": [
+   -1.279,
+   -3.9319,
+   0.4154
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 3.4,
+  "son": "métal et bois",
+  "note": "les mêmes que devant la maison",
+  "montre": 0.0
+ },
+ "chaise_foret_3": {
+  "objet": "chaises_clairiere",
+  "genre": "libre",
+  "origine": [
+   0.0284,
+   -4.136,
+   0.416
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 3.4,
+  "son": "métal et bois",
+  "note": "les mêmes que devant la maison ; tournée vers le bois",
+  "montre": 0.0
+ },
+ "chaise_foret_4": {
+  "objet": "chaises_clairiere",
+  "genre": "libre",
+  "origine": [
+   1.293,
+   -3.8729,
+   0.4068
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 3.4,
+  "son": "métal et bois",
+  "note": "les mêmes que devant la maison",
+  "montre": 0.0
+ },
+ "chaise_foret_5": {
+  "objet": "chaises_clairiere",
+  "genre": "libre",
+  "origine": [
+   2.5258,
+   -3.2106,
+   0.4121
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 3.4,
+  "son": "métal et bois",
+  "note": "les mêmes que devant la maison",
+  "montre": 0.0
+ },
+ "chevilles_mur": {
+  "objet": "mur_bracelets",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "celle du milieu est vide, fraîchement taillée",
+  "montre": 0.0
+ },
+ "cuillere_grotte_1": {
+  "objet": "table_grotte",
+  "genre": "libre",
+  "origine": [
+   -0.972,
+   11.0253,
+   -0.0761
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.03,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "cuillere_grotte_2": {
+  "objet": "table_grotte",
+  "genre": "libre",
+  "origine": [
+   -0.549,
+   11.1756,
+   -0.0761
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.03,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "encadrement_fond": {
+  "objet": "porte_fond",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
   "note": "",
   "montre": 0.0
  },
@@ -143,6 +447,54 @@
   "note": "tout le bois, de l'arrivée au-dessus de la falaise ; le joueur reste sur le sentier et dans la clairière",
   "montre": 0.0
  },
+ "foyer_grotte": {
+  "objet": "foyer_grotte",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "cendre",
+  "note": "",
+  "montre": 0.0
+ },
+ "foyer_grotte_braises": {
+  "objet": "foyer_grotte",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "gravier",
+  "note": "braise_vive : matière lumineuse, à faire palpiter ; seule lumière de la salle avec la lampe de la table",
+  "montre": 0.0
+ },
+ "foyer_grotte_buches": {
+  "objet": "foyer_grotte",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
  "grotte_galerie": {
   "objet": "grotte_galerie",
   "genre": "fixe",
@@ -207,6 +559,70 @@
   "note": "",
   "montre": 0.0
  },
+ "lampe_porte_1": {
+  "objet": "lampes_portes",
+  "genre": "libre",
+  "origine": [
+   -2.71,
+   -0.44,
+   0.0938
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.6,
+  "son": "terre cuite",
+  "note": "lampe à huile, une par porte",
+  "montre": 0.0
+ },
+ "lampe_porte_2": {
+  "objet": "lampes_portes",
+  "genre": "libre",
+  "origine": [
+   -0.66,
+   -0.44,
+   0.1125
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.6,
+  "son": "terre cuite",
+  "note": "lampe à huile, une par porte",
+  "montre": 0.0
+ },
+ "lampe_porte_3": {
+  "objet": "lampes_portes",
+  "genre": "libre",
+  "origine": [
+   2.71,
+   -0.44,
+   0.0926
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.6,
+  "son": "terre cuite",
+  "note": "lampe à huile, une par porte",
+  "montre": 0.0
+ },
+ "lampe_table": {
+  "objet": "table_grotte",
+  "genre": "libre",
+  "origine": [
+   -0.8392,
+   11.2563,
+   -0.0111
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "terre cuite",
+  "note": "allumée",
+  "montre": 0.0
+ },
  "miroir_grotte": {
   "objet": "miroir_grotte",
   "genre": "fixe",
@@ -237,6 +653,106 @@
   "masse": null,
   "son": "tissu",
   "note": "glissé d'un côté : on voit déjà un coin de la glace",
+  "montre": 0.0
+ },
+ "natte_grotte_1": {
+  "objet": "table_grotte",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "paille",
+  "note": "creusée par qui s'y assoit",
+  "montre": 0.0
+ },
+ "natte_grotte_2": {
+  "objet": "table_grotte",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "paille",
+  "note": "neuve",
+  "montre": 0.0
+ },
+ "pantoufles_seuil": {
+  "objet": "chaussures_seuils",
+  "genre": "libre",
+  "origine": [
+   -0.0018,
+   -0.4994,
+   0.0446
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.24,
+  "son": "tissu",
+  "note": "les pantoufles rouges de Nna Tassadit",
+  "montre": 0.0
+ },
+ "pierres_lampes": {
+  "objet": "lampes_portes",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "plat_grotte": {
+  "objet": "table_grotte",
+  "genre": "libre",
+  "origine": [
+   -0.7211,
+   10.9799,
+   -0.0456
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 2.1,
+  "son": "bois",
+  "note": "couscous encore tiède ; la part du bord est entamée d'un côté",
+  "montre": 0.0
+ },
+ "porte_fond": {
+  "objet": "porte_fond",
+  "genre": "ouvrant",
+  "origine": [
+   0.13,
+   13.47,
+   -0.26
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 95,
+  "unite": "degres",
+  "masse": 38,
+  "son": "bois",
+  "note": "la même que porte_ancienne du couloir, vue de l'autre côté : cette fois, c'est le joueur qui frappe",
   "montre": 0.0
  },
  "porte_voix_1": {
@@ -297,6 +813,262 @@
   "masse": 31,
   "son": "tôle",
   "note": "porte de tôle des maisons neuves ; derrière, le passage",
+  "montre": 0.0
+ },
+ "savates_seuil": {
+  "objet": "chaussures_seuils",
+  "genre": "libre",
+  "origine": [
+   2.0439,
+   -0.5142,
+   0.0359
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.13,
+  "son": "plastique",
+  "note": "des savates d'enfant, mouillées",
+  "montre": 0.0
+ },
+ "table_grotte": {
+  "objet": "table_grotte",
+  "genre": "libre",
+  "origine": [
+   -0.72,
+   10.98,
+   -0.2158
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 6.5,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "tresse_mur_1": {
+  "objet": "mur_bracelets",
+  "genre": "libre",
+  "origine": [
+   -1.5063,
+   12.2875,
+   1.3085
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.32,
+  "son": "argent",
+  "note": "suspendue par son origine ; tinte quand on la frôle",
+  "montre": 0.0
+ },
+ "tresse_mur_10": {
+  "objet": "mur_bracelets",
+  "genre": "libre",
+  "origine": [
+   -2.0681,
+   10.5911,
+   1.1465
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.32,
+  "son": "argent",
+  "note": "suspendue par son origine ; tinte quand on la frôle",
+  "montre": 0.0
+ },
+ "tresse_mur_11": {
+  "objet": "mur_bracelets",
+  "genre": "libre",
+  "origine": [
+   -1.9081,
+   10.3693,
+   1.3032
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.32,
+  "son": "argent",
+  "note": "suspendue par son origine ; tinte quand on la frôle",
+  "montre": 0.0
+ },
+ "tresse_mur_12": {
+  "objet": "mur_bracelets",
+  "genre": "libre",
+  "origine": [
+   -1.8873,
+   10.095,
+   1.1413
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.32,
+  "son": "argent",
+  "note": "suspendue par son origine ; tinte quand on la frôle",
+  "montre": 0.0
+ },
+ "tresse_mur_13": {
+  "objet": "mur_bracelets",
+  "genre": "libre",
+  "origine": [
+   -1.9147,
+   10.0762,
+   1.134
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.32,
+  "son": "argent",
+  "note": "suspendue par son origine ; tinte quand on la frôle",
+  "montre": 0.0
+ },
+ "tresse_mur_14": {
+  "objet": "mur_bracelets",
+  "genre": "libre",
+  "origine": [
+   -1.5223,
+   10.0365,
+   1.3255
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.32,
+  "son": "argent",
+  "note": "suspendue par son origine ; tinte quand on la frôle",
+  "montre": 0.0
+ },
+ "tresse_mur_2": {
+  "objet": "mur_bracelets",
+  "genre": "libre",
+  "origine": [
+   -1.53,
+   12.3108,
+   1.3012
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.32,
+  "son": "argent",
+  "note": "suspendue par son origine ; tinte quand on la frôle",
+  "montre": 0.0
+ },
+ "tresse_mur_3": {
+  "objet": "mur_bracelets",
+  "genre": "libre",
+  "origine": [
+   -1.7204,
+   12.1629,
+   1.1658
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.32,
+  "son": "argent",
+  "note": "suspendue par son origine ; tinte quand on la frôle",
+  "montre": 0.0
+ },
+ "tresse_mur_4": {
+  "objet": "mur_bracelets",
+  "genre": "libre",
+  "origine": [
+   -1.7427,
+   11.8696,
+   1.2953
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.32,
+  "son": "argent",
+  "note": "suspendue par son origine ; tinte quand on la frôle",
+  "montre": 0.0
+ },
+ "tresse_mur_5": {
+  "objet": "mur_bracelets",
+  "genre": "libre",
+  "origine": [
+   -2.072,
+   11.6757,
+   1.1575
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.32,
+  "son": "argent",
+  "note": "suspendue par son origine ; tinte quand on la frôle",
+  "montre": 0.0
+ },
+ "tresse_mur_6": {
+  "objet": "mur_bracelets",
+  "genre": "libre",
+  "origine": [
+   -2.1038,
+   11.6854,
+   1.1502
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.32,
+  "son": "argent",
+  "note": "suspendue par son origine ; tinte quand on la frôle",
+  "montre": 0.0
+ },
+ "tresse_mur_7": {
+  "objet": "mur_bracelets",
+  "genre": "libre",
+  "origine": [
+   -2.0835,
+   11.3945,
+   1.3105
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.32,
+  "son": "argent",
+  "note": "suspendue par son origine ; tinte quand on la frôle",
+  "montre": 0.0
+ },
+ "tresse_mur_8": {
+  "objet": "mur_bracelets",
+  "genre": "libre",
+  "origine": [
+   -1.9287,
+   10.8765,
+   1.3434
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.32,
+  "son": "argent",
+  "note": "suspendue par son origine ; tinte quand on la frôle",
+  "montre": 0.0
+ },
+ "tresse_mur_9": {
+  "objet": "mur_bracelets",
+  "genre": "libre",
+  "origine": [
+   -1.9615,
+   10.8709,
+   1.3361
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.32,
+  "son": "argent",
+  "note": "suspendue par son origine ; tinte quand on la frôle",
   "montre": 0.0
  },
  "voix_niche": {

@@ -15,7 +15,7 @@ SIZE.update(T_FORET)
 AVANT = set(ATELIER)
 lieu("foret")
 WOOD.update({"bois_bleu", "bois_vieux", "bois_gris"})
-BUDGET.update(grotte_mur=21000, grotte_galerie=26000)
+BUDGET.update(grotte_mur=21000, grotte_galerie=26000, porte_fond=36000, chaussures_seuils=17000)
 PORTES = (-2.05, 0.0, 2.05)                                    # middle of the three doors
 PL, PH = .86, 1.80                                             # a leaf
 YP = .10                                                       # plane of the leaves, a hand behind the face of the wall
@@ -194,7 +194,7 @@ def tresse(P, r, mat="cheveux_feutres", pas=.062, graine=1, seg=4, tours=6, bout
     s_ = at(L[-1]); o.append(tube([s_ + (x * math.cos(a) + y * math.sin(a)) * r * 1.9 + T * (a * .0009) for a in np.linspace(0, 6.28 * 3, 22)], .0016, "laine_rouge", 4)); return o
 
 
-def jonc(k, n=26):
+def jonc(k, n=20):
     """The bracelets of the story, light enough to be hung by the dozen: same enamel, hinge, eight corals. Axis Z."""
     r = random.Random(400 + k); R0 = r.uniform(.029, .036); h = r.uniform(.0062, .0105); P = [(0, -h), (.0026, -h), (.0036, -h * .72), (.0030, 0), (.0036, h * .72), (.0026, h), (0, h)]; V, F_, UV, ix = [], [], [], []; m = len(P); ov = r.uniform(0, .0016); ph = r.uniform(0, 6)
     for i in range(n + 1):
@@ -301,6 +301,160 @@ def grotte_galerie():
 @objet((-3.4, .30, -.80), (4.2, 13.8, .2), (2.1, .9, 1.4), (2.4, 3.2, 0), (2.3, .7, 1.5), angle=64, expo=.6, fond=("grotte_galerie",))
 def grotte_sol():
     d_ = lambda x, y: float(fil_g(np.array([x]), np.array([y]))[0][0]) < .95 or ((x - SALLE[0]) / (SALLE[2] + .30)) ** 2 + ((y - SALLE[1]) / (SALLE[3] + .30)) ** 2 < 1 or abs(x - FOND[0]) < .85 and 12.6 < y < 13.62; return [Piece("grotte_sol", [nappe("sol", sol_g, lignes(-3.1, 4.0, .065), lignes(.42, 13.62, .065), "sol_caverne", d_, 9000)], son="terre")]
+
+
+# ------------------------------------------------------------------ the round room
+ZS = SALLE[5]
+sol1 = lambda x, y: float(sol_g(np.array([[x]]), np.array([[y]]))[0, 0])
+VUE_S = dict(angle=62, expo=.5, fond=("grotte_galerie", "grotte_sol"))
+
+
+def livrees(*noms):
+    """Delivered pieces as one ray-casting tree; they leave the scene at once."""
+    O = [cles(o) for o in charger("foret", noms)]; q = join(O, "tmp"); T = arbre(q); bpy.data.objects.remove(q); return T
+
+
+def cles(o):
+    """Marks an imported mesh as one of ours."""
+    o["mat"], o["room"], o["uv"] = o.data.materials[0].name.lstrip("_").split(".")[0], "foret", 1; return o
+
+
+def tout_importer(chemin):
+    a = set(bpy.data.objects); importer(chemin); return [cles(o) for o in bpy.data.objects if o not in a and o.type == "MESH"]
+
+
+@objet((-1.25, 12.85, -.45), (.55, 13.80, 1.95), (.35, 11.1, 1.15), (FOND[0], 13.2, .75), (1.1, 11.0, 1.5), haut=True, angle=64, expo=.5, fond=("grotte_galerie", "grotte_sol"))
+def porte_fond():
+    """The old door of the corridor, frame and all, seen from the side one knocks from."""
+    R_ = Tr(FOND[0], 12.98 + 11.65, ZS) @ Rz(PI); c = poser(tout_importer("couloir/encadrement_ancien.glb"), M=R_); o = poser(tout_importer("couloir/porte_ancienne.glb"), M=R_ @ Tr(-.48, 11.16, .06)); g = R_ @ Vector((-.48, 11.16, .06))
+    return [Piece("encadrement_fond", c, son="pierre"), Piece("porte_fond", o, "ouvrant", tuple(g), (0, 0, 1), 95, masse=38, son="bois", note="la même que porte_ancienne du couloir, vue de l'autre côté : cette fois, c'est le joueur qui frappe")]
+
+
+@objet((.40, 10.45, -.45), (1.65, 11.75, .20), (-.35, 10.1, .75), (1.0, 11.1, -.2), (-.3, 11.6, 1.1), angle=42, expo=.5, fond=("grotte_galerie", "grotte_sol"))
+def foyer_grotte():
+    """Three stones and a fire that somebody keeps: ash of many nights, embers, a pot."""
+    X, Y = 1.02, 11.10; r = random.Random(95); z = lambda x, y: sol1(x, y) + .055 * math.exp(-(((x - X) ** 2 + (y - Y) ** 2) / .085)) + .004 * noise.noise(Vector((x * 30, y * 30, 2))); f = np.vectorize(z); o = [nappe("cendre", lambda x, y: f(x, y) + .006 - .03 * rampe((np.hypot(x - X, y - Y) - .30) / .16), lignes(X - .46, X + .46, .034), lignes(Y - .46, Y + .46, .034), "cendre_fine", lambda x, y: math.hypot(x - X, y - Y) < .45)]
+    for k in range(9):
+        a = k * .698 + r.uniform(-.12, .12); t = r.uniform(.075, .125); q = bloc(t, 9500 + k, .7, 160); q.data.materials[0] = material("gres_mousse" if k % 3 else "charbon_bois"); boxuv(q, None, (r.random(), r.random())); o += poser([q], M=Tr(X + math.cos(a) * .37, Y + math.sin(a) * .37, z(X + math.cos(a) * .37, Y + math.sin(a) * .37) + t * .32) @ Rz(r.uniform(0, 6)))
+    B, L = [], []
+    for k in range(4):
+        a = k * 1.5 + .4; d = Vector((math.cos(a), math.sin(a), 0)); c = Vector((X, Y, z(X, Y) + .022)); l = r.uniform(.30, .50); q = rondin(c + d * .04, c + d * l + Vector((0, 0, .05)), .027, .020, 960 + k, "ecorce_zeen", 9, 8); q.data.materials.append(material("charbon_bois"))
+        for pl in q.data.polygons:
+            if math.hypot(pl.center.x - X, pl.center.y - Y) < l * .55:
+                pl.material_index = 1
+        L.append(q)
+    for k in range(70):
+        a, q = r.random() * 6.28, abs(r.gauss(0, .085)); x, y = X + math.cos(a) * q, Y + math.sin(a) * q; t = r.uniform(.011, .028); B += poser([gravat(t, 9600 + k, "braise_vive" if r.random() < .7 else "charbon_bois", r.uniform(.55, .85), 44)], (x, y, z(x, y) + t * r.uniform(.05, .5)), r.random() * 6)
+    return [Piece("foyer_grotte", o, son="cendre"), Piece("foyer_grotte_buches", L, son="bois"), Piece("foyer_grotte_braises", B, son="gravier", note="braise_vive : matière lumineuse, à faire palpiter ; seule lumière de la salle avec la lampe de la table")]
+
+
+TX, TY = -.72, 10.98
+
+
+def rond_nappe(f, cx, cy, R_, nr, na, mat):
+    """Height field on a disc, its rim perfectly round. f(x, y) on arrays, in the frame of the centre."""
+    q, a = np.meshgrid(np.linspace(0, 1, nr + 1)[1:] ** .9 * R_, np.linspace(0, 2 * PI, na, endpoint=False), indexing="ij"); x, y = np.r_[0, (q * np.cos(a)).ravel()], np.r_[0, (q * np.sin(a)).ravel()]; z = f(x, y); T = SIZE[mat]; F_ = [(0, 1 + j, 1 + (j + 1) % na) for j in range(na)] + [(1 + i * na + j, 1 + (i + 1) * na + j, 1 + (i + 1) * na + (j + 1) % na, 1 + i * na + (j + 1) % na) for i in range(nr - 1) for j in range(na)]
+    o = maille("rond", [(float(u) + cx, float(v) + cy, float(w)) for u, v, w in zip(x, y, z)], F_, [mat], [0] * len(F_), [[(x[k] / T + .3, y[k] / T + .3) for k in f_] for f_ in F_]); o["uv"] = 1; return lisser(o, 80)
+
+
+def cuillere(g):
+    """Wooden spoon, long handle, lying on its back. Along +y."""
+    r = random.Random(g)
+    def f(x, y, z):
+        b = ellips(x, y, z, (0, .030, .009), (.021, .031, .012)); b = scut(b, ellips(x, y, z, (0, .030, .0175), (.0185, .028, .0125)), .0015); return sunion(b, capsule(x, y, z, (0, .055, .010), (.004, .185, .013), .0046, .0062), .006)
+    q = solide(f, (-.026, -.004, -.004), (.026, .196, .024), .0021, "bois_vieux", 520, "cuillere"); boxuv(q, None, (r.random(), r.random())); return [q]
+
+
+@objet((-1.68, 10.30, -.42), (.25, 11.70, .30), (.35, 9.75, .85), (TX, TY, -.05), (.7, 10.6, 1.2), angle=36, expo=.5, fond=("grotte_galerie", "grotte_sol"))
+def table_grotte():
+    """A low table laid for two. One bowl has been used many times, the other never."""
+    z0 = max(sol1(TX + a, TY + b) for a in (-.2, .2) for b in (-.2, .2)); r = random.Random(44); M = Tr(TX, TY, z0 + .002) @ Rz(.4); H = .262
+    o = [tour(arrondi([(0, H - .026), (.355, H - .026), (.372, H - .018), (.374, H + .006), (.366, H + .012), (.352, H + .004), (.344, H), (0, H)], .003, 2), "bois_vieux", 56)]; boxuv(o[0])
+    for k in range(3):
+        a = k * 2 * PI / 3 + .3; d = Vector((math.cos(a), math.sin(a), 0)); o.append(rondin(d * .20 + Vector((0, 0, H - .015)), d * .285 + Vector((0, 0, -.004)), .024, .018, 97 + k, "bois_vieux", 7, 10, .25, 0))
+    t = Piece("table_grotte", poser(o, M=M), "libre", masse=6.5, son="bois"); zt = z0 + .002 + H; h = Vector((TX, TY, zt)); pl = ecuelle(.195, .070, "cedre", 5.0, 44); g = rond_nappe(lambda x, y: .050 + .034 * np.exp(-((x ** 2 + y ** 2) / .012)) - .020 * np.exp(-((x ** 2 + y ** 2) / .0011)) + .0012 * np.vectorize(lambda a, b: noise.noise(Vector((a * 160, b * 160, 1))))(x, y) - .030 * rampe(((x - .085) * .8 + (y - .05) * .6) / .05), 0, 0, .1665, 16, 56, "semoule_grain"); P = [t, Piece("plat_grotte", poser(pl + [g], M=Tr(h.x, h.y, zt + .002)), "libre", masse=2.1, son="bois", note="couscous encore tiède ; la part du bord est entamée d'un côté")]
+    for k, (a, tex) in enumerate(((3.5, "poterie_kabyle"), (.35, "terre_cuite"))):
+        c = h + Vector((math.cos(a) * .275, math.sin(a) * .275, .002)); P.append(Piece("bol_grotte_%d" % (k + 1), poser(ecuelle(.066, .048, tex, 6 + k, 30), tuple(c)), "libre", masse=.22, son="terre cuite", note=("ébréché par l'usage", "neuf : il attend quelqu'un")[k])); b = a + (.52 if k else -.55); c = h + Vector((math.cos(b) * .262, math.sin(b) * .262, .0010)); P.append(Piece("cuillere_grotte_%d" % (k + 1), poser(cuillere(50 + k), M=Tr(*c) @ Rz(b + PI / 2 + .5) @ Tr(0, -.09, 0)), "libre", masse=.03, son="bois"))
+    for k, a in enumerate((3.5, .35)):                                          # mats of plaited esparto
+        cx, cy = TX + math.cos(a) * .66, TY + math.sin(a) * .66; q = rond_nappe(lambda x, y: np.vectorize(sol1)(x + cx, y + cy) + .016 + .0035 * np.cos(np.hypot(x, y) * 2 * PI / .036) - .008 * rampe((np.hypot(x, y) - .27) / .02) - .010 * (1 - k) * np.exp(-((x ** 2 + y ** 2) / .02)), cx, cy, .292, 30, 40, "alfa_tresse"); m_ = q.modifiers.new("e", "SOLIDIFY"); m_.thickness, m_.offset = .010, -1; apply(q); P.append(Piece("natte_grotte_%d" % (k + 1), [q], son="paille", note=("creusée par qui s'y assoit", "neuve")[k]))
+    lp = h + Vector((math.cos(2.0) * .285, math.sin(2.0) * .285, .001)); P.append(Piece("lampe_table", poser(mesbah(1), M=Tr(*lp) @ Rz(2.0)), "libre", masse=.35, son="terre cuite", note="allumée")); return P
+
+
+def brin_bracelets(P0, l, n, g, d=Vector((0, 0, -1)), noeud=None):
+    """One braid with n bracelets tied along it, hung from P0 (list of points before the free length)."""
+    r = random.Random(g); a = Vector(P0[-1]); P = [Vector(p) for p in P0]; m = 6
+    for i in range(1, m + 1):
+        P.append(a + d * (l * i / m) + Vector((r.gauss(0, .004), r.gauss(0, .004), 0)))
+    o = tresse(P, r.uniform(.0062, .0082), graine=g, seg=3, tours=5); f = r.uniform(0, 6.28)
+    for i in range(n):
+        t = (i + .75 + r.uniform(-.15, .15)) / n; c = a + d * (l * t); b = f + i * 2.2; e = Vector((math.cos(b), math.sin(b), 0)) * .012; o += pendu(g * 7 + i, c + e, r.uniform(0, 6.28), r.uniform(-.30, .30)); o.append(tube([c + Vector((math.cos(k) * .0125, math.sin(k) * .0125, .0006 * k)) for k in np.linspace(0, 6.28 * 2, 13)], .0015, "laine_rouge", 3, cap=False))
+    return o
+
+
+@objet((-3.3, 9.6, -.4), (-1.2, 12.9, 1.9), (.55, 10.9, 1.0), (-2.6, 11.3, .85), (.9, 11.9, 1.4), **VUE_S)
+def mur_bracelets():
+    """One peg, one braid for every woman who opened. The peg in the middle has just been cut."""
+    T = livrees("grotte_galerie"); r = random.Random(63); C = Vector((SALLE[0], SALLE[1], ZS + 1.62)); P = []; ch = []; n = 11
+    for k in range(n):
+        a = PI + (k - (n - 1) / 2) * .155 + r.uniform(-.02, .02); v = 1 if k % 2 else 0; o_ = Vector((C.x, C.y, C.z - .17 * v + r.uniform(-.03, .03))); h, nn, _, _ = T.ray_cast(o_, Vector((math.cos(a), math.sin(a), 0)))
+        if not h:
+            continue
+        d = (Vector((-math.cos(a), -math.sin(a), 0)) + Vector((0, 0, .22))).normalized(); b = h + d * .115; vide_ = k == n // 2; ch.append(rondin(h - d * .05, b, .0125, .0105, 640 + k, "bois_coupe" if vide_ else "bois_vieux", 5, 8, .3, 0))
+        if vide_:
+            continue
+        for j in range(1 + (k % 3 == 0)):
+            t = b - d * (.018 + .034 * j); ax = Vector((-d.y, d.x, 0)).normalized(); tour_ = [t + (ax * math.cos(q) + Vector((0, 0, 1)) * math.sin(q)) * .0190 for q in np.linspace(PI, 0, 5)]; l = r.uniform(.45, .90); o = brin_bracelets(tour_, l, max(4, int(l / .115)), 1000 + k * 10 + j); P.append(Piece("tresse_mur_%d" % (len(P) + 1), o, "libre", tuple(t), masse=.32, son="argent", note="suspendue par son origine ; tinte quand on la frôle"))
+    return [Piece("chevilles_mur", ch, son="bois", note="celle du milieu est vide, fraîchement taillée")] + P
+
+
+# ------------------------------------------------------------------ before the doors
+@objet((-3.3, -5.6, -.12), (3.3, -2.4, 1.1), (-1.5, -7.6, 1.6), (0, -3.6, .35), "lune", angle=58, expo=.9)
+def chaises_clairiere():
+    """Five folding chairs of the wake, in an arc before the doors, as for people who listen. The one in the middle is turned to the wood."""
+    P = []
+    for i, (x, y) in enumerate(((-2.45, -3.25), (-1.28, -3.92), (.02, -4.15), (1.30, -3.86), (2.52, -3.20))):
+        a = math.atan2(-(0 - x) * .6, .3 - y) + (.06, -.05, PI + .10, .03, -.08)[i]; M = Tr(x, y, max(t1(x + u, y + v) for u in (-.2, .2) for v in (-.2, .2)) + .001) @ Vector((0, 0, 1)).rotation_difference(normale(x, y, .25)).to_matrix().to_4x4() @ Rz(a); P.append(Piece("chaise_foret_%d" % (i + 1), poser(chaise_pliante(True), M=M), "libre", masse=3.4, son="métal et bois", note="les mêmes que devant la maison" + (" ; tournée vers le bois" if i == 2 else "")))
+    return P
+
+
+@objet((-2.9, -.95, -.05), (2.6, -.25, .2), (-.6, -2.2, 1.35), (0, -.5, .0), (-1.6, -1.8, 2.0), angle=70, expo=.5, fond=("grotte_seuil", "grotte_mur", "falaise_milieu"))
+def chaussures_seuils():
+    """A pair at every door, toes to the wood of the door, as one leaves them before going in."""
+    from objets_lit import pantoufle
+    from objets_tala import savate
+    P = []; z = lambda x, y: float(seuil_z(np.array([x]), np.array([y]))[0]) + .011
+    b = tout_importer("couloir/babouches_cuir.glb"); c = np.concatenate([np.array([v.co for v in q.data.vertices]) for q in b]); lo, hi = c.min(0), c.max(0); m = (lo + hi) / 2; x, y = PORTES[0] + .03, -.52; P.append(Piece("babouches_seuil", poser(b, M=Tr(x, y, z(x, y)) @ Rz(-1.0) @ Tr(-m[0], -m[1], -lo[2])), "libre", masse=.7, son="cuir", note="des babouches d'homme"))
+    o = []
+    for s, dx, a in ((-1, -.062, .06), (1, .058, -.07)):
+        x, y = PORTES[1] + dx, -.50; o += poser(pantoufle(-s), (x, y, z(x, y)), a)
+    P.append(Piece("pantoufles_seuil", o, "libre", masse=.24, son="tissu", note="les pantoufles rouges de Nna Tassadit")); o = []
+    for s, dx, a in ((1, .055, -.10), (-1, -.060, .16)):
+        x, y = PORTES[2] + dx, -.60; o += poser(savate(s, 1), M=Tr(x, y, z(x, y)) @ Rz(a) @ Matrix.Scale(.70, 4))
+    P.append(Piece("savates_seuil", o, "libre", masse=.13, son="plastique", note="des savates d'enfant, mouillées")); return P
+
+
+LAMPES = tuple((p - .66 if p < 1 else p + .66, -.44) for p in PORTES)
+
+
+@objet((-3.1, -.85, -.12), (3.1, -.05, .42), (-.5, -2.4, 1.2), (0, -.4, .1), (-1.6, -1.8, 2.0), angle=70, expo=.5, fond=("grotte_seuil", "grotte_mur", "falaise_milieu"))
+def lampes_portes():
+    """An oil lamp on a flat stone beside each door."""
+    P = []; S_ = []
+    for i, (x, y) in enumerate(LAMPES):
+        q = bloc(.17, 8800 + i, .34, 190); q.data.materials[0] = material("gres_mousse"); boxuv(q, None, (.3 * i, .2)); poser([q], M=Tr(x, y, .045) @ Rz(i * 2.0)); h = arbre(q).ray_cast(Vector((x, y, 1)), Vector((0, 0, -1)))[0]; S_.append(q); P.append(Piece("lampe_porte_%d" % (i + 1), poser(mesbah(1), M=Tr(x, y, h.z - .002) @ Rz((-1.9, -1.2, -1.4)[i]) @ Matrix.Scale(1.25, 4)), "libre", (x, y, round(h.z, 4)), masse=.6, son="terre cuite", note="lampe à huile, une par porte"))
+    return [Piece("pierres_lampes", S_, son="pierre")] + P
+
+
+@objet((-3.6, -2.2, 1.2), (3.6, .2, 4.0), (-.5, -4.6, 1.5), (0, -.8, 2.4), (-2.6, -4.2, 2.6), angle=72, expo=.7, fond=("grotte_mur", "falaise_milieu", "falaise_haut", "foret_terrain"))
+def bracelets_pendus():
+    """Braids and bracelets hung from the overhang, at the height of a face. The wind makes them talk; one of them does not wait for the wind."""
+    T = livrees("falaise_milieu"); P = []; r = random.Random(64)
+    for i, (x, y, bas) in enumerate(((-3.05, -.95, 1.52), (-1.22, -.62, 1.74), (-.86, -.86, 1.62), (.92, -.70, 1.70), (1.18, -.98, 1.58), (3.02, -.80, 1.55), (-.10, -1.42, 1.98))):
+        h = T.ray_cast(Vector((x, y, 1.6)), Vector((0, 0, 1)))[0]
+        if not h or h.z > 4.6:
+            print("   pas de roche au-dessus de", x, y); continue
+        o = brin_bracelets([h + Vector((0, 0, .06)), h - Vector((0, 0, .03))], h.z - .03 - bas, 3 + i % 3, 1500 + i); P.append(Piece("bracelets_pendus_%d" % (i + 1), o, "libre", tuple(h), masse=.35, son="argent", note="suspendus par leur origine ; le vent les fait tinter"))
+    return P
 
 
 if __name__ == "__main__":
