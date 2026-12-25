@@ -11,6 +11,7 @@ from concurrent.futures import ProcessPoolExecutor
 from scipy.io import wavfile
 from scipy.signal import fftconvolve
 from make_audio import SR, R, T, bp, slow, modes, hall, loop, pan
+from gorge import gorge, hurle, pli
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); OUT = os.path.join(ROOT, "game/assets/audio"); S = {}
 
@@ -114,12 +115,12 @@ def boucler(x, f=1.5):
 
 
 # ---------------------------------------------------------------- her breath
-def inspire(n, seed, force=1.0, siffle=.25, taille=.84):
+def inspire(n, seed, force=1.0, siffle=.25, taille=.72):
     """Air drawn in through a throat that is almost closed."""
     e = courbe(n, (0, 0), (.12, .45), (.55, 1), (.88, .55), (1, 0)) * force; F, B, P = bouche(n, [(0, "h"), (.6, "e"), (1, "i")], taille, 1.5, (.8, 1, .8, .55, .35), .02, seed); y = _resonne(bruit(n, seed, 250, 9500, 1) * e * (.75 + .5 * slow(n, 22, seed + 1)), F, B, P, SR); f = courbe(n, (0, 520), (.5, 760), (1, 980)) * (1 + .05 * slow(n, 9, seed + 2)); s = np.sin(2 * np.pi * np.cumsum(f) / SR + .8 * bp(R(seed + 3).standard_normal(n), None, 60)) * e ** 2 * slow(n, 14, seed + 4) * siffle * .10; return y + s
 
 
-def expire(n, seed, force=1.0, rale=.5, taille=.84):
+def expire(n, seed, force=1.0, rale=.5, taille=.72):
     """Air let out with the voice still caught in it."""
     e = courbe(n, (0, 0), (.08, .9), (.35, 1), (1, 0)) * force; F, B, P = bouche(n, [(0, "a"), (.5, "h"), (1, "o")], taille, 1.4, (1, .8, .5, .35, .2), .02, seed); y = _resonne(bruit(n, seed, 200, 7500, 1) * e, F, B, P, SR); v = voix(courbe(n, (0, 46), (.4, 33), (1, 21)), e * rale, [(0, "a"), (1, "o")], seed + 5, .05, .22, .6, .5, .30, taille, 1.2); return y + v * .9 + grains(n, 60 * e, seed + 6, (.001, .004), (350, 1500)) * .05 * rale
 
@@ -147,34 +148,43 @@ def renifle(i):
 
 @son("teryel", 4)
 def rale(i):
-    d = (2.6, 1.8, 3.4, 2.2)[i]; n = int(d * SR); e = courbe(n, (0, 0), (.06, .8), (.4, 1), (.8, .5), (1, 0)); f = courbe(n, (0, (52, 70, 38, 60)[i]), (.45, (30, 44, 27, 24)[i]), (1, 16)) * (1 + .25 * (slow(n, 6, i) - .5)); y = voix(f, e, [(0, ("a", "e", "o", "a")[i]), (.5, "h"), (1, ("o", "a", "u", "i")[i])], 100 + i, .22, .28, .5, .55, .26, .80, 1.1, tremble=.03); return y + .35 * inspire(n, 110 + i, .5, .1) * (i == 2)
+    """Air let go over folds too heavy to close: every beat is heard on its own."""
+    d = (2.9, 2.1, 3.8, 2.5)[i]; n = int(d * SR); p = pli(n, (0, 0), (.06, .42), (.4, .50), (.8, .30), (1, 0)); q = pli(n, (0, (.50, .62, .42, .55)[i]), (.45, (.34, .46, .30, .28)[i]), (1, .20)); v = (("a", "o", "u"), ("ae", "a", "o"), ("o", "u", "u"), ("a", "o", "m"))[i]
+    y = gorge(n, p, q, pli(n, (0, .72), (.5, .56), (1, .66)), list(zip((0, .5, 1), v)), 100 + i, 26.0, 1.0, .04, .9, .5, .22, .40, 1.1, .6, .8); y = sat(y, 3.0); return y * courbe(n, (0, 0), (.03, 1), (.9, 1), (1, 0)) + .30 * norme(expire(n, 105 + i, .6, .2)) + .35 * inspire(n, 110 + i, .5, .1) * (i == 2)
 
 
 @son("teryel", 3)
 def grogne(i):
-    d = (1.6, 2.4, 1.1)[i]; n = int(d * SR); e = courbe(n, (0, 0), (.15, .7), (.6, 1), (1, 0)); f = courbe(n, (0, 74), (.4, (96, 88, 120)[i]), (1, 58)); a = voix(f, e, [(0, "m"), (.45, "o"), (1, "a")], 130 + i, .30, .05, .3, .45, .5, .74, 1.0, .8, .03); b = voix(f * 1.94, e * .5, [(0, "o"), (1, "e")], 140 + i, .5, .06, .3, .3, .5, .82, 1.0, .6); return sat(a + b, 2.4)
+    """A warning, mouth almost shut, then the lips draw back."""
+    d = (1.9, 2.8, 1.3)[i]; n = int(d * SR); p = pli(n, (0, 0), (.12, .50), (.55, .80), (.8, .60), (1, 0)); q = pli(n, (0, .55), (.45, (1.05, .92, 1.35)[i]), (.8, .75), (1, .45), casse=((.62, .6, .2),)); y = gorge(n, p, q, pli(n, (0, .70), (.6, .60), (1, .72)), [(0, "m"), (.35, "u"), (.65, "a"), (1, "o")], 130 + i, 25.0, 1.05, .035, .55, pli(n, (0, .7), (.5, .5), (1, .85)), pli(n, (0, .30), (.5, .48), (1, .26)), .34, .7, .5, 1.5); y = y + .6 * bp(y, 260, 900, 1); return sat(y, 2.4)
 
 
 # ---------------------------------------------------------------- her voice
-def cri_(d, h, seed, force=1.0, bas=.35):
-    """A scream lives between 30 and 150 beats a second: that is what the ear cannot ignore."""
-    n = int(d * SR); e = courbe(n, (0, 0), (.035, .85), (.30, 1), (.72, .85), (1, 0)) * force; w = 1 + .018 * np.sin(2 * np.pi * np.cumsum(5.5 + 3 * slow(n, 3, seed)) / SR) + .02 * (slow(n, 16, seed + 1) - .5); f = courbe(n, (0, h * .55), (.07, h), (.42, h * 1.22), (.75, h * 1.05), (1, h * .45)) * w; ru = courbe(n, (0, .3), (.2, .75), (.55, .45), (.85, 1), (1, 1)); y = voix(f, e, [(0, "e"), (.12, "a"), (.6, "a"), (1, "o")], seed, .45, .03, .25, ru * .5, .55, .92, 1.0, ru, .02) + .7 * voix(f * 1.063, e, [(0, "i"), (.3, "a"), (1, "e")], seed + 40, .3, .03, .2, .3, .55, .84, 1.0, ru * .8) + bas * voix(f * .249, e, [(0, "o"), (.4, "a"), (1, "o")], seed + 80, .5, .08, .4, .4, .4, .70, 1.0, .5); y = y + bruit(n, seed + 5, 2200, 9000) * e * .015 * np.abs(y).max(); return sat(y, 2.6)
+def happe(d, seed, force=1.0):
+    """The gulp of air before a scream: big lungs filled through a throat that rattles."""
+    n = int(d * SR); a = inspire(n, seed, force, .15, .66); b = gorge(n, pli(n, (0, 0), (.3, .30), (.8, .45), (1, 0)), pli(n, (0, .5), (1, 1.0)), .62, [(0, "u"), (1, "a")], seed + 7, 25.0, 1.0, .09, 1.2, .6, .25, .3, .8); return norme(a) + .35 * b
 
 
-@son("teryel", 3, .84)
+@son("teryel", 3, .90)
 def cri_teryel(i):
-    return coller((2.9, 2.2, 3.6)[i], (0, .35, inspire(int(.42 * SR), 150 + i, 1, .8)), (.40, 1, cri_((2.3, 1.7, 3.0)[i], (610, 720, 540)[i], 160 + i)))
+    """1: she has seen you. 2: short, thrown in your face. 3: long, breaks three times, ends in the ribs."""
+    if i == 0:
+        return coller(3.35, (0, .34, happe(.55, 150)), (.50, 1, hurle(2.75, 301)))
+    if i == 1:
+        return coller(2.15, (0, .30, happe(.30, 151)), (.24, 1, hurle(1.85, 302, haut=3.1, voy=("e", "a", "ae", "ae", "a"), casse=((.30, .55, .16),), fin=.7, rauque=.55)))
+    return coller(4.55, (0, .38, happe(.75, 152)), (.70, 1, hurle(3.75, 303, haut=2.2, longueur=26.0, casse=((.18, .60, .08), (.45, .50, .18), (.66, .58, .10)), fin=1.0, rauque=.6)))
 
 
-@son("teryel", 2, .82)
+@son("teryel", 2, .88)
 def cri_brulee(i):
-    r = R(170 + i); L = [(0, 1, cri_(.75, 820, 171 + i)), (.70, .9, cri_(.62, 900, 181 + i, .9)), (1.30, 1, cri_(1.5, 700, 191 + i, 1, .6)), (2.75, .5, norme(expire(int(1.2 * SR), 199 + i, 1, 1)))]; return coller(4.0, *L)
+    """Three cries on one breath, higher and higher, then the air that comes back badly."""
+    r = R(170 + i); L = [(0, 1, hurle(.95, 171 + i, 1, 3.4, 23.0, ("e", "ae", "ae", "a", "a"), ((.45, .6, .2),), .5, .35)), (.86, .95, hurle(.80, 181 + i, .95, 3.8, 23.0, ("a", "ae", "ae", "ae", "a"), ((.35, .5, .3),), .5, .35)), (1.60, 1, hurle(1.9, 191 + i, 1, 3.0, 24.0, ("ae", "ae", "a", "a", "o"), ((.20, .6, .12), (.48, .5, .25)), 1.0, .6)), (3.55, .45, norme(expire(int(1.3 * SR), 199 + i, 1, 1, .70)))]; return coller(5.0, *L)
 
 
 @son("teryel")
 def cri_loin(_):
     """From the other side of the valley: only what the cold air lets through, and the mountain that answers."""
-    x = np.concatenate([cri_(2.8, 560, 205), np.zeros(int(2.4 * SR))]); x = bp(x, 260, 1900); L = [(0, 1, x)] + [(t, g, bp(x, 260, h)) for t, g, h in ((.62, .33, 1300), (1.17, .20, 1000), (1.75, .15, 800), (2.6, .07, 700))]; y = coller(8.5, *L); return hall(y, 3.2, .8, 6, 1400)[:int(8.5 * SR)]
+    x = np.concatenate([hurle(3.4, 205, haut=2.4), np.zeros(int(2.4 * SR))]); x = bp(x, 170, 1900); L = [(0, 1, x)] + [(t, g, bp(x, 170, h)) for t, g, h in ((.62, .33, 1300), (1.17, .20, 1000), (1.75, .15, 800), (2.6, .07, 700))]; y = coller(8.5, *L); return hall(y, 3.2, .8, 6, 1400)[:int(8.5 * SR)]
 
 
 @son("teryel", 3)
@@ -469,7 +479,7 @@ def sursaut(i):
     d = (2.4, 1.8, 3.2, 2.0)[i]; n = int(d * SR); t = np.arange(n) / SR; r = R(3200 + i); y = np.zeros((n, 2)); hit = sub_(d, 170, 31, 9) * np.exp(-t / .42) * 1.0 + bruit(n, 3201 + i, 40, 2600) * np.exp(-t / .035) * .35
     for k in range(9):                                                           # cluster of bowed strings, all of them too close
         f = (415, 587, 330, 740)[i] * 2 ** (r.uniform(-1.5, 13) / 12) * (1 + .010 * np.sin(2 * np.pi * r.uniform(4, 8) * t + k)) * (1 + (.05 if i % 2 else -.04) * t / d); s = 2 * ((np.cumsum(f) / SR + r.random()) % 1) - 1; s = bp(s, 500, 6500, 1) * (.7 + .5 * slow(n, 28, 3210 + k)); y += pan(s * np.exp(-t / (.55 + .1 * k)) * (1 - np.exp(-t / .004)) * .085, r.uniform(-.9, .9))
-    y += hit[:, None] * .75; v = cri_(min(d, 1.3), (700, 820, 600, 900)[i], 3220 + i) * .22; y[:len(v)] += v[:, None]; return sat(y, 1.7)
+    y += hit[:, None] * .75; v = hurle(min(d, 1.4), 3220 + i, haut=(2.9, 3.4, 2.5, 3.7)[i]) * .26; y[:len(v)] += v[:, None]; return sat(y, 1.7)
 
 
 @son("chasse")
@@ -527,7 +537,7 @@ def presence_boucle(_):
 @son("chasse")
 def disparait(_):
     """She was at the end of the corridor. The light goes and comes back."""
-    n = int(4.2 * SR); t = np.arange(n) / SR; x = norme(bp(cri_(1.4, 520, 3700)[::-1], 200, 3800)) * .5; w = np.zeros((n, 2)); w[:len(x)] = x[:, None] * np.linspace(.1, 1, len(x))[:, None] ** 2; b = np.zeros(n); i = len(x); b[i:] = (sub_(4.2, 90, 27, 4) * np.exp(-t / .7))[:n - i]; f = norme(bruit(n, 3701, 150, 1400, 1)) * np.where(np.arange(n) > i, np.exp(-(t - i / SR) / .5), 0) * .14; return w + b[:, None] * .9 + np.stack([f, np.roll(f, 500)], 1)
+    n = int(4.2 * SR); t = np.arange(n) / SR; x = norme(bp(hurle(1.5, 3700, haut=2.3)[::-1], 200, 3800)) * .5; w = np.zeros((n, 2)); w[:len(x)] = x[:, None] * np.linspace(.1, 1, len(x))[:, None] ** 2; b = np.zeros(n); i = len(x); b[i:] = (sub_(4.2, 90, 27, 4) * np.exp(-t / .7))[:n - i]; f = norme(bruit(n, 3701, 150, 1400, 1)) * np.where(np.arange(n) > i, np.exp(-(t - i / SR) / .5), 0) * .14; return w + b[:, None] * .9 + np.stack([f, np.roll(f, 500)], 1)
 
 
 # ---------------------------------------------------------------- files
