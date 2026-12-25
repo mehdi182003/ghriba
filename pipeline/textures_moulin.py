@@ -280,6 +280,20 @@ def comptes_moulin():
     b, g_ = champ(n, s + 1, 1.4, 20), champ(n, s + 2, 1.0, 90); red = lambda im: blur(np.asarray(im.resize((n, n), Image.BOX), np.float32) / 255, .7); bl, no = red(B), red(N_); us = .35 + .65 * smooth(b * .5 + g_ * .5, .30, .58); bl, no = bl * us, no * (.62 + .38 * us); lait = np.clip(lait, 0, 1) * (.70 + .30 * smooth(b * .4 + g_ * .6, .25, .60)); c = mix(rgb(206, 196, 172), rgb(24, 20, 17), np.clip(no * 1.15, 0, 1) * (bl < .2)); save("comptes_moulin", c, (bl * .0008 + lait * .00022 + no * .0002) * (.6 + .4 * g_), .92, size=1.6, ao_k=0, alpha=np.clip(np.maximum.reduce([bl * 1.1, no, lait * .86]), 0, 1), etaler=.10)
 
 
+@mat(.12, "nouvelle matière : bois de bout d'un poteau scié (un disque par image, cœur au milieu)", 512)
+def bois_bout():
+    """Sawn end of an old post, one disc to the sheet: rings round a heart that is never in the middle, rays, a long drying split and shorter ones, the saw's slant, a dark rim, dust in all of it."""
+    n = 512; u, v = grid(n); w1, w2 = spectral(n, 7711, 2.6, 1, 9) * .012, spectral(n, 7712, 2.4, 5, 40) * .0013; x, y = u - .462, v - .545; a = np.arctan2(y, x); d = np.hypot(x, y); bord = np.hypot(u - .5, v - .5); d = d + w1 + w2 + .010 * np.sin(a * 3 + 1.1) * smooth(d, .05, .3)
+    rk = np.random.default_rng(7713); pas = np.cumsum(rk.uniform(.011, .029, 40)); i = np.searchsorted(pas, d); lo = np.concatenate([[0], pas])[np.clip(i, 0, 39)]; f = np.clip((d - lo) / np.maximum(pas[np.clip(i, 0, 39)] - lo, 1e-4), 0, 1); tard = smooth(f, .45, .93) * (1 - smooth(f, .95, 1.0)); an = rk.random(41).astype(np.float32)[np.clip(i, 0, 40)]
+    g = champ(n, 7714, 2.0, 2); g2 = champ(n, 7715, 1.2, 40); ray = np.clip(1 - np.abs(((a / (2 * np.pi) * 150 + 3 * w1 * 40) % 1) - .5) * 5, 0, 1) * smooth(d, .05, .15) * smooth(g2, .45, .75)
+    fe = np.zeros((n, n), np.float32)
+    for a0, r0, r1, l in ((.62, .0, .50, .0115), (2.75, .0, .29, .0060), (4.35, .02, .21, .0045), (5.35, .30, .62, .0070), (3.55, .36, .62, .0060), (1.75, .33, .62, .0050)):      # splits: from the heart outwards, or from the rim inwards
+        k = x * np.cos(a0) + y * np.sin(a0); e = -x * np.sin(a0) + y * np.cos(a0) + w1 * .9 + w2 * 1.6; m = np.clip((k - r0) / (r1 - r0), 0, 1); la = l * (np.sin(np.pi * np.clip(m ** .75, .02, 1)) ** .8 if r0 < .1 else m ** .7) * (k > r0) * (k < r1 + .1); fe = np.maximum(fe, (1 - smooth(np.abs(e), la * .45, la + .0012)) * smooth(la, .0004, .0022))
+    scie = .5 + .5 * np.sin((u * .94 + v * .34 + w1 * .5) * 2 * np.pi * 46); scie = scie * smooth(champ(n, 7716, 2.0, 3), .35, .75); ecorce = smooth(bord + w1 * .6, .455, .484)
+    c = mix(rgb(150, 138, 118), rgb(104, 88, 68), tard * (.55 + .45 * an)); c = mix(c, rgb(120, 104, 84), ray * .35); c = c * (.80 + .30 * g + .10 * (g2 - .5))[..., None]; c = mix(c, rgb(74, 60, 45), np.exp(-(d / .022) ** 2) * .75); c = mix(c, c * .78, scie * .22); c = mix(c, rgb(70, 58, 45), ecorce * .75); c = mix(c, rgb(26, 21, 16), np.clip(fe, 0, 1) * .93)
+    save("bois_bout", c, tard * .00035 - fe * .0030 - ray * .00012 - scie * .00018 + g2 * .00012 - ecorce * .0006, .92 - tard * .06, size=.12, ao_k=.8)
+
+
 if __name__ == "__main__":
     noms = sys.argv[1:] or NOMS
     with ProcessPoolExecutor(3) as ex:

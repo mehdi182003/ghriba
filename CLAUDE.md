@@ -29,7 +29,7 @@ Faire `git pull` d'abord, puis relancer `prepare_matieres.py`, `prepare_maison.p
 2. **Voix refaite** : jouer les cris à hauteur 1,0, sans la seconde couche grave. Sons nouveaux dans `audio/moulin/`, `audio/source/` et `audio/maison/` (meule, pressoir, pompe, robinets, bouilloire, planches) : `docs/SONS.md`.
 3. **Moulin** : `moulin_terrain`, `moulin_chemin`, `moulin_talus`, trois `moulin_olivier_*`, `moulin_arbres`, `moulin_herbes`. Retirer le sol de `prepare_terrain.py`. L'extérieur compte à part dans le budget : 160 000 triangles, en plus de la salle (415 000, dont 47 000 de tuiles).
 4. **Source** : `mariee_loin` et `mariee_pres` avec leurs voiles, masquées au départ. Mode d'emploi du reflet dans `docs/LIEUX.md`.
-5. **Matières nouvelles** : `salon_platre` (remplace `salon_haut`), `email_frigo`, `voile_noye`, `robe_noyee`, `peau_noyee`. **Refaites sous le même nom**, parce que les UV et le rôle n'ont pas changé : `comptes_moulin`, `drap`, `bois_gris`.
+5. **Matières nouvelles** : `salon_platre` (remplace `salon_haut`), `email_frigo`, `voile_noye`, `robe_noyee`, `peau_noyee`, `bois_bout` (dessus scié des poteaux du moulin). **Refaites sous le même nom**, parce que les UV et le rôle n'ont pas changé : `comptes_moulin`, `drap`, `bois_gris`.
 6. **Claustra de la cuisine** déplacé sur le mur de la cour : relancer `lumieres.calcul()` après l'import.
 
 | Quoi | Où | Mode d'emploi |
@@ -46,7 +46,7 @@ Faire `git pull` d'abord, puis relancer `prepare_matieres.py`, `prepare_maison.p
 **Écrire un seul script d'import** qui lit les `pieces.json`, plutôt que poser les pièces à la main : la session cloud retouche encore des objets, il faut pouvoir tout relancer. Une pièce `rechange` en remplace une autre à un moment du jeu : ne pas poser les deux.
 
 **À surveiller**
-- Matières : 267, liste et réglages particuliers dans `docs/OBJETS.md`. Relief OpenGL (inverser le vert), `orm` en linéaire.
+- Matières : 268, liste et réglages particuliers dans `docs/OBJETS.md`. Relief OpenGL (inverser le vert), `orm` en linéaire.
 - Matières découpées par l'alpha (feuilles, dentelle, cheveux, grillage, toiles d'araignée) : Masked, deux faces ; Two Sided Foliage pour le feuillage. `coulures_facade`, `boue_rive`, `eau_repandue`, `pas_mouilles` et les buées ont un alpha progressif : translucide ou Decal, ne pas les seuiller.
 - Verres et liquides (`verre_*`, `the`) : à faire dans Unreal, sans texture.
 - Murs du couloir : `couloir_mur_g_ouvert` et `couloir_mur_d_ouvert` remplacent les murs pleins quand la chambre et la cuisine s'ouvrent. Raccords dans `docs/LIEUX.md`.

@@ -104,7 +104,7 @@ def cases_moulin():
         for x in (.055, XC):
             if i == 3 and x < .1:
                 continue
-            z = z_m(x, y); q = rondin((x, y - (.05 if i == 3 else 0), z - .05), (x + r.uniform(-.01, .01), y - (.05 if i == 3 else 0) + r.uniform(-.01, .01), z + HC + r.uniform(.04, .13)), .052, .047, 210 + i * 7 + int(x * 9), "bois_gris", 8, 11, .25, 2); o.append(q)
+            z = z_m(x, y); q = rondin((x, y - (.05 if i == 3 else 0), z - .05), (x + r.uniform(-.01, .01), y - (.05 if i == 3 else 0) + r.uniform(-.01, .01), z + HC + r.uniform(.04, .13)), .052, .047, 210 + i * 7 + int(x * 9), "bois_gris", 10, 20, .25, 2, coupe="bois_bout"); o.append(q)
         if i < 3:                                                               # partitions
             for k in range(3):
                 q = ais((.05, y + .045 * (-1) ** k * .3, 0), (XC - .02, y + .045 * (-1) ** k * .3, 0), .205, .030, 230 + i * 5 + k, "bois_gris", 7, .3); z = .10 + k * .212; q.data.transform(Tr(0, y, z) @ Rx(PI / 2) @ Tr(0, -y, 0)); o.append(q)

@@ -70,8 +70,8 @@ def perche(a, b, r0, r1=None, graine=1, ecorce="ecorce_ancienne", nu="bois_gris"
     return out
 
 
-def rondin(a, b, r0, r1=None, graine=1, mat="bois_fume", n=14, seg=10, coude=.6, noeuds=2, bouts=(True, True)):
-    """A trunk as it grew: bends, taper, knots, sawn or axed ends. UV: V along the grain."""
+def rondin(a, b, r0, r1=None, graine=1, mat="bois_fume", n=14, seg=10, coude=.6, noeuds=2, bouts=(True, True), coupe=None):
+    """A trunk as it grew: bends, taper, knots, sawn or axed ends. UV: V along the grain. coupe: material of a sawn upper end, one disc to the sheet, its edge knocked off."""
     r1 = r1 if r1 is not None else r0 * .82; a, b = Vector(a), Vector(b); L = (b - a).length; t = (b - a) / L; x = t.cross(Vector((0, 0, 1)) if abs(t.z) < .9 else Vector((1, 0, 0))).normalized(); y = t.cross(x); rnd = random.Random(graine * 7 + 1); K = [(rnd.uniform(.08, .92), rnd.uniform(0, 6.28), rnd.uniform(.10, .26)) for _ in range(noeuds)]; s = SIZE[mat]; V, F_, UV = [], [], []; du, dv = rnd.random(), rnd.random(); c0 = 2 * PI * r0 / s
     for i in range(n + 1):
         k = i / n; w = noise.noise_vector(Vector((k * L * .75, graine * 1.7, .3))) * r0 * coude + noise.noise_vector(Vector((k * L * 2.6, graine * 2.3, 5))) * r0 * coude * .22; w -= t * w.dot(t); c = a.lerp(b, k) + w * min(1, k * 5, (1 - k) * 5 + .15)
@@ -81,12 +81,25 @@ def rondin(a, b, r0, r1=None, graine=1, mat="bois_fume", n=14, seg=10, coude=.6,
                 d = ((k - kt) * L / (r0 * 1.5)) ** 2 + ((g - kg + PI) % (2 * PI) - PI) ** 2 / .30; r += r0 * kh * math.exp(-d)
             V.append(tuple(c + (x * math.cos(g) + y * math.sin(g)) * r)); UV.append((j / seg * c0 + du, k * L / s + dv))
     m = seg + 1; F_ = [(i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j) for i in range(n) for j in range(seg)]; uv = [[UV[k] for k in f] for f in F_]
+    IM = []
+    if coupe:
+        bouts = (bouts[0], False); base = n * m; c = sum((Vector(V[base + j]) for j in range(seg)), Vector()) / seg; R = max((Vector(V[base + j]) - c).length for j in range(seg)); pr = base; IM = [0] * len(F_); an = rnd.random() * 6.28; ca, sa = math.cos(an) * .475 / R, math.sin(an) * .475 / R
+        def disc(q):
+            d = Vector(q) - c; return (.5 + d.dot(x) * ca - d.dot(y) * sa, .5 + d.dot(x) * sa + d.dot(y) * ca)
+        for k_, (ret, mont, im) in enumerate(((.035, .045, 0), (.13, .085, 0), (.55, .100, 1))):                      # worn edge, then the sawn face
+            k = len(V); us = [1 + .5 * noise.noise(Vector((math.cos(2 * PI * j / seg) * 1.7, math.sin(2 * PI * j / seg) * 1.7, graine + k_))) * (k_ < 2) for j in range(seg)]; V += [tuple(c + (Vector(V[base + j % seg]) - c) * (1 - ret * us[j % seg]) + t * r1 * mont) for j in range(seg + 1)]
+            for j in range(seg):
+                F_.append((pr + j, pr + j + 1, k + j + 1, k + j)); IM.append(im); hv = [UV[base][1] + (k_ + e) * r1 * .06 / s for e in (0, 0, 1, 1)]; uv.append([disc(V[q]) for q in F_[-1]] if im else [(UV[base + jj][0], h) for jj, h in zip((j, j + 1, j + 1, j), hv)])
+            pr = k
+        k = len(V); V.append(tuple(c + t * r1 * .095))
+        for j in range(seg):
+            F_.append((pr + j, pr + j + 1, k)); IM.append(1); uv.append([disc(V[q]) for q in F_[-1]])
     for e, bout in enumerate(bouts):
         if bout:
             base = 0 if e == 0 else n * m; c = sum((Vector(V[base + j]) for j in range(seg)), Vector()) / seg; k = len(V); V.append(tuple(c + t * (r0 * .04) * (1 if e else -1)))
             for j in range(seg):
                 f = (base + (j + 1) % seg, base + j, k) if e == 0 else (base + j, base + (j + 1) % seg, k); F_.append(f); uv.append([((Vector(V[q]) - c).dot(x) / s * .6 + du, (Vector(V[q]) - c).dot(y) / s * .12 + dv) for q in f])
-    o = maille("rondin", V, F_, [mat], [0] * len(F_), uv)
+    o = maille("rondin", V, F_, [mat] + ([coupe] if coupe else []), IM + [0] * (len(F_) - len(IM)), uv)
     if sum((p.center - (a + b) / 2).dot(p.normal) for p in o.data.polygons) < 0:
         o.data.flip_normals()
     return lisser(souder(o), 55)

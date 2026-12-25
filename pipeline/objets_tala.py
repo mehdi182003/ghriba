@@ -486,7 +486,7 @@ def offrande_source():
     M = Tr(px, py, zt(px, py) + .0005) @ Rz(1.2); P.append(Piece("pot_feves", poser(pot + f, M=M), "libre", masse=.55, son="terre cuite", montre=1, note="objet à trouver : petit pot plein de fèves, l'offrande de la mariée")); return P
 
 
-@objet((-.7, -1.4, -.08), (1.4, 3.9, .16), (.20, -1.12, .74), (.305, -1.02, -.03), (.55, -.70, 1.3), angle=12, fond=("bassin_cruches", "eau_source_3"))
+@objet((-.7, -1.4, -.08), (1.4, 3.9, .16), (.14, -1.20, .62), (.305, -1.02, -.03), (.55, -.70, 1.3), angle=8, fond=("bassin_cruches",))
 def bague_source():
     """At the bottom of the basin of the jars, among the gravel; and in the basin of the eye, the other half of the bracelet."""
     T = surfaces("bassin_cruches", "bassin_oeil"); n, m = 44, 7; V, F_, UV = [], [], []

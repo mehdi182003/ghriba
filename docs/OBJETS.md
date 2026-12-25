@@ -261,6 +261,7 @@ Fichiers `game/assets/textures/<nom>_{albedo,normal,orm}.webp`, relief OpenGL (i
 | `jus_olive` | nouvelle matière : jus rouge sombre (margines) qui sort avant l'huile | 512 | 1 m |
 | `empreintes_moulin` | nouvelle matière : piste de la meule, sabots et pieds nus (découpe ; U le long de la piste sur 2,2 m, V du mur vers le bassin sur 1,1 m) | 2048 | posée une fois, UV de 0 à 1 |
 | `comptes_moulin` | nouvelle matière : comptes des familles au charbon et à la chaux (découpe, posée une fois) | 2048 | posée une fois, UV de 0 à 1 |
+| `bois_bout` | nouvelle matière : bois de bout d'un poteau scié (un disque par image, cœur au milieu) | 512 | 0,12 m |
 | `chaux_source` | nouvelle matière : murs de la source, de 0 à 2 m (V = hauteur), chaux humide verdie au pied ; image deux fois plus large que haute : 4 m sur 2 m | 2048 | 2,7 m |
 | `voute_source` | nouvelle matière : enduit de la voûte, gouttes, dépôts de calcaire, suie des lampes | 2048 | 2 m |
 | `pierre_source` | nouvelle matière : pierre taillée des bassins, des arcs et du pilier, mouillée, verdie dans les creux | 2048 | 1 m |
@@ -1908,7 +1909,7 @@ Notes :
 
 ## Moulin à huile
 
-`game/assets/models/moulin/` : 104 fichiers, 586 745 triangles. Limites et origines en mètres, axes de Blender, **repère propre au moulin** : salle de x = 0 à 9,6 et de y = 0 à 5,8, sol à z = 0, faîte à 4,50 m ; aire devant la porte jusqu'à y = -6 ; terrain jusqu'à 124 m autour.
+`game/assets/models/moulin/` : 104 fichiers, 589 279 triangles. Limites et origines en mètres, axes de Blender, **repère propre au moulin** : salle de x = 0 à 9,6 et de y = 0 à 5,8, sol à z = 0, faîte à 4,50 m ; aire devant la porte jusqu'à y = -6 ; terrain jusqu'à 124 m autour.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
@@ -1943,7 +1944,7 @@ Notes :
 | `cadre_porte_moulin` | fixe | 0 0 0 | 1.06 -0.50 -0.04 | 2.54 -0.41 2.15 | 708 | — | — | bois | bois_gris, fer_rouille |
 | `porte_moulin_d` | ouvrant | 2.488 -0.421 0.012 | 1.80 -0.43 0.02 | 2.51 -0.32 2.11 | 2704 | tourne autour de -z, de 0 à 96° | 33 kg | bois | bois_gris, fer_rouille |
 | `porte_moulin_g` | ouvrant | 1.112 -0.421 0.012 | 1.09 -0.48 0.02 | 1.80 -0.32 2.11 | 3720 | tourne autour de +z, de 0 à 96° | 34 kg | bois | bois_gris, fer_rouille, noir_use |
-| `cases_moulin` | fixe | 0 0 0 | -0.01 1.74 -0.06 | 0.99 5.79 0.77 | 4952 | — | — | bois | bois_gris, charbon_bois |
+| `cases_moulin` | fixe | 0 0 0 | -0.01 1.74 -0.06 | 0.99 5.79 0.77 | 7486 | — | — | bois | bois_bout, bois_gris, charbon_bois |
 | `foyer_moulin` | fixe | 0 0 0 | 8.45 4.63 -0.06 | 9.53 5.72 0.47 | 2300 | — | — | pierre | argile_ikufan, charbon_bois |
 | `foyer_moulin_cendre` | fixe | 0 0 0 | 8.38 4.60 -0.03 | 9.38 5.58 0.15 | 1332 | — | — | bois | bois_gris, cendre_fine, charbon_bois |
 | `chaudron_moulin` | libre | 8.980 5.180 0.497 | 8.58 4.78 0.29 | 9.38 5.58 0.70 | 4526 | — | 14 kg | métal | charbon_bois, cuivre, eau_noire, fer_rouille |
