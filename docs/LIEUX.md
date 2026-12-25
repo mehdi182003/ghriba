@@ -53,10 +53,10 @@ La capsule par défaut d'Unreal (rayon 34 cm) passe donc partout, à condition d
 ### Ce qu'on y joue (proposition)
 
 - **Les bracelets suspendus.** Dans tout le jeu, le tintement veut dire « c'est l'un des nôtres ». Ici, des bracelets volés pendent en travers du chemin. Les frôler les fait tinter, et Teryel vient. La règle apprise en haut se retourne contre le joueur. Il faut se baisser, ou retenir un fil pour passer.
-- **Les trois silos.** Des trois couvercles, un seul cache quelque chose d'utile. On écoute en y jetant une pierre : bruit sourd (grain), éclaboussure (eau), ou rien pendant longtemps, puis un écho : celui qui donne sur le garde-manger.
+- **Les trois silos.** Des trois couvercles, un seul cache quelque chose d'utile. On écoute en y jetant une pierre : bruit sourd (grain), éclaboussure (eau), ou rien pendant longtemps, puis un écho : celui qui donne sur le garde-manger. Les pierres sont posées près du premier (`pierre_jeter_1` à `4`) ; le silo 3 est noyé (`eau_silo`, sur de l'orge pourrie).
 - **Le feu.** « Ne laisse jamais mourir le feu » : les niches à lampe servent de points de repos. Une lampe allumée éloigne Teryel de la pièce, et l'huile est comptée.
 - **La sortie.** Une corde descendue dans le silo effondré avant d'aller en bas donne un raccourci pour remonter pendant la poursuite.
-- **À trouver** : une lampe à huile, une corde d'alfa, la seconde paire de bracelets de Nna Tassadit, et une chaussure d'enfant dont le modèle est de 1989.
+- **À trouver** : une lampe à huile, une corde d'alfa (`corde_alfa`, lovée par terre ; `corde_silo` est la même, une fois nouée), la seconde paire de bracelets de Nna Tassadit, et une chaussure d'enfant dont le modèle est de 1989.
 
 ### Tradition et invention
 
@@ -122,7 +122,7 @@ Remettre l'eau et le courant. Rien n'est montré du doigt, mais chaque étape se
 2. On remonte **le seau**. Il est au fond, à 3,85 m. Dedans, une boîte de conserve fermée : quelqu'un y a caché le **fusible** en porcelaine de la cuisine.
 3. **La pompe** est désamorcée et grippée. L'huile de la cuisine libère son axe, l'eau du seau la réamorce par le bouchon de laiton. La tôle de l'abri se relève.
 4. Le fusible remis au **tableau** et le disjoncteur levé, le tube au néon grésille, la lampe de la cour s'allume, la pompe tourne, la citerne du toit se remplit et le robinet crache.
-5. **La bouteille de gaz pleine** est dehors, livrée mais jamais rentrée. Avec les allumettes, la bouilloire chauffe, et la buée fait apparaître un mot tracé au doigt sur la vitre de la fenêtre.
+5. **La bouteille de gaz pleine** est dehors, livrée mais jamais rentrée. Avec les allumettes, la bouilloire chauffe, et la buée fait apparaître un mot tracé au doigt sur la vitre de la fenêtre (`buee_cuisine_g`) : « شوفي ورا الإزار », *regarde derrière le drap*, dit à une femme, en arabe algérien. À faire relire.
 
 **Ce qui inquiète sans attaquer** : un collier de chien bouclé et vide au bout de sa chaîne tendue vers la maison ; le grillage du poulailler déchiré vers l'extérieur, des plumes, et un seul œuf intact ; des empreintes de pieds nus, trop longues, qui sortent de la flaque et s'arrêtent côte à côte devant la porte de la cuisine. Aucune ne repart. Une robe qui sèche depuis des semaines, à hauteur de femme.
 
@@ -178,7 +178,7 @@ Mesuré comme pour la cuisine, avec un rayon de 28 cm : toute la surface libre (
 
 1. Les deux **planches** s'arrachent avec la hachette du billot, dans la cour.
 2. On tire le **drap** (`drap_glace` laisse la place à `drap_tombe`). Dans la glace, la chambre a trois différences avec la vraie :
-   - **le réveil** ne marque pas la même heure ;
+   - **le réveil** ne marque pas la même heure : 3 h 15 dans la chambre, **11 h 06 dans le reflet**, l'heure où l'horloge du salon s'est arrêtée (proposition ; angles dans « Pour Unreal ») ;
    - **le peigne** est sur la table de nuit, pas sur la commode ;
    - **les pantoufles** ont le bout tourné vers le lit.
 3. On remet les trois en place dans la vraie chambre. À chaque fois, l'armoire craque. À la troisième, elle s'ouvre.
@@ -193,6 +193,14 @@ Mesuré comme pour la cuisine, avec un rayon de 28 cm : toute la surface libre (
 ### Pour Unreal
 
 - **Le reflet** ne peut pas être un vrai miroir, puisqu'il montre autre chose. Le plus sûr est une copie retournée de la chambre derrière la glace, avec ses propres pièces : `forme_couverte` à la place de `couverture_lit` et sans `oreiller`, `cle_moulin` au clou, pantoufles tournées, aiguilles du réveil déplacées. Coût à surveiller sur la carte graphique : n'afficher cette copie que quand la glace est découverte et visible. Pas essayé.
+- **L'heure du reflet.** Dans la copie retournée, mettre les aiguilles à 11 h 06 **avant** de retourner la copie. La glace retourne le cadran : qui lit trop vite y voit 12 h 54. L'horloge du salon, arrêtée à 11 h 06, permet de vérifier. Angles depuis midi, dans le sens des aiguilles :
+
+  | Aiguille | Livrée (3 h 15) | À régler (11 h 06) | Tourner de |
+  |---|---|---|---|
+  | `reveil_aiguille_heures` | 97,5° | 333° | +235,5° |
+  | `reveil_aiguille_minutes` | 90° | 36° | −54° |
+
+  L'axe de `pieces.json` sort du cadran vers celui qui le regarde : tourner dans le sens des aiguilles, c'est un angle **négatif** autour de cet axe dans Blender. Accepter l'heure à 2 minutes près. Le réveil livré ne marche plus : quand l'heure est bonne, les deux aiguilles avancent d'une minute, toutes seules.
 - `glace_armoire` est une pièce à part, solidaire de la porte du milieu. Sa matière garde le tain piqué sur les bords : la laisser opaque aux endroits sombres et claire au milieu.
 - `mains_glace` : deux traces de mains, à faire apparaître en fondu.
 - `robes`, `burnous`, `abat_jour_chambre` et `cintre_vide` ont leur origine au point d'accroche : une petite rotation suffit pour les faire balancer.
@@ -242,9 +250,9 @@ Pièce étroite, et c'est voulu : mesuré avec un rayon de 25 cm, il reste envir
 
 1. La porte se ferme par un crochet, **côté cour**. Les griffures sont de l'autre côté.
 2. Tant que la pompe de la cour est arrêtée, les robinets crachent de l'air et la baignoire reste pleine. Une fois l'eau revenue, on tire la **chaînette du bouchon** : l'eau descend, puis s'arrête (`eau_baignoire` laisse la place à `eau_baignoire_basse`). Quelque chose bouche l'écoulement.
-3. On tire sur les **cheveux**. Il en vient, et il en vient encore. Au bout, un objet noué dedans. **Il reste à choisir et à modéliser** : une bague, une clé, la moitié d'un bracelet.
+3. On tire sur les **cheveux**. Il en vient, et il en vient encore. Au bout, un objet noué dedans : `bracelet_cheveux`, **la première moitié du bracelet** (proposition, à confirmer par Mehdi). L'autre moitié est à la source.
 4. Si on arrache le **journal**, le miroir est dessous, et la règle de la chambre s'applique. Le bruit du papier s'entend de loin.
-5. On peut aussi rallumer le **chauffe-bain** avec le bois de la cour. La buée monte et cache tout, sauf ce qu'un doigt a déjà tracé.
+5. On peut aussi rallumer le **chauffe-bain** avec le bois de la cour. La buée monte et cache tout, sauf ce qu'un doigt a déjà tracé : `buee_miroir_eau` montre une baignoire, des cheveux qui en sortent et un bracelet coupé en deux.
 
 **Ce qui inquiète sans attaquer** : les claquettes de bois sont rangées devant la baignoire, mais on les entend marcher derrière la porte. Le rideau laisse passer la lumière : une ombre peut s'y dessiner, assise.
 

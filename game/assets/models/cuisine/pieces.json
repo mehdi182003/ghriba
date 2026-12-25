@@ -483,6 +483,38 @@
   "note": "se visse et se dévisse ; solidaire de la bouteille",
   "montre": 0.0
  },
+ "buee_cuisine_d": {
+  "objet": "buee_fenetre",
+  "genre": "rechange",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "solidaire de battant_cuisine_d ; voile translucide à faire monter en fondu quand la bouilloire chauffe",
+  "montre": 0.0
+ },
+ "buee_cuisine_g": {
+  "objet": "buee_fenetre",
+  "genre": "rechange",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "solidaire de battant_cuisine_g ; voile translucide à faire monter en fondu quand la bouilloire chauffe ; « شوفي ورا الإزار », regarde derrière le drap, écrit au doigt",
+  "montre": 0.0
+ },
  "buffet_cuisine": {
   "objet": "buffet_formica",
   "genre": "fixe",

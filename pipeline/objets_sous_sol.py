@@ -688,7 +688,7 @@ def grain_dans(q, z, graine):
 @objet((-6.6, 20.9, -7.6), (1.4, 27.8, -1.7), (-1.85, 22.55, -3.35), (-2.10, 23.40, -5.3), (-2.4, 22.5, -3.1), angle=62, expo=.0, fond=("couvercle_silo_3",))
 def grain_silos():
     x, y = -.55, 23.45; q_ = lambda a, b: np.hypot((a - x) / .27, (b - y) / .22); e = lambda a, b: .16 * np.exp(-q_(a, b) ** 1.5) + .016 * np.exp(-(q_(a, b) / 1.9) ** 3); t = monceau(x, y, .84, e, "orge_moisie", ZB + .9)
-    return [Piece("grain_1", [grain_dans(SILOS[0], ZB - 1.18, 1)], note="orge noircie, au fond du silo fermé", son="grain"), Piece("grain_2", [grain_dans(SILOS[2], ZB - .92, 2)], son="grain"), Piece("grain_renverse", t, son="grain", note="tas renversé d'un panier")]
+    return [Piece("grain_1", [grain_dans(SILOS[0], ZB - 1.18, 1)], note="orge noircie, au fond du silo fermé", son="grain"), Piece("grain_2", [grain_dans(SILOS[2], ZB - 1.62, 2)], son="grain", note="orge pourrie, sous l'eau du troisième silo (eau_silo)"), Piece("grain_renverse", t, son="grain", note="tas renversé d'un panier")]
 
 
 def panier(r, h, graine, ecrase=0.0):

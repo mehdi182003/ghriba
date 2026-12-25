@@ -495,6 +495,22 @@
   "note": "",
   "montre": 0.0
  },
+ "corde_alfa": {
+  "objet": "corde_alfa",
+  "genre": "libre",
+  "origine": [
+   -5.4137,
+   23.9895,
+   -4.3013
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 2.1,
+  "son": "corde",
+  "note": "corde à prendre : une fois nouée au pilier, montrer corde_silo",
+  "montre": 0.0
+ },
  "corde_silo": {
   "objet": "corde_silo",
   "genre": "fixe",
@@ -661,6 +677,22 @@
   "masse": null,
   "son": "terre",
   "note": "marches de 22 cm",
+  "montre": 0.0
+ },
+ "eau_silo": {
+  "objet": "eau_silo",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "eau",
+  "note": "silo n° 3 : de l'eau à 1,3 m sous le bord, grain pourri en surface ; c'est lui qui répond par une éclaboussure",
   "montre": 0.0
  },
  "escalier_parois": {
@@ -900,7 +932,7 @@
   "unite": null,
   "masse": null,
   "son": "grain",
-  "note": "",
+  "note": "orge pourrie, sous l'eau du troisième silo (eau_silo)",
   "montre": 0.0
  },
  "grain_effondre": {
@@ -1445,6 +1477,70 @@
   "masse": 2.8,
   "son": "metal",
   "note": "appuyé à la paroi",
+  "montre": 0.0
+ },
+ "pierre_jeter_1": {
+  "objet": "pierres_jeter",
+  "genre": "libre",
+  "origine": [
+   -3.9816,
+   24.7016,
+   -4.3862
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.39,
+  "son": "pierre",
+  "note": "galet de rivière, tient dans la main : à lâcher dans un silo pour écouter",
+  "montre": 0.0
+ },
+ "pierre_jeter_2": {
+  "objet": "pierres_jeter",
+  "genre": "libre",
+  "origine": [
+   -3.8819,
+   24.6316,
+   -4.3875
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.22,
+  "son": "pierre",
+  "note": "galet de rivière, tient dans la main : à lâcher dans un silo pour écouter",
+  "montre": 0.0
+ },
+ "pierre_jeter_3": {
+  "objet": "pierres_jeter",
+  "genre": "libre",
+  "origine": [
+   -4.0371,
+   24.5849,
+   -4.4049
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.18,
+  "son": "pierre",
+  "note": "galet de rivière, tient dans la main : à lâcher dans un silo pour écouter",
+  "montre": 0.0
+ },
+ "pierre_jeter_4": {
+  "objet": "pierres_jeter",
+  "genre": "libre",
+  "origine": [
+   -3.9274,
+   24.541,
+   -4.3985
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.11,
+  "son": "pierre",
+  "note": "galet de rivière, tient dans la main : à lâcher dans un silo pour écouter",
   "montre": 0.0
  },
  "poterie_tombe_1": {

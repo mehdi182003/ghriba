@@ -239,6 +239,22 @@
   "note": "à poser en décalque dans Unreal",
   "montre": 0.0
  },
+ "corde_moulin": {
+  "objet": "corde_moulin",
+  "genre": "libre",
+  "origine": [
+   0.0545,
+   1.3364,
+   1.3482
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.6,
+  "son": "corde",
+  "note": "corde à prendre, huit mètres ; peut remplacer celle du licol du mulet",
+  "montre": 0.0
+ },
  "corde_vis": {
   "objet": "vis_moulin",
   "genre": "fixe",
