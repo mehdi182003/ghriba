@@ -356,7 +356,7 @@ def sol_cheveux(lo, hi, h=.004):
 @objet((5.50, 1.86, -.05), (6.30, 2.95, .64), (5.05, 3.30, 1.12), (5.90, 2.42, .26), (5.3, 3.0, 2.2), angle=42, expo=.6)
 def cheveux_bonde():
     """Wet black hair. It comes up from the waste of the bath, slides over the rim in separate hanks, trails over the tiles and goes down the grating."""
-    from cheveux import Chevelure, champ_distance, tomber, lisse_, fin, lire, sol_
+    from meches import Chevelure, champ_distance, tomber, lisse_, fin, lire, sol_
     r = random.Random(1989); B_ = charger("salle_eau", ("baignoire",)); lo, hi = (5.52, 1.86, .09), (6.28, 2.44, .64); D, od, hd = champ_distance(B_, lo, hi); [bpy.data.objects.remove(o) for o in B_]; S_, os_, hs = sol_cheveux((5.40, 2.05), (6.45, 3.00)); T = trous_grille(); zs = lambda x, y: float(sol_(S_, os_, hs, x, y)); gx, gy = piece_eau.SIPH
     def bord(x, a, z):
         """Point on the outline of the bath: a outside the inner edge of the rim, at that height."""
@@ -445,7 +445,7 @@ def sol_eau_film(x, y):
 @objet((BX - .71, BY - .30, EAU_Z - .06), (BX + .71, BY + .30, EAU_Z + .02), (5.42, 2.85, 1.32), (6.02, 1.95, .43), (5.5, 2.9, 2.2), angle=40, expo=.6, fond=("baignoire", "eau_baignoire", "cheveux_bonde"))
 def cheveux_eau():
     """The same hair spread on the black water, all round one point, as if a head were just below."""
-    from cheveux import Chevelure, lisse_, fin
+    from meches import Chevelure, lisse_, fin
     r = random.Random(77); N_ = np.array(BAIN); f = lambda c: float(np.interp(.30, N_[:, 4], N_[:, c])); at, ah, b = f(1) - .012, f(2) - .012, f(3) - .012; cx, cy = 6.075 - BX, 1.900 - BY; dedans = lambda x, y: (abs(x) / (at if x < 0 else ah)) ** 3 + (abs(y) / b) ** 3
     G = Chevelure(lambda Q: (np.tile(np.array((0, 0, 1.0)), (len(Q), 1)), np.ones(len(Q))), 5); n1, n2, n3 = 30, 120, 44
     for k in range(n1 + n2 + n3):
