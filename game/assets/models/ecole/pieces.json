@@ -131,8 +131,8 @@
   "objet": "ardoises",
   "genre": "libre",
   "origine": [
-   4.5376,
-   3.4003,
+   4.6385,
+   5.1938,
    0.7145
   ],
   "axe": null,
@@ -147,8 +147,8 @@
   "objet": "ardoises",
   "genre": "libre",
   "origine": [
-   6.0999,
-   2.7931,
+   4.5837,
+   0.8455,
    0.7145
   ],
   "axe": null,
@@ -163,8 +163,8 @@
   "objet": "ardoises",
   "genre": "libre",
   "origine": [
-   3.0607,
-   2.7826,
+   2.9949,
+   5.3116,
    0.7145
   ],
   "axe": null,
@@ -179,9 +179,9 @@
   "objet": "ardoises",
   "genre": "rechange",
   "origine": [
-   6.021,
-   0.8875,
-   0.591
+   6.0675,
+   0.9075,
+   0.7127
   ],
   "axe": null,
   "course": null,
@@ -268,7 +268,7 @@
   "unite": null,
   "masse": 0.35,
   "son": "pierre",
-  "note": "premier mot : « la porte » ; dans le casier de Samir",
+  "note": "premier mot : « la porte » ; dans le casier du pupitre 6",
   "montre": 0.0
  },
  "ardoise_soleil": {
@@ -291,16 +291,16 @@
   "objet": "ardoises",
   "genre": "libre",
   "origine": [
-   6.021,
-   0.8875,
-   0.591
+   6.0675,
+   0.9075,
+   0.7127
   ],
   "axe": null,
   "course": null,
   "unite": null,
   "masse": 0.35,
   "son": "pierre",
-  "note": "jamais servie ; dans le casier de la place sans nom ; le joueur y écrit le quatrième mot",
+  "note": "jamais servie ; posée sur la place sans nom, elle cache les cinq griffures ; le joueur y écrit le quatrième mot",
   "montre": 0.0
  },
  "armoire_ecole": {
@@ -397,7 +397,7 @@
   "origine": [
    8.406,
    4.7803,
-   1.3317
+   1.3373
   ],
   "axe": null,
   "course": null,
@@ -421,6 +421,54 @@
   "masse": null,
   "son": "ciment",
   "note": "",
+  "montre": 0.0
+ },
+ "bou_berrak_1": {
+  "objet": "bou_berrak_1",
+  "genre": "rechange",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 140,
+  "son": "tissu",
+  "note": "assis sur le pupitre du fond, tête basse : il dort. Première position, masquée au départ",
+  "montre": 0.0
+ },
+ "bou_berrak_2": {
+  "objet": "bou_berrak_2",
+  "genre": "rechange",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 140,
+  "son": "tissu",
+  "note": "deuxième position : un rang plus près, la tête relevée ; les yeux sont fermés",
+  "montre": 0.0
+ },
+ "bou_berrak_3": {
+  "objet": "bou_berrak_3",
+  "genre": "rechange",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 140,
+  "son": "tissu",
+  "note": "dernière position : au premier rang, une main tendue, la bouche ouverte. S'il touche le joueur, noir et voix de Settut, puis retour devant la porte",
   "montre": 0.0
  },
  "boulier_ecole": {
@@ -529,7 +577,7 @@
   "origine": [
    5.426,
    2.229,
-   0.1521
+   0.152
   ],
   "axe": null,
   "course": null,
@@ -591,7 +639,7 @@
   "objet": "chaise_maitre",
   "genre": "libre",
   "origine": [
-   1.1774,
+   1.1773,
    5.1823,
    0.4592
   ],
@@ -609,7 +657,7 @@
   "origine": [
    8.4289,
    3.6468,
-   0.0459
+   0.0458
   ],
   "axe": null,
   "course": null,
@@ -1340,7 +1388,7 @@
   "genre": "libre",
   "origine": [
    8.416,
-   4.3216,
+   4.3218,
    0.9957
   ],
   "axe": null,
@@ -2075,12 +2123,12 @@
   "note": "remplace tableau_panneaux quand les quatre ardoises sont en place : les mots sont revenus, écrits par une autre main",
   "montre": 0.0
  },
- "tablier_11": {
+ "tablier_1": {
   "objet": "tabliers",
   "genre": "libre",
   "origine": [
    8.534,
-   2.5082,
+   0.72,
    1.181
   ],
   "axe": null,
@@ -2091,12 +2139,12 @@
   "note": "",
   "montre": 0.0
  },
- "tablier_14": {
+ "tablier_12": {
   "objet": "tabliers",
   "genre": "libre",
   "origine": [
    8.534,
-   3.0447,
+   2.6871,
    1.181
   ],
   "axe": null,
@@ -2107,12 +2155,12 @@
   "note": "",
   "montre": 0.0
  },
- "tablier_2": {
+ "tablier_15": {
   "objet": "tabliers",
   "genre": "libre",
   "origine": [
    8.534,
-   0.8988,
+   3.2235,
    1.181
   ],
   "axe": null,
@@ -2139,12 +2187,12 @@
   "note": "",
   "montre": 0.0
  },
- "tablier_5": {
+ "tablier_6": {
   "objet": "tabliers",
   "genre": "libre",
   "origine": [
    8.534,
-   1.4353,
+   1.6141,
    1.181
   ],
   "axe": null,
@@ -2155,12 +2203,12 @@
   "note": "",
   "montre": 0.0
  },
- "tablier_8": {
+ "tablier_9": {
   "objet": "tabliers",
   "genre": "libre",
   "origine": [
    8.534,
-   1.9718,
+   2.1506,
    1.181
   ],
   "axe": null,

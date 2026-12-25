@@ -78,6 +78,47 @@ Trois points inventés ici, à valider avec le scénario :
 | Cahier | كراس · الاسم · القسم · المادة · 96 صفحة · جدول الضرب · صنع في الجزائر - ورق الصنوبر | Cahier d'écolier, 96 pages, table de multiplication | Cahier ; nom, classe, matière ; 96 pages ; table de multiplication ; fabriqué en Algérie, papier de pin |
 | Courrier | بالطائرة | Par avion | Par avion |
 
+## Forêt
+
+| Objet | Arabe | Français | Traduction de l'arabe |
+|---|---|---|---|
+| Panneau (`panneau_foret`) | غابة أكفادو · ممنوع إشعال النار · مصلحة الغابات | FORÊT DE L'AKFADOU · FEU INTERDIT | Forêt de l'Akfadou, interdiction d'allumer du feu, service des forêts |
+| Carnet du garde, couverture | مصلحة الغابات · سجل الدوريات · القطاع · السنة | CARNET DE TOURNÉES | Service des forêts, registre des rondes, secteur, année |
+
+Pages ouvertes du carnet, à la main, en français, novembre 1989 :
+
+> Lundi 6 nov. Ronde du haut. Brouillard. Rien à signaler.
+> Mardi 7. Cinq chaises pliantes dans la clairière, sous la falaise. Des chaises de veillée. Personne autour.
+> Mercredi 8. J'ai ramené les chaises au poste.
+> Jeudi 9. Les chaises sont revenues. Il y a aussi trois portes, là où il n'y avait que du rocher.
+> Vendredi 10. Ma mère m'a appelé derrière la porte du milieu. Elle est morte en 71.
+> Samedi 11. J'ai écouté aux trois portes. Trois voix. Deux ne font que parler. Derrière la troisième, quand elle parle, on entend tinter.
+> Une voix n'a pas de bras. Elle, si.
+> Je n'ouvrirai pas.
+
+**Inventé**, à valider avec le scénario.
+
+## École
+
+| Objet | Arabe | Français | Traduction de l'arabe |
+|---|---|---|---|
+| Façade (`ecole_facade`) | مدرسة إغيل الابتدائية | ÉCOLE PRIMAIRE D'IGHIL | École primaire d'Ighil |
+| Tableau, à droite | الاثنين 21 نوفمبر 1988 · درس القراءة · طرقت البنت **الباب** · قالت : افتح يا **أبي** · قال الأب : حركي **أساورك** · يا ابنتي **غريبة** | | Lundi 21 novembre 1988. Leçon de lecture. La fille a frappé à **la porte**. Elle a dit : ouvre, **mon père**. Le père a dit : remue **tes bracelets**, ma fille **Ghriba** |
+| Tableau, à gauche | | Lundi 21 novembre 1988. Lecture. La petite fille frappe à la **porte**. Elle dit : ouvre, **père**. Le père dit : fais sonner tes **bracelets**, ma fille **Ghriba**. | |
+| Registre (`registre_appel`) | سجل الحضور · مدرسة إغيل الابتدائية | REGISTRE D'APPEL, 1988 / 1989 | Registre de présence |
+| Registre, pages | نوفمبر 1988, dix-huit lignes, ligne 12 : غريبة ; en rouge, le 21 : غ | | Novembre 1988. Les dix-sept autres ont un nom et un prénom ; la ligne 12 n'a que « Ghriba ». غ : absente (غائبة) |
+| Plan de la classe (`plan_classe`) | مخطط القسم · السبورة · الباب · النوافذ | | Plan de la classe, tableau, porte, fenêtres. Un prénom par place ; une place est barrée |
+| Alphabet mural | les 28 lettres, un mot et un dessin par lettre | | |
+| Emploi du temps (`horaire_mural`) | التوقيت الأسبوعي · السبت … الأربعاء | | Horaire de la semaine, du samedi au mercredi. Lundi, deuxième heure : lecture |
+| Carte murale | خريطة الجزائر | | Carte de l'Algérie, treize villes. Un village effacé à force d'un doigt posé dessus |
+| Cahiers | دفتر · جدول الضرب | CAHIER | Cahier, table de multiplication |
+| Ardoises | الباب · أبي · أساورك · غريبة | | la porte · mon père · tes bracelets · Ghriba |
+| Ardoises, autres | 18 - 1 = 17 ; أمي mal effacé | | « ma mère » |
+| Marelle de la cour | الباب dans la case du ciel | | La porte |
+| Toise du préau | dix-sept prénoms, et غريبة à **2,31 m** | | |
+
+**Inventé**, à valider : les prénoms de la classe, la date (un an jour pour jour avant le mardi 21 novembre 1989 entouré sur le calendrier de la cuisine), la mesure de 2,31 m. Les phrases du tableau reprennent la formule du conte.
+
 ## Couloir, salon, cour
 
 | Objet | Arabe | Français imprimé | Traduction de l'arabe |

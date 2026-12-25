@@ -72,6 +72,38 @@
 
 `filet_eau_boucle` (un par goulotte, décalés de quelques secondes et de ±8 % de hauteur), `bassin_boucle` (le débordement vers le lavoir), `pas_eau_1..4` (pieds nus dans une main d'eau : la mariée, ou le joueur).
 
+## Forêt (`foret/`)
+
+| Fichiers | Quand | Portée |
+|---|---|---|
+| `vent_chenes_boucle` (stéréo) | ambiance de toute la forêt : la rafale, puis les feuilles sèches un tiers de seconde après | partout |
+| `branche_craque_1..3` | un tronc qui travaille, loin ; au hasard, toutes les 40 s à 2 min | 60 m |
+| `ruisseau_boucle` (stéréo) | sous la passerelle | 25 m |
+| `barriere` | on pousse la barrière ; le bras tape son poteau à 3,2 s | 30 m |
+| `planche_eau` | la planche cède sous le pied, l'eau la prend à 1,2 s | 30 m |
+| `pas_feuilles_1..5` | un pas dans les feuilles | 12 m, elle entend |
+| `bracelets_vent_boucle` (stéréo) | les bracelets pendus à la falaise. **Entre les rafales ils se taisent plusieurs secondes : c'est là qu'il faut écouter les portes** | 20 m |
+| `bracelets_elle_1..3` | les siens, derrière la porte de droite, pendant qu'elle parle : plus graves, plusieurs à la fois | 8 m |
+| `porte_pierre_1..2` | une des trois portes s'ouvre ; la 1 pour un vide derrière, la 2 quand il n'y a que de la terre | 25 m |
+
+Les voix des trois portes ne sont pas faites : il faut de vraies personnes, comme pour Settut. En attendant, `voix_porte` et `voix_ghriba` de la maquette conviennent.
+
+## École (`ecole/`, mono)
+
+| Fichiers | Quand | Portée |
+|---|---|---|
+| `portail_ecole` | le portail de tôle traîné sur le gravier | 40 m |
+| `drisse_boucle` | la corde du mât qui tape le fer, plus ou moins fort avec le vent | 40 m |
+| `verre_pas_1..3` | on marche sur les vitres cassées ; il entend | 15 m |
+| `abattant_1`, `abattant_2` | un pupitre qu'on ouvre, qu'on laisse retomber | 10 m |
+| `ardoise_posee_1..2` | une ardoise posée à sa place sous le tableau | 8 m |
+| `craie_1..3` | la craie sur le tableau ou sur l'ardoise ; la 3 crisse à 1,3 s. **À jouer aussi sans personne au tableau** | 12 m |
+| `cloche_maitre_1..2` | la clochette du bureau : agitée, renversée | 25 m |
+| `cloche_cour` | la cloche de la cour sonne seule, sept coups, le dernier après un silence | 150 m |
+| `berrak_dort_boucle` | il dort sur le dernier pupitre. **S'il s'arrête de respirer, s'arrêter aussi** | 12 m |
+| `berrak_bouge_1..3` | il change de pupitre pendant que la lampe est tournée ; il se pose à 1,0, 1,15 et 1,3 s | 20 m |
+| `berrak_poids` | il a senti le joueur respirer : 5,2 s, le plus fort à 3,2 s, puis noir | sans distance |
+
 ## Chasse (`chasse/`, stéréo)
 
 | Fichier | Quand |
@@ -85,4 +117,4 @@
 
 Le silence compte autant : couper toutes les ambiances 1 à 2 secondes avant un `sursaut` ou la fin de `s_effondre`.
 
-Refaire : `python pipeline/sons_teryel.py` et `python pipeline/sons_objets.py` ; mesurer : `... controle` ; remonter la scène : `... scene`.
+Refaire : `python pipeline/sons_teryel.py` , `python pipeline/sons_objets.py` et `python pipeline/sons_lieux.py` ; mesurer : `... controle` ; remonter la scène : `... scene`.

@@ -1,6 +1,6 @@
 # Lieux du jeu
 
-Le **sous-sol**, puis la **cuisine et la cour**, sont accordés par Mehdi (23 décembre 2026) : les plans ci-dessous sont ceux qui sont modélisés. La **chambre de Nna Tassadit**, la **salle d'eau** et la **façade avec sa rue** sont modélisées aussi : la maison est complète. Le **moulin à huile** et la **source** sont accordés à leur tour (24 décembre 2026) et en cours. Les **autres lieux** sont des propositions : rien n'est modélisé avant l'accord de Mehdi, qui écrit le scénario.
+Le **sous-sol**, puis la **cuisine et la cour**, sont accordés par Mehdi (23 décembre 2026) : les plans ci-dessous sont ceux qui sont modélisés. La **chambre de Nna Tassadit**, la **salle d'eau** et la **façade avec sa rue** sont modélisées aussi : la maison est complète. Le **moulin à huile** et la **source** ont suivi (24 décembre 2026), puis la **forêt de l'Akfadou** et l'**école** (25 décembre 2026). Tous les lieux proposés sont donc modélisés. Ce qu'on y joue reste une **proposition** : c'est Mehdi qui écrit le scénario.
 
 L'histoire se passe en **novembre 1989** : tous les objets sont de cette époque ou plus anciens.
 
@@ -608,6 +608,73 @@ Le terrain continue de tous les côtés. Fermer la marche à 6 m du sentier par 
 | Les bracelets qu'on fait tinter pour être reconnue | Tradition : le conte de Ghriba |
 | Le garde et son carnet, les trois portes, les chaises, la table mise, le mur des tresses, la porte du couloir au fond | **Inventé** pour le jeu |
 
+## L'école d'Ighil (modélisée)
+
+Accordée par Mehdi le 25 décembre 2026. Une école de village à classe unique, fermée le **lundi 21 novembre 1988 au milieu d'une leçon de lecture**, un an jour pour jour avant le mardi 21 novembre 1989 entouré sur le calendrier de la cuisine. Personne n'est revenu chercher les cartables.
+
+**Repère propre à l'école**, en mètres. Origine au coin de la classe, au pied du mur du tableau et du mur du préau ; sol de la classe à z = 0. Le tableau est sur le mur x = 0 : les élèves regardent vers -x. La cour est vers -y, le ravin derrière la classe, vers +y.
+
+```
+ vue de dessus
+
+  y = 6,2  +-----+==fen==+==fen==+==fen==+    ravin
+           |rés. |bureau                 poêle
+           |  R  |  du maître   [3]  [6]  [9]renversé
+           +--p--|            =armoire=
+                 |tableau       [2]  [5]  [8]
+                 |estrade
+                 |              [1]  [4]  [7]  patères
+  y = 0          +-PORTE-+==fen==+==fen==+
+                 |  préau (banc, robinets)      |
+  y = -3,4       +--o-----o-----o-----o-----o---+
+                         cour
+                   mât             cloche
+  y = -14  +--------------[portail]-------------+   chemin
+        x = -4   0       3,6   6,4          13
+```
+
+| Zone | Où | Ce qu'on y voit |
+|---|---|---|
+| Cour | x de -4 à 13, y de -14 à -3,4 | portail de tôle entrouvert et sa chaîne, mât dont la corde bat, sol de terre, feuilles |
+| Préau | y de -3,4 à -0,3 | toit de tôle à une feuille arrachée, robinets, banc, cloche, **marelle** dont la case du ciel s'appelle « la porte », **toise** des élèves : dix-sept traits, et un dix-huitième à 2,31 m, au nom de Ghriba |
+| Classe | 8,60 x 6,20 m, 3,30 m de haut | neuf pupitres doubles, tableau, estrade, bureau du maître, poêle, armoire vitrée, carte murale, dix-huit patères, un trou dans le plafond au-dessus du dernier rang |
+| Réserve | x de -1,90 à -0,22, y de 3,75 à 6,20 | **cachette** : une porte à claire-voie où il manque deux lames, d'où l'on voit toute la classe |
+
+### Ce qu'on y joue (proposition)
+
+1. Au tableau, la leçon du 21 novembre 1988, en arabe à droite et en français à gauche. Quatre mots ont été effacés du plat de la main, les mêmes dans les deux langues.
+2. **Trois mots sont écrits sur des ardoises** : « la porte » dans le casier du pupitre 6, « mon père » dans la réserve, « tes bracelets » dehors, sur le banc du préau. Chacune se pose à sa place sous le tableau (`place_ardoise_1` à `3`).
+3. Le quatrième mot est un prénom que personne n'a écrit. Il se déduit : le **registre** a dix-huit lignes, mais la douzième n'a qu'un prénom ; le **plan de la classe**, dans le tiroir du bureau, a une place barrée, au fond du côté de la porte ; une ardoise dit « 18 - 1 = 17 » ; la toise dit le même prénom.
+4. Sur cette place (pupitre 7), une ardoise jamais servie cache cinq griffures. Avec une craie du tiroir, le joueur y écrit **Ghriba** (`ardoise_ghriba`).
+5. Les quatre ardoises posées, les mots reviennent au tableau, d'une autre main (`tableau_panneaux_complet`). Dehors, la cloche sonne seule. Le pupitre 7 se déverrouille : dedans, un **bracelet d'enfant**. C'est celui qui manque au mur de la grotte, dans la forêt.
+6. La leçon donne aussi la phrase de passe du conte, « fais sonner tes bracelets », avant les trois portes de l'Akfadou.
+
+**Bou Berrak.** Il dort sur le dernier pupitre de la rangée du milieu, sous une couverture. Règle : **quand son souffle s'arrête, ne plus bouger et ne plus respirer** (une touche à tenir). Chaque bruit, verre, abattant ou plâtre, le rapproche d'un rang, jamais sous les yeux du joueur : la lampe se détourne, on entend un poids se poser, et il est plus près. Trois places, `bou_berrak_1` à `3`. À la troisième il tend la main : noir, son poids sur la poitrine, et l'on se réveille assis au pupitre 7. Se cacher dans la réserve le fait retourner au fond.
+
+### Passage du joueur
+
+Porte de la classe : 0,90 m sur 2,12 m. Allées de 0,50 à 0,70 m entre les pupitres. Porte de la réserve : 0,76 m sur 2,04 m ; dedans, 1,2 m libre entre l'étagère et la porte. Les fenêtres ont des barreaux. Fermer la marche au portail et le long des murs de la cour.
+
+### Pour Unreal
+
+- Matières découpées par l'alpha : `pochoir_ecole` (nom de l'école, marelle, toise) et `feuilles_sol`. Le pochoir est posé 1 mm devant le mur : sans ombre portée, ou en Decal.
+- `tableau_efface` et `tableau_complet` ont les mêmes UV : on peut aussi fondre l'un dans l'autre, au lieu d'échanger les pièces.
+- `bou_berrak_1` à `3`, `registre_ouvert`, `ardoise_ghriba` et `tableau_panneaux_complet` sont des pièces `rechange` : masquées au départ. Sa couverture est figée : pour le faire respirer, un léger gonflement par le World Position Offset (0,8 cm, toutes les 6 s) suffit.
+- `lampe_ecole_1` et `2` pendent à leur plafonnier : origine en haut du fil, quelques degrés de balancement quand il se déplace.
+- La lune vient du côté de la cour : elle entre par les fenêtres du préau et par la tôle arrachée. Le ravin reste noir.
+- Arbres du chemin et du ravin : `arbres/poses.json`, lieu `ecole`.
+- Marcher sur `verre_casse_classe` ou `gravats_classe` doit faire du bruit pour lui.
+
+### Tradition et invention
+
+| Élément | Source |
+|---|---|
+| Bou Berrak, qui s'assoit sur la poitrine des dormeurs et les empêche de bouger | Tradition maghrébine de la paralysie du sommeil ; le nom et les détails changent d'une région à l'autre, **à faire relire** |
+| La phrase du tableau : la fille frappe, le père demande de faire sonner les bracelets | Tradition : le conte de Ghriba (« Vava Inouva »), la phrase est récrite |
+| La semaine d'école du samedi au mercredi | Repos du jeudi et du vendredi à cette époque |
+| Mobilier : pupitres doubles à encriers, poêle, tabliers roses et bleus | Vraisemblable, mais **non vérifié** pour un village kabyle de 1988. La carte murale est dessinée d'après des coordonnées approchées |
+| L'élève sans nom, la dix-huitième patère, les 2,31 m, le bracelet dans le pupitre, la règle du souffle | **Inventé** pour le jeu |
+
 ## Autres lieux proposés
 
 Classés dans l'ordre où je les ferais. Chacun ajoute **une règle** au jeu, sonore ou lumineuse, comme la porte et les bracelets. La colonne « Travail » compare au salon (71 fichiers).
@@ -618,7 +685,7 @@ Classés dans l'ordre où je les ferais. Chacun ajoute **une règle** au jeu, so
 | 2 | **Chambre de Nna Tassadit** (**faite**, voir plus haut), condamnée depuis l'enterrement | **Le miroir** : le découvrir montre la pièce telle qu'elle est vraiment, mais elle te voit aussi | La chambre n'est pas rangée pareil dans le miroir. Remettre les objets à leur place réelle ouvre l'armoire | Cahier de la grand-mère, photo datée, clé du moulin | 1 salon |
 | 3 | **Moulin à huile** du village (**fait**, voir plus haut) : meule, pressoir à vis, jarres | **Settut**, la vieille qui ment toujours. Ses conseils s'inversent | Faire tourner la meule en suivant l'inverse de ce qu'elle dit | Huile pour les lampes, vis du pressoir | 1,5 salon |
 | 4 | **La source** (*tala*) (**faite**, voir plus haut) : bassins, voûte, lavoir, nuit | **La mariée de la source**. Elle n'approche que si l'eau ne reflète aucune lumière | Placer des lampes pour que chaque bassin garde un reflet jusqu'au passage | Voile, bague, seconde moitié du bracelet | 1,5 salon |
-| 5 | **École abandonnée**, fermée en cours d'année | **Bou Berrak**, qui pèse sur les dormeurs. Quand il est là, ne plus bouger ni respirer | Reconstituer la dernière leçon au tableau pour savoir quel enfant manquait | Registre d'appel, cloche, chaussure d'enfant | 2 salons |
+| 5 | **École abandonnée** (**faite**, voir plus haut), fermée en cours d'année | **Bou Berrak**, qui pèse sur les dormeurs. Quand il est là, ne plus bouger ni respirer | Reconstituer la dernière leçon au tableau pour savoir quel enfant manquait | Registre d'appel, cloche, chaussure d'enfant | 2 salons |
 | 6 | **Forêt de l'Akfadou** et fin du jeu (**faite**, voir plus haut) : chênes zéens, brouillard, grotte murée | **Teryel** chez elle. Toutes les règles à la fois | Reconnaître la vraie voix parmi trois, bracelets compris | (fin) | 3 salons |
 
 À écarter pour l'instant : le **hammam** et la **casbah**. Ils sont en ville, loin du village, et casseraient l'unité de lieu d'une nuit de novembre 1989. Ils feraient une bonne suite.

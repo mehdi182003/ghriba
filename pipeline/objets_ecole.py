@@ -39,7 +39,7 @@ ZON_E = [(1.40, "ecole_bas", 0.0, 2.0), (99, "ecole_haut", 1.40, 2.0)]
 ZON_F = [(1.25, "facade_bleu", 0.0, 2.0), (99, "facade_chaux", 0.0, 2.0)]
 SURF_E = ("ecole_sol", "ecole_plafond", "ecole_mur_tableau", "ecole_mur_fond", "ecole_mur_cour", "ecole_mur_nord")
 SURF_C = ("cour_ecole_sol", "ecole_facade", "preau_sol", "preau_toit", "preau_poteaux")
-BUDGET.update(ecole_sol=26000, cour_ecole_sol=22000, preau_toit=22000)
+BUDGET.update(ecole_sol=26000, cour_ecole_sol=13000, preau_toit=13000, mur_ecole_sud=11000, ecole_facade=14000, porte_classe=9500, bac_robinets=8000)
 Rz_, Ry_ = lambda a: Matrix.Rotation(a, 4, "Z"), lambda a: Matrix.Rotation(a, 4, "Y")
 
 

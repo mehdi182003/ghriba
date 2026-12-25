@@ -358,6 +358,38 @@ def tablier_bleu():
     tablier("tablier_bleu", (70, 96, 138), 19211)
 
 
+
+# ------------------------------------------------------------------ Bou Berrak
+@mat(1.2, "nouvelle matière : couverture de Bou Berrak, laine sombre et crasseuse", 2048)
+def couverture_berrak():
+    """Goat hair and black wool, coarse twill, two worn grey bands; felted, greasy, clay and wax in the nap, straw from every bed it was pulled off."""
+    n = 2048; s = 18700; u, v = grid(n); w = spectral(n, s, 2.2, 3, 60) * .0009; k = 340; a_ = ((u + w) * k + (v + w) * k) % 1; ser = np.sin(a_ * 2 * np.pi); fil = np.sin((v + w) * k * 2 * np.pi); f = spectral(n, s + 1, 1.0, 120); f2 = spectral(n, s + 2, 1.2, 30, None, (1, .12)); b, g = champ(n, s + 3, 2.2, 2), champ(n, s + 4, 1.8, 7)
+    c = mix(rgb(50, 41, 33), rgb(34, 28, 24), b) * (1 + ser * .13 + f * .10 + f2 * .07)[..., None]; y = (v + spectral(n, s + 5, 2.4, 2, 24) * .0014) % 1; bande = lambda m, l: smooth(l - np.abs((y - m + .5) % 1 - .5), -.0012, .0012)
+    for m, l, q in ((.24, .034, rgb(108, 98, 82)), (.31, .006, rgb(108, 98, 82)), (.17, .006, rgb(108, 98, 82)), (.74, .034, rgb(92, 82, 68)), (.81, .006, rgb(92, 82, 68)), (.67, .006, rgb(92, 82, 68)), (.24, .005, rgb(66, 28, 22)), (.74, .005, rgb(66, 28, 22))):
+        c = mix(c, q * (1 + ser * .16 + f * .10)[..., None], bande(m, l) * (.86 - .35 * g))
+    feu = smooth(g + (b - .5) * .4, .58, .86); c = mix(c, c.mean(2, keepdims=True) * rgb(255, 240, 220) * 1.12, feu * .40); boue = smooth(champ(n, s + 6, 2.0, 3), .60, .86); c = mix(c, rgb(98, 80, 58), boue * (.45 + .25 * np.clip(ser, 0, 1))); gras = smooth(champ(n, s + 7, 1.9, 5), .66, .84); c = mix(c, c * .62, gras * .7)
+    im = Image.new("L", (n, n), 0); d = ImageDraw.Draw(im); r = random.Random(s + 8)                                          # straw and hairs
+    for i in range(520):
+        x, y0, t, a = r.uniform(0, n), r.uniform(0, n), r.uniform(10, 60), r.uniform(0, 6.28); q = [(x + math.cos(a + j * .12) * t * j / 4, y0 + math.sin(a + j * .12) * t * j / 4) for j in range(5)]; [d.line([(e + dx, g_ + dy) for e, g_ in q], fill=r.randrange(90, 256), width=1 if i % 4 else 2) for dx in (-n, 0, n) for dy in (-n, 0, n)]
+    pa = blur(np.asarray(im, np.float32) / 255, .5); c = mix(c, rgb(158, 134, 88), pa * .75); H = ser * .00016 * (1 - .6 * feu) + fil * .00006 * (1 - feu) + f * .00010 + f2 * .00012 + feu * np.abs(spectral(n, s + 9, .8, 90)) * .00020 + boue * .0004 * (.5 + .5 * g) + pa * .0004
+    save("couverture_berrak", c, H, np.clip(.93 - gras * .34 + feu * .03 - boue * .02, .3, 1), size=1.2, ao_k=.7)
+
+
+@mat(1.0, "nouvelle matière : tunique de Bou Berrak", 1024)
+def tunique_berrak():
+    """Undyed brown cloth gone black with sweat, thin at the knees."""
+    n = 1024; s = 18720; u, v = grid(n); k = 300; tr = np.sin(u * k * 2 * np.pi) * np.sin(v * k * 2 * np.pi); f = spectral(n, s, 1.0, 90); b, g = champ(n, s + 1, 2.3, 2), champ(n, s + 2, 1.8, 6); pl = spectral(n, s + 3, 1.8, 4, 60, (1, .18)); c = mix(rgb(44, 36, 30), rgb(26, 22, 20), b) * (1 + tr * .08 + f * .06 + pl * .07)[..., None]; us = smooth(g, .64, .88); c = mix(c, rgb(84, 72, 58), us * .35); sel = np.exp(-((b - .58) / .012) ** 2); c = mix(c, rgb(112, 104, 90), sel * .28)
+    save("tunique_berrak", c, tr * .00007 + pl * .0006 + f * .00005, np.clip(.90 - .18 * smooth(b, .6, .9), .3, 1), size=1.0, ao_k=.6)
+
+
+@mat(.30, "nouvelle matière : peau de Bou Berrak, grise et gonflée, comme celle d'un dormeur qui ne se lève plus", 1024)
+def peau_berrak():
+    """Skin that never sees the day: clay grey, pores and creases, old bruises where it leans on people, earth under the folds."""
+    n = 1024; s = 18740; a, b, f = champ(n, s, 2.2, 1), champ(n, s + 1, 1.7, 8), spectral(n, s + 2, .9, 90); d, i = voronoi(n, 5200, s + 3, 2); gr = smooth(d[..., 1] - d[..., 0], 0, .0030); rid = np.abs(spectral(n, s + 4, 1.5, 10, 70, (1, .35))); w = spectral(n, s + 5, 2.2, 3, 12); ve = blur(np.exp(-(np.abs(w) / .07) ** 1.3) * smooth(champ(n, s + 6, 1.8, 3), .5, .9), 3)
+    c = mix(rgb(136, 122, 106), rgb(104, 94, 86), a * .6 + b * .4); c = mix(c, rgb(118, 84, 78), smooth(champ(n, s + 7, 2.0, 3), .6, .9) * .45); c = mix(c, rgb(66, 58, 70), smooth(champ(n, s + 8, 2.0, 2), .66, .92) * .55); c = mix(c, rgb(72, 76, 84), ve * .4); cr = smooth(.14 - rid, 0, .14); c = mix(c, rgb(52, 42, 34), cr * .55); c = mix(c, rgb(66, 54, 44), (1 - gr) * .30); po = smooth(champ(n, s + 9, 1.4, 60), .80, .90); c = mix(c, rgb(48, 40, 36), po * .5); c = c * (1 + .06 * f)[..., None]
+    save("peau_berrak", c, np.clip(rid, 0, 1) * .00034 + gr * .00012 + f * .00003 - po * .0002 + ve * .0002, np.clip(.50 + .14 * b + .08 * f + .16 * cr, .2, .9), size=.30, ao_k=.6)
+
+
 if __name__ == "__main__":
     for k in sys.argv[1:] or NOMS:
         globals()[k](); print("fini", k, flush=True)
