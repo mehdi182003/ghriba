@@ -1,4 +1,4 @@
-"""Trees and bushes in the round, to be repeated: a few models, each placed many times with its own turn, lean and size (poser_arbres.py writes where). Folder arbres/, foot of the tree at the origin.
+"""Trees and bushes in the round, to be repeated: a few models, each placed many times with its own turn, lean and size (semis.py writes where). Folder arbres/, foot of the tree at the origin.
 
 usage: objets_arbres.py [name ...] [--image] [--res=1000x750] [--spp=24]
 Three files a tree: <name> (wood), <name>_feuilles, for what stands within a dozen metres of the player; <name>_leger (both in one, four times lighter) beyond.
@@ -154,6 +154,77 @@ def lentisque_b():
 @modele(3.0, 2.3)
 def lentisque_c():
     return buisson("lentisque_c", 3403, 2.30, 1.55, 13, 900, taille=(.32, .48))
+
+
+# ------------------------------------------------------------------ the forest of Akfadou
+def zeen(nom, graine, H, rt, fut, nb, portee, monte, lobe, fleche, tris, note, brins=(2, 3, 4), garde=1.0, taille=(.62, .98), npts=2600, leger=(1900, .075, 1.55, .5), cellules=(0, 1, 1, 2, 2, 3), racines=8, penche=(.3, .1), pas=.27, sillons=.05):
+    """Zean oak grown in the forest: a tall trunk, limbs only from the first fork up, a broken-looking crown that keeps its dead leaves."""
+    T_ = pousser(graine, H, rt, fut, nb, portee, monte, lobe, fleche, penche, (.02, .92), npts, pas, pas * 1.25, .0085, 2.30, racines, bas=fut * .92, plat=.75, tombant=.03, hasard=.30); return habiller(nom, T_, "ecorce_zeen", "feuilles_zeen", brins, taille, cellules, tris, .034, .034, ((.05, 5), (.024, 4), (0, 3)), sillons, note, 1, .05, leger, garde, 14)
+
+
+@modele(23.0, 11.0)
+def zeen_a():
+    """One of the old ones, four centuries: a man cannot put his arms round half of it."""
+    return zeen("zeen_a", 3506, 21.5, .82, 5.4, 11, (4.2, 7.2), (2.4, 5.8), 2.7, .74, 18000, "vieux chêne zéen", npts=4200, racines=10, sillons=.09, garde=.60, pas=.30)
+
+
+@modele(19.0, 7.5)
+def zeen_b():
+    return zeen("zeen_b", 3512, 17.5, .40, 6.4, 9, (2.6, 4.8), (2.0, 4.6), 2.0, .78, 12000, "chêne zéen", garde=.62, npts=3000, penche=(-.45, .30), racines=7)
+
+
+@modele(12.0, 4.0)
+def zeen_c():
+    """A young one that has shot up looking for the light."""
+    return zeen("zeen_c", 3523, 11.5, .135, 4.6, 6, (1.1, 2.0), (1.2, 2.6), 1.05, .80, 6500, "jeune chêne zéen", npts=1600, penche=(.35, -.40), racines=5, pas=.20, taille=(.50, .80), garde=.66, leger=(1100, .040, 1.5, .55), sillons=.0, cellules=(0, 0, 1, 1, 2))
+
+
+@modele(10.0, 3.0)
+def zeen_mort():
+    """Dead on its feet, its head gone in a storm: stubs of limbs, bark coming off."""
+    T_ = Arbre(3534); r, g = T_.r, T_.g; rt = .42; A = T_.membre([(0, 0, -.3), (.05, .03, 2.0), (.22, -.05, 4.6), (.18, .10, 7.4), (.30, .16, 9.0)], rt * 1.05, rt * .62, pas=.20, tors=.03); n0 = len(T_.P)
+    for j in range(8):
+        i = A[int(len(A) * (.42 + .54 * j / 7))]; a = j * 2.4 + r.uniform(-.4, .4); L = r.uniform(.45, 2.3); P0 = T_.P[i]; f = lambda u, v: (P0[0] + math.cos(a) * L * u, P0[1] + math.sin(a) * L * u, P0[2] + L * v); T_.membre([tuple(P0), f(.4, .15), f(.75, .42), f(1, .52)], r.uniform(.09, .17), r.uniform(.035, .07), i, pas=.14, tors=.05)
+    for i in list(range(n0, len(T_.P))):
+        if r.random() < .10:
+            a = r.uniform(0, 6.28); P0 = T_.P[i]; L = r.uniform(.2, .7); T_.membre([tuple(P0), (P0[0] + math.cos(a) * L * .5, P0[1] + math.sin(a) * L * .5, P0[2] + .05), (P0[0] + math.cos(a) * L, P0[1] + math.sin(a) * L, P0[2] + r.uniform(-.1, .3))], .028, .009, i, pas=.10, tors=.04)
+    T_.girth(.02, 2.2, 1.0); T_.rt = rt; T_.lobes = [(0, 0, 5, 2)]; T_.n0 = n0; B_ = []
+    for j in range(8):
+        a = j * .785 + r.uniform(-.3, .3); e = np.array((math.cos(a), math.sin(a), 0)); L = r.uniform(1.0, 1.7); B_ += [(tuple(e * .22 + (0, 0, .7)), tuple(e * L * .5 + (0, 0, .06)), .20, .13), (tuple(e * L * .5 + (0, 0, .06)), tuple(e * L + (0, 0, -.2)), .13, .05)]
+    z_ = 8.35
+    def relief_(x, y, z, rr):
+        q = np.clip(rr / .13, .06, 1.6); a = np.arctan2(y, x); return q * (-.05 * np.clip(1.5 - z / 2.2, 0, 1) * np.sin(a * 7 + 2 * np.sin(z * 2.1)) + .022 * bruit(x, y, z * .45, 5) + .008 * bruit(x, y, z * .35, 21)) + np.maximum(0, z - z_ - .45 * bruit(x, y, z * .15, 3.5) - .5 * np.abs(np.sin(a * 2.5))) * -.8      # torn head
+    o = []
+    for t_, pas, rm in ((9000, .030, .010), (1500, .055, .025)):
+        o.append(T_.bois("ecorce_zeen", rm, pas, t_, relief_, (), B_, fondu=.16)); o[-1].location = (0, 0, 0)
+    print("zeen_mort", [sum(len(p.vertices) - 2 for p in q.data.polygons) for q in o], flush=True); return [Piece("zeen_mort", [o[0]], son="bois", note="chêne mort, étêté par une tempête ; modèle à répéter, voir poses.json"), Piece("zeen_mort_leger", [o[1]], son="", note="le même, léger")]
+
+
+@modele(4.6, 2.2)
+def houx():
+    """Holly under the oaks, dark all year, taller than a man."""
+    return buisson("houx", 3541, 3.3, 1.35, 10, 1100, "feuilles_houx", "ecorce_frene", (.30, .46), "houx et ses baies", (2, 3), .11)
+
+
+def touffe(nom, graine, nb, H):
+    """Bracken: every frond on its own stalk, bent over by the rain. The bare stalk is mostly in the ground: too thin to be seen from afar, the blade would seem to float."""
+    r = random.Random(graine); out = []
+    for n_, k_, m in ((nb, 1.0, 2), (nb, 1.0, 1)):
+        f = Feuillage("fougere_aigle"); r = random.Random(graine); lob = [(0, 0, H * .35, H)]
+        for i in range(n_):
+            a = i * 2.399 + r.uniform(-.4, .4); q = .10 + .30 * H * math.sqrt(i / nb); inc = r.uniform(.22, .92) + .30 * (i / nb) + (.22 if m == 1 else 0); d = Vector((math.cos(a) * math.sin(inc), math.sin(a) * math.sin(inc), math.cos(inc))); y = d; z = Vector((-math.cos(a) * math.cos(inc), -math.sin(a) * math.cos(inc), math.sin(inc))); z = (z + Vector((r.gauss(0, .2), r.gauss(0, .2), 0))).normalized(); x = y.cross(z).normalized(); z = x.cross(y); M = Matrix((x, y, z)).transposed().to_4x4(); M.translation = Vector((math.cos(a) * q * .5, math.sin(a) * q * .5, 0)) - d * H * (.13 if m == 2 else .22); f.feuille(M, r.choice((0, 0, 1, 2, 2, 3)), H * r.uniform(.80, 1.12) * k_, r.uniform(.05, .35), r.uniform(.35, .95), n=m)
+        out.append(houppe(f.objet(), lob))
+    nt = lambda q: sum(len(p.vertices) - 2 for p in q.data.polygons); print("%-16s %d | leger %d" % (nom, nt(out[0]), nt(out[1])), flush=True); return [Piece(nom, [out[0]], son="feuillage", note="fougère aigle rouillée ; modèle à répéter, voir poses.json"), Piece(nom + "_leger", [out[1]], son="", note="la même, légère")]
+
+
+@modele(1.8, 2.0)
+def fougere_a():
+    return touffe("fougere_a", 3551, 20, 1.15)
+
+
+@modele(1.3, 1.5)
+def fougere_b():
+    return touffe("fougere_b", 3552, 13, .80)
 
 
 if __name__ == "__main__":

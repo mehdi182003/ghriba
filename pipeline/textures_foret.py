@@ -5,6 +5,7 @@
 import tempfile
 from textures_vegetal import *
 from textures_vegetal import _teinte
+from textures_source import alea, assagir, coulures, releve, vert
 import textures_vegetal as _tv
 from make_textures import OUT
 
@@ -59,8 +60,8 @@ class Rameau:
             d = _n(d + s.g.normal(0, souple, 3) * (1, 1, .5) + np.array((0, monte, 0))); P.append(P[-1] + d * L / n)
         return np.array(P)
 
-    def photo(s, taille, m, ombre=.62):
-        """Seen from above, in a square of `taille` metres: colour, cover, normals, shade."""
+    def photo(s, taille, m, ombre=.62, haut=0.0):
+        """Seen from above, in a square of `taille` metres: colour, cover, normals, shade; the height as well when haut (metres shown as white) is given."""
         import bpy
         bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; me = bpy.data.meshes.new("a"); V, Fc = np.concatenate(s.V), np.concatenate(s.F); me.vertices.add(len(V)); me.vertices.foreach_set("co", V.ravel().astype(np.float32)); me.loops.add(len(Fc) * 4); me.loops.foreach_set("vertex_index", Fc.ravel().astype(np.int32)); me.polygons.add(len(Fc)); me.polygons.foreach_set("loop_start", np.arange(len(Fc), dtype=np.int32) * 4); me.update(calc_edges=True); me.polygons.foreach_set("use_smooth", np.ones(len(Fc), bool))
         for n, c in (("C", s.C), ("D", s.D)):
@@ -68,9 +69,10 @@ class Rameau:
         ob = bpy.data.objects.new("a", me); sc.collection.objects.link(ob); q = bpy.data.materials.new("m"); q.use_nodes = True; T = q.node_tree; T.nodes.clear(); N = lambda k: T.nodes.new("ShaderNode" + k); a, b, ge, mi, ao, em, o = N("Attribute"), N("Attribute"), N("NewGeometry"), N("Mix"), N("AmbientOcclusion"), N("Emission"), N("OutputMaterial"); a.attribute_name, b.attribute_name = "C", "D"; mi.data_type = "RGBA"; ao.samples = 2; ao.inputs["Distance"].default_value = taille * .10; Lk = T.links.new; Lk(ge.outputs["Backfacing"], mi.inputs[0]); Lk(a.outputs[0], mi.inputs[6]); Lk(b.outputs[0], mi.inputs[7]); Lk(em.outputs[0], o.inputs[0]); me.materials.append(q)
         vm = N("VectorMath"); vm.operation = "MULTIPLY_ADD"; vm.inputs[1].default_value = vm.inputs[2].default_value = (.5, .5, .5); Lk(ge.outputs["Normal"], vm.inputs[0]); cd = bpy.data.cameras.new("c"); cd.type = "ORTHO"; cd.ortho_scale = taille; co = bpy.data.objects.new("c", cd); co.location = (0, taille / 2, 5); sc.collection.objects.link(co); sc.camera = co
         sc.render.engine = "CYCLES"; sc.cycles.samples = 24; sc.cycles.use_denoising = False; sc.render.resolution_x = sc.render.resolution_y = m; sc.render.film_transparent = True; sc.view_settings.view_transform = "Raw"; sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGBA"; sc.render.image_settings.color_depth = "16"; R_ = []; f = os.path.join(tempfile.mkdtemp(), "a.png")
-        for src in (mi.outputs[2], vm.outputs[0], ao.outputs["AO"]):
+        sx = N("SeparateXYZ"); ma = N("Math"); ma.operation = "DIVIDE"; ma.inputs[1].default_value = haut or 1; Lk(ge.outputs["Position"], sx.inputs[0]); Lk(sx.outputs[2], ma.inputs[0])
+        for src in (mi.outputs[2], vm.outputs[0], ao.outputs["AO"]) + ((ma.outputs[0],) if haut else ()):
             Lk(src, em.inputs[0]); sc.render.filepath = f; bpy.ops.render.render(write_still=True); im = bpy.data.images.load(f, check_existing=False); im.colorspace_settings.name = "Non-Color"; x = np.empty(m * m * 4, np.float32); im.pixels.foreach_get(x); bpy.data.images.remove(im); R_.append(x.reshape(m, m, 4)[::-1])
-        c, n, a = R_; al = c[..., 3]; ao_ = a[..., 0]; return np.clip(c[..., :3] * (1 - ombre + ombre * ao_)[..., None], 0, 1), al, n[..., :3] * 2 - 1, ao_
+        c, n, a = R_[:3]; al = c[..., 3]; ao_ = a[..., 0]; return (np.clip(c[..., :3] * (1 - ombre + ombre * ao_)[..., None], 0, 1), al, n[..., :3] * 2 - 1, ao_) + ((R_[3][..., 0] * haut,) if haut else ())
 
 
 def planche3d(nom, cellules, taille, rough, graine, sortie=1024, m=1024, relief=.85):
@@ -209,6 +211,130 @@ def ecorce_chene_vert():
 @mat(.90, "nouvelle matière : écorce de frêne (V le long du tronc)", 1024)
 def ecorce_frene():
     _ecorce("ecorce_frene", 1024, .90, 21501, 18, 3.4, (166, 157, 136), (112, 104, 88), (46, 40, 32), .72, .013, 1.0, .16, 2.0)
+
+
+# ------------------------------------------------------------------ the floor of the forest
+MORTES = ([(118, 82, 50), (104, 72, 46), (132, 94, 58), (92, 66, 46), (110, 74, 42)], [(84, 68, 54), (72, 58, 48), (96, 80, 64)], [(140, 116, 58), (128, 104, 54)], [(98, 100, 50), (110, 106, 54)])      # russet, last year's, yellow, green
+
+
+def feuille_zeen(q, p, M, l, c, d, sec=.3, tombe=.2, plie=.1, onde=.03, nu=40, nv=10, pet=.012):
+    """One leaf of the zean oak: seven to eleven blunt teeth a side."""
+    g = q.g; n = int(g.integers(7, 11)); ph, de = g.uniform(0, 1), g.uniform(.13, .22); forme = lambda t: np.clip(np.sin(PI * np.clip(t, 0, 1) ** 1.22), 0, 1) ** .72 * .5 * (1 - de * (1 - np.abs(np.sin(PI * (t * n + ph))) ** .8) * np.clip(t * 6, 0, 1)); q.limbe(p, M, l, l * g.uniform(.50, .62), forme, c, d, n, .62, plie, tombe, onde, sec=sec, bord=(.30, .20, .13), nu=nu, nv=nv, pet=pet)
+
+
+@mat(.17, "nouvelle matière : feuilles mortes de chêne zéen, une par case (découpées par l'alpha, deux faces ; planche 2 x 2)", 1024, True)
+def feuilles_sol():
+    """Four fallen leaves, one a cell: russet, last year's, yellow, eaten by the grubs."""
+    def cel(q, k):
+        g = q.g; c = _ton(g, MORTES[(0, 1, 2, 0)[k]], .04); feuille_zeen(q, (0, .022, 0), repere((g.uniform(-.06, .06), 1, .02)), .135, c, c * 1.15, (.45, .75, .35, .60)[k], .06, .10, .035, 90, 24, .020)
+    planche3d("feuilles_sol", [cel] * 4, .17, .78, 21601)
+
+
+def _jonchee(graine, taille, nb, poids, plat, tailles=(.075, .140), brindilles=60, glands=14):
+    """Fallen leaves over a square that joins with itself on every side, twigs and acorns among them."""
+    q = Rameau(graine); g = q.g; T = taille; w = np.asarray(poids, float); w = w / w.sum()
+    def tour(f, x, y, m):
+        k = g.bit_generator.state
+        for dx in (-T, 0, T):
+            for dy in (-T, 0, T):
+                if -T / 2 - m < x + dx < T / 2 + m and -m < y + dy < T + m:
+                    g.bit_generator.state = k; f(x + dx, y + dy)
+        g.bit_generator.state = k; f0 = g.random(7)
+    for i in range(nb):
+        u = i / nb; x, y = g.uniform(-T / 2, T / 2), g.uniform(0, T); a = g.uniform(0, 6.28); cl = int(g.choice(4, p=w)); cl = 1 if u < .30 else cl; l = g.uniform(*tailles); inc = g.normal(0, .16 + .22 * u, 2) * plat; z = .004 + u * .030 * plat + g.uniform(0, .008) * plat; en = g.random() < .32; c = _ton(g, MORTES[cl], .10) * (.62 + .45 * u); sec, tb, pl, on = g.uniform(.15, .75), g.uniform(-.10, .30) * plat, g.uniform(-.15, .35) * plat, g.uniform(.01, .055) * plat
+        def f(X, Y):
+            M = repere((math.cos(a), math.sin(a), inc[0]), _n(np.array((inc[1], 0, -1. if en else 1.)))); feuille_zeen(q, (X, Y, z + (.012 if en else 0) * plat), M, l, c if not en else c * 1.18 + .02, c * 1.18 + .02 if not en else c, sec, tb, pl, on, 20, 8, .014)
+        tour(f, x, y, .16)
+    for i in range(brindilles):
+        x, y, a = g.uniform(-T / 2, T / 2), g.uniform(0, T), g.uniform(0, 6.28); L, r = g.uniform(.05, .26), g.uniform(.0012, .0036); z = g.uniform(.014, .034) * plat + .003; c = _ton(g, [(92, 80, 66), (70, 58, 46), (120, 112, 98)])
+        tour(lambda X, Y: q.tige(q.courbe((X, Y, z), (math.cos(a), math.sin(a), .03), L, 9, .16) * (1, 1, .6) + (0, 0, z * .4), r, r * .6, c, 7), x, y, .3)
+    for i in range(glands):
+        x, y, a = g.uniform(-T / 2, T / 2), g.uniform(0, T), g.uniform(0, 6.28); d = (math.cos(a), math.sin(a), .1); z = .012 + g.uniform(.008, .026) * plat; e = g.random() < .5; tour(lambda X, Y: (q.boule((X, Y, z), .0078, (.30, .18, .09), 1.7, d), e and q.boule(np.array((X, Y, z)) - np.array(d) * .008, .0088, (.32, .27, .20), .75, d)), x, y, .03)
+    return q
+
+
+def _au_sol(nom, q, taille, fond, hf, rough, haut, mou=0.0, m=2048):
+    """The leaves over the earth they lie on. fond: colour of the earth, hf: its relief."""
+    from scipy.ndimage import gaussian_filter
+    c, al, no, ao, h = q.photo(taille, m, .72, haut); c, al, no, ao, h = (x[:, ::1] for x in (c, al, no, ao, h)); al = smooth(al, .3, .7); H = np.where(al > .5, h, 0) + hf * (1 - al); fl = gaussian_filter(1 - al, 5, mode="wrap"); C = mix(fond * (1 - .55 * gaussian_filter(al, 9, mode="wrap"))[..., None], c, al)
+    if mou:                                                                   # mud that has come over them
+        k = smooth(champ(m, 21711, 2.1, 3) + hf / max(1e-6, float(hf.max())) * .35, .62 - mou * .4, .78 - mou * .4) * .92; C = mix(C, fond * 1.05, k * (.55 + .45 * champ(m, 21712, 1.4, 40))); H = H * (1 - k * .7) + (hf + .004) * k * .7; no = no * (1 - k[..., None] * .8) + np.array((0, 0, 1.)) * k[..., None] * .8
+    hb = gaussian_filter(H, .8, mode="wrap"); px = taille / m; gx, gy = (np.roll(hb, -1, 1) - np.roll(hb, 1, 1)) / (2 * px), -(np.roll(hb, -1, 0) - np.roll(hb, 1, 0)) / (2 * px); N1 = _n(np.stack([-gx * .55, -gy * .55, np.ones_like(gx)], -1)); N_ = _n(np.where(al[..., None] > .5, _n(no * (.85, .85, 1) + (0, 0, .15)), N1)); e = lambda a: (np.clip(a, 0, 1) * 255 + .5).astype(np.uint8); p = os.path.join(OUT, nom); occ = np.clip(.30 + .70 * ao * (1 - .45 * fl), 0, 1)
+    Image.fromarray(e(C)).save(p + "_albedo.webp", quality=90, method=4); Image.fromarray(e(N_ * .5 + .5)).save(p + "_normal.webp", quality=91, method=4); Image.fromarray(e(np.stack([occ, rough(al), np.zeros_like(al)], -1))).save(p + "_orm.webp", quality=88, method=4); releve(nom, hb.astype(np.float32)); print("ok", nom, "couvert %.0f %%" % (100 * al.mean()), flush=True)
+
+
+@mat(2.0, "nouvelle matière : sol de la forêt, feuilles mortes de chêne zéen", 2048)
+def litiere_zeen():
+    """Three falls of leaves one over the other, twigs, acorns, black earth in the few gaps."""
+    n = 2048; s = 21700; a, b, f = champ(n, s, 2.2, 2), champ(n, s + 1, 1.6, 12), spectral(n, s + 2, .9, 60); fond = mix(rgb(50, 40, 30), rgb(30, 24, 18), a) * (.8 + .4 * b)[..., None]; _au_sol("litiere_zeen", _jonchee(21701, 2.0, 2300, (.62, .20, .13, .05), 1.0), 2.0, fond, b * .010 + f * .0006, lambda al: .84 - .14 * al, .075)
+
+
+@mat(2.0, "nouvelle matière : sentier de la forêt, boue tassée et feuilles écrasées", 2048)
+def sentier_foret():
+    """Where people walked: dark earth beaten and wet, leaves pressed flat in it and half drowned in the mud, a few stones."""
+    n = 2048; s = 21750; a, b, f = champ(n, s, 2.3, 2), champ(n, s + 1, 1.7, 9), spectral(n, s + 2, .9, 90); c = mix(rgb(84, 68, 50), rgb(54, 43, 32), a) * (.80 + .34 * b + f * .05)[..., None]; h = b * .010 + champ(n, s + 3, 1.6, 30, 160) * .0020 + f * .0002
+    for nb, p, r0, k_ in ((420, .42, .016, 1), (5200, .38, .0050, 2)):
+        d, i = voronoi(n, nb, s + 10 + k_, 1, wobble=.0016); r = alea(nb, 4, s + 20 + k_, i); R_ = r0 * (.5 + r[..., 1]); k = np.clip(1 - (d[..., 0] * 2.0 / R_) ** 2, 0, 1); q = (r[..., 0] < p) * smooth(k, .05, .30); c = mix(c, np.stack([rgb(136, 118, 90), rgb(112, 98, 78), rgb(150, 136, 108), rgb(96, 84, 68)])[(r[..., 2] * 3.999).astype(int)] * (.85 + .25 * r[..., 3])[..., None], q * .85); h = h + q * np.sqrt(k) * R_ * .45
+    hu = smooth(champ(n, s + 35, 2.4, 2) + (.5 - b) * .5, .46, .74); c = c * (1 - .34 * hu)[..., None]; _au_sol("sentier_foret", _jonchee(21751, 2.0, 520, (.50, .40, .08, .02), .22, (.070, .125), 34, 6), 2.0, c, h, lambda al: np.clip(.86 - .10 * al - .42 * hu, .2, .95), .05, mou=.40)
+
+
+@mat(2.5, "nouvelle matière : grès de l'Akfadou, moussu (rochers, falaise de la grotte)", 2048)
+def gres_mousse():
+    """Numidian sandstone: ochre grains, slanting beds, crusts and rings of iron, black where water runs, round lichens, and moss on every ledge."""
+    n = 2048; s = 21800; T = 2.5; a, b, g_ = champ(n, s, 2.4, 1), champ(n, s + 1, 1.7, 7), spectral(n, s + 2, .8, 200); u, v = grid(n); on = spectral(n, s + 3, 2.0, 1, 7) * .030 + spectral(n, s + 4, 1.6, 6, 30) * .006; fv = (v + on) * 9; k = np.floor(fv) % 9; e = fv - np.floor(fv); rk = np.random.default_rng(s + 5).random((9, 3)).astype(np.float32)[k.astype(int)]; bancs = blur((rk[..., 0] - .5) * smooth(np.minimum(e, 1 - e), 0, .10), 2.0)
+    inc = np.sin(2 * PI * ((u * np.where(rk[..., 1] > .5, 1, -1) * 3 + v * 34 + on * 9)) + spectral(n, s + 6, 1.8, 3, 30) * .9) * .5 + .5; joint = (1 - smooth(np.minimum(e, 1 - e), .0, .035 + .05 * b)) * smooth(champ(n, s + 7, 1.8, 4), .30, .60); al_, ia = voronoi(n, 1500, s + 8, 1, wobble=.004); ra = alea(1500, 3, s + 9, ia); alv = blur((ra[..., 0] > .55) * (1 - smooth(al_[..., 0], .002, .006 + .012 * ra[..., 1])), 1.6) * smooth(champ(n, s + 10, 2.0, 3), .52, .72); fis = cracks(n, 14, s + 11, .0012, .03, .55)
+    nod = champ(n, s + 30, 1.9, 3, 60) ** 2; ecl = smooth(champ(n, s + 31, 2.0, 5, 90) + (rk[..., 1] - .5) * .2, .60, .66); h = bancs * .046 + b * .020 + nod * .030 - ecl * .012 + champ(n, s + 12, 1.5, 26, 220) * .0085 + blur(inc, 1.2) * .0022 * smooth(champ(n, s + 13, 1.9, 4), .3, .7) - joint * .016 - alv * .010 - fis * .008 + g_ * .00022; hb = blur(h, 30); creux = smooth(hb - blur(h, 3), .004, .018); c = mix(rgb(158, 130, 90), rgb(112, 96, 74), a * .6 + rk[..., 2] * .5) * (.78 + .36 * b + g_ * .085 + (inc - .5) * .14)[..., None]; c = mix(c, c * np.array((1.05, .98, .88), np.float32), ecl)
+    fe = smooth(champ(n, s + 14, 2.1, 3) + (rk[..., 0] - .5) * .5, .58, .84); c = mix(c, rgb(126, 86, 56), fe * .42); gris = smooth(champ(n, s + 15, 2.2, 2), .30, .62) * (1 - .35 * ecl); c = mix(c, rgb(108, 104, 94), gris * .72); co = smooth(norm01(spectral(n, s + 16, 1.5, 5, 60, (9, 1))) * .62 + champ(n, s + 28, 2.1, 2) * .50, .60, .82); co = co * (.55 + .45 * champ(n, s + 29, 1.4, 40)); c = mix(c, rgb(34, 32, 28), np.clip(co * .66 + creux * .60 + joint * .55 + fis * .7 + alv * .5, 0, .92))
+    dl, il = voronoi(n, 420, s + 17, 1, wobble=.010); rl = alea(420, 4, s + 18, il); Rl = .005 + .030 * rl[..., 1] ** 2; q = dl[..., 0] / Rl * (1 + .30 * (champ(n, s + 19, 1.3, 60) - .5)); lic = (rl[..., 0] > .30) * (1 - smooth(q, .86, 1.0)) * smooth(champ(n, s + 20, 1.9, 5), .34, .60) * (1 - co); cl = mix(rgb(158, 162, 142), rgb(136, 138, 104), rl[..., 2]) * (.80 + .20 * smooth(q, .2, .9) + .10 * champ(n, s + 21, 1.0, 120))[..., None]; c = mix(c, cl, lic * .86); h = h + lic * .0008
+    ve = vert(n, s + 22, .40 + .25 * a); c = mix(c, rgb(70, 74, 46), ve * .46); res = smooth(np.roll(blur(h, 4), -14, 0) - np.roll(blur(h, 4), 14, 0), .001, .012); gm = champ(n, s + 23, 2.3, 2, 40); f = champ(n, s + 24, 1.0, 90); m = smooth(res * .13 + gm * .80 + b * .12 + (f - .5) * .16, .64, .78); mc = mix(mix(rgb(36, 42, 22), rgb(80, 84, 42), f), rgb(100, 94, 48), smooth(champ(n, s + 25, 1.8, 6), .56, .80) * .5); c = mix(c, mc, m * .95); h = h * (1 - m * .3) + blur(m, 3) * (.012 + .006 * champ(n, s + 26, 1.1, 60)) + m * f * .002
+    hu = np.clip(co * .8 + smooth(champ(n, s + 27, 2.3, 2), .60, .85) * .5, 0, 1) * (1 - m); releve("gres_mousse", h); save("gres_mousse", c * (1 - .22 * hu)[..., None], assagir(h.astype(np.float32), T), np.clip(.88 - .46 * hu + .06 * m, .3, .96), size=T, ao_k=.95)
+
+
+@mat(.80, "nouvelle matière : bois pourri, cœur des vieux troncs (V le long du fil)", 1024)
+def bois_pourri():
+    """Heart of an old oak eaten by brown rot: small cubes parting along and across the grain, white threads, rust powder in the cracks."""
+    n = 1024; s = 21850; a, b, g_ = champ(n, s, 2.3, 2), champ(n, s + 1, 1.7, 9), spectral(n, s + 2, .9, 90); e1, e2 = _sillons(n, s + 3, 15, 3.2, 1, .14), _sillons(n, s + 23, 17, .40, 1, .20); w = .20 + .35 * a; cr = np.minimum(smooth(e1, 0, w), .10 + .90 * smooth(e2, 0, w * .9)); fib = spectral(n, s + 5, 1.2, 30, 340, (10, 1)); h = cr * .5 + (b - .5) * .35 + fib * .03 + (a - .5) * .3; c = mix(rgb(34, 22, 15), mix(rgb(112, 72, 44), rgb(84, 58, 40), b), np.clip(cr * .85 + (a - .5) * .4, 0, 1)) * (1 + fib * .07 + g_ * .04)[..., None]
+    c = mix(c, rgb(140, 84, 44), (1 - cr) * smooth(champ(n, s + 6, 2.0, 5), .55, .75) * .5); my = smooth(champ(n, s + 7, 1.9, 5), .66, .78) * smooth(champ(n, s + 8, 1.0, 70), .40, .70); c = mix(c, rgb(176, 168, 148), my * .45); ve = vert(n, s + 9, .30 + .2 * a); c = mix(c, rgb(62, 66, 38), ve * .40); save("bois_pourri", c, h * .016, .92 - ve * .10, size=.80, ao_k=1.0)
+
+
+# ------------------------------------------------------------------ undergrowth
+@mat(.95, "nouvelle matière : frondes de fougère aigle rouillées (découpées par l'alpha, deux faces ; planche 2 x 2)", 2048, True)
+def fougere_aigle():
+    """Bracken in November: broad fronds cut three times over, bronze and rust, their tips curled, some still yellow at the heart, one broken."""
+    pal = ([(126, 82, 44), (110, 70, 40), (140, 96, 50)], [(142, 112, 54), (128, 94, 48), (112, 98, 50)], [(100, 66, 42), (88, 58, 38), (116, 78, 46)], [(120, 78, 42), (92, 62, 40), (134, 100, 52)]); forme = lambda t: np.clip(np.sin(PI * np.clip(t * .93 + .07, 0, 1) ** .62), 0, 1) ** .7 * .5
+    def cel(q, k):
+        g = q.g; L = (.88, .84, .80, .72)[k]; P = q.courbe((0, .005, 0), (g.uniform(-.06, .06), 1, .06), L, 22, .035); P[:, 2] -= np.linspace(0, 1, 23) ** 2 * .10; q.tige(P, .0042, .0010, (.36, .22, .11), 8); np_ = 13
+        for j in range(np_):
+            t = .20 + .77 * (j / (np_ - 1)) ** .85; i = min(21, int(t * 22)); o = P[i] + (P[i + 1] - P[i]) * (t * 22 - i); T = _n(P[i + 1] - P[i]); W = .42 * (1 - t) ** .80 * min(1, .55 + 1.6 * (t - .14)) + .012
+            for sg in (-1, 1):
+                if g.random() < (.02, .04, .10, .24)[k]:
+                    continue
+                d = _n(np.cross(T, (0, 0, 1.)) * sg * g.uniform(.92, 1.05) + T * (.42 + .35 * t) + (0, 0, g.normal(0, .12))); l = W * g.uniform(.86, 1.08); Q = q.courbe(o, d, l, 14, .05); Q[:, 2] -= np.linspace(0, 1, 15) ** 2 * l * g.uniform(.05, .45); c0 = _ton(g, pal[k]); q.tige(Q, .0017 * (1 - .5 * t), .0005, c0 * .75, 5); n = max(3, int(l / .0145))
+                for m in range(n):
+                    u = (m + .5) / n; ii = min(13, int(u * 14)); p = Q[ii] + (Q[ii + 1] - Q[ii]) * (u * 14 - ii); tt = _n(Q[ii + 1] - Q[ii]); w = (.060 * (1 - u) ** .8 + .006) * min(1, l / .24 + .25)
+                    for s2 in (-1, 1):
+                        f = _n(np.cross(tt, (0, 0, 1.)) * s2 + tt * .38 + (0, 0, g.normal(-.10, .20))); q.limbe(p, repere(f, _n(np.array((0, 0, 1.)) + g.normal(0, .30, 3))), w * g.uniform(.85, 1.12), w * .30 + .0035, lambda t, w=w: forme(t) * (1 - .40 * (np.abs(((t * max(2, round(w / .0085))) % 1) - .5) * 2) ** 2 * (w > .014)), c0 * g.uniform(.80, 1.20), c0 * 1.15, 6, .5, g.uniform(-.30, .30), g.uniform(-.1, .7), .03, sec=g.uniform(0, .5), bord=(.24, .15, .09), nu=max(6, int(w * 420)), nv=4)
+    planche3d("fougere_aigle", [cel] * 4, .95, .78, 21901, 2048)
+
+
+@mat(.34, "nouvelle matière : rameaux de houx et ses baies (découpés par l'alpha, deux faces ; planche 2 x 2)", 1024, True)
+def feuilles_houx():
+    """Holly: thick waved leaves armed with spines, almost black green, their midrib pale; clusters of red berries on two of the four."""
+    V, D = [(40, 56, 34), (48, 64, 38), (34, 48, 30), (56, 70, 40)], [(96, 112, 70), (88, 104, 66)]
+    forme = lambda t: np.clip(np.sin(PI * np.clip(t, 0, 1) ** .92), 0, 1) ** .62 * .5 * (1 - .46 * np.clip(np.abs(np.sin(PI * t * 4.5)), 0, 1) ** .55 * np.clip(np.minimum(t, 1 - t) * 9, 0, 1) + .10)
+    def cel(q, k):
+        g = q.g
+        def brin(p, d, L, r, n):
+            P = q.courbe(p, d, L, 12, .08); q.tige(P, r, r * .5, (.26, .30, .18)); a = g.uniform(0, 6.28)
+            for i in range(3, 13):
+                a += 2.4; T = _n(P[i] - P[i - 1]); e = _n(T * .60 + np.cross(T, (0, 0, 1.)) * math.cos(a) + np.array((0, 0, 1.)) * (.2 + .4 * math.sin(a))); l = g.uniform(.052, .078); q.limbe(P[i] + e * .005, repere(e, _n(np.array((0, 0, 1.)) + g.normal(0, .35, 3))), l, l * g.uniform(.52, .64), forme, _ton(g, V), _ton(g, D), 6, .7, g.uniform(.05, .45), g.uniform(-.1, .35), .055, nu=54, nv=12, clair=1.9, pet=.007)
+                if k in (0, 2) and g.random() < .55:
+                    for _ in range(int(g.integers(2, 6))):
+                        b = P[i] + g.normal(0, .009, 3) + (0, 0, .008); q.boule(b, g.uniform(.0036, .0046), (.52, .045, .035) if g.random() < .85 else (.46, .20, .06))
+            for j in range(n):
+                i = (3, 6, 8, 5)[j]; T = _n(P[i] - P[i - 1]); brin(P[i], T * .8 + np.cross(T, (0, 0, 1.)) * (1 if j % 2 else -1) * g.uniform(.6, .9) + (0, 0, .15), L * g.uniform(.48, .64), r * .7, 0)
+        brin((0, -.015, 0), (g.uniform(-.1, .1), 1, 0), .25, .0030, 3)
+    planche3d("feuilles_houx", [cel] * 4, .34, .44, 21951)
 
 
 if __name__ == "__main__":

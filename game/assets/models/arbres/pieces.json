@@ -95,6 +95,70 @@
   "note": "le même, léger, à plus de douze mètres du joueur",
   "montre": 0.0
  },
+ "fougere_a": {
+  "objet": "fougere_a",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "fougère aigle rouillée ; modèle à répéter, voir poses.json",
+  "montre": 0.0
+ },
+ "fougere_a_leger": {
+  "objet": "fougere_a",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "la même, légère",
+  "montre": 0.0
+ },
+ "fougere_b": {
+  "objet": "fougere_b",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "fougère aigle rouillée ; modèle à répéter, voir poses.json",
+  "montre": 0.0
+ },
+ "fougere_b_leger": {
+  "objet": "fougere_b",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "la même, légère",
+  "montre": 0.0
+ },
  "frene": {
   "objet": "frene",
   "genre": "fixe",
@@ -141,6 +205,38 @@
   "masse": null,
   "son": "",
   "note": "le même, léger, à plus de douze mètres du joueur",
+  "montre": 0.0
+ },
+ "houx": {
+  "objet": "houx",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "houx et ses baies ; modèle à répéter, voir poses.json",
+  "montre": 0.0
+ },
+ "houx_leger": {
+  "objet": "houx",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "le même, léger, à plus de huit mètres du joueur",
   "montre": 0.0
  },
  "lentisque_a": {
@@ -333,6 +429,182 @@
   "masse": null,
   "son": "",
   "note": "le même, léger, à plus de douze mètres du joueur",
+  "montre": 0.0
+ },
+ "zeen_a": {
+  "objet": "zeen_a",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "vieux chêne zéen ; modèle à répéter, voir poses.json",
+  "montre": 0.0
+ },
+ "zeen_a_feuilles": {
+  "objet": "zeen_a",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "deux faces, découpe par l'alpha ; à poser avec zeen_a",
+  "montre": 0.0
+ },
+ "zeen_a_leger": {
+  "objet": "zeen_a",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "le même, léger, à plus de douze mètres du joueur",
+  "montre": 0.0
+ },
+ "zeen_b": {
+  "objet": "zeen_b",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "chêne zéen ; modèle à répéter, voir poses.json",
+  "montre": 0.0
+ },
+ "zeen_b_feuilles": {
+  "objet": "zeen_b",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "deux faces, découpe par l'alpha ; à poser avec zeen_b",
+  "montre": 0.0
+ },
+ "zeen_b_leger": {
+  "objet": "zeen_b",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "le même, léger, à plus de douze mètres du joueur",
+  "montre": 0.0
+ },
+ "zeen_c": {
+  "objet": "zeen_c",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "jeune chêne zéen ; modèle à répéter, voir poses.json",
+  "montre": 0.0
+ },
+ "zeen_c_feuilles": {
+  "objet": "zeen_c",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "deux faces, découpe par l'alpha ; à poser avec zeen_c",
+  "montre": 0.0
+ },
+ "zeen_c_leger": {
+  "objet": "zeen_c",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "le même, léger, à plus de douze mètres du joueur",
+  "montre": 0.0
+ },
+ "zeen_mort": {
+  "objet": "zeen_mort",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "chêne mort, étêté par une tempête ; modèle à répéter, voir poses.json",
+  "montre": 0.0
+ },
+ "zeen_mort_leger": {
+  "objet": "zeen_mort",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "le même, léger",
   "montre": 0.0
  }
 }
