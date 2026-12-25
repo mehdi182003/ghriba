@@ -9,7 +9,7 @@ import textures_source
 
 AVANT = set(ATELIER)
 SIZE.update(TAILLE_M)
-BUDGET.update(bords_parvis=22600, murs_parvis=21200)
+BUDGET.update(bords_parvis=32500, murs_parvis=33500)
 lieu("source")
 HX, HY = 3.60, 4.20                                            # vaulted room: half width, depth
 ZV, CV = 1.85, 3.15                                            # springing and crown of the vault
@@ -330,7 +330,7 @@ def lavoir_source():
     o += poser([lave(486, .40)], M=Tr(-1.015, -3.40, .374) @ Rz(PI / 2 + .02) @ Rx(-.27)); return [Piece("lavoir_source", o, son="pierre", note="dalles à frotter côté parvis ; le voile flotte dans ce bassin")]
 
 
-@objet((1.40, -6.20, -.80), (3.95, -5.10, .12), (.6, -8.0, 1.0), (2.6, -5.7, -.35), (3.9, -7.6, 1.8), angle=38)
+@objet((1.40, -6.20, -.80), (3.95, -5.10, .12), (3.75, -7.35, .62), (2.45, -5.62, -.30), (1.5, -7.3, 1.6), angle=62)
 def abreuvoir_source():
     """Lower down, for the beasts: one long stone hollowed out, licked smooth on its near edge, and the end of the gutter that fills it."""
     def f(x, y, z):
@@ -401,11 +401,15 @@ def source_terrasse():
 
 def couvre(M, S, T, ep, o):
     """Closes the top of a dry wall and covers it with stones, those of the front row leaning out a little."""
-    r = random.Random(int(S[-1] * 1000) + len(S)); n = len(S); V = [(float(a), float(t) - .02, .02) for a, t in zip(S, T)] + [(float(a), float(t) - .02, -ep) for a, t in zip(S, T)]; q = make("dessus", V, [(i, i + 1, n + i + 1, n + i) for i in range(n - 1)], "pierre_seche"); boxuv(q); o += poser([q], M=M); L = float(S[-1]); s = .03
+    r = random.Random(int(S[-1] * 1000) + len(S)); n = len(S); V = [(float(a), float(t) - .02, .02) for a, t in zip(S, T)] + [(float(a), float(t) - .02, -ep) for a, t in zip(S, T)]; q = make("dessus", V, [(i, i + 1, n + i + 1, n + i) for i in range(n - 1)], "pierre_seche"); boxuv(q); L = float(S[-1]); s = .03
+    face = [arbre(k) for k in o if k.name.startswith(("mur", "talus", "retour"))]; X = np.linspace(.004, L - .004, max(8, int(L / .045))); I = M.to_3x3(); W = []; z_ = .03; o += poser([q], M=M)
+    for a in X:                                                                 # a lip of stone and earth between the bulging face and the top: no gap to look through under the coping
+        t = float(np.interp(a, S, T)); h = [b.ray_cast(M @ Vector((float(a), t - .075, .30)), I @ Vector((0, 0, -1)), .6)[3] for b in face]; h = [k for k in h if k is not None]; z_ = .30 - min(h) if h else z_; W += [(float(a), t - .082, z_ - .012), (float(a), t - .052, z_ + .004), (float(a), t - .018, z_ * .35), (float(a), t - .010, -.05)]
+    m = len(X); q = make("levre", W, [(i * 4 + k, i * 4 + 4 + k, i * 4 + 5 + k, i * 4 + 1 + k) for i in range(m - 1) for k in range(3)], "pierre_seche", True); boxuv(q); o += poser([q], M=M)
     while s < L - .02:
         t = r.uniform(.085, .155); h = float(np.interp(s, S, T))
         for z in ((-.020 - r.uniform(0, .035), -ep * .55 - r.uniform(0, .05), -ep + .04) if ep > .30 else (-.022, -ep + .06)):
-            k = t * r.uniform(.78, 1.08); g = r.randrange(10 ** 6); q = bloc(k, g, .60, 96 if z > -.09 else 56); o += poser([q], M=M @ Tr(s + r.uniform(-.04, .04), h + k * .16, z) @ Rx(-PI / 2) @ Rz(r.uniform(0, 6.28)) @ Rx(r.uniform(-.28, .28)))
+            k = t * r.uniform(.78, 1.08); g = r.randrange(10 ** 6); q = bloc(k, g, .60, 128 if z > -.09 else 60); o += poser([q], M=M @ Tr(s + r.uniform(-.04, .04), h + k * .16, z) @ Rx(-PI / 2) @ Rz(r.uniform(0, 6.28)) @ Rx(r.uniform(-.28, .28)))
         s += t * r.uniform(1.30, 1.75)
     return o
 
@@ -441,8 +445,8 @@ def escalier_source():
 def mur_ecran():
     """The wall that keeps the washing place out of sight of the path: stones without mortar, two faces, a flat stone sticking out for a lamp."""
     L = 4.62; x0 = -5.50; H = lambda s: 2.98 - .20 * s + .04 * math.sin(s * 2.2); r = random.Random(62); n = 15; S = np.linspace(0, L, n); T_ = [H(s) + r.uniform(-.03, .03) for s in S]; S = np.minimum(S, L - .17)
-    c = [(0, 0), (L - .17, 0)] + [(float(s), float(t) - .055) for s, t in list(zip(S, T_))[::-1]]; o = mur_nu("mur", Matrix(((-1, 0, 0, x0 + L), (0, 0, 1, -4.82), (0, 1, 0, -.10), (0, 0, 0, 1))), [(L - a, b) for a, b in c[::-1]], .16, 6400, "pierre_seche", .045, 63, .052)
-    b0 = lambda s: max(0, float(marche_z(x0 + s)) - .30); c2 = [(float(s), b0(s)) for s in S] + [(float(s), float(t) - .055) for s, t in list(zip(S, T_))[::-1]]; o += mur_nu("mur", Matrix(((1, 0, 0, x0), (0, 0, -1, -5.13), (0, 1, 0, -.10), (0, 0, 0, 1))), c2, .16, 3600, "pierre_seche", .045, 64, .062)
+    c = [(0, 0), (L - .17, 0)] + [(float(s), float(t) - .055) for s, t in list(zip(S, T_))[::-1]]; o = mur_nu("mur", Matrix(((-1, 0, 0, x0 + L), (0, 0, 1, -4.82), (0, 1, 0, -.10), (0, 0, 0, 1))), [(L - a, b) for a, b in c[::-1]], .16, 9000, "pierre_seche", .045, 63, .038)
+    b0 = lambda s: max(0, float(marche_z(x0 + s)) - .30); c2 = [(float(s), b0(s)) for s in S] + [(float(s), float(t) - .055) for s, t in list(zip(S, T_))[::-1]]; o += mur_nu("mur", Matrix(((1, 0, 0, x0), (0, 0, -1, -5.13), (0, 1, 0, -.10), (0, 0, 0, 1))), c2, .16, 5200, "pierre_seche", .045, 64, .044)
     couvre(Matrix(((1, 0, 0, x0), (0, 0, -1, -5.13), (0, 1, 0, -.10), (0, 0, 0, 1))), S, T_, .31, o); o += chaine(x0 + L - .30, x0 + L + .06, -5.215, -4.745, -.06, T_[-1] - .08, 65)
     o.append(dresse((-2.15, -4.74, 1.30), (.17, .15, .034), 66, 360, .012, 4, mat="pierre_marche")); return [Piece("mur_ecran", o, son="pierre", note="cache la fontaine à qui vient du village ; pierre plate en saillie pour une lampe à x = -2,15")]
 
@@ -460,7 +464,7 @@ def banc(x0, x1, y0, y1, g):
 @objet((-4.55, -5.45, -.7), (4.65, -.35, 2.1), (.4, -3.3, 1.65), (-3.9, -1.6, .7), (-1.0, -2.2, 2.8), angle=64)
 def murs_parvis():
     """Dry walls that hold the hill on both sides, a bench against each: here the women waited for their turn."""
-    o = muret_s(Matrix(((0, 0, 1, -3.93), (1, 0, 0, -4.86), (0, 1, 0, -.10), (0, 0, 0, 1))), 4.32, lambda s: 1.62 + .05 * math.sin(s * 1.9) + .05 * s, 611, 5600, pas=.055, ep=.34) + muret_s(Matrix(((0, 0, -1, 3.93), (-1, 0, 0, -.54), (0, 1, 0, -.10), (0, 0, 0, 1))), 4.62, lambda s: 1.05 + .05 * math.sin(s * 1.7 + 1) - .05 * s, 612, 3900, pas=.058, ep=.34) + chaine(3.89, 4.28, -5.36, -5.02, -.60, .74, 616)
+    o = muret_s(Matrix(((0, 0, 1, -3.93), (1, 0, 0, -4.86), (0, 1, 0, -.10), (0, 0, 0, 1))), 4.32, lambda s: 1.62 + .05 * math.sin(s * 1.9) + .05 * s, 611, 9800, pas=.036, ep=.34) + muret_s(Matrix(((0, 0, -1, 3.93), (-1, 0, 0, -.54), (0, 1, 0, -.10), (0, 0, 0, 1))), 4.62, lambda s: 1.05 + .05 * math.sin(s * 1.7 + 1) - .05 * s, 612, 7000, pas=.036, ep=.34) + chaine(3.89, 4.28, -5.36, -5.02, -.60, .74, 616)
     o += banc(-3.90, -3.50, -2.18, -.72, 67) + banc(3.50, 3.90, -4.30, -1.30, 68); return [Piece("murs_parvis", o, son="pierre", note="murets et bancs")]
 
 
@@ -477,9 +481,9 @@ def bords_parvis():
         o += [dresse((.835, y + w / 2, -.095), (.135, w / 2 - .004, .105), 750 + int(-y * 30), 420, .018, 4), dresse((.845, y + w / 2, -.41), (.115, w / 2 - .004, .205), 780 + int(-y * 30), 260, .018, 3)]; y += w
     for i in range(3):                                                          # steps down to the trough
         z = -.015 - .183 * i; o.append(taille((.93 + .34 * i, -6.87 + .02 * i, z - .115), (.215, .575, .115), 640 + i, .022, "pierre_marche", 640, .028))
-    o += muret_s(Matrix(((-1, 0, 0, 4.85), (0, 0, 1, -7.60), (0, 1, 0, ZT - .15), (0, 0, 0, 1))), 6.00, lambda s: 1.02 + .05 * math.sin(s * 2.1) + .10 * s, 613, 3600, pas=.066, ep=.32) + chaine(4.72, 4.98, -7.93, -7.56, -.78, .34, 617)
-    g = [(float(s), max(0, float(marche_z(-1.15 - s)) - .32)) for s in np.linspace(0, 4.25, 12)]; T_ = [(s, float(marche_z(-1.15 - s)) + .62 + .05 * math.sin(s * 3)) for s, _ in g]; o += mur_nu("talus", Matrix(((-1, 0, 0, -1.15), (0, 0, 1, YE0 - .06), (0, 1, 0, -.05), (0, 0, 0, 1))), g + [(a, t - .05) for a, t in T_[::-1]], .26, 3000, "pierre_seche", .045, 614, .062); couvre(Matrix(((-1, 0, 0, -1.15), (0, 0, 1, YE0 - .06), (0, 1, 0, -.05), (0, 0, 0, 1))), [q[0] for q in T_], [q[1] for q in T_], .26, o)
-    M = Matrix(((0, 0, 1, -1.13), (1, 0, 0, -7.75), (0, 1, 0, -.12), (0, 0, 0, 1))); S = np.linspace(0, 1.46, 6); T_ = [.80, .83, .85, .83, .86, .82]; o += mur_nu("retour", M, [(0, 0), (1.46, 0)] + [(float(a), t) for a, t in list(zip(S, T_))[::-1]], .28, 1000, "pierre_seche", .040, 615, .062); couvre(M, S, T_, .28, o)
+    o += muret_s(Matrix(((-1, 0, 0, 4.85), (0, 0, 1, -7.60), (0, 1, 0, ZT - .15), (0, 0, 0, 1))), 6.00, lambda s: 1.02 + .05 * math.sin(s * 2.1) + .10 * s, 613, 9000, pas=.036, ep=.32) + chaine(4.72, 4.98, -7.93, -7.56, -.78, .34, 617)
+    g = [(float(s), max(0, float(marche_z(-1.15 - s)) - .32)) for s in np.linspace(0, 4.25, 12)]; T_ = [(s, float(marche_z(-1.15 - s)) + .62 + .05 * math.sin(s * 3)) for s, _ in g]; o += mur_nu("talus", Matrix(((-1, 0, 0, -1.15), (0, 0, 1, YE0 - .06), (0, 1, 0, -.05), (0, 0, 0, 1))), g + [(a, t - .05) for a, t in T_[::-1]], .26, 4600, "pierre_seche", .045, 614, .042); couvre(Matrix(((-1, 0, 0, -1.15), (0, 0, 1, YE0 - .06), (0, 1, 0, -.05), (0, 0, 0, 1))), [q[0] for q in T_], [q[1] for q in T_], .26, o)
+    M = Matrix(((0, 0, 1, -1.13), (1, 0, 0, -7.75), (0, 1, 0, -.12), (0, 0, 0, 1))); S = np.linspace(0, 1.46, 6); T_ = [.80, .83, .85, .83, .86, .82]; o += mur_nu("retour", M, [(0, 0), (1.46, 0)] + [(float(a), t) for a, t in list(zip(S, T_))[::-1]], .28, 2200, "pierre_seche", .040, 615, .036); couvre(M, S, T_, .28, o)
     return [Piece("bords_parvis", o, son="pierre", note="trois marches descendent à l'abreuvoir ; murets du talus")]
 
 

@@ -90,9 +90,11 @@ python pipeline/objets_commode.py photo_datee --image
 python pipeline/fiche_teryel.py                # docs/TERYEL.md
 for s in passage effondre recule plafond dessous; do python pipeline/scenes_teryel.py $s video --ips=12 --res=640x360 --spp=8; python pipeline/scenes_teryel.py $s montage --ips=12; done      # short films of her scenes, hours
 TERYEL=4 SORTIE=media/teryel python pipeline/scenes_teryel.py porte image 1.7,4.8,6.3 --res=1600x900 --spp=32      # the fourth one in the bedroom door
+TERYEL=4 python pipeline/scenes_teryel.py porte video --ips=12 --res=640x360 --spp=10; TERYEL=4 python pipeline/scenes_teryel.py porte montage --ips=12      # and its film
 python pipeline/planche_teryel.py              # media/teryel/mouvements.png, ten poses on one sheet
 python pipeline/sons_teryel.py                 # her voice, the house, the chase
 python pipeline/sons_objets.py                 # mechanisms and water
+python pipeline/images_objets.py moulin olives source tala      # one picture per prop, for those that have none yet
 python pipeline/fiche.py                       # docs/OBJETS.md, written from the delivered files
 python pipeline/export.py
 unset OMP_NUM_THREADS

@@ -2106,7 +2106,7 @@ Notes :
 
 ## La source (*tala*)
 
-`game/assets/models/source/` : 80 fichiers, 395 851 triangles (sans les pièces de rechange : 115216). Limites et origines en mètres, axes de Blender, **repère propre à la source** : parvis à z = 0, origine au milieu, au pied des arcs ; voûte de y = 0 à 4,2, parvis de y = 0 à -5, roche derrière.
+`game/assets/models/source/` : 80 fichiers, 423 748 triangles (sans les pièces de rechange : 115216). Limites et origines en mètres, axes de Blender, **repère propre à la source** : parvis à z = 0, origine au milieu, au pied des arcs ; voûte de y = 0 à 4,2, parvis de y = 0 à -5, roche derrière.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
@@ -2121,7 +2121,7 @@ Notes :
 | `linge_source` | fixe | 0 0 0 | -3.21 -4.29 0.24 | -2.46 -3.69 0.43 | 4114 | — | — | tissu mouillé | fouta_rayee |
 | `battoir_source` | libre | -1.369 -4.387 0.438 | -1.58 -4.50 0.40 | -1.16 -4.28 0.48 | 664 | — | 0,45 kg | bois | bois_mouille |
 | `savon_source` | libre | -1.620 -4.240 0.406 | -1.66 -4.27 0.39 | -1.58 -4.21 0.43 | 420 | — | 0,12 kg | savon | cire_use |
-| `bords_parvis` | fixe | 0 0 0 | -5.40 -8.02 -0.78 | 4.98 -5.09 2.60 | 22599 | — | — | pierre | pierre_marche, pierre_seche, pierre_source, rocher |
+| `bords_parvis` | fixe | 0 0 0 | -5.40 -8.02 -0.78 | 4.98 -5.09 2.60 | 32499 | — | — | pierre | pierre_marche, pierre_seche, pierre_source, rocher |
 | `boyau_source` | fixe | 0 0 0 | -0.50 4.52 0.17 | 4.11 8.50 1.50 | 4970 | — | — | pierre | noir_use, roche_source |
 | `capillaires` | fixe | 0 0 0 | -3.64 -5.63 -0.30 | 3.64 4.99 2.92 | 3904 | — | — | feuillage | capillaire |
 | `cresson_source` | fixe | 0 0 0 | -3.37 -5.98 -0.20 | 3.61 2.32 0.39 | 522 | — | — | feuillage | cresson |
@@ -2159,8 +2159,8 @@ Notes :
 | `mariee_loin_voile` | rechange | -1.550 1.300 0.014 | -1.85 1.00 0.03 | -1.25 1.64 1.66 | 30000 | — | — | tissu mouillé | voile_noye |
 | `mariee_pres` | rechange | -1.550 1.300 0.014 | -2.10 0.78 0.02 | -1.01 1.81 1.65 | 26607 | — | — | tissu mouillé | argent_emaille, argent_use, cheveux_noyes, corail, noir_use, peau_noyee, robe_noyee |
 | `mariee_pres_voile` | rechange | -1.550 1.300 0.014 | -1.85 0.89 0.15 | -1.24 2.16 1.66 | 32000 | — | — | tissu mouillé | voile_noye |
-| `mur_ecran` | fixe | 0 0 0 | -5.60 -5.27 -0.10 | -0.82 -4.59 3.02 | 18254 | — | — | pierre | pierre_marche, pierre_seche, rocher |
-| `murs_parvis` | fixe | 0 0 0 | -4.36 -5.38 -0.61 | 4.40 -0.42 1.87 | 21200 | — | — | pierre | pierre_marche, pierre_seche, pierre_source, rocher |
+| `mur_ecran` | fixe | 0 0 0 | -5.60 -5.27 -0.10 | -0.82 -4.59 3.02 | 23952 | — | — | pierre | pierre_marche, pierre_seche, rocher |
+| `murs_parvis` | fixe | 0 0 0 | -4.36 -5.38 -0.61 | 4.40 -0.42 1.87 | 33499 | — | — | pierre | pierre_marche, pierre_seche, pierre_source, rocher |
 | `offrande_bougies` | fixe | 0 0 0 | -2.11 3.27 0.05 | -1.70 3.54 0.11 | 2050 | — | — | cire | cire_use, meche_brulee |
 | `offrande_ecuelle` | fixe | 0 0 0 | -2.08 3.37 0.06 | -1.91 3.54 0.11 | 1644 | — | — | terre cuite | poterie_kabyle, semoule_grain |
 | `offrande_pierre` | fixe | 0 0 0 | -2.16 3.23 -0.02 | -1.64 3.60 0.06 | 700 | — | — | pierre | pierre_marche |
