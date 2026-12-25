@@ -67,6 +67,10 @@ Relevé sur le PC de Mehdi (RTX 3050 portable 4 Go bridée à 20 W, 16 Go de RAM
 
 - Un niveau par lieu, assemblés dans `/Game/Maison/Maison` et chargés à l'approche du joueur. Le brouillard et les réglages d'image viennent du couloir, une seule fois pour toute la maison.
 - Tout mécanisme se remet en état d'après `BP_Couloir.Connait` : un lieu quitté puis repris est un lieu neuf.
+- **Modes graphiques** (`reglages.py`), jeu lancé seul en 1080p dans le couloir, le 25 décembre 2026 : Bas 48 images par seconde, Moyen 35, Haut 19. Max, mesuré dans l'éditeur : 3. Le premier lancement se fait en Moyen, presque identique à Haut à l'œil ; la touche B refait le choix sur n'importe quel ordinateur.
+- **Matières grises dans le jeu lancé seul** : l'éditeur ajoute tout seul l'autorisation Nanite manquante, le jeu non. `controle.usages()` après chaque import ; 104 matières corrigées le 25 décembre 2026.
+- **Réglages de navigation** : lus au démarrage de l'éditeur seulement. Les changer dans `DefaultEngine.ini` demande de le rouvrir.
+- **Premier affichage de la maison entière** dans l'éditeur : un plantage de la carte graphique (`DEVICE_HUNG`, ombres virtuelles et Lumen en même temps), une fois. Le jeu lancé seul a démarré normalement.
 - **Une fenêtre de dialogue fige tous les scripts de l'éditeur** : ajouter deux fois le même niveau à la maison en ouvre une. Le script retire d'abord les anciens.
 - **Lire une animation dont le squelette manque ferme l'éditeur** : contrôler le squelette avant, et l'enregistrer avec les maillages.
 - Écrire un Blueprint par script : chercher un nœud par son nom coûte 0,1 à 0,4 s, le créer par sa fonction 1 ms. La table `DIRECT` de `build_joueur.py` évite la recherche (couloir : 123 s, puis 27 s).

@@ -4,7 +4,7 @@ The editor must run in English (-culture=en): Blueprint node names are translate
 Every Blueprint is rebuilt from the text in this file, so change the graphs here and not in the editor.
 Values come from the mock-up: game/scripts/joueur.gd, recit.gd, sons.gd.
 """
-import hashlib, json, math, os, re
+import hashlib, importlib, json, math, os, re, sys
 import unreal
 from editor_toolset.toolsets.actor import ActorTools
 import toolset_registry
@@ -130,11 +130,11 @@ DIRECT = {"Actor|GetActorOfClass": _G + "GetActorOfClass", "Actor|GetAllActorsOf
           "Game|Player|IsInputKeyDown": _P + "IsInputKeyDown", "Game|Player|WasInputKeyJustPressed": _P + "WasInputKeyJustPressed", "Utilities|FlowControl|Delay": _K + "Delay", "Rendering|Components|Light|SetIntensity": "/Script/Engine.LightComponent:SetIntensity",
           "Math|Float|Clamp(Float)": _M + "FClamp", "Math|Float|Floor": _M + "FFloor", "Math|Float|Max(Float)": _M + "FMax", "Math|Float|Min(Float)": _M + "FMin", "Math|Float|Absolute(Float)": _M + "Abs", "Math|Vector|MakeVector": _M + "MakeVector",
           "Math|Vector|BreakVector": _M + "BreakVector", "Math|Rotator|MakeRotator": _M + "MakeRotator", "Math|Trig|Sin(Radians)": _M + "Sin", "Math|Trig|Cos(Radians)": _M + "Cos", "Math|Interpolation|FInterpTo": _M + "FInterpTo",
-          "Math|Interpolation|FInterptoConstant": _M + "FInterpTo_Constant", "Utilities|Struct|MakeLinearColor": _M + "MakeColor", "Utilities|String|Append": _L + "Concat_StrStr", "Utilities|String|IsEmpty": _L + "IsEmpty",
+          "Math|Interpolation|FInterptoConstant": _M + "FInterpTo_Constant", "Utilities|Struct|MakeLinearColor": _M + "MakeColor", "Utilities|String|Append": _L + "Concat_StrStr", "Utilities|String|IsEmpty": _L + "IsEmpty", "Utilities|String|ToString(Integer)": _L + "Conv_IntToString", "Math|Float|Round": _M + "Round",
           "Math|Boolean|NOTBoolean": _M + "Not_PreBool", "Math|Boolean|ANDBoolean": _M + "BooleanAND", "Math|Boolean|ORBoolean": _M + "BooleanOR", "Math|Rotator|CombineRotators": _M + "ComposeRotators", "Transformation|SetWorldRotation": _S + "K2_SetWorldRotation",
           "SystemLibrary!!Utilities|IsValid": _K + "IsValid", "Utilities|Array|ForEachLoop": "macro:/Engine/EditorBlueprintResources/StandardMacros.StandardMacros:ForEachLoop",
           "Utilities|GetDisplayName": _K + "GetDisplayName", "Development|ExecuteConsoleCommand": _K + "ExecuteConsoleCommand",
-          "HUD|DrawRect": _H + "DrawRect", "HUD|DrawText": _H + "DrawText"}
+          "HUD|DrawRect": _H + "DrawRect", "HUD|DrawTexture": _H + "DrawTexture", "HUD|DrawText": _H + "DrawText"}
 SLOW, SEARCHED = set(), {}                                                   # shortcuts that failed; how many times each node was searched by name: what to add to DIRECT
 
 
@@ -602,16 +602,23 @@ def corridor(BI, BS):
 WALK, RUN, EYE, MOUSE, TORCH = 155.0, 310.0, 75.0, 1.56, 300.0            # cm/s, cm above the capsule centre, degrees per mouse unit, candelas
 
 
+# the ground of these places is beaten earth or rock: the steps sound different
+EARTH = "false"
+for _l in ("axxam", "cour", "sous_sol", "moulin", "source", "facade", "dehors"):
+    EARTH = '(or %s (Actor|ActorHasTag :self sol :Tag "%s"))' % (EARTH, _l)
+
+
 def player(BI, BC):
     stops = sites()
     bp = blueprint("BP_Joueur", unreal.Character, [
         ("Yaw", "float", 0.0), ("Pitch", "float", 0.0), ("Phase", "float", 0.0), ("Temps", "float", 0.0), ("PasNumero", "int", 0), ("Pupille", "float", 1.0), ("Allumee", "bool", True), ("Pause", "bool", False), ("Tient", "bool", False), ("Fige", "bool", False),
-        ("Main", "Rotator", None), ("Invite", "string", None), ("Score", "float", 0.0), ("Cible", BI.generated_class(), None), ("Couloir", BC.generated_class(), None), ("Sons", [unreal.SoundBase], None),
+        ("Main", "Rotator", None), ("Invite", "string", None), ("Score", "float", 0.0), ("Cible", BI.generated_class(), None), ("Couloir", BC.generated_class(), None), ("Sons", [unreal.SoundBase], None), ("SonsTerre", [unreal.SoundBase], None),
         ("Lit", "bool", False), ("Page", "string", None), ("Loin", "float", 45.0), ("Sac", "bool", False), ("Hauteur", "float", 85.0 + EYE), ("Cache", "bool", False), ("OeilCache", "Vector", None), ("CapCache", "float", 0.0), ("Souffle", "float", 10.0), ("Retient", "bool", False),
         ("Noms", ["string"], [n for n, _, _ in stops]), ("Points", ["Vector"], [q for _, q, _ in stops]), ("Caps", ["float"], [c for _, _, c in stops]), ("Lieu", "int", 0), ("Vole", "bool", False), ("Retombe", "bool", False), ("Attente", "float", 0.0), ("Eclaire", "bool", False), ("Regarde", "string", None)],
         [(unreal.PointLightComponent, "Phare"), (unreal.CameraComponent, "Camera"), (unreal.SpotLightComponent, "Lampe"), (unreal.StaticMeshComponent, "Examen"), (unreal.PointLightComponent, "Veilleuse")])
     d = B.get_default_object(bp)
-    d.set_editor_property("Sons", [unreal.load_asset(snd("pas_carreaux_%d" % i)) for i in range(1, 6)])
+    earth = ["pas_terre_%d" % i for i in range(1, 6)]; import_sounds({n: n for n in earth if not EAL.does_asset_exist(snd(n))})
+    d.set_editor_property("Sons", [unreal.load_asset(snd("pas_carreaux_%d" % i)) for i in range(1, 6)]); d.set_editor_property("SonsTerre", [unreal.load_asset(snd(n)) for n in earth])
     d.capsule_component.set_editor_property("capsule_radius", 24.0); d.capsule_component.set_editor_property("capsule_half_height", 85.0)
     for k, v in dict(max_walk_speed=WALK, max_acceleration=900.0, max_walk_speed_crouched=85.0, crouched_half_height=50.0, braking_deceleration_walking=700.0, ground_friction=6.0, max_step_height=20.0).items():
         d.character_movement.set_editor_property(k, v)
@@ -659,8 +666,12 @@ def player(BI, BC):
         (@Phase (+ $Phase (* Dt (* %(pi)s (+ 1.05 (* s 0.0052))))))
         (if (!= (Math|Float|Floor (/ $Phase %(pi)s)) $PasNumero)
           (@PasNumero (Math|Float|Floor (/ $Phase %(pi)s)))
-          (Audio|PlaySoundatLocation :Sound (Utilities|Array|Get(acopy) $Sons (Math|Random|RandomIntegerinRange 0 4)) :Location (- (Transformation|GetActorLocation) (%(v)s 0.0 0.0 80.0))
-            :VolumeMultiplier (select (> s 200.0) 0.8 0.55) :PitchMultiplier (Math|Random|RandomFloatinRange 0.92 1.08) :AttenuationSettings "%(att)s")
+          (bind (sous marche) (Collision|LineTraceByChannel :Start (Transformation|GetActorLocation) :End (- (Transformation|GetActorLocation) (%(v)s 0.0 0.0 160.0))))
+          (bind (b1 b2 b3 b4 b5 b6 b7 b8 b9 sol) (Collision|BreakHitResult sous))
+          (bind terre (and marche %(terre)s))
+          (bind numero (Math|Random|RandomIntegerinRange 0 4))
+          (Audio|PlaySoundatLocation :Sound (select terre (Utilities|Array|Get(acopy) $SonsTerre numero) (Utilities|Array|Get(acopy) $Sons numero)) :Location (- (Transformation|GetActorLocation) (%(v)s 0.0 0.0 80.0))
+            :VolumeMultiplier (* (select terre 1.7 1.0) (select (> s 200.0) 0.8 0.55)) :PitchMultiplier (Math|Random|RandomFloatinRange 0.92 1.08) :AttenuationSettings "%(att)s")
           (if (and (> s 200.0) (SystemLibrary!!Utilities|IsValid $Couloir))
             (if (< (Couloir::GetBruitForce :self $Couloir) 800.0)
               (Couloir::SetBruit :self $Couloir :Bruit (Transformation|GetActorLocation))
@@ -669,7 +680,7 @@ def player(BI, BC):
       (Transformation|SetRelativeLocationAndRotation :self $Camera
         :NewLocation (%(v)s 0.0 (* k (* 1.4 (%(cos)s $Phase))) (+ (- $Hauteur (Components|Capsule|GetScaledCapsuleHalfHeight :self (Variables|Character|GetCapsuleComponent))) (- (* 0.4 (%(sin)s (* $Temps 1.5))) (* k (* 2.6 (Math|Float|Absolute(Float) (%(sin)s $Phase)))))))
         :NewRotation (%(rot)s :Roll (+ (* k (* 0.26 (%(cos)s $Phase))) (* 0.14 (%(sin)s (* $Temps 0.55)))) :Pitch (+ $Pitch (* 0.115 (%(sin)s (* $Temps 0.9)))) :Yaw 0.0))"""
-         % dict(pi=PI, walk=WALK, eye=EYE, v=V3, sin=SIN, cos=COS, rot=ROT, att=ref(SND + "/ATT_Piece")))
+         % dict(terre=EARTH, pi=PI, walk=WALK, eye=EYE, v=V3, sin=SIN, cos=COS, rot=ROT, att=ref(SND + "/ATT_Piece")))
     # the hand lags behind the eyes; the eye adapts when the beam hits something close
     func(bp, "Eclairer", [("Dt", "float")], """
       (@Main (Math|Interpolation|RInterpTo $Main (Transformation|GetWorldRotation :self $Camera) Dt 9.0))
@@ -798,14 +809,31 @@ def player(BI, BC):
 
 
 # ------------------------------------------------------------------ on-screen text
+def title():
+    """The painted name of the game, made by prepare_titre.py."""
+    t = unreal.AssetImportTask()
+    for k, v in dict(filename=os.path.join(ROOT, "build/unreal/titre.png"), destination_path=DIR, destination_name="T_Titre", automated=True, replace_existing=True, save=False).items():
+        t.set_editor_property(k, v)
+    AT.import_asset_tasks([t]); a = unreal.load_asset(DIR + "/T_Titre")
+    for k, v in dict(lod_group=unreal.TextureGroup.TEXTUREGROUP_UI, compression_settings=unreal.TextureCompressionSettings.TC_EDITOR_ICON, never_stream=True, srgb=True).items():
+        a.set_editor_property(k, v)
+    EAL.save_loaded_asset(a, False)
+
+
 def screen(BJ, BC):
-    bp = blueprint("BP_Ecran", unreal.HUD, [("Joueur", BJ.generated_class(), None), ("Couloir", BC.generated_class(), None), ("Ligne", "float", 0.0)])
-    font = "/Engine/EngineFonts/Roboto.Roboto"
-    func(bp, "Ecrire", [("Phrase", "string"), ("X", "float"), ("Y", "float"), ("Taille", "float"), ("Force", "float")], """
-      (bind (w h) (HUD|GetTextSize :Text Phrase :Font "%(f)s" :Scale Taille))
-      (HUD|DrawText :Text Phrase :TextColor (Utilities|Struct|MakeLinearColor :R 0.0 :G 0.0 :B 0.0 :A (* 0.8 Force)) :ScreenX (+ 2.0 (- X (/ w 2.0))) :ScreenY (+ 2.0 (- Y (/ h 2.0))) :Font "%(f)s" :Scale Taille)
-      (HUD|DrawText :Text Phrase :TextColor (Utilities|Struct|MakeLinearColor :R 0.86 :G 0.82 :B 0.74 :A Force) :ScreenX (- X (/ w 2.0)) :ScreenY (- Y (/ h 2.0)) :Font "%(f)s" :Scale Taille)""" % dict(f=font))
-    put = lambda t, y, size, a="1.0": "(CallFunction|Ecrire :Phrase %s :X (/ SizeX 2) :Y (* SizeY %s) :Taille (* SizeY %s) :Force %s)" % (t, y, size, a)
+    import reglages; importlib.reload(reglages)
+    BR = reglages.saved(sys.modules[__name__]); B.compile_blueprint(BR); EAL.save_loaded_asset(BR, False)
+    bp = blueprint("BP_Ecran", unreal.HUD, [("Joueur", BJ.generated_class(), None), ("Couloir", BC.generated_class(), None), ("Ligne", "float", 0.0)] + reglages.VARS)
+    # the font of the engine is drawn at 10 points and stretched: one copy per use, drawn at its real size, keeps the letters sharp. Taille stays in tenths of 10 points
+    for fn, name, size in (("Ecrire", "Police_Texte", 16), ("Titrer", "Police_Titre", 64)):
+        path = "%s/%s" % (DIR, name); f = unreal.load_asset(path) or EAL.duplicate_asset("/Engine/EngineFonts/Roboto", path); f.set_editor_property("legacy_font_size", size); EAL.save_loaded_asset(f, False)
+        func(bp, fn, [("Phrase", "string"), ("X", "float"), ("Y", "float"), ("Points", "float"), ("Force", "float")], """
+      (bind taille (* Points %(k)s))
+      (bind (w h) (HUD|GetTextSize :Text Phrase :Font "%(f)s" :Scale taille))
+      (HUD|DrawText :Text Phrase :TextColor (Utilities|Struct|MakeLinearColor :R 0.0 :G 0.0 :B 0.0 :A (* 0.8 Force)) :ScreenX (+ 2.0 (- X (/ w 2.0))) :ScreenY (+ 2.0 (- Y (/ h 2.0))) :Font "%(f)s" :Scale taille)
+      (HUD|DrawText :Text Phrase :TextColor (Utilities|Struct|MakeLinearColor :R 0.86 :G 0.82 :B 0.74 :A Force) :ScreenX (- X (/ w 2.0)) :ScreenY (- Y (/ h 2.0)) :Font "%(f)s" :Scale taille)""" % dict(f="%s.%s" % (path, name), k=10.0 / size))
+    put = lambda t, y, size, a="1.0", fn="Ecrire": "(CallFunction|%s :Phrase %s :X (/ SizeX 2) :Y (* SizeY %s) :Points (* SizeY %s) :Force %s)" % (fn, t, y, size, a)
+    title()
     # lines separated by "|", centred on a dark band at the bottom of the picture
     func(bp, "Feuille", [("Texte", "string"), ("X", "float"), ("Y", "float")], """
       (bind lignes (Utilities|String|ParseIntoArray :SourceString Texte :Delimiter "|" :CullEmptyStrings false))
@@ -814,19 +842,23 @@ def screen(BJ, BC):
       (@Ligne (- (* Y 0.94) (* haut n)))
       (HUD|DrawRect :RectColor (Utilities|Struct|MakeLinearColor :R 0.0 :G 0.0 :B 0.0 :A 0.80) :ScreenX 0.0 :ScreenY (- $Ligne (* haut 0.7)) :ScreenW X :ScreenH (- Y (- $Ligne (* haut 0.7))))
       (for l lignes
-        (CallFunction|Ecrire :Phrase l :X (/ X 2) :Y (+ $Ligne (* haut 0.4)) :Taille (* Y 0.00112) :Force 1.0)
+        (CallFunction|Ecrire :Phrase l :X (/ X 2) :Y (+ $Ligne (* haut 0.4)) :Points (* Y 0.00112) :Force 1.0)
         (@Ligne (+ $Ligne haut)))""")
     # what she carries: every known thing whose name starts with "objet:"
     func(bp, "Sac", [("X", "float"), ("Y", "float")], """
       (HUD|DrawRect :RectColor (Utilities|Struct|MakeLinearColor :R 0.0 :G 0.0 :B 0.0 :A 0.55) :ScreenX (* X 0.70) :ScreenY 0.0 :ScreenW (* X 0.30) :ScreenH Y)
-      (CallFunction|Ecrire :Phrase "Sur moi" :X (* X 0.85) :Y (* Y 0.12) :Taille (* Y 0.0015) :Force 1.0)
+      (CallFunction|Ecrire :Phrase "Sur moi" :X (* X 0.85) :Y (* Y 0.12) :Points (* Y 0.0015) :Force 1.0)
       (@Ligne (* Y 0.20))
       (for c (Couloir::GetConnait :self $Couloir)
         (bind (avant nom trouve) (Utilities|String|Split :SourceString c :InStr "objet:"))
         (if trouve
-          (CallFunction|Ecrire :Phrase nom :X (* X 0.85) :Y $Ligne :Taille (* Y 0.00112) :Force 0.9)
+          (CallFunction|Ecrire :Phrase nom :X (* X 0.85) :Y $Ligne :Points (* Y 0.00112) :Force 0.9)
           (@Ligne (+ $Ligne (* Y 0.04)))))""")
+    reglages.functions(sys.modules[__name__], bp)
     events(bp, """
+    (event EventBeginPlay (CallFunction|Lire) (CallFunction|Regler :Numero $Mode))
+    (event EventTick (DeltaSeconds) (CallFunction|Touches :Dt DeltaSeconds))
+    (event Custom|Banc (CallFunction|Mesurer :Numero 0))
     (event EventReceiveDrawHUD (SizeX SizeY)
       (if (not (SystemLibrary!!Utilities|IsValid $Joueur)) (@Joueur (Actor|GetActorOfClass :ActorClass "%(j)s")))
       (if (not (SystemLibrary!!Utilities|IsValid $Couloir)) (@Couloir (Actor|GetActorOfClass :ActorClass "%(c)s")))
@@ -834,21 +866,23 @@ def screen(BJ, BC):
         (bind noir (- 1.0 (Math|Float|Clamp(Float) (/ (- (Couloir::GetTemps :self $Couloir) 1.0) 2.5) 0.0 1.0)))
         (if (> noir 0.0) (HUD|DrawRect :RectColor (Utilities|Struct|MakeLinearColor :R 0.0 :G 0.0 :B 0.0 :A noir) :ScreenX 0.0 :ScreenY 0.0 :ScreenW SizeX :ScreenH SizeY))
         (if (> (Couloir::GetNoir :self $Couloir) 0.0) (HUD|DrawRect :RectColor (Utilities|Struct|MakeLinearColor :R 0.0 :G 0.0 :B 0.0 :A (Couloir::GetNoir :self $Couloir)) :ScreenX 0.0 :ScreenY 0.0 :ScreenW SizeX :ScreenH SizeY)
-          (if (or (Couloir::GetTitre :self $Couloir) (Couloir::GetFini :self $Couloir)) %(titre)s (else %(message)s)))
+          (if (Couloir::GetTitre :self $Couloir) (HUD|DrawTexture :Texture "%(peint)s" :ScreenX (- (/ SizeX 2) (* SizeY 0.48)) :ScreenY (* SizeY 0.24) :ScreenW (* SizeY 0.96) :ScreenH (* SizeY 0.36) :TextureU 0.0 :TextureV 0.0 :TextureUWidth 1.0 :TextureVHeight 1.0 :BlendMode "BLEND_Translucent")
+          (elif (Couloir::GetFini :self $Couloir) %(titre)s (else %(message)s))))
         (if (and (< (Couloir::GetTemps :self $Couloir) (Couloir::GetFinSousTitre :self $Couloir)) (not (Joueur::GetLit :self $Joueur)))
           (bind (haut bas deux) (Utilities|String|Split :SourceString (Couloir::GetSousTitre :self $Couloir) :InStr "|"))
           (if deux %(l1)s %(l2)s (else %(l0)s)))
         (if (Joueur::GetPause :self $Joueur) %(pause)s
           (elif (Joueur::GetLit :self $Joueur) (CallFunction|Feuille :Texte (Joueur::GetPage :self $Joueur) :X SizeX :Y SizeY)
-          (elif (Couloir::GetTitre :self $Couloir) %(aide)s
+          (elif (Couloir::GetTitre :self $Couloir) %(aide)s %(image)s
           (else
             (if (Joueur::GetSac :self $Joueur) (CallFunction|Sac :X SizeX :Y SizeY))
             (if (< (Couloir::GetNoir :self $Couloir) 0.5) %(invite)s)
             %(aide)s
             (if (Couloir::GetVisite :self $Couloir) %(lieu)s %(objet)s)
-            (HUD|DrawRect :RectColor (Utilities|Struct|MakeLinearColor :R 0.86 :G 0.82 :B 0.74 :A 0.35) :ScreenX (- (/ SizeX 2) 1.5) :ScreenY (- (/ SizeY 2) 1.5) :ScreenW 3.0 :ScreenH 3.0)))))))"""
-           % dict(j=DIR + "/BP_Joueur.BP_Joueur_C", c=DIR + "/BP_Couloir.BP_Couloir_C", message=put("(Couloir::GetMessage :self $Couloir)", .5, .0015), titre=put("(Couloir::GetMessage :self $Couloir)", .44, .0052), l1=put("haut", .83, .00125), l2=put("bas", .875, .00125), l0=put("(Couloir::GetSousTitre :self $Couloir)", .85, .00125),
-                  pause=put('"Échap : quitter      Clic : reprendre"', .5, .0013), invite=put("(Joueur::GetInvite :self $Joueur)", .62, .0011), lieu=put("(Utilities|Array|Get(acopy) (Joueur::GetNoms :self $Joueur) (Joueur::GetLieu :self $Joueur))", .05, .0014), objet=put("(Joueur::GetRegarde :self $Joueur)", .09, .0010, "0.8"), aide=put("(Couloir::GetAide :self $Couloir)", .94, .0010, "0.7")))
+            (HUD|DrawRect :RectColor (Utilities|Struct|MakeLinearColor :R 0.86 :G 0.82 :B 0.74 :A 0.35) :ScreenX (- (/ SizeX 2) 1.5) :ScreenY (- (/ SizeY 2) 1.5) :ScreenW 3.0 :ScreenH 3.0)))))
+        (CallFunction|Panneau :X SizeX :Y SizeY)))"""
+           % dict(j=DIR + "/BP_Joueur.BP_Joueur_C", c=DIR + "/BP_Couloir.BP_Couloir_C", message=put("(Couloir::GetMessage :self $Couloir)", .5, .0015), titre=put("(Couloir::GetMessage :self $Couloir)", .44, .0052, fn="Titrer"), peint=DIR + "/T_Titre.T_Titre", l1=put("haut", .83, .00125), l2=put("bas", .875, .00125), l0=put("(Couloir::GetSousTitre :self $Couloir)", .85, .00125),
+                  pause=put('"Échap : quitter      Clic : reprendre      G : image"', .5, .0013), image=put('(Utilities|String|Append "G : qualité de l\'image, réglée sur " (Utilities|Array|Get(acopy) $Modes $Mode))', .90, .0010, "0.7"), invite=put("(Joueur::GetInvite :self $Joueur)", .62, .0011), lieu=put("(Utilities|Array|Get(acopy) (Joueur::GetNoms :self $Joueur) (Joueur::GetLieu :self $Joueur))", .05, .0014), objet=put("(Joueur::GetRegarde :self $Joueur)", .09, .0010, "0.8"), aide=put("(Couloir::GetAide :self $Couloir)", .94, .0010, "0.7")))
     return bp
 
 
