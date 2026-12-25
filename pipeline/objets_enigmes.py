@@ -267,7 +267,7 @@ def corde_moulin():
     o = tresser(Q, .0085, pas=.012); zc = z0 - .19; L = []
     for i in range(110):                                                       # the end wound round all the strands
         f = i / 110 * 6 * 2 * PI; L.append((xm + .046 + .036 * math.cos(f), y0 + .068 * math.sin(f), zc + .018 * i / 110 * 6 - .054))
-    L += [(xm + .085, y0 + .02, zc + .05), (xm + .092, y0 + .035, zc - .02), (xm + .088, y0 + .030, zc - .12)]; o += tresser(L, .0085, pas=.012); return [Piece("corde_moulin", o, "libre", masse=1.6, son="corde", note="corde à prendre, huit mètres ; peut remplacer celle du licol du mulet")]
+    L += [(xm + .085, y0 + .02, zc + .05), (xm + .092, y0 + .035, zc - .02), (xm + .088, y0 + .030, zc - .12)]; o += tresser(L, .0085, pas=.012); [alleger(q, int(sum(len(f.vertices) - 2 for f in q.data.polygons) * .55)) for q in o]; return [Piece("corde_moulin", o, "libre", masse=1.6, son="corde", note="corde à prendre, huit mètres ; peut remplacer celle du licol du mulet")]
 
 
 if __name__ == "__main__":

@@ -245,7 +245,7 @@
   "origine": [
    0.0545,
    1.3364,
-   1.3482
+   1.3475
   ],
   "axe": null,
   "course": null,
@@ -716,7 +716,23 @@
   "unite": null,
   "masse": null,
   "son": "terre",
-  "note": "à raccorder au terrain du village sur trois côtés",
+  "note": "devant la porte ; moulin_terrain le continue de tous les côtés",
+  "montre": 0.0
+ },
+ "moulin_arbres": {
+  "objet": "moulin_arbres",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "décor ; cartes à deux faces, découpe par l'alpha, et rochers ; ombre portée utile, sans collision",
   "montre": 0.0
  },
  "moulin_axe": {
@@ -753,6 +769,38 @@
   "masse": null,
   "son": "bois",
   "note": "la poutre du milieu porte le haut de l'axe de la meule",
+  "montre": 0.0
+ },
+ "moulin_chemin": {
+  "objet": "moulin_chemin",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "posé sur moulin_terrain ; de l'aire au bas de la pente ; il disparaît vers le village",
+  "montre": 0.0
+ },
+ "moulin_herbes": {
+  "objet": "moulin_herbes",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "décor ; touffes d'herbe sèche et fenouil, cartes à deux faces ; ni collision ni Lumen",
   "montre": 0.0
  },
  "moulin_meule": {
@@ -807,6 +855,150 @@
   "note": "face intérieure ; les battants et leur cadre sont dans porte_moulin",
   "montre": 0.0
  },
+ "moulin_olivier_1": {
+  "objet": "moulin_olivier_1",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "vieil olivier creux",
+  "montre": 0.0
+ },
+ "moulin_olivier_1_feuilles": {
+  "objet": "moulin_olivier_1",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "deux faces, découpe par l'alpha ; à faire trembler au vent",
+  "montre": 0.0
+ },
+ "moulin_olivier_1_rameaux": {
+  "objet": "moulin_olivier_1",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "branches fines",
+  "montre": 0.0
+ },
+ "moulin_olivier_2": {
+  "objet": "moulin_olivier_2",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "vieil olivier creux",
+  "montre": 0.0
+ },
+ "moulin_olivier_2_feuilles": {
+  "objet": "moulin_olivier_2",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "deux faces, découpe par l'alpha ; à faire trembler au vent",
+  "montre": 0.0
+ },
+ "moulin_olivier_2_rameaux": {
+  "objet": "moulin_olivier_2",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "branches fines",
+  "montre": 0.0
+ },
+ "moulin_olivier_3": {
+  "objet": "moulin_olivier_3",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "vieil olivier creux",
+  "montre": 0.0
+ },
+ "moulin_olivier_3_feuilles": {
+  "objet": "moulin_olivier_3",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "deux faces, découpe par l'alpha ; à faire trembler au vent",
+  "montre": 0.0
+ },
+ "moulin_olivier_3_rameaux": {
+  "objet": "moulin_olivier_3",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "branches fines",
+  "montre": 0.0
+ },
  "moulin_pignon_est": {
   "objet": "moulin_pignon_est",
   "genre": "fixe",
@@ -853,6 +1045,38 @@
   "masse": null,
   "son": "terre",
   "note": "piste creusée autour du bassin comprise ; seuil de la porte compris",
+  "montre": 0.0
+ },
+ "moulin_talus": {
+  "objet": "moulin_talus",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "soutient la pente derrière le moulin, éboulé à un endroit",
+  "montre": 0.0
+ },
+ "moulin_terrain": {
+  "objet": "moulin_terrain",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "tout le tour du moulin jusqu'à 124 m ; remplace le sol fabriqué par prepare_terrain.py ; le joueur peut marcher sur les 30 premiers mètres",
   "montre": 0.0
  },
  "moulin_toit_arriere": {

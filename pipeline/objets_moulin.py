@@ -253,7 +253,7 @@ def sol_a(x, y):
 
 @objet((-1.7, -7.1, -1.0), (MX + 1.7, -.10, .6), (6.6, -7.6, 1.9), (3.6, -2.2, -.1), (1.6, -5.2, 3.2), angle=60, expo=.4)
 def moulin_aire():
-    X, Y = lignes(-1.6, MX + 1.6, .11), lignes(-7.0, -.30, .11); return [Piece("moulin_aire", [nappe("aire", sol_a, X, Y, "moulin_aire", None, 9500)], son="terre", note="à raccorder au terrain du village sur trois côtés")]
+    X, Y = lignes(-1.6, MX + 1.6, .11), lignes(-7.0, -.30, .11); return [Piece("moulin_aire", [nappe("aire", sol_a, X, Y, "moulin_aire", None, 9500)], son="terre", note="devant la porte ; moulin_terrain le continue de tous les côtés")]
 
 
 def jambage(x, s, graine):
