@@ -68,6 +68,7 @@ def preparer():
         if os.path.exists(os.path.join(TEX, k + "_albedo.webp")):
             T = material(k).node_tree; T.links.new(next(q for q in T.nodes if q.type == "TEX_IMAGE" and "albedo" in q.image.name).outputs[1], T.nodes["Principled BSDF"].inputs["Alpha"])
             if k in FEUILLAGE:                                                  # a leaf lets part of the light through: as Two Sided Foliage does in Unreal
+                T.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = .15   # flat cards: a whole sprig would flash white against the moon
                 a = next(q for q in T.nodes if q.type == "TEX_IMAGE" and "albedo" in q.image.name); o = next(q for q in T.nodes if q.type == "OUTPUT_MATERIAL"); tl, tr, m1, m2, g = (T.nodes.new("ShaderNode" + q) for q in ("BsdfTranslucent", "BsdfTransparent", "MixShader", "MixShader", "Gamma")); L = T.links.new
                 g.inputs[1].default_value = .80; L(a.outputs[0], g.inputs[0]); L(g.outputs[0], tl.inputs[0]); L(a.outputs[1], m1.inputs[0]); L(tr.outputs[0], m1.inputs[1]); L(tl.outputs[0], m1.inputs[2]); m2.inputs[0].default_value = .42; L(T.nodes["Principled BSDF"].outputs[0], m2.inputs[1]); L(m1.outputs[0], m2.inputs[2]); L(m2.outputs[0], o.inputs[0])
 

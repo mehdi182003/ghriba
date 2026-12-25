@@ -96,6 +96,13 @@ def moulin_talus():
     return [Piece("moulin_talus", o, son="pierre", note="soutient la pente derrière le moulin, éboulé à un endroit")]
 
 
+def houppe(o, lobes):
+    """Leaves of a crown face outwards and are lit like the rounded head they belong to: no sheet flashes white on its own."""
+    me = o.data; feuille, faces = (4, 1) if len(me.vertices) == 4 * len(me.polygons) else (9, 4); V = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", V); V = V.reshape(-1, 3).astype(float); C = V.reshape(-1, feuille, 3).mean(1); L = np.array(lobes, float); d = np.linalg.norm(C[:, None] - L[None, :, :3], axis=2) / L[None, :, 3]; p = np.exp(-3 * d); p /= p.sum(1, keepdims=True); m = L[:, :3].mean(0) - (0, 0, .6); R = C - (p @ L[:, :3]) * .6 - m * .4; R /= np.linalg.norm(R, axis=1, keepdims=True)
+    N = np.empty(len(me.polygons) * 3, np.float32); me.polygons.foreach_get("normal", N); G = N.reshape(-1, faces, 3).mean(1); import bmesh; bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); mal = np.repeat((G * R).sum(1) < 0, faces); bmesh.ops.reverse_faces(bm, faces=[bm.faces[i] for i in np.nonzero(mal)[0]]); bm.to_mesh(me); bm.free(); me.update()
+    c = np.array([k.vector for k in me.corner_normals], float); v = np.empty(len(me.loops), np.int32); me.loops.foreach_get("vertex_index", v); c = c * .5 + R[v // feuille] * .8; me.normals_split_custom_set((c / np.linalg.norm(c, axis=1, keepdims=True)).tolist()); return o
+
+
 def olivier_seul(nom, X, Y, graine, k):
     """An old olive tree of the grove: six strands round a hollow, five limbs, a crown in rounded heads. k: size."""
     from arbres import Arbre
@@ -133,7 +140,7 @@ def olivier_seul(nom, X, Y, graine, k):
         for j in range(r.choice((2, 3, 3, 4))):
             q = r.choice(ch[:4]) if j else b; i = ch.index(q); p = Vector(T_.P[q]); d = Vector(T_.P[ch[max(0, i - 1)]] - T_.P[ch[min(len(ch) - 1, i + 1)]]).normalized(); a = r.uniform(0, 6.28); y = (d * (.9 if j == 0 else .5) + Vector((math.cos(a), math.sin(a), r.uniform(-.75, .35))) * (.45 if j == 0 else .8)).normalized(); z = Vector((r.gauss(0, .45), r.gauss(0, .45), 1)); x = y.cross(z).normalized(); z = x.cross(y); M = Matrix((x, y, z)).transposed().to_4x4(); M.translation = p; f.feuille(M, r.choice((0, 0, 1, 1, 2, 2, 3)), r.uniform(.30, .52), r.uniform(.05, .45), r.uniform(-.2, .3), n=1); n += 1
     print(nom, len(bois.data.polygons), len(ram.data.polygons), len(T_.P), "noeuds,", len(Bt), "bouts,", n, "brins")
-    return [Piece(nom, [bois], son="bois", note="vieil olivier creux"), Piece(nom + "_rameaux", [ram], son="bois", note="branches fines"), Piece(nom + "_feuilles", [f.objet()], son="feuillage", note="deux faces, découpe par l'alpha ; à faire trembler au vent")]
+    return [Piece(nom, [bois], son="bois", note="vieil olivier creux"), Piece(nom + "_rameaux", [ram], son="bois", note="branches fines"), Piece(nom + "_feuilles", [houppe(f.objet(), lobes)], son="feuillage", note="deux faces, découpe par l'alpha ; à faire trembler au vent")]
 
 
 def _olivier(i):
