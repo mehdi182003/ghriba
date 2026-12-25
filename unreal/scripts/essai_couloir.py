@@ -24,9 +24,17 @@ def background(slow):
     FOCUS.set_editor_property("bThrottleCPUWhenNotForeground", slow)
 
 
+def sound(on):
+    """The checks run at night: nobody should hear her scream."""
+    try:
+        unreal.get_default_object(unreal.LevelEditorPlaySettings).set_editor_property("enable_game_sound", on)
+    except Exception as e:
+        unreal.log_warning("GHRIBA son : %s" % e)
+
+
 class Run:
     def __init__(self):
-        self.checks, self.held, self.t0, self.next, self.ms, self.last = [], set(), time.time(), 0.0, [], None
+        self.checks, self.held, self.t0, self.next, self.ms, self.last, self.log = [], set(), time.time(), 0.0, [], None, []
 
     # ---- tools
     def world(self): return UES.get_game_world()
@@ -310,19 +318,67 @@ class Run:
         ok, hall = self.ok, self.hall; yield .5
         for k, v in dict(Titre=False, Message="", Aide="", Noir=0.0, NoirBut=0.0, Etat=6, AngleBut=104.0).items():
             hall.set_editor_property(k, v)
-        self.go(0, -300, -90); hall.set_editor_property("Connait", ["porte_ouverte", "apparition", "feu_ranime", "courant", "objet:La hachette"]); yield 1.0
+        self.go(0, -300, 90); hall.set_editor_property("Connait", ["porte_ouverte", "apparition", "feu_ranime", "courant", "objet:La hachette"]); yield 1.0          # his back to the far end: she never comes where he looks
         she = (self.find("BP_Teryel_C") or [None])[0]; h = next((b for b in self.find("BP_Hantise_C") if b.get_editor_property("Nom") == "hantise_couloir"), None); den = (self.find("BP_Cachette_C") or [None])[0]
         ok("Teryel, la traque et le placard sont là", she and h and den, "%s %s %s" % (she, h, den))
         if not (she and h and den):
             return
         m = lambda: h.get_editor_property("Moment"); s = lambda n: she.get_editor_property(n); far = lambda: (she.get_actor_location() - self.me.get_actor_location()).length()
-        yield from self.tap("F"); yield from self.until(lambda: m() == 1, 8); ok("elle arrive", m() == 1 and s("Visible"), m()); q = she.get_actor_location(); yield 4.0
+        self.spy = lambda: (m(), s("EnCours"), s("Bloquee"), s("Attrape"), round(h.get_editor_property("Eveil"), 1), self.c("Saisi"), self.c("Occupe"), self.p("Allumee"), self.p("Cache"))
+        t = GS.get_time_seconds(self.world()); nav, V = unreal.NavigationSystemV1, unreal.Vector; self.console("t.MaxFPS 0")
+        def way(a, b):
+            w = nav.find_path_to_location_synchronously(self.world(), V(*a, 10), V(*b, 10), None, None); return bool(w and w.is_valid() and not w.is_partial() and len(w.path_points) > 1)
+        yield from self.until(lambda: way((0, -1050), (0, -300)), 25); a = way((0, -1050), (0, -300)); ok("la carte des déplacements va du fond du couloir à l'entrée", a, "%.1f s" % (GS.get_time_seconds(self.world()) - t))
+        for y in range(-60, -1700, -40):                                 # what she can walk on, seen from above: a column every 10 cm from wall to wall
+            self.log.append("carte y %5d %s" % (y, "".join("#" if (lambda q: q and (q.x or q.y))(nav.project_point_to_navigation(self.world(), V(x, y, 10), None, None, V(4, 4, 60))) else "." for x in range(-95, 100, 10))))
+        self.me.set_editor_property("Allumee", False); yield from self.until(lambda: m() in (1, 3), 8); ok("elle arrive sans se jeter sur lui", m() in (1, 3) and s("Visible"), m()); q = she.get_actor_location(); yield .6; self.me.set_editor_property("Yaw", -90.0); yield 1.0; self.photo("t_arrive"); yield from self.until(lambda: (she.get_actor_location() - q).length() > 80, 9)
         ok("elle avance", (she.get_actor_location() - q).length() > 80, "%.0f cm, %s" % ((she.get_actor_location() - q).length(), s("EnCours"))); self.photo("t_rode"); yield .4
+        h.set_editor_property("Eveil", -1.0); h.set_editor_property("Moment", 1)
         t = den.get_actor_location(); self.look(-30, t.y, (t.x, t.y, t.z)); yield .4; ok("vise : placard", self.p("Cible") == den, self.p("Invite")); yield from self.tap("E"); yield .4; ok("caché", self.p("Cache")); self.photo("t_placard"); yield .4
         yield from self.until(lambda: self.p("Souffle") > 9, 4); self.key("SpaceBar", True); yield 2.0; ok("retient son souffle", self.p("Retient") and self.p("Souffle") < 9, round(self.p("Souffle"), 1)); self.key("SpaceBar", False)
         yield from self.tap("E"); yield .4; ok("sort du placard", not self.p("Cache") and self.me.get_actor_location().x < 20, self.me.get_actor_location())
-        self.go(0, -300, -90); yield .2; yield from self.tap("F"); q = far(); yield from self.until(lambda: m() == 4, 10); ok("lampe allumée devant elle : elle poursuit", m() == 4, "moment %s à %.0f cm" % (m(), far())); self.photo("t_course")
-        yield from self.until(lambda: "senti" in self.c("Message"), 12); ok("elle attrape", "senti" in self.c("Message"), self.c("Message")); yield from self.until(lambda: not self.c("Occupe"), 8); yield .5; ok("on repart, elle n'est plus là", not s("Visible") and m() == 0, m())
+        self.go(0, -200, -90); h.set_editor_property("Eveil", -.6); she.call_method("Montrer", (unreal.Vector(0, -1000, 0), unreal.Vector(0, 0, 0), "attente")); h.set_editor_property("Moment", 1); yield .1; self.me.set_editor_property("Allumee", True); seen = []
+        yield from self.until(lambda: seen.append(m()) or m() == 4, 12); ok("elle le remarque d'abord, puis elle charge", 2 in seen and m() == 4, "moments %s à %.0f cm" % (sorted(set(seen)), far())); yield .5; self.photo("t_course")
+        slow = lambda k: GS.set_global_time_dilation(self.world(), k); yield from self.until(lambda: self.c("Saisi"), 12); slow(.08); z = self.hall_eye();          # a picture stops the game for a second: slowly, or the scene is over before it is seen
+        ok("elle l'empoigne", self.c("Saisi") and s("EnCours") == "saisie", s("EnCours")); yield .2; self.photo("t_saisie_0"); yield .3; self.photo("t_saisie_1"); yield .5; self.photo("t_saisie_2")
+        ok("soulevé, face à elle", self.hall_eye() - z > 10, "%.0f cm plus haut, à %.0f cm de ses yeux" % (self.hall_eye() - z, (she.mesh.get_socket_location("head") - GS.get_player_camera_manager(self.world(), 0).get_camera_location()).length())); slow(1.0)
+        yield from self.until(lambda: "senti" in self.c("Message"), 12); ok("puis le noir", "senti" in self.c("Message"), self.c("Message")); yield from self.until(lambda: not self.c("Occupe"), 8); yield .5; ok("on repart, elle n'est plus là", not s("Visible") and m() == 0, m())
+        q = self.me.get_actor_location(); self.key("Z", True); yield 1.0; self.key("Z", False); ok("on remarche", (self.me.get_actor_location() - q).length() > 50 and abs(self.me.get_actor_location().z - 87) < 8, self.me.get_actor_location())
+
+    def hall_eye(self):
+        return GS.get_player_camera_manager(self.world(), 0).get_camera_location().z
+
+    # ---- where she can walk: what keeps the map from being finished, and the map itself
+    def paths(self):
+        ok, hall, w = self.ok, self.hall, self.world(); nav, V = unreal.NavigationSystemV1, unreal.Vector; yield .5
+        for k, v in dict(Titre=False, Message="", Aide="", Noir=0.0, NoirBut=0.0, Etat=6, AngleBut=104.0).items():
+            hall.set_editor_property(k, v)
+        self.go(0, -300, 90); hall.set_editor_property("Connait", ["porte_ouverte", "apparition", "feu_ranime"]); yield 6.0
+        def way(a, b):
+            q = nav.find_path_to_location_synchronously(w, V(*a, 10), V(*b, 10), None, None); return bool(q and q.is_valid() and not q.is_partial() and len(q.path_points) > 1)
+        def tiles():                                                     # how many points of each 10 m tile of the house have ground she can walk on
+            out = {}
+            for x in range(-650, 1800, 50):
+                for y in range(-1950, 50, 50):
+                    q = nav.project_point_to_navigation(w, V(x, y, 20), None, None, V(10, 10, 150))
+                    if q and (q.x or q.y):
+                        k = (x // 1000, y // 1000); out[k] = out.get(k, 0) + 1
+            return out
+        say = lambda n: self.log.append("%s : %s, fond du couloir %s, calcul en cours %s" % (n, tiles(), way((0, -1050), (0, -300)), nav.is_navigation_being_built(w)))
+        for a in GS.get_all_actors_of_class(w, unreal.RecastNavMesh):
+            self.log.append("carte %s fixe %s %s" % (a.get_name(), a.get_editor_property("fixed_tile_pool_size"), a.get_editor_property("tile_pool_size")))
+        for a in GS.get_all_actors_of_class(w, unreal.NavMeshBoundsVolume):
+            o, e = a.get_actor_bounds(False); self.log.append("zone %s centre %s demi %s" % (a.get_name(), [round(v) for v in o.to_tuple()], [round(v) for v in e.to_tuple()]))
+        kinds, T = [unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY1, unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY2, unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY4], unreal.TraceTypeQuery.TRACE_TYPE_QUERY1
+        for n, x, y in (("fond", 0, -1030), ("fond", 20, -1070), ("seuil ancien", 0, -1130), ("maison", 0, -1250), ("maison", -50, -1320), ("maison", 100, -1400), ("porte salon", -105, -447), ("porte chambre", -105, -945), ("porte cuisine", 110, -150), ("cuisine", 300, -150), ("cour", 450, -600)):
+            h = unreal.SystemLibrary.line_trace_single(w, V(x, y, 150), V(x, y, -120), T, True, [self.me], unreal.DrawDebugTrace.NONE, True); d = h.to_tuple() if h else None
+            q = unreal.SystemLibrary.capsule_overlap_components(w, V(x, y, 105), 28, 80, kinds, None, [self.me]) or []
+            self.log.append("point %s %d %d : sol %s ; touche %s" % (n, x, y, "%s z %.0f pente %.2f" % (d[9].get_actor_label() if d[9] else None, d[5].z, d[7].z) if d else "aucun", sorted({c.get_owner().get_actor_label() for c in q})[:8]))
+        say("au départ"); self.console("RebuildNavigation"); yield 1.0; yield from self.until(lambda: not nav.is_navigation_being_built(w), 20); yield .5; say("après recalcul")
+        for n, b in dict(maison=(0, -1250), salon=(-250, -450), chambre=(-250, -945), cuisine=(300, -150), cour=(450, -600)).items():
+            ok("chemin de l'entrée vers " + n, way((0, -300), b))
+        for y in range(-60, -1700, -40):
+            self.log.append("carte y %5d %s" % (y, "".join("#" if (lambda q: q and (q.x or q.y))(nav.project_point_to_navigation(w, V(x, y, 10), None, None, V(4, 4, 60))) else "." for x in range(-195, 200, 10))))
 
     # ---- one step per frame
     def tick(self, dt):
@@ -333,11 +389,15 @@ class Run:
                 return
             if not hasattr(self, "me"):
                 self.me, self.hall = GS.get_player_pawn(self.world(), 0), self.find("BP_Couloir_C")[0]; self.hall.set_editor_property("Essai", True); self.hud = GS.get_player_controller(self.world(), 0).get_hud(); self.hud.set_editor_property("Epreuve", True); self.hud.call_method("Regler", (2,))     # always checked with the picture meant for the game
-                self.steps = self.pictures() if self.tale == "image" else self.puzzles(self.tale) if isinstance(self.tale, list) else self.hunt() if self.tale == "traque" else self.measure() if self.tale == "mesure" else self.visit() if self.tale == "visite" else self.fire() if self.tale == "feu" else self.story() if self.tale else self.play()
+                self.steps = self.pictures() if self.tale == "image" else self.puzzles(self.tale) if isinstance(self.tale, list) else self.hunt() if self.tale == "traque" else self.paths() if self.tale == "chemins" else self.measure() if self.tale == "mesure" else self.visit() if self.tale == "visite" else self.fire() if self.tale == "feu" else self.story() if self.tale else self.play()
             now, game = time.time(), GS.get_time_seconds(self.world())       # waits follow the game's clock, speed is read on the wall clock: Slate cuts its own at 125 ms
             if self.last:
                 self.ms.append((now - self.last) * 1000)
             self.last = now
+            if hasattr(self, "spy"):
+                now_ = self.spy()
+                if now_ != getattr(self, "spied", None):
+                    self.spied = now_; self.log.append("%.1f %s" % (game, " ".join(str(x) for x in now_)))
             if game >= self.next:
                 self.next = game + next(self.steps)
         except StopIteration:
@@ -346,11 +406,11 @@ class Run:
             self.ok("script", False, traceback.format_exc()[-600:]); self.end()
 
     def end(self):
-        unreal.unregister_slate_post_tick_callback(self.handle); background(True)
+        unreal.unregister_slate_post_tick_callback(self.handle); background(True); sound(True)
         for k in list(self.held):
             self.key(k, False)
         ms = sorted(self.ms[60:]) or [0]
-        json.dump(dict(duree=round(time.time() - self.t0), images=len(self.ms), reussis=sum(x["ok"] for x in self.checks), total=len(self.checks), ms_median=round(ms[len(ms) // 2], 1), ms_99=round(ms[int(len(ms) * .99)], 1), essais=self.checks), open(os.path.join(OUT, "essai.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
+        json.dump(dict(duree=round(time.time() - self.t0), images=len(self.ms), reussis=sum(x["ok"] for x in self.checks), total=len(self.checks), ms_median=round(ms[len(ms) // 2], 1), ms_99=round(ms[int(len(ms) * .99)], 1), essais=self.checks, journal=self.log), open(os.path.join(OUT, "essai.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
         LES.editor_request_end_play()
 
 
@@ -358,5 +418,5 @@ def start(level="/Game/Couloir/Couloir", tale=False):
     os.makedirs(OUT, exist_ok=True)
     if os.path.exists(os.path.join(OUT, "essai.json")):
         os.remove(os.path.join(OUT, "essai.json"))
-    background(False); LES.load_level(level); r = Run(); r.tale = tale; r.handle = unreal.register_slate_post_tick_callback(r.tick); LES.editor_request_begin_play()
+    background(False); sound(False); LES.load_level(level); r = Run(); r.tale = tale; r.handle = unreal.register_slate_post_tick_callback(r.tick); LES.editor_request_begin_play()
     return r

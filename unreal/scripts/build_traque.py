@@ -4,6 +4,7 @@ build_traque.build()                 makes BP_Cachette and BP_Hantise in /Game/J
 build_traque.place(lieu, spawn)      called by build_enigmes.place(): the hiding places and the hunts of this place (enigmes.CACHETTES, enigmes.HANTISES)
 
 BP_Teryel is the body (Montrer, Aller, Arreter, VoitJoueur, Attrape), BP_Hantise the head: one per hunt, asleep until its turn, never two at once (BP_Couloir.Traque).
+She notices by degrees (Eveil): the lamp and the distance count. First she stops, growls and comes to look; then only she screams and runs.
 She prowls from point to point, goes to what she hears (BP_Couloir.Bruit, BruitForce), runs when she sees the player, searches where she lost him, and leaves for good after a while.
 She never leaves her zone: a room outside it is a refuge. A hiding place she passes in front of is opened if one moves the lamp, breathes, went in under her eyes, or has used it three times.
 """
@@ -15,7 +16,8 @@ JOUEUR, COULOIR = DIR + "/BP_Joueur.BP_Joueur_C", DIR + "/BP_Couloir.BP_Couloir_
 SOUNDS = {n: n for n in ("reperee", "presence_boucle", "poursuite_boucle", "cachette_boucle", "disparait", "grogne_1", "grogne_2", "grogne_3", "rale_1", "rale_2", "rale_3", "rale_4", "cri_teryel_1", "cri_teryel_2", "cri_teryel_3")}
 CALME, RODE, VA, CHERCHE, POURSUIT, FOUILLE, PART = range(7)                # Moment of a hunt
 
-play = lambda s, at, vol=1.0: '(Audio|PlaySoundatLocation :Sound "%s" :Location %s :VolumeMultiplier %s :AttenuationSettings "%s")' % (ref(snd(s)), at, vol, ref(SND + "/ATT_Piece"))
+# her voice comes out of a body of 2.35 m: lower than recorded
+play = lambda s, at, vol=1.0: '(Audio|PlaySoundatLocation :Sound "%s" :Location %s :VolumeMultiplier %s :PitchMultiplier %s :AttenuationSettings "%s")' % (ref(snd(s)), at, vol, .82 if s.startswith(("cri_", "grogne", "rale")) else 1.0, ref(SND + "/ATT_Piece"))
 knows = lambda n: '(Utilities|Array|ContainsItem :TargetArray (Couloir::GetConnait :self $Couloir) :ItemToFind %s)' % n
 learn = lambda n: '(Utilities|Array|AddUnique :TargetArray (Couloir::GetConnait :self $Couloir) :NewItem %s)' % n
 FIND = """
@@ -40,6 +42,7 @@ def cachette(BI, BJ, BC):
         (@Actif false)
         (if (not (Joueur::GetCache :self $Joueur))
           (@Dedans false)
+          %(noir)s
           (Transformation|SetActorLocation :self $Joueur :NewLocation $Sortie :bTeleport true)
           (Collision|SetActorEnableCollision :self $Joueur :bNewActorEnableCollision true)
           (Pawn|Components|CharacterMovement|SetMovementMode :self (Actor|GetComponentbyClass :self $Joueur :ComponentClass "/Script/Engine.CharacterMovementComponent") :NewMovementMode "MOVE_Walking"))
@@ -48,6 +51,7 @@ def cachette(BI, BJ, BC):
         (if $Utilise
           (@Utilise false)
           (@Dedans true)
+          %(noir)s
           (@Fois (+ $Fois 1))
           (Joueur::SetOeilCache :self $Joueur :OeilCache $Oeil)
           (Joueur::SetCapCache :self $Joueur :CapCache $Regard)
@@ -58,7 +62,7 @@ def cachette(BI, BJ, BC):
           (Pawn|Components|CharacterMovement|DisableMovement :self (Actor|GetComponentbyClass :self $Joueur :ComponentClass "/Script/Engine.CharacterMovementComponent"))
           (Collision|SetActorEnableCollision :self $Joueur :bNewActorEnableCollision false)
           (Transformation|SetActorLocation :self $Joueur :NewLocation $Oeil :bTeleport true)
-          %(entre)s)))))""" % dict(find=FIND, entre=play("etoffe_2", "$Oeil", .6)))
+          %(entre)s)))))""" % dict(find=FIND, entre=play("etoffe_2", "$Oeil", .6), noir="(Couloir::SetNoir :self $Couloir :Noir 1.0) (Couloir::SetNoirBut :self $Couloir :NoirBut 0.0)"))          # a blink: the eyes reach their place one image after the body
     return bp
 
 
@@ -66,7 +70,7 @@ def hantise(BI, BJ, BC, BT, BK):
     E = bj.unreal.Actor
     bp = blueprint("BP_Hantise", E, who(BJ, BC) + [("Elle", BT.generated_class(), None), ("Nom", "string", None), ("Apres", ["string"], None), ("Sauf", ["string"], None), ("Depart", "Vector", None), ("Rondes", ["Vector"], None), ("Bas", "Vector", None), ("Haut", "Vector", None),
         ("Declenche", "Vector", None), ("Rayon", "float", 500.0), ("Duree", "float", 75.0), ("Allure", "string", "traque"), ("Moment", "int", 0), ("Chrono", "float", 0.0), ("Depuis", "float", 0.0), ("Pas", "int", 0), ("Vu", "Vector", None), ("Perdu", "float", 0.0), ("Repos", "float", 0.0),
-        ("Ici", "bool", False), ("Prete", "bool", False), ("Trahi", "bool", False), ("Planque", BK.generated_class(), None), ("Derniere", BK.generated_class(), None), ("Rale", "float", 6.0), ("Loin", "float", 0.0)],
+        ("Ici", "bool", False), ("Prete", "bool", False), ("Trahi", "bool", False), ("Planque", BK.generated_class(), None), ("Derniere", BK.generated_class(), None), ("Rale", "float", 6.0), ("Loin", "float", 0.0), ("Eveil", "float", 0.0)],
         [(unreal.AudioComponent, "Presence"), (unreal.AudioComponent, "Course"), (unreal.AudioComponent, "Cachee")])
     d = B.get_default_object(bp); c = {x.get_name().replace("_GEN_VARIABLE", ""): x for x in bj.ActorTools.get_components(d)}
     for n, s in (("Presence", "presence_boucle"), ("Course", "poursuite_boucle"), ("Cachee", "cachette_boucle")):
@@ -91,9 +95,9 @@ def hantise(BI, BJ, BC, BT, BK):
           (Couloir::SetTraque :self $Couloir :Traque true)
           (Couloir::SetBruitForce :self $Couloir :BruitForce 0.0)
           (Elle::Montrer :self $Elle :Ou $Depart :Vers %(he)s :Geste "ecoute")
-          (@Chrono 0.0) (@Pas 0) (@Rale 5.0) (@Perdu 99.0) (@Derniere) (@Planque)
+          (@Chrono 0.0) (@Pas 0) (@Rale 5.0) (@Perdu 99.0) (@Eveil -1.5) (@Derniere) (@Planque)
           %(presence)s
-          %(rode)s))""" % dict(sait=knows("n"), he=HE, presence=fade("Presence", ".8", 3.0), rode=to(RODE)))
+          %(rode)s))""" % dict(sait=knows("n"), he=HE, presence=fade("Presence", ".8", 3.0), rode=to(CHERCHE)))          # she listens a while in the doorway first
     func(bp, "Finir", [("Pour", "bool")], """
       (Elle::Cacher :self $Elle)
       (Couloir::SetTraque :self $Couloir :Traque false)
@@ -186,6 +190,7 @@ def hantise(BI, BJ, BC, BT, BK):
       (elif (== $Moment 0)
         (@Repos (- $Repos DeltaSeconds))
         (if (and (< $Repos 0.0) (not %(fait)s)) (CallFunction|Guetter))
+      (elif (Couloir::GetOccupe :self $Couloir) (@Depuis 0.0)
       (elif (not (Elle::GetVisible :self $Elle)) (CallFunction|Finir :Pour false)
       (else
         (@Chrono (+ $Chrono DeltaSeconds))
@@ -193,10 +198,17 @@ def hantise(BI, BJ, BC, BT, BK):
         (@Perdu (+ $Perdu DeltaSeconds))
         (CallFunction|Situer)
         (if (and (Elle::GetVoitJoueur :self $Elle) (not (Joueur::GetCache :self $Joueur)))
-          (@Perdu 0.0)
-          (@Vu %(he)s)
-          (if (and $Ici (< $Moment 4)) (CallFunction|Rugir)))
-        (CallFunction|Suivre :Dt DeltaSeconds)))))))""" % dict(find=FIND, elle="%s.BP_Teryel_C" % bj.TERYEL, fait=knows("$Nom"), he=HE))
+          (@Eveil (Math|Float|Min(Float) 1.0 (+ $Eveil (* DeltaSeconds (* (select (Joueur::GetAllumee :self $Joueur) 1.0 0.45) (select (< $Loin 300.0) 3.0 (select (< $Loin 700.0) 1.0 0.5)))))))
+          (if (or (== $Moment 4) (>= $Eveil 1.0))
+            (@Perdu 0.0)
+            (@Vu %(he)s)
+            (if (and $Ici (< $Moment 4)) (CallFunction|Rugir))
+          (elif (and (> $Eveil 0.3) (or (== $Moment 1) (== $Moment 3)))
+            (@Vu %(he)s)
+            %(grogne)s
+            %(va)s))
+        (else (@Eveil (Math|Float|Max(Float) (Math|Float|Min(Float) $Eveil 0.0) (- $Eveil (* DeltaSeconds 0.25))))))
+        (CallFunction|Suivre :Dt DeltaSeconds))))))))""" % dict(find=FIND, elle="%s.BP_Teryel_C" % bj.TERYEL, fait=knows("$Nom"), he=HE, grogne=play("grogne_2", SHE), va=to(VA)))
     return bp
 
 
@@ -212,9 +224,10 @@ def build():
 def place(lieu, spawn):
     ue = lambda p, up=0.0: unreal.Vector(*[100 * a * s + o for a, s, o in zip(enigmes.monde(lieu, p), (1, -1, 1), (0, 0, up))])
     if EAL.does_asset_exist(DIR + "/BP_Cachette"):
-        cls = EAL.load_blueprint_class(DIR + "/BP_Cachette")
+        import importlib, build_teryel; importlib.reload(build_teryel)
+        k = getattr(build_teryel, "S", 1.0); cls = EAL.load_blueprint_class(DIR + "/BP_Cachette"); loin = lambda e, p: tuple(c + (a - c) * k for a, c in zip(p[:2], e["face"])) + (p[2],)      # taller, she stands further back for her hands to land at the same spot
         for e in enigmes.CACHETTES.get(lieu, ()):
-            spawn(cls, "cachette_" + e["nom"], ue(e["ou"]), None, "Traque", [lieu, "cachette"], Oeil=ue(e["oeil"]), Regard=float(-e["regard"]), Sortie=ue(e["sortie"], 87), Devant=ue(e["devant"]), Vers=ue(e["vers"]), OuvreDevant=ue(e["ouvre_devant"]),
+            spawn(cls, "cachette_" + e["nom"], ue(e["ou"]), None, "Traque", [lieu, "cachette"], Oeil=ue(e["oeil"]), Regard=float(-e["regard"]), Sortie=ue(e["sortie"], 87), Devant=ue(loin(e, e["devant"])), Vers=ue((loin(e, e["devant"])[0], e["vers"][1], e["vers"][2])), OuvreDevant=ue(loin(e, e["ouvre_devant"])),
                   Passe=e["passe"], Ouvre=e["ouvre"], Debut=float(e["risque"][0]), Fin=float(e["risque"][1]), Duree=float(e["duree"]), Portee=float(e.get("portee", 170)))
     if EAL.does_asset_exist(DIR + "/BP_Hantise"):
         cls = EAL.load_blueprint_class(DIR + "/BP_Hantise")

@@ -133,10 +133,10 @@ PILOTES = dict(moulin=["moulin_axe", "moulin_meule", "vis_moulin", "mouton_press
 LOIN = dict(moulin=(400, 0, 0), source=(-400, 0, 0))
 
 
-# where one hides (metres, Blender axes; angles around z, 0 = +x). oeil: where the eyes go; devant, vers: where Teryel starts the scene and where she heads; risque: seconds of the scene when one must not breathe nor light the lamp
+# where one hides (metres, Blender axes; angles around z, 0 = +x). oeil: where the eyes go; devant, vers: where Teryel starts the scene and where she heads; face: the point her hands reach, from which her places are pushed back when she is made taller (build_teryel.S); risque: seconds of the scene when one must not breathe nor light the lamp
 CACHETTES = dict(
-    cachettes=[dict(nom="placard", ou=(.36, 7.855, 1.2), oeil=(.70, 7.855, 1.5), regard=180, sortie=(-.05, 7.855, 0), devant=(-.125, 9.35, 0), vers=(-.125, 0, 0), ouvre_devant=(-.18, 7.855, 0), passe="passe_cachette", ouvre="ouvre_armoire", risque=(6.6, 9.4), duree=13)],
-    chambre=[dict(nom="lit", ou=(-4.2, 9.2, .45), oeil=(-4.18, 8.46, .13), regard=90, sortie=(-4.2, 9.75, 0), devant=(-4.22, 9.72, 0), vers=(-4.22, 0, 0), ouvre_devant=(-4.22, 9.72, 0), passe="sous_lit", ouvre="sous_lit", risque=(2.8, 7.2), duree=9)],
+    cachettes=[dict(nom="placard", ou=(.36, 7.855, 1.2), oeil=(.70, 7.855, 1.5), regard=180, sortie=(-.05, 7.855, 0), devant=(-.125, 9.35, 0), vers=(-.125, 0, 0), ouvre_devant=(-.18, 7.855, 0), face=(.495, 7.855, 0), passe="passe_cachette", ouvre="ouvre_armoire", risque=(6.6, 9.4), duree=13)],
+    chambre=[dict(nom="lit", ou=(-4.2, 9.2, .45), oeil=(-4.18, 8.46, .13), regard=90, sortie=(-4.2, 9.75, 0), devant=(-4.22, 9.72, 0), vers=(-4.22, 0, 0), ouvre_devant=(-4.22, 9.72, 0), face=(-4.22, 9.17, 0), passe="sous_lit", ouvre="sous_lit", risque=(2.8, 7.2), duree=9)],
 )
 # when she walks the house. PROPOSITION: moments, routes and lengths. zone: she never leaves this box, so what lies outside is a refuge (the kitchen and the yard, always); declenche, rayon: where the player must be for it to start
 HANTISES = dict(

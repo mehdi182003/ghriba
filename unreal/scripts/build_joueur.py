@@ -15,7 +15,7 @@ ROOT = os.path.abspath(os.path.join(unreal.Paths.convert_relative_path_to_full(u
 DIR, SND, MAT = "/Game/Joueur", "/Game/Commun/Sons", "/Game/Commun/Matieres"
 EAL, AT = unreal.EditorAssetLibrary, unreal.AssetToolsHelpers.get_asset_tools()
 SOUNDS = ["pas_carreaux_%d" % i for i in range(1, 6)] + ["pluie_boucle", "vent_boucle", "nappe_boucle", "tonalite_boucle", "bourdon_ampoule_boucle", "souffle_boucle", "coeur_boucle",
-          "serrure", "frappe", "frappe_forte", "voix_porte", "porte_claque", "porte_grince", "bracelets", "cri", "ampoule_claque"]
+          "serrure", "frappe", "frappe_forte", "voix_porte", "porte_claque", "porte_grince", "bracelets", "cri", "ampoule_claque", "cri_teryel_1", "cri_teryel_3", "chute_plafond"]
 
 
 def snd(n):
@@ -234,8 +234,14 @@ def func(bp, name, params, body):
     for n, t in params:
         if n not in have:
             B.add_function_param(g, n, t, True)
-    for n in set(have) - {n for n, _ in params} - {"then"}:                  # renamed or dropped: left there, every call to it would stop compiling
-        B.remove_function_param(g, n, True)
+    drop = set(have) - {n for n, _ in params} - {"then"}
+    if drop:                                                                 # renamed or dropped: the calls written before still carry it and would not compile. They go too, and the graphs they were in are written again
+        for h in B.list_graphs(bp):
+            for n in (list(B.find_nodes(h)) if h.get_name() != name else ()):
+                if n.get_node_title().split("\n")[0].strip() == name:
+                    B.delete_node(n)
+        for n in drop:
+            B.remove_function_param(g, n, True)
     write(g, dsl("(fn %s (%s)\n%s)" % (name, " ".join(n for n, _ in params), body)))
 
 
@@ -311,7 +317,7 @@ def corridor(BI, BS):
         ("Ampoule", unreal.PointLight, None), ("VerreAmpoule", unreal.StaticMeshActor, None), ("Force", "float", 300.0), ("Niveau", "float", 1.0), ("Scintille", "float", 0.0),
         ("Pluie", A, None), ("Vent", A, None), ("Nappe", A, None), ("Tonalite", A, None), ("Souffle", A, None), ("Coeur", A, None), ("Ecouter", BI.generated_class(), None), ("Porte", "Vector", None),
         ("Connait", ["string"], None), ("Depuis", "float", 0.0), ("Coups", "float", 0.0), ("AEcoute", "bool", False), ("EtatCoup", "int", 0), ("Battant", unreal.StaticMeshActor, None), ("Angle", "float", 0.0), ("AngleBut", "float", 0.0), ("VitessePorte", "float", 34.0),
-        ("Noir", "float", 0.0), ("NoirBut", "float", 0.0), ("Message", "string", None), ("Feu", "float", 1.0), ("Tele", "float", 0.0), ("Retour", "Vector", unreal.Vector(-20, -800, 90)), ("Fini", "bool", False), ("Titre", "bool", True), ("Essai", "bool", False), ("Existe", "bool", False), ("Connus", "int", 0), ("Garde", BS.generated_class(), None), ("Traque", "bool", False), ("Bruit", "Vector", None), ("BruitForce", "float", 0.0), ("Visite", "bool", False)] + ([("Elle", T.generated_class(), None)] if T else []))
+        ("Noir", "float", 0.0), ("NoirBut", "float", 0.0), ("Message", "string", None), ("Feu", "float", 1.0), ("Tele", "float", 0.0), ("Retour", "Vector", unreal.Vector(-20, -800, 90)), ("Fini", "bool", False), ("Titre", "bool", True), ("Essai", "bool", False), ("Existe", "bool", False), ("Connus", "int", 0), ("Garde", BS.generated_class(), None), ("Traque", "bool", False), ("Bruit", "Vector", None), ("BruitForce", "float", 0.0), ("Visite", "bool", False), ("Saisi", "bool", False), ("CapSaisi", "float", 0.0), ("OuPrise", "Vector", None)] + ([("Elle", T.generated_class(), None)] if T else []))
     joueur = "(Game|GetPlayerPawn 0)"
     show = lambda x, y, z, g: '(Elle::Montrer :self $Elle :Ou (%s %s %s %s) :Vers (Transformation|GetActorLocation :self %s) :Geste "%s")' % (V3, x, y, z, joueur, g) if T else ""
     hide = "(Elle::Cacher :self $Elle)" if T else ""
@@ -321,7 +327,26 @@ def corridor(BI, BS):
     level = lambda v, x, d=.8: bed("AdjustVolume", v, d, ":AdjustVolumeLevel %s" % x)
     start = lambda v, x, d=.8: bed("FadeIn", v, d, ":FadeVolumeLevel %s" % x)
     stop = lambda v, d=.8: bed("FadeOut", v, d, ":FadeVolumeLevel 0.0")
-    here = "(Transformation|GetActorLocation :self $Cible)"
+    here = "(Transformation|GetActorLocation :self $Cible)"; at_him = "(Transformation|GetActorLocation :self (Game|GetPlayerPawn 0))"
+    LEGS = '(Actor|GetComponentbyClass :self (Game|GetPlayerPawn 0) :ComponentClass "/Script/Engine.CharacterMovementComponent")'
+    # she takes his face in her hands ("saisie": the hands close after 0.4 s, 85 cm in front of her). She steps back to the right distance; when he was hidden, he is pulled in front of her instead
+    if T:
+        import importlib, build_teryel; importlib.reload(build_teryel)
+        func(bp, "Empoigner", [], """
+      (bind la (Transformation|GetActorLocation :self $Elle))
+      (bind (x y z) (Math|Vector|BreakVector la))
+      (bind (px py pz) (Math|Vector|BreakVector %(lui)s))
+      (bind (dx dy dz) (Math|Vector|BreakVector (Math|Vector|Normalize (%(v)s (- x px) (- y py) 0.0))))
+      (bind cache (< (Math|Vector|VectorLengthXY (- la %(lui)s)) 60.0))
+      (@OuPrise (select cache (%(v)s x y (- z %(demi)s)) (%(v)s (+ px (* dx %(loin)s)) (+ py (* dy %(loin)s)) (- z %(demi)s))))
+      (@CapSaisi (select cache (+ 180.0 (.yaw (Transformation|GetActorRotation :self $Elle))) (.yaw (Math|Rotator|FindLookatRotation %(lui)s la))))
+      (Pawn|Components|CharacterMovement|DisableMovement :self %(jambes)s)
+      (if cache
+        (Collision|SetActorEnableCollision :self (Game|GetPlayerPawn 0) :bNewActorEnableCollision false)
+        (Transformation|SetActorLocation :self (Game|GetPlayerPawn 0) :NewLocation (- (+ $OuPrise (%(v)s 0.0 0.0 86.0)) (* (Math|Vector|GetForwardVector (%(rot)s :Roll 0.0 :Pitch 0.0 :Yaw $CapSaisi)) %(loin)s)) :bTeleport true))
+      (@Saisi true)
+      (Elle::Montrer :self $Elle :Ou $OuPrise :Vers (- $OuPrise (* (Math|Vector|GetForwardVector (%(rot)s :Roll 0.0 :Pitch 0.0 :Yaw $CapSaisi)) 100.0)) :Geste "saisie")"""
+             % dict(lui=at_him, v=V3, rot=ROT, jambes=LEGS, demi=build_teryel.HALF, loin=85.0 * getattr(build_teryel, "S", 1.0)))
     func(bp, "Dire", [("Phrase", "string"), ("Duree", "float")], """
       (@SousTitre Phrase)
       (@FinSousTitre (+ $Temps Duree))""")
@@ -457,15 +482,25 @@ def corridor(BI, BS):
       %(w1)s
       %(sait_vue)s)
     (event Custom|Attraper
+      (Utilities|FlowControl|Delay 0.06)
+      %(empoigne)s
       %(crie)s
-      %(w0)s
+      (@FinSousTitre 0.0)
+      %(etouffe)s
+      %(w_prise)s
       (@Noir 1.0)
       (@NoirBut 1.0)
       %(hide)s
-      (@FinSousTitre 0.0)
+      %(lache)s
+      (@Saisi false)
+      %(w0)s
+      %(tombe)s
       (@Message "Elle t'a senti avant de te voir.")
       %(w1)s
       (Transformation|SetActorLocation :self (Game|GetPlayerPawn 0) :NewLocation $Retour :bTeleport true)
+      (Collision|SetActorEnableCollision :self (Game|GetPlayerPawn 0) :bNewActorEnableCollision true)
+      (Pawn|Components|CharacterMovement|SetMovementMode :self %(jambes)s :NewMovementMode "MOVE_Walking")
+      %(ambiance)s
       (@Message "")
       (@NoirBut 0.0)
       (@Occupe false))
@@ -587,7 +622,8 @@ def corridor(BI, BS):
         (if (Elle::GetAttrape :self $Elle) (Elle::SetAttrape :self $Elle :Attrape false) (@Occupe true) (CallFunction|Attraper)))""" if "Attrape" in has else "",
                oui=pressed("E", "Enter", "Gamepad_FaceButton_Bottom"), neuf=pressed("N", "Gamepad_FaceButton_Left"), visite=pressed("V", "Gamepad_FaceButton_Top"), ouvert=" ".join(learn(n) for n in VISITE), debut=start("Pluie", .55, 2) + start("Vent", .35, 2) + start("Nappe", .45, 6) + '(Audio|ActivateReverbEffect :ReverbEffect "%s" :TagName "couloir" :Priority 0.0 :Volume 0.5 :FadeTime 0.5)' % ref(SND + "/ECHO_Couloir"),
                kabylie=say("Kabylie, novembre 1989.|Trois jours après l'enterrement de ta grand-mère.", 5), ranime=knows("feu_ranime"), entier=knows("objet:Le bracelet entier"), e6=state(6), peur=start("Coeur", .7), calme=stop("Coeur", 3), la=show(0, -360, 0, "attente"), hide=hide, tinte_loin=play("bracelets", "(%s 0.0 -360.0 100.0)" % V3, 1.0, .9), eclate=play("ampoule_claque", "(Transformation|GetActorLocation :self $Ampoule)"),
-               sait_vue=learn("apparition"), crie=play("cri", "(Transformation|GetActorLocation :self (Game|GetPlayerPawn 0))"), les_bracelets=play("bracelets", here), cle_entree=play("serrure", here), grince_entree=play("porte_grince", here), tout_baisse=level("Vent", .1, 3) + level("Nappe", .05, 3) + level("Pluie", .9, 3), echo=ref(SND + "/ECHO_Couloir"), v=V3, coupe=stop("Tonalite", .05), raccroche=play("serrure", here, .3, 1.6), miroir=say("Non. Si elle l'a couvert, c'est qu'elle avait une raison.", 4),
+               sait_vue=learn("apparition"), crie=play("cri_teryel_1", at_him, 1.0, .82) + play("cri_teryel_3", at_him, .7, .64), empoigne="(CallFunction|Empoigner)" if T else "", lache="(Elle::SetAttrape :self $Elle :Attrape false)" if T else "", jambes=LEGS, w_prise=wait(1.5), tombe=play("chute_plafond", at_him, .9, .8),
+               etouffe=level("Pluie", .08, .2) + level("Vent", .05, .2) + level("Nappe", .05, .2), ambiance=level("Pluie", .55, 2) + level("Vent", .35, 2) + level("Nappe", .45, 3), les_bracelets=play("bracelets", here), cle_entree=play("serrure", here), grince_entree=play("porte_grince", here), tout_baisse=level("Vent", .1, 3) + level("Nappe", .05, 3) + level("Pluie", .9, 3), echo=ref(SND + "/ECHO_Couloir"), v=V3, coupe=stop("Tonalite", .05), raccroche=play("serrure", here, .3, 1.6), miroir=say("Non. Si elle l'a couvert, c'est qu'elle avait une raison.", 4),
                verrou=play("serrure", here, .8, .8), entree=say("La porte ne s'ouvre plus.", 3), verrou2=play("serrure", here, .5, .9), salon=say("Coincée.", 2.5), cle_bloque=play("serrure", "$Porte", .7), fermee=say("Fermée à clé.", 2.5),
                pas_maintenant=say("Pas maintenant. Je n'ai rien à faire là-dedans.", 3), cle_tourne=play("serrure", "$Porte"), grince=play("porte_grince", "$Porte", .9), claque=play("porte_claque", "$Porte") + play("cri", "$Porte"),
                personne=say("Personne. Mais quelqu'un a allumé le feu.", 4), sait_ouverte=learn("porte_ouverte"), lettre=knows("lettre"), cle=cle, tinte=play("bracelets", "$Porte", .8), tinte_fort=play("bracelets", "$Porte"), ils_tintent=say("Les bracelets. Ils tintent.", 3.5),
@@ -616,7 +652,7 @@ def player(BI, BC):
         ("Yaw", "float", 0.0), ("Pitch", "float", 0.0), ("Phase", "float", 0.0), ("Temps", "float", 0.0), ("PasNumero", "int", 0), ("Pupille", "float", 1.0), ("Allumee", "bool", True), ("Pause", "bool", False), ("Tient", "bool", False), ("Fige", "bool", False),
         ("Main", "Rotator", None), ("Invite", "string", None), ("Score", "float", 0.0), ("Cible", BI.generated_class(), None), ("Couloir", BC.generated_class(), None), ("Sons", [unreal.SoundBase], None), ("SonsTerre", [unreal.SoundBase], None),
         ("Lit", "bool", False), ("Page", "string", None), ("Loin", "float", 45.0), ("Sac", "bool", False), ("Hauteur", "float", 85.0 + EYE), ("Cache", "bool", False), ("OeilCache", "Vector", None), ("CapCache", "float", 0.0), ("Souffle", "float", 10.0), ("Retient", "bool", False),
-        ("Noms", ["string"], [n for n, _, _ in stops]), ("Points", ["Vector"], [q for _, q, _ in stops]), ("Caps", ["float"], [c for _, _, c in stops]), ("Lieu", "int", 0), ("Vole", "bool", False), ("Retombe", "bool", False), ("Attente", "float", 0.0), ("Eclaire", "bool", False), ("Regarde", "string", None)],
+        ("Noms", ["string"], [n for n, _, _ in stops]), ("Points", ["Vector"], [q for _, q, _ in stops]), ("Caps", ["float"], [c for _, _, c in stops]), ("Lieu", "int", 0), ("Vole", "bool", False), ("Retombe", "bool", False), ("Attente", "float", 0.0), ("Eclaire", "bool", False), ("Regarde", "string", None), ("Empoigne", "float", 0.0)],
         [(unreal.PointLightComponent, "Phare"), (unreal.CameraComponent, "Camera"), (unreal.SpotLightComponent, "Lampe"), (unreal.StaticMeshComponent, "Examen"), (unreal.PointLightComponent, "Veilleuse")])
     d = B.get_default_object(bp)
     earth = ["pas_terre_%d" % i for i in range(1, 6)]; import_sounds({n: n for n in earth if not EAL.does_asset_exist(snd(n))})
@@ -779,6 +815,18 @@ def player(BI, BC):
       (@Cible)
       (@Invite (select $Retient "" "[E]  sortir          [Espace]  retenir son souffle"))
       (if %(sort)s (@Cache false) (@Invite ""))""" % dict(v=V3, sin=SIN, rot=ROT, sort=pressed("E", "Gamepad_FaceButton_Bottom"), retient='(or (Game|Player|IsInputKeyDown :self pc :Key "SpaceBar") (Game|Player|IsInputKeyDown :self pc :Key "Gamepad_RightTrigger"))'))
+    # caught (BP_Couloir.Empoigner): the head is turned to her, then the feet leave the ground, up to her own eyes
+    import importlib, build_teryel; importlib.reload(build_teryel)
+    func(bp, "Soulever", [("Dt", "float")], look + """
+      (@Empoigne (+ $Empoigne Dt))
+      (bind serre (> $Empoigne 0.4))
+      (@Allumee true)
+      (@Invite "")
+      (@Yaw (.yaw (Math|Interpolation|RInterpTo (%(rot)s :Roll 0.0 :Pitch 0.0 :Yaw $Yaw) (%(rot)s :Roll 0.0 :Pitch 0.0 :Yaw (Couloir::GetCapSaisi :self $Couloir)) Dt 15.0)))
+      (@Pitch (Math|Interpolation|FInterpTo $Pitch (select serre (* 1.6 (%(sin)s (* $Temps 47.0))) 6.0) Dt 14.0))
+      (@Hauteur (Math|Interpolation|FInterpTo $Hauteur (select serre %(haut)s %(debout)s) Dt 5.5))
+      (Pawn|SetControlRotation :self pc :NewRotation (%(rot)s :Roll 0.0 :Pitch $Pitch :Yaw (+ $Yaw (select serre (* 0.9 (%(sin)s (* $Temps 61.0))) 0.0))))"""
+         % dict(rot=ROT, sin=SIN, haut=158.0 * getattr(build_teryel, "S", 1.0), debout=85.0 + EYE))
     events(bp, """
     (event EventBeginPlay
       (@Yaw (.yaw (Transformation|GetActorRotation)))
@@ -787,12 +835,14 @@ def player(BI, BC):
     (event EventTick (DeltaSeconds)
       %(look)s
       (@Temps (+ $Temps DeltaSeconds))
+      (if (not (SystemLibrary!!Utilities|IsValid $Couloir)) (@Couloir (Actor|GetActorOfClass :ActorClass "%(cls)s")))
       (if (and %(esc)s (not $Lit))
         (if $Pause (Game|QuitGame :SpecificPlayer pc) (else (@Pause true))))
       (if %(clic)s (@Pause false))
       (@Sac %(sac)s)
       (if (not (or $Pause (Couloir::GetTitre :self $Couloir)))
-        (if $Lit (CallFunction|Lire)
+        (if (Couloir::GetSaisi :self $Couloir) (CallFunction|Soulever :Dt DeltaSeconds)
+        (elif $Lit (CallFunction|Lire)
         (elif $Cache
           (CallFunction|SeCacher :Dt DeltaSeconds)
           (if %(f)s (@Allumee (not $Allumee)))
@@ -801,9 +851,9 @@ def player(BI, BC):
           (CallFunction|Marcher)
           (CallFunction|Viser)
           (if (Couloir::GetVisite :self $Couloir) (CallFunction|Visiter :Dt DeltaSeconds))
-          (if %(f)s (@Allumee (not $Allumee)))))))
+          (if %(f)s (@Allumee (not $Allumee))))))))
       (if (not $Cache)
-        (CallFunction|Accroupir :Dt DeltaSeconds)
+        (if (not (Couloir::GetSaisi :self $Couloir)) (@Empoigne 0.0) (CallFunction|Accroupir :Dt DeltaSeconds))
         (CallFunction|Bouger :Dt DeltaSeconds))
       (CallFunction|Eclairer :Dt DeltaSeconds))""" % dict(look=look, cls=DIR + "/BP_Couloir.BP_Couloir_C", esc=pressed("Escape", "Gamepad_Special_Right"), clic=pressed("LeftMouseButton", "Gamepad_FaceButton_Right"), f=pressed("F", "Gamepad_FaceButton_Top"),
                                                     sac='(or (Game|Player|IsInputKeyDown :self pc :Key "Tab") (Game|Player|IsInputKeyDown :self pc :Key "Gamepad_Special_Left"))'))
