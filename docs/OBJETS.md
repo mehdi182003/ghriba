@@ -339,7 +339,7 @@ Réglages particuliers :
 - `arbres_loin` : découpée par l'alpha (Masked), modèle Two Sided Foliage : à contre-jour, un peu de lune doit traverser, sinon les arbres sont noirs ; ombre déjà peinte dans le feuillage.
 - `griffures` : transparente par l'alpha, posée à 1 mm de la porte ; peut devenir un Decal.
 - `toile_bain` : deux faces ; laisse passer la lumière : une ombre peut s'y dessiner.
-- `feuilles_olivier` : découpée par l'alpha (Masked), deux faces ; dessous des feuilles argenté ; vent par les sommets.
+- `feuilles_olivier` : découpée par l'alpha (Masked), deux faces ; dessous des feuilles argenté ; vent par les sommets ; Specular 0,15, sinon des rameaux entiers brillent en blanc à contre-jour (de même pour les autres feuillages).
 - `facade_bleu` : V est la hauteur au-dessus du pied du mur : ne pas décaler, la limite du bleu est peinte à 1,10 m.
 - `ecorce_ancienne` : V suit le tronc et les branches.
 - `papiers_facade` : planche : plaques, enveloppes, affiche ; la nommer dans les réglages sans compression forte.
@@ -1908,7 +1908,7 @@ Notes :
 
 ## Moulin à huile
 
-`game/assets/models/moulin/` : 104 fichiers, 571 611 triangles. Limites et origines en mètres, axes de Blender, **repère propre au moulin** : salle de x = 0 à 9,6 et de y = 0 à 5,8, sol à z = 0, faîte à 4,50 m ; aire devant la porte jusqu'à y = -6 ; terrain jusqu'à 124 m autour.
+`game/assets/models/moulin/` : 104 fichiers, 574 653 triangles. Limites et origines en mètres, axes de Blender, **repère propre au moulin** : salle de x = 0 à 9,6 et de y = 0 à 5,8, sol à z = 0, faîte à 4,50 m ; aire devant la porte jusqu'à y = -6 ; terrain jusqu'à 124 m autour.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
@@ -1974,7 +1974,7 @@ Notes :
 | `moulin_meule` | ouvrant | 4.638 2.551 1.053 | 4.16 1.97 0.43 | 5.12 3.13 1.68 | 7673 | tourne autour de (0.81 -0.58 0.00), de 0 à 360° | 950 kg | pierre | bois_huile, fer_rouille, meule_flanc, pierre_moulin |
 | `moulin_charpente` | fixe | 0 0 0 | -0.59 -0.78 2.30 | 10.19 6.58 4.57 | 12000 | — | — | bois | bois_fume, corde_alfa |
 | `moulin_chemin` | fixe | 0 0 0 | -67.61 -52.68 -14.30 | 3.93 -6.70 -0.34 | 9000 | — | — | terre | moulin_aire |
-| `moulin_herbes` | fixe | 0 0 0 | -44.61 -51.76 -15.48 | 53.03 45.43 20.85 | 17588 | — | — |  | plantes_sauvages |
+| `moulin_herbes` | fixe | 0 0 0 | -44.61 -51.82 -15.77 | 53.57 45.73 20.29 | 20630 | — | — |  | plantes_sauvages |
 | `moulin_mur_fond` | fixe | 0 0 0 | 0.00 5.79 -0.08 | 9.60 6.14 2.87 | 12500 | — | — | terre | argile_ikufan, moellons, moulin_haut, moulin_mur |
 | `moulin_mur_porte` | fixe | 0 0 0 | 0.00 -0.34 -0.08 | 9.60 0.02 2.87 | 13256 | — | — | terre | argile_ikufan, moellons, moulin_haut, moulin_mur |
 | `moulin_olivier_1` | fixe | 0 0 0 | -9.92 -7.15 -0.78 | -6.45 -2.72 3.67 | 11000 | — | — | bois | ecorce_ancienne |
