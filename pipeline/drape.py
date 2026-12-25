@@ -10,10 +10,16 @@ from acteur import *
 from numba import njit, prange
 from etoffe import Solveur, aretes, plis
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.path.join(ROOT, "build/drape"); SUB = 16
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.path.join(ROOT, "build/v4/drape" if QUATRE else "build/drape"); SUB = 16
+_T = SQ.tete
+if QUATRE:                                                                       # told on the third version's body, then brought to the new build
+    import teryel, carrure
+    _T = {k: np.array(q[0], float) for k, q in teryel.BONES.items()}
 CORPS = [("hips", (-.075, .030, .985), (.075, .030, .985), .108, .108), ("hips", (0, .040, 1.00), (0, .062, 1.16), .108, .098), ("spine", (0, .062, 1.16), (0, .085, 1.36), .098, .112), ("chest", (-.05, .070, 1.40), (.05, .070, 1.40), .110, .110), ("chest", (-.07, .035, 1.52), (.07, .035, 1.52), .085, .085)]
 for _c, _n in ((1, "L"), (-1, "R")):
-    _q = SQ.tete; CORPS += [("thigh" + _n, _q["thigh" + _n], _q["shin" + _n], .074, .052), ("shin" + _n, _q["shin" + _n], _q["foot" + _n], .052, .036), ("foot" + _n, _q["foot" + _n] - A(0, 0, .035), (_c * .122, -.125, .030), .038, .030), ("arm" + _n, _q["arm" + _n], _q["fore" + _n], .050, .036), ("fore" + _n, _q["fore" + _n], _q["hand" + _n], .036, .024), ("clav" + _n, (_c * .06, .01, 1.60), _q["arm" + _n], .045, .050)]
+    _q = _T; CORPS += [("thigh" + _n, _q["thigh" + _n], _q["shin" + _n], .074, .052), ("shin" + _n, _q["shin" + _n], _q["foot" + _n], .052, .036), ("foot" + _n, _q["foot" + _n] - A(0, 0, .035), (_c * .122, -.125, .030), .038, .030), ("arm" + _n, _q["arm" + _n], _q["fore" + _n], .050, .036), ("fore" + _n, _q["fore" + _n], _q["hand" + _n], .036, .024), ("clav" + _n, (_c * .06, .01, 1.60), _q["arm" + _n], .045, .050)]
+if QUATRE:
+    CORPS = carrure.capsules(CORPS)
 
 
 NC, HAUT_D, BAS_D = 72, 1.03, .10                                                # lining: columns, top, bottom

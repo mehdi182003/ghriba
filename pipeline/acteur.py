@@ -8,6 +8,9 @@ SQ = Squelette()
 CHEVILLE = {n: SQ.tete["foot" + n] for n in "LR"}
 ORTEIL = {n: A(c * .125, -.160, 0) for c, n in ((1, "L"), (-1, "R"))}
 TALON = {n: A(c * .100, .070, 0) for c, n in ((1, "L"), (-1, "R"))}
+if QUATRE:
+    import carrure
+    ORTEIL, TALON = ({n: carrure.porter("foot" + n, q[n]) for n in "LR"} for q in (ORTEIL, TALON))
 SIGNE = dict(L=1, R=-1)
 
 
@@ -221,6 +224,8 @@ def peau(cible=26000):
                 v = np.array([p.co for p in me.vertices]); t = np.array([p.vertices for p in me.loop_triangles]); j = cKDTree(V[u]).query(v)[1]; lots.append((v, t, J[u][j], W[u][j], np.tile(cc.get(m, (.5, .5, .5)), (len(t), 1))))
             k = np.r_[0, np.cumsum([len(l[0]) for l in lots])]; np.savez_compressed(f, V=np.vstack([l[0] for l in lots]), F=np.vstack([l[1] + a for l, a in zip(lots, k)]), J=np.vstack([l[2] for l in lots]), W=np.vstack([l[3] for l in lots]), C=np.vstack([l[4] for l in lots]), noms=np.array(noms))
         d = np.load(f); _PEAU = d["V"].astype(float), d["F"].astype(np.int64), d["J"], d["W"], d["C"], [str(q) for q in d["noms"]]
+        if QUATRE:                                                              # the same light copy, on the new build
+            V, F_, J, W, C, noms = _PEAU; P = np.zeros((len(V), len(noms))); [np.add.at(P, (np.arange(len(V)), J[:, k]), W[:, k]) for k in range(4)]; _PEAU = carrure.gonfler(V, noms, P), F_, J, W, C, noms
     return _PEAU
 
 

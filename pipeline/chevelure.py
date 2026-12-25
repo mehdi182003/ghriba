@@ -13,6 +13,9 @@ from drape import CORPS, D, Vue
 
 NP = 22                                                                          # points kept on each guide
 TETE = [((0, -.100, 1.880), .093), ((0, -.140, 1.872), .082), ((0, -.165, 1.800), .055), ((0, -.045, 1.72), .056)]
+if QUATRE:
+    import carrure
+    TETE = [(tuple(carrure.porter("head", c)), r * carrure.TETE) for c, r in TETE]
 
 
 def guides():

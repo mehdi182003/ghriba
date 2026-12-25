@@ -15,6 +15,7 @@ def clip(boucle=False, note=""):
 
 def tenue(a, courbe=24, tete=(4, 9, 0), garde=0.0):
     """Her way of standing: bent back, one shoulder low, neck stretched forward and the chin up, weight on the right leg, arms too long left hanging."""
+    courbe = courbe * (.70 if QUATRE else 1)                                     # the fourth one stands taller, her weight in the shoulders
     a.bt = a.bt + courbe * .28; a.dt = a.dt + courbe * .72; a.dr = a.dr - 4; a.dl = a.dl + 5; a.br = a.br + 2; a.tt = a.tt + tete[0]; a.tr = a.tr + tete[1]; a.tl = a.tl + tete[2]; a.bassin = a.bassin + A(-.018, .055, -.055); a.cou = np.full(a.n, .42)
     a.ep["L"][0] = a.ep["L"][0] - 4; a.ep["R"][0] = a.ep["R"][0] + 7; a.ep["L"][1] = a.ep["L"][1] + 9; a.ep["R"][1] = a.ep["R"][1] + 6; a.bras["L"][0] = a.bras["L"][0] + 9; a.bras["R"][0] = a.bras["R"][0] + 3; a.bras["L"][3] = a.bras["L"][3] + 6; a.bras["R"][3] = a.bras["R"][3] + 16
     return a
@@ -391,6 +392,9 @@ def assise_leve():
     for n in "LR":
         c = SIGNE[n]; a.pied[n]["p"] = np.tile(A(c * .15, -.36, 0), (a.n, 1)); a.pied[n]["lacet"][:] = -c * 6; a.genou[n] = np.tile(A(c * .1, -1, .3), (a.n, 1)); m = 1 - ss(a.t, 2.3, 3.0); a.tenir(n, A(c * .13, -.27, .60), m, unit(A(-c * .22, -.85, -.42)), unit(A(-c * .25, -.4, 1)), A(c, .5, -.1)); a.doigts[n] = np.tile(A(14, 24, 20), (a.n, 4, 1)) * (1 - .4 * u[:, None, None])
     a.pas("L", 1.9, 2.25, (.13, -.12), 6, .03); a.pas("R", 2.15, 2.5, (-.12, -.06), -6, .03); a.pas("L", 4.1, 4.5, CHEVILLE["L"][:2], 0, .04); a.pas("R", 4.45, 4.85, CHEVILLE["R"][:2], 0, .04); a.doigts_vivants(6, .5, 8); a.respirer(.3, .8); return a
+
+
+import passages                                                                  # the doors, too low and too narrow for her
 
 
 def jouer(nom):

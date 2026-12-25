@@ -12,8 +12,14 @@ A = lambda *a: np.array(a, np.float64)
 AVANT, GAUCHE, HAUT = A(0, -1, 0), A(1, 0, 0), A(0, 0, 1)
 
 
+QUATRE = os.environ.get("TERYEL") == "4"                                          # her fourth version, broad and heavy: see carrure.py
+
+
 def os_repos():
     import teryel
+    if QUATRE:
+        import carrure
+        return {k: (np.array(a, float), np.array(b, float), p) for k, (a, b, p) in carrure.os4().items()}
     return {k: (np.array(a, float), np.array(b, float), p) for k, (a, b, p) in teryel.BONES.items()}
 
 
