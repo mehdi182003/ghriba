@@ -166,6 +166,8 @@ Tout vient de scripts dans `unreal/scripts/` : ne rien poser à la main dans l'�
 - `reglages.py` : les quatre modes graphiques (Bas, Moyen, Haut, Max ; touche G en jeu, H pour les images par seconde), gardés dans leur propre sauvegarde. « Haut » reprend les valeurs de `DefaultEngine.ini` : changer les deux ensemble. Les essais se font toujours en « Haut ».
 - Mode visite (V à l'écran titre) : tous les lieux ouverts, sans monstre ni sauvegarde ; T et R changent de lieu, V vole, L éclaire, P photographie. Ses arrêts viennent de `build_maison.CAMERAS` : relancer `build_joueur.player()` quand un lieu s'ajoute.
 - `unreal/Jouer.cmd` lance le jeu en plein écran sans l'éditeur, qui doit être fermé.
+- `controle.py` : après un import ou une matière nouvelle, `controle.usages()` donne aux matières l'autorisation Nanite. Sans elle, l'objet est normal dans l'éditeur et gris dans le jeu lancé seul.
+- Ouvrir l'éditeur sur `/Game/Couloir/Couloir` : la maison entière au premier affichage a déjà fait planter la carte graphique.
 - Niveau de départ : `/Game/Maison/Maison`, qui charge les autres. Ne jamais ajouter deux fois le même lieu : Unreal ouvre une fenêtre qui fige l'éditeur (voir `build_maison.opened`).
 - `capture.py` : images de contrôle du couloir ; la commande est en tête du fichier.
 - PC cible : RTX 3050 portable 4 Go, 16 Go de RAM. Rendu à 60 % agrandi par TSR, sans ray tracing matériel : 35 images/s en 1080p, mesurées sur le premier couloir avec la carte bridée à 20 W.
