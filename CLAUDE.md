@@ -161,7 +161,9 @@ Tout vient de scripts dans `unreal/scripts/` : ne rien poser à la main dans l'�
 - `build_enigmes.py` (une étape du tableau), `build_recit.py` (le feu de la vieille maison), `build_mecanismes.py` (moulin, pressoir, lampes de la source) ; les coups à la porte, l'apparition, la sauvegarde et la fin sont dans `build_joueur.corridor()`.
 - Ce que le joueur sait ou porte est une seule liste, `BP_Couloir.Connait` : la sauvegarde ne garde qu'elle, et chaque lieu rechargé se remet en état d'après elle. Tout nouveau mécanisme doit faire pareil.
 - `build_physique.py` (portes, tiroirs, objets qui tombent), `build_teryel.py` (import, matières, cheveux, mouvements).
-- `essai_couloir.py` joue tout le couloir tout seul dans l'éditeur et écrit `build/unreal/captures/jeu/essai.json`. À relancer après chaque changement du joueur ou du couloir.
+- `build_traque.py` : la chasse (elle rôde, entend, poursuit, fouille les cachettes). Lieux et moments dans `enigmes.py` (`CACHETTES`, `HANTISES`). Teryel est posée une seule fois, dans le couloir, cachée ; les scènes l'appellent.
+- `essai_couloir.py` joue le jeu tout seul dans l'éditeur, une minute par essai, et écrit `build/unreal/captures/jeu/essai.json` et des images. Essais : le couloir, l'histoire (`tale=True`), le feu (`"feu"`), la traque (`"traque"`), les énigmes d'un lieu (`["cuisine"]`), la fluidité par lieu (`"mesure"`). À relancer après chaque changement.
+- Niveau de départ : `/Game/Maison/Maison`, qui charge les autres. Ne jamais ajouter deux fois le même lieu : Unreal ouvre une fenêtre qui fige l'éditeur (voir `build_maison.opened`).
 - `capture.py` : images de contrôle du couloir ; la commande est en tête du fichier.
 - PC cible : RTX 3050 portable 4 Go, 16 Go de RAM. Rendu à 60 % agrandi par TSR, sans ray tracing matériel : 35 images/s en 1080p, mesurées sur le premier couloir avec la carte bridée à 20 W.
 

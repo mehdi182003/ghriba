@@ -652,7 +652,7 @@ def player(BI, BC):
       (bind f (Transformation|GetForwardVector :self $Camera))
       (bind u (Transformation|GetUpVector :self $Camera))
       (bind (dx dy) (Game|Player|GetInputMouseDelta :self pc))
-      (Transformation|SetWorldLocation :self $Examen :NewLocation (+ (+ cam (* f $Loin)) (* u (* $Loin 0.09))))
+      (Transformation|SetWorldLocation :self $Examen :NewLocation (+ (+ cam (* f $Loin)) (* u (* $Loin 0.17))))
       (Transformation|SetWorldLocation :self $Veilleuse :NewLocation (+ (+ cam (* f 4.0)) (* u 16.0)))
       (Transformation|AddWorldRotation :self $Examen :DeltaRotation (%(rot)s :Roll 0.0 :Pitch 0.0 :Yaw (* dx -1.2)))
       (Rendering|SetVisibility :self $Examen :bNewVisibility true)
@@ -736,7 +736,7 @@ def screen(BJ, BC):
       (bind n (Utilities|Array|Length lignes))
       (bind haut (* Y 0.034))
       (@Ligne (- (* Y 0.94) (* haut n)))
-      (HUD|DrawRect :RectColor (Utilities|Struct|MakeLinearColor :R 0.0 :G 0.0 :B 0.0 :A 0.62) :ScreenX 0.0 :ScreenY (- $Ligne (* haut 0.7)) :ScreenW X :ScreenH (- Y (- $Ligne (* haut 0.7))))
+      (HUD|DrawRect :RectColor (Utilities|Struct|MakeLinearColor :R 0.0 :G 0.0 :B 0.0 :A 0.80) :ScreenX 0.0 :ScreenY (- $Ligne (* haut 0.7)) :ScreenW X :ScreenH (- Y (- $Ligne (* haut 0.7))))
       (for l lignes
         (CallFunction|Ecrire :Phrase l :X (/ X 2) :Y (+ $Ligne (* haut 0.4)) :Taille (* Y 0.00112) :Force 1.0)
         (@Ligne (+ $Ligne haut)))""")
