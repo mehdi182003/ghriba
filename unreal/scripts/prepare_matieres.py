@@ -27,7 +27,8 @@ VOILE = W("coulures_facade boue_rive griffures empreintes_boue empreintes_moulin
 ROCHE = W("roche_taillee roche_caverne sol_caverne")
 FILET = W("filet_source")                                                           # falling water
 COULE = W("jus_olive huile_neuve")                                                  # opaque liquids that run down where they are steep
-EAU = W("eau_noire eau_flaque eau_mare eau_source")
+EAU = W("eau_noire eau_flaque eau_mare eau_source eau_repandue")
+MECHE = W("cheveux_noyes cheveux_noyes_brins cheveux_trempes")                     # wet hair, strands along V: the highlight follows them
 DEUX_FACES = W("linceul tissage_axxam jute amendil robe_fete drap vichy_rouge fouta_rayee")
 TRAME = W("toile_araignee voile_mariee cheveux_meches cheveux_trempes toison_poil toison_meche")      # soft alpha: dithered, TSR smooths it
 PLANCHES = W("lettre_recto lettre_verso boites_fer tirage_date galette glace_armoire toile_ciree amendil tapis_salon coffre_sculpte porte_sculptee ikufan_releves fer_cle") # drawings and writing: BC7
@@ -40,6 +41,7 @@ VERRES = dict(verre=((.86, .90, .87), 1.0), verre_vitre=((.84, .90, .87), .8), v
 REGLAGES = {                                                                        # what the eye asked for
     "velours_damas": dict(Duvet=.9), "velours_uni": dict(Duvet=.9), "soie_burnous": dict(Duvet=.25), "tapis_salon": dict(Duvet=.6),
     "eau_source": dict(Absorption=(.060, .045, .050), Rides=.03, Gouttes=.12), "eau_noire": dict(Absorption=(.35, .30, .32), Rides=.05, Gouttes=.16), "eau_mare": dict(Gouttes=.07, Houle=.002, Absorption=(.30, .30, .36), Diffusion=(.0016, .0013, .0008)), "eau_flaque": dict(Absorption=(.050, .060, .085), Diffusion=(.0012, .0010, .0007)),
+    "eau_repandue": dict(FlotteAlpha=1.0, Film=1.0, Rides=2.0, Gouttes=0.0, Houle=0.0),
     "jus_olive": dict(Defilement=.55), "huile_neuve": dict(Defilement=.16),         # repeats per second along the fall
     "braise_vive": dict(Lueur=6.0, Palpitation=1.0), "arbres_loin": dict(Transmission=.5), "dentelle": dict(Transmission=.5), "drap_lave": dict(Transmission=.45), "toile_bain": dict(Transmission=.35), "verre_martele": dict(Transmission=.8),
 }
@@ -100,18 +102,22 @@ def matiere(n, u, sets, alpha, taille):
         d["melange"] = "opaque" if not alpha else "decoupe" if n == "lune" else "translucide"
     else:
         d["textures"] = {k: t[v] for k, v in (("Albedo", "albedo"), ("Normal", "normal"), ("ORM", "orm")) if v in t}
-        g = "voile" if n in VOILE else "filet" if n in FILET else "coule" if n in COULE else "eau" if n in EAU else "feuillage" if n in FEUILLAGE and alpha else "voilage" if n in VOILAGE else "roche" if n in ROCHE else "cire" if n in CIRE else "tissu" if n in TISSU else "lumineux" if n in ("braise_vive", "tube_neon", "ampoule_poudree") else ("decoupe" if alpha < .35 or n in TRAME else "voile") if alpha else "opaque"
-        d["genre"] = g; d["maitre"] = dict(opaque="M_Objet", tissu="M_Tissu", cire="M_Cire", decoupe="M_Decoupe", feuillage="M_Feuillage", voilage="M_Feuillage", voile="M_Voile", eau="M_Eau", filet="M_Filet", coule="M_Liquide", roche="M_Roche", lumineux="M_Lumineux")[g]
+        g = "meche" if n in MECHE else "voile" if n in VOILE else "filet" if n in FILET else "coule" if n in COULE else "eau" if n in EAU else "feuillage" if n in FEUILLAGE and alpha else "voilage" if n in VOILAGE else "roche" if n in ROCHE else "cire" if n in CIRE else "tissu" if n in TISSU else "lumineux" if n in ("braise_vive", "tube_neon", "ampoule_poudree") else ("decoupe" if alpha < .35 or n in TRAME else "voile") if alpha else "opaque"
+        d["genre"] = g; d["maitre"] = dict(opaque="M_Objet", meche="M_Meche", tissu="M_Tissu", cire="M_Cire", decoupe="M_Decoupe", feuillage="M_Feuillage", voilage="M_Feuillage", voile="M_Voile", eau="M_Eau", filet="M_Filet", coule="M_Liquide", roche="M_Roche", lumineux="M_Lumineux")[g]
         if g == "voilage":
             d.update(melange="opaque", deux_faces=True)
+        if g == "meche":
+            d["melange"] = "decoupe" if alpha else "opaque"; S["Trame"] = 1.0 if alpha else 0.0
         if g == "eau" and alpha:
             S["FlotteAlpha"] = 1.0
+        if n == "eau_repandue":
+            d["melange"] = "decoupe"                                                 # a film with an edge: everything outside the alpha is cut away
         if g in ("decoupe", "feuillage") and n in TRAME:
             S["Trame"] = 1.0
         f = "fibre" if n in TISSU | VOILAGE or re.match(PAPIER, n) else "veine" if re.match(VEINE, n) else "rayure" if re.match(RAYURE, n) else "grain"
         if g == "roche":
             S["Taille"] = q * 100
-        elif g not in ("voile", "eau", "filet", "coule", "decoupe", "feuillage"):
+        elif g not in ("voile", "eau", "meche", "filet", "coule", "decoupe", "feuillage"):
             d["textures"]["Detail"] = "detail_" + f; S.update(DetailEchelle=round(q / MAILLE[f], 3), Detail=0 if n in ("miroir", "glace_armoire", "miroir_pique") else FORCE[f] * (.5 if re.match(PAPIER, n) else 1))
         if g == "opaque" and taille >= 2048 and q >= 1 and u.get("etendue", 0) > 1.3:
             d["interrupteurs"]["Macro"] = True                                       # large tiled surfaces: slow variation hides the repeats
@@ -184,7 +190,7 @@ def main(lieux):
             if t.startswith("detail_"):
                 T[t] = dict(fichier=t + ".png", sorte="detail"); continue
             T[t] = dict(dims[t], sorte="ciel" if n == "ciel_nuit" else "planche" if k == "Albedo" and (dims[t]["alpha"] or n in PLANCHES or re.match(r"^(portrait_|papiers_|calendrier|journal|cahier)", n)) else k.lower())
-            T[t].update(seuil=d["genre"] in ("decoupe", "feuillage"), vt=d["maitre"] == "M_Grand")
+            T[t].update(seuil=d["genre"] in ("decoupe", "feuillage", "meche"), vt=d["maitre"] == "M_Grand")
     want = {t for n, d in M.items() if not lieux or set(d["lieux"]) & set(lieux) for t in d["textures"].values() if not t.startswith("detail_")}
     vus = {k: [v["fichier"], v["sha1"]] for k, v in old.get("textures", {}).items() if v.get("sha1")}
     with ThreadPoolExecutor(3) as ex:

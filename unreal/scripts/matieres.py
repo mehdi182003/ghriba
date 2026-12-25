@@ -13,7 +13,7 @@ import build_couloir as bc
 from build_couloir import AT, EAL, MAT, MEL, P, ROOT, SRC, TEX, custom, link, node, tex, to
 
 L, SM, BM, ST = unreal.LinearColor, unreal.MaterialShadingModel, unreal.BlendMode, unreal.MaterialSamplerType
-TAG, NIVEAU = "ghriba", "/Game/Essais/Matieres/Matieres"
+TAG, NIVEAU, NANITE = "ghriba", "/Game/Essais/Matieres/Matieres", unreal.MaterialUsage.MATUSAGE_NANITE
 CAPTURES = os.path.join(ROOT, "build/unreal/captures/matieres")
 
 
@@ -169,6 +169,20 @@ def M_Decoupe():
     m = master("M_Decoupe", blend=BM.BLEND_MASKED, two_sided=True, opacity_mask_clip_value=.4); _, al, _ = corps(m); dithered(m, al); return m
 
 
+def M_Meche():
+    """Hair shading for modelled locks: the highlight runs across the strands, which lie along V. Normal takes the direction of the strand, ClearCoat the light let through from behind (Contrejour)."""
+    m = master("M_Meche", SM.MSM_HAIR, BM.BLEND_MASKED, two_sided=True, opacity_mask_clip_value=.33, use_material_attributes=True); t = node(m, unreal.MaterialExpressionMakeMaterialAttributes, 0, 0)
+    al, no, om = sample(m, "Albedo", "toison_meche_albedo", ST.SAMPLERTYPE_COLOR), sample(m, "Normal", "enduit_normal", ST.SAMPLERTYPE_NORMAL), sample(m, "ORM", "enduit_orm", ST.SAMPLERTYPE_MASKS)
+    f = node(m, unreal.MaterialExpressionMaterialFunctionCall, -600, 0); f.set_material_function(unreal.load_asset("/Engine/Functions/Engine_MaterialFunctions02/Utility/DitherTemporalAA")); link(al, "A", f, "Alpha Threshold")
+    e = node(m, unreal.MaterialExpressionLinearInterpolate, -300, 0); link(al, "A", e, "A"); link(f, "", e, "B"); link(sc(m, "Trame", 0.0), "", e, "Alpha")
+    c = custom(m, "Brin = normalize(float3(Nor.x * Relief, 1, Nor.y * Relief)); Rugosite = clamp(Orm.g * Rug, .10, 1); Speculaire = saturate(.5 * Orm.r * Mouille);\nreturn Alb * Teinte * lerp(1, Orm.r, .6);", ["Alb", "Nor", "Orm", "Teinte", "Rug", "Relief", "Mouille"], [("Brin", 3), ("Rugosite", 1), ("Speculaire", 1)], "Meche")
+    for x, o, i in ((al, "RGB", "Alb"), (no, "RGB", "Nor"), (om, "RGB", "Orm"), (ve(m, "Teinte", (.7, .7, .7)), "", "Teinte"), (sc(m, "Rugosite", .55), "", "Rug"), (sc(m, "Relief", 1.0), "", "Relief"), (sc(m, "Mouille", 1.6), "", "Mouille")):
+        link(x, o, c, i)
+    for x, o, i in ((c, "return", "BaseColor"), (c, "Brin", "Normal"), (c, "Rugosite", "Roughness"), (c, "Speculaire", "Specular"), (sc(m, "Diffusion", .08), "", "Metallic"), (sc(m, "Contrejour", .12), "", "ClearCoat"), (e, "", "OpacityMask")):
+        link(x, o, t, i)
+    to(t, "", P.MP_MATERIAL_ATTRIBUTES); return m
+
+
 def M_Feuillage():
     m = master("M_Feuillage", SM.MSM_TWO_SIDED_FOLIAGE, BM.BLEND_MASKED, two_sided=True, opacity_mask_clip_value=.4); c, al, _ = corps(m); dithered(m, al)
     to(times(m, c, "return", sc(m, "Transmission", .4)), "", P.MP_SUBSURFACE_COLOR); return m
@@ -241,22 +255,23 @@ for (int k = 0; k < 3; k++) {
     g += d / r * sin(e * 150) * exp(-e * e * 700) * (1 - a) * (1 - a) * step(.35, h);
 }
 float2 p = W.xy * .031; g = g * Gouttes + Houle * float2(sin(p.x + t * .7) + sin(p.y * 1.9 - p.x * .8 + t * 1.1), cos(p.y * 1.3 + t * .6) + sin(p.x * 2.3 + p.y + t * .9));
-Normale = normalize(float3((A.xy + B.xy) * Rides + g, 1));
+Normale = normalize(N + float3((A.xy + B.xy * (1 - Film)) * Rides + g, 0));
 Rugosite = clamp(Orm.g * .8, .025, 1); Flotte = lerp(smoothstep(.10, .45, Orm.g), Alb.a, FlotteAlpha);
 return Alb.rgb;
 """
 
 
 def M_Eau():
-    """Still water: what floats is painted, the rest is deep and dark. Slow swell (Houle), drops falling here and there (Gouttes)."""
+    """Still water: what floats is painted, the rest is deep and dark. Slow swell (Houle), drops falling here and there (Gouttes). Film = 1: water spilled on a floor, cut out by its alpha, relief that stays put."""
     m = master("M_Eau", SM.MSM_SINGLE_LAYER_WATER, tangent_space_normal=False)
-    al, om = sample(m, "Albedo", "enduit_albedo", ST.SAMPLERTYPE_COLOR), sample(m, "ORM", "enduit_orm", ST.SAMPLERTYPE_MASKS); uv = node(m, unreal.MaterialExpressionTextureCoordinate, -1500, 0); ns = []
+    al, om = sample(m, "Albedo", "enduit_albedo", ST.SAMPLERTYPE_COLOR), sample(m, "ORM", "enduit_orm", ST.SAMPLERTYPE_MASKS); uv = node(m, unreal.MaterialExpressionTextureCoordinate, -1500, 0); ns = []; film = sc(m, "Film", 0.0)
+    i = node(m, unreal.MaterialExpressionOneMinus, -1500, 200); link(film, "", i, ""); T = times(m, node(m, unreal.MaterialExpressionTime, -1500, 100), "", i, "")
     for k, v in ((1.0, (.006, .004)), (1.7, (-.005, .007))):
-        p = node(m, unreal.MaterialExpressionPanner, -1200, 0, speed_x=v[0], speed_y=v[1]); link(times(m, uv, "", node(m, unreal.MaterialExpressionConstant, -1400, 0, r=k)), "", p, "Coordinate"); ns.append(sample(m, "Normal", "enduit_normal", ST.SAMPLERTYPE_NORMAL, p))
-    c = custom(m, GOUTTES, ["Alb", "Orm", "A", "B", "W", "Rides", "FlotteAlpha", "Gouttes", "Houle"], [("Normale", 3), ("Rugosite", 1), ("Flotte", 1)], "Eau")
-    for e, o, i in ((al, "RGBA", "Alb"), (om, "RGB", "Orm"), (ns[0], "RGB", "A"), (ns[1], "RGB", "B"), (node(m, unreal.MaterialExpressionWorldPosition, -900, 0), "", "W"), (sc(m, "Rides", .1), "", "Rides"), (sc(m, "FlotteAlpha", 0.0), "", "FlotteAlpha"), (sc(m, "Gouttes", .10), "", "Gouttes"), (sc(m, "Houle", .004), "", "Houle")):
+        p = node(m, unreal.MaterialExpressionPanner, -1200, 0, speed_x=v[0], speed_y=v[1]); link(times(m, uv, "", node(m, unreal.MaterialExpressionConstant, -1400, 0, r=k)), "", p, "Coordinate"); link(T, "", p, "Time"); ns.append(sample(m, "Normal", "enduit_normal", ST.SAMPLERTYPE_NORMAL, p))
+    c = custom(m, GOUTTES, ["Alb", "Orm", "A", "B", "W", "N", "Film", "Rides", "FlotteAlpha", "Gouttes", "Houle"], [("Normale", 3), ("Rugosite", 1), ("Flotte", 1)], "Eau")
+    for e, o, i in ((al, "RGBA", "Alb"), (om, "RGB", "Orm"), (ns[0], "RGB", "A"), (ns[1], "RGB", "B"), (node(m, unreal.MaterialExpressionWorldPosition, -900, 0), "", "W"), (node(m, unreal.MaterialExpressionVertexNormalWS, -900, 0), "", "N"), (film, "", "Film"), (sc(m, "Rides", .1), "", "Rides"), (sc(m, "FlotteAlpha", 0.0), "", "FlotteAlpha"), (sc(m, "Gouttes", .10), "", "Gouttes"), (sc(m, "Houle", .004), "", "Houle")):
         link(e, o, c, i)
-    to(c, "return", P.MP_BASE_COLOR); to(c, "Normale", P.MP_NORMAL); to(c, "Rugosite", P.MP_ROUGHNESS); to(c, "Flotte", P.MP_OPACITY)
+    to(c, "return", P.MP_BASE_COLOR); to(c, "Normale", P.MP_NORMAL); to(c, "Rugosite", P.MP_ROUGHNESS); to(c, "Flotte", P.MP_OPACITY); to(al, "A", P.MP_OPACITY_MASK)
     w = node(m, unreal.MaterialExpressionSingleLayerWaterMaterialOutput, 0, 400); link(ve(m, "Diffusion", (.0006, .0007, .0005)), "", w, "ScatteringCoefficients"); link(ve(m, "Absorption", (.030, .022, .028)), "", w, "AbsorptionCoefficients"); return m
 
 
@@ -304,7 +319,7 @@ return float3(.62, .80, 1) * v * Lueur * Allume;
     to(c, "", P.MP_EMISSIVE_COLOR); to(node(m, unreal.MaterialExpressionConstant3Vector, -300, 0, constant=L(.010, .011, .010, 1)), "", P.MP_BASE_COLOR); to(node(m, unreal.MaterialExpressionConstant, -300, 0, r=.08), "", P.MP_ROUGHNESS); return m
 
 
-MAITRES = {f.__name__: f for f in (M_Objet, M_Grand, M_Tissu, M_Cire, M_Decoupe, M_Feuillage, M_Lumineux, M_Voile, M_Roche, M_Ciel, M_Verre, M_Eau, M_Liquide, M_Filet, M_Ecran)}
+MAITRES = {f.__name__: f for f in (M_Objet, M_Grand, M_Tissu, M_Cire, M_Decoupe, M_Meche, M_Feuillage, M_Lumineux, M_Voile, M_Roche, M_Ciel, M_Verre, M_Eau, M_Liquide, M_Filet, M_Ecran)}
 
 
 def maitre(n):
@@ -325,12 +340,21 @@ def maitre(n):
 
 
 # ------------------------------------------------------------------ instances
+def permis(i, d, tenu=False):
+    """The game alone turns a material grey on a Nanite mesh when it lacks this permission; the editor adds it without a word. True when it had to be given. tenu: it had the permission before being rewritten."""
+    if not (d["nanite"] or tenu) or (MEL.has_material_usage_override(i, NANITE) and MEL.has_material_usage(i, NANITE)):
+        return False
+    MEL.set_material_usage_override(i, NANITE, True, True); return True
+
+
 def instance(n, d):
     p = maitre(d["maitre"]); s = stamp([d[k] for k in ("maitre", "textures", "scalaires", "vecteurs", "interrupteurs", "deux_faces")] + [d.get("melange")])
     i = unreal.load_asset(MAT + "/MI_" + n) or AT.create_asset("MI_" + n, MAT, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
     if fresh(i, s) and i.get_editor_property("parent") == p:
+        if permis(i, d):
+            EAL.save_loaded_asset(i, False)
         return False
-    MEL.set_material_instance_parent(i, p); MEL.clear_all_material_instance_parameters(i)
+    tenu = MEL.has_material_usage_override(i, NANITE); MEL.set_material_instance_parent(i, p); MEL.clear_all_material_instance_parameters(i)
     for k, v in d["textures"].items():
         MEL.set_material_instance_texture_parameter_value(i, k, tex(v))
     for k, v in d["scalaires"].items():
@@ -344,7 +368,7 @@ def instance(n, d):
         o.set_editor_property("override_two_sided", True); o.set_editor_property("two_sided", True)
     if d.get("melange"):
         o.set_editor_property("override_blend_mode", True); o.set_editor_property("blend_mode", dict(opaque=BM.BLEND_OPAQUE, decoupe=BM.BLEND_MASKED, translucide=BM.BLEND_TRANSLUCENT)[d["melange"]])
-    i.set_editor_property("base_property_overrides", o); MEL.update_material_instance(i); seal(i, s); return True
+    i.set_editor_property("base_property_overrides", o); MEL.update_material_instance(i); permis(i, d, tenu); seal(i, s); return True
 
 
 def ensure(names=None):
@@ -369,6 +393,8 @@ def controle(names=None):
             bad.append(n + " absente"); continue
         if i.get_editor_property("parent").get_name() != d["maitre"]:
             bad.append(n + " : mauvais parent")
+        if d["nanite"] and not (MEL.has_material_usage_override(i, NANITE) and MEL.has_material_usage(i, NANITE)):
+            bad.append(n + " : grise dans le jeu (permission Nanite)")
         for k, t in d["textures"].items():
             a = MEL.get_material_instance_texture_parameter_value(i, k); s = F["textures"][t]["sorte"]
             if not a or a.get_name() != "T_" + t:
