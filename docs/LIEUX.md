@@ -531,6 +531,83 @@ L'eau couvre tout : on n'entend plus les bracelets de Teryel. La peur vient de l
 | Chiffons votifs noués aux branches près d'un lieu sacré | Usage attesté en Afrique du Nord |
 | La mariée qui n'est pas remontée, son voile noué à l'arbre, les pas mouillés, la règle des reflets, le passage vers la caverne, l'année 1926 et l'interdiction de la commune | **Inventé** pour le jeu |
 
+## La forêt de l'Akfadou (modélisée)
+
+Accordée par Mehdi le 25 décembre 2026. C'est le dernier lieu : la forêt où habite Teryel. On y monte de nuit, dans le brouillard, par un chemin creux sous de très grands chênes. Au bout, une falaise de grès, une grotte murée, et trois portes qui n'ont rien à faire là.
+
+**Repère propre à la forêt**, en mètres. Origine au pied de la porte du milieu ; la falaise est vers +y, le sentier arrive de -y ; la clairière est plate, à z = 0. Un seul bloc à poser dans Unreal.
+
+```
+ vue de dessus                                             z du sentier
+
+  y = 13,3   porte du fond (celle du couloir, vue de l'autre côté)
+  y = 11,1        ( salle ronde )                             -0,3
+                       |  passage bas, 1,32 m au plus serré
+  y =  0   ==[1]==[2]==[3]==  mur et trois portes              0
+  y = -4      chaises en arc
+  y = -11    ------ clairière ------                           0
+  y = -21      sentier          chêne creux (0,3 ; -20,8)     -1,3
+  y = -34          tronc couché en travers (0,95 m dessous)   -3,6
+  y = -42               ~~~ passerelle ~~~ ruisseau           -4,6
+  y = -57   barrière
+  y = -60   panneau, début du sentier (y = -66)               -5,6
+```
+
+| Zone | Où | Ce qu'on y voit |
+|---|---|---|
+| Entrée | y de -66 à -55 | panneau du service des forêts, barrière restée entrouverte |
+| Ruisseau | y ≈ -42 | deux troncs et des planches clouées. Une planche manque, une autre pend à son clou |
+| Tronc couché | (3,9 ; -33,6) | un chêne arraché avec ses racines. On passe dessous à quatre pattes |
+| Chêne creux | (0,3 ; -20,8) | **cachette**. Le garde forestier s'y est réfugié : sa lanterne vide, sa besace, son carnet |
+| Clairière | y de -11 à 0 | cinq chaises pliantes, **les mêmes que devant la maison pendant la veillée**. Quatre regardent les portes, celle du milieu regarde le bois |
+| Les trois portes | x = -2,05, 0 et 2,05 | à gauche une porte d'axxam sculptée, au milieu des planches bleues avec une main de laiton, à droite une tôle verte à judas. Une paire de chaussures et une lampe à huile devant chacune. Des tresses et des bracelets pendent du surplomb |
+| Derrière la porte 1 | | un mur de terre et de racines ; une tresse y est prise |
+| Derrière la porte 2 | | une niche, et un miroir couvert d'un drap |
+| Derrière la porte 3 | y de 0,5 à 9 | le passage : on avance courbé |
+| Salle ronde | centre (-0,35 ; 11,15) | un feu entretenu, une table basse mise pour deux, le mur des tresses et des bracelets, et au fond la vieille porte du couloir |
+
+La forêt est faite de 328 arbres et plantes répétés (`arbres/poses.json`, lieu `foret`) : chênes zéens jeunes, vieux et morts, houx, fougères.
+
+### Ce qu'on y joue (proposition)
+
+1. Le carnet du garde donne la règle, sans la dire : « Trois voix. Deux ne font que parler. Derrière la troisième, quand elle parle, on entend tinter. Une voix n'a pas de bras. Elle, si. »
+2. À chaque porte, une voix connue : la grand-mère à gauche, l'enfant au milieu, Teryel à droite, qui imite n'importe qui. Il faut **écouter les bracelets**, comme au début du jeu. Mais ici le vent fait aussi tinter ceux du surplomb : attendre qu'il tombe.
+3. Cette fois, la règle est retournée. Dans la maison, les bracelets disaient à qui ouvrir. Ici, ils disent où elle est, et c'est là qu'il faut aller.
+4. Une mauvaise porte n'est pas la mort. Derrière la première, de la terre, et derrière soi une chaise qui grince : l'une d'elles s'est tournée. Derrière la deuxième, le miroir : le découvrir montre la clairière avec les cinq chaises occupées.
+5. Dans la salle, la table est mise pour deux, un bol est neuf. Au mur, chaque tresse est une femme qui a ouvert ; la cheville du milieu est vide et vient d'être taillée.
+6. Au fond, la vieille porte du couloir. **Cette fois, c'est le joueur qui frappe trois coups**, de l'intérieur. De l'autre côté, quelqu'un écoute s'il porte des bracelets.
+
+**La fin est à Mehdi.** Celle-ci referme l'histoire sur les trois coups du début ; elle ne demande aucun modèle de plus.
+
+### Passage du joueur
+
+Portes de 0,86 m sur 1,80 m. Sous le tronc : 0,95 m, accroupi. Passage de la grotte : 1,32 m au plus bas, courbé ; il s'élargit après 6 m. Chêne creux : entrée de 0,72 m, 1,25 m de creux ; on y tient debout.
+
+Le terrain continue de tous les côtés. Fermer la marche à 6 m du sentier par des volumes invisibles : le brouillard et le noir font le reste.
+
+### Pour Unreal
+
+- **Brouillard** : le lieu est fait pour. À 60 m on ne doit plus rien voir ; les images de `media/lieux/foret_*.png` donnent la densité. Lune basse, bleue, derrière la falaise.
+- `ruisseau_eau` : même matière translucide que les bassins de la source. Faire glisser l'image vers +x.
+- `passerelle_planche` tombe à l'eau au premier passage. Donner à `passerelle` une collision simple, une rampe de 1,1 m de large.
+- `porte_voix_1` à `3` s'ouvrent vers le joueur : axe z, course -108°. Ne pas en ouvrir deux à la fois.
+- `foyer_grotte_braises` et les quatre lampes à huile sont les seules lumières chaudes du lieu.
+- `carnet_garde_ouvert` est une pièce `rechange` : la montrer quand le joueur lit le carnet.
+- `tresse_mur_*` et `bracelets_pendus_*` ont leur origine au point d'accroche : quelques degrés de balancement suffisent.
+- `feuilles_mortes_foret` et `chene_creux_lierre` : deux faces, découpés par l'alpha, sans ombre portée ni collision.
+- La grotte ne se voit jamais en même temps que le sentier : deux niveaux séparés si la mémoire manque.
+
+### Tradition et invention
+
+| Élément | Source |
+|---|---|
+| Chênes zéens et afarès, certains vieux de plus de cinq siècles | Vérifié : [CIRAD, *Bois et forêts des tropiques*](https://revues.cirad.fr/index.php/BFT/article/view/20359/20118) |
+| Grès de Numidie, houx dans le sous-bois | Vérifié : [Laribi et coll., *Fitosociologia*, 2008](https://www.scienzadellavegetazione.it/wp-content/uploads/2023/07/52.pdf) |
+| Fougère aigle | Courante dans ce genre de forêt, mais non vérifiée pour l'Akfadou |
+| Teryel qui vit à l'écart, dans la forêt ou une grotte | Tradition (voir `docs/CONCEPT.md`) |
+| Les bracelets qu'on fait tinter pour être reconnue | Tradition : le conte de Ghriba |
+| Le garde et son carnet, les trois portes, les chaises, la table mise, le mur des tresses, la porte du couloir au fond | **Inventé** pour le jeu |
+
 ## Autres lieux proposés
 
 Classés dans l'ordre où je les ferais. Chacun ajoute **une règle** au jeu, sonore ou lumineuse, comme la porte et les bracelets. La colonne « Travail » compare au salon (71 fichiers).
@@ -542,7 +619,7 @@ Classés dans l'ordre où je les ferais. Chacun ajoute **une règle** au jeu, so
 | 3 | **Moulin à huile** du village (**fait**, voir plus haut) : meule, pressoir à vis, jarres | **Settut**, la vieille qui ment toujours. Ses conseils s'inversent | Faire tourner la meule en suivant l'inverse de ce qu'elle dit | Huile pour les lampes, vis du pressoir | 1,5 salon |
 | 4 | **La source** (*tala*) (**faite**, voir plus haut) : bassins, voûte, lavoir, nuit | **La mariée de la source**. Elle n'approche que si l'eau ne reflète aucune lumière | Placer des lampes pour que chaque bassin garde un reflet jusqu'au passage | Voile, bague, seconde moitié du bracelet | 1,5 salon |
 | 5 | **École abandonnée**, fermée en cours d'année | **Bou Berrak**, qui pèse sur les dormeurs. Quand il est là, ne plus bouger ni respirer | Reconstituer la dernière leçon au tableau pour savoir quel enfant manquait | Registre d'appel, cloche, chaussure d'enfant | 2 salons |
-| 6 | **Forêt de l'Akfadou** et fin du jeu : cèdres, brouillard, entrée de la grotte | **Teryel** chez elle. Toutes les règles à la fois | Reconnaître la vraie voix parmi trois, bracelets compris | (fin) | 3 salons |
+| 6 | **Forêt de l'Akfadou** et fin du jeu (**faite**, voir plus haut) : chênes zéens, brouillard, grotte murée | **Teryel** chez elle. Toutes les règles à la fois | Reconnaître la vraie voix parmi trois, bracelets compris | (fin) | 3 salons |
 
 À écarter pour l'instant : le **hammam** et la **casbah**. Ils sont en ville, loin du village, et casseraient l'unité de lieu d'une nuit de novembre 1989. Ils feraient une bonne suite.
 
