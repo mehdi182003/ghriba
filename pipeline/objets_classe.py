@@ -204,10 +204,10 @@ def affaires_maitre():
 @objet((MX - .38, MY - .60, .58), (MX + .10, MY - .01, .72), (1.40, 4.30, 1.15), (1.85, 4.80, .66), (1.3, 4.5, 1.6), angle=34, fond=("bureau_maitre_tiroir",))
 def tiroir_maitre():
     """In the drawer: the seating plan, a box of chalk."""
-    x0 = MX - MD / 2 + .035; yb = MY - .2935; zf = MH - .158 + .0105; P = [Piece("plan_classe", poser([feuille_p("plan", .290, .208, f=lambda x, y: .0012 + .0035 * (1 - math.cos(x * 9)) * .5 + .0016 * abs(math.sin(y * 8))), feuille_p("blanc", .290, .208, f=lambda x, y: .0009 + .0035 * (1 - math.cos(x * 9)) * .5 + .0016 * abs(math.sin(y * 8)), dos=True)], M=Tr(x0 + .200, yb - .08, zf) @ Rz_(-PI / 2 + .07)), "libre", masse=.01, son="papier", note="plan de la classe : une place est barrée, au fond à gauche", contact=("bureau_maitre_tiroir",))]
+    x0 = MX - MD / 2 + .035; yb = MY - .2935; zf = MH - .158 + .0178; P = [Piece("plan_classe", poser([feuille_p("plan", .290, .208, f=lambda x, y: .0012 + .0035 * (1 - math.cos(x * 9)) * .5 + .0016 * abs(math.sin(y * 8))), feuille_p("blanc", .290, .208, f=lambda x, y: .0009 + .0035 * (1 - math.cos(x * 9)) * .5 + .0016 * abs(math.sin(y * 8)), dos=True)], M=Tr(x0 + .200, yb - .08, zf) @ Rz_(-PI / 2 + .07)), "libre", masse=.01, son="papier", note="plan de la classe : une place est barrée, au fond à gauche", contact=("bureau_maitre_tiroir",))]
     o = [box((.062, .098, .0012), (0, 0, .0006), "carton", bev=.0003)] + [box((.0012, .098, .024), (s * .0304, 0, .012), "carton", bev=.0003) for s in (-1, 1)] + [box((.062, .0012, .024), (0, s * .0484, .012), "carton", bev=.0003) for s in (-1, 1)]; r = random.Random(4)
     for i in range(7):
-        a = r.uniform(.045, .085); o.append(tour(arrondi([(0, 0), (.0046, 0), (.0050, a), (0, a)], .0008, 1), "chaux", 10, (-.022 + (i % 4) * .0115, -a / 2 + r.uniform(-.004, .004), .0065 + (i // 4) * .0100), (-PI / 2, 0, 0)))
+        a = r.uniform(.045, .085); o.append(tour(arrondi([(0, 0), (.0046, 0), (.0050, a), (0, a)], .0008, 1), "gros_sel", 10, (-.022 + (i % 4) * .0115, -a / 2 + r.uniform(-.004, .004), .0065 + (i // 4) * .0100), (-PI / 2, 0, 0)))
     P.append(Piece("craies_tiroir", poser(o, M=Tr(x0 + .19, yb + .15, zf) @ Rz_(.2)), "libre", masse=.08, son="papier", note="boîte de craies ; une craie suffit pour écrire sur l'ardoise vide", contact=("bureau_maitre_tiroir",))); return P
 
 
@@ -345,7 +345,7 @@ def livres_ecole():
             if i in saute:
                 y += .03; continue
             m = r.choice(("toile_rouge", "cuir_use", "carton", "tole_verte", "cuir_harnais", "carton", "carton", "cuir_use")); a = r.choice((0, 0, 0, .06, -.03)); G = Tr(xb - .055 - d / 2 - r.uniform(0, .02), y + e / 2, z + abs(math.sin(a)) * e * .5) @ Rx(a)
-            o.extend(poser([box((d, e, h), (0, 0, h / 2), m, bev=.0016, seg=2), box((d - .004, e - .005, .0014), (.003, 0, h + .0001), "chaux", bev=0)], M=G)); y += e + .0012 + abs(a) * h * .5
+            o.extend(poser([box((d, e, h), (0, 0, h / 2), m, bev=.0016, seg=2), box((d - .004, e - .005, .0014), (.003, 0, h + .0001), "gros_sel", bev=0)], M=G)); y += e + .0012 + abs(a) * h * .5
     rang(Z[4], y0, yc + .40, .24, (9, 10)); rang(Z[3], y0, yc - .02, .21); rang(Z[1], yc - .10, yc + .42, .26, (6,)); P = [Piece("livres_ecole", o, son="papier", note="manuels ; un vide dans la rangée du haut", contact=("armoire_ecole",))]
     b = [box((.12, .30, .035), (0, 0, .0175), "bois_huile", bev=.004), tour(arrondi([(0, .035), (.020, .035), (.014, .045), (.010, .120), (.014, .150), (0, .152)], .003, 2), "fonte_grasse", 16), box((.012, .27, .018), (0, 0, .150), "fonte_grasse", bev=.004)]
     for s in (-1, 1):
@@ -415,7 +415,7 @@ def outils_tableau():
     T = [(-.02, .02), (-.02, -.50), (.30, -.50)]; I = [(.035, -.14), (.035, -.445), (.223, -.445)]; o += poser([plaque([arrondi(T + T[:1], .006, 3)[:-1], I], .009, .0015, m)], M=G(.36, 1.94, -.03)); clou(.345, 1.955)
     for s in (-1, 1):
         o += poser([box((.022, .50, .014), (0, -.25, .008 * s), m, bev=.003)], M=G(.76, 1.86, s * .10) @ Tr(0, 0, .010))
-    o += poser([tour(arrondi([(0, -.020), (.014, -.018), (.014, .018), (0, .020)], .003, 2), "laiton", 16)], M=G(.76, 1.86, 0) @ Tr(0, 0, .012)) + poser([tour(arrondi([(0, 0), (.0055, 0), (.0055, .055), (0, .055)], .001, 1), "chaux", 9, (0, 0, 0), (PI / 2, 0, 0)), box((.018, .030, .018), (0, .012, 0), "laiton", bev=.003)], M=G(.76, 1.86, .10) @ Tr(0, -.51, .018)) + poser([tour([(0, -.060), (.0030, -.030), (.0030, 0), (0, 0)], "fer_rouille", 9, (0, 0, 0), (-PI / 2, 0, 0))], M=G(.76, 1.86, -.10) @ Tr(0, -.50, .002) @ Matrix.Diagonal((1, 1, 1, 1))); clou(.76, 1.89)
+    o += poser([tour(arrondi([(0, -.020), (.014, -.018), (.014, .018), (0, .020)], .003, 2), "laiton", 16)], M=G(.76, 1.86, 0) @ Tr(0, 0, .012)) + poser([tour(arrondi([(0, 0), (.0055, 0), (.0055, .055), (0, .055)], .001, 1), "gros_sel", 9, (0, 0, 0), (PI / 2, 0, 0)), box((.018, .030, .018), (0, .012, 0), "laiton", bev=.003)], M=G(.76, 1.86, .10) @ Tr(0, -.51, .018)) + poser([tour([(0, -.060), (.0030, -.030), (.0030, 0), (0, 0)], "fer_rouille", 9, (0, 0, 0), (-PI / 2, 0, 0))], M=G(.76, 1.86, -.10) @ Tr(0, -.50, .002) @ Matrix.Diagonal((1, 1, 1, 1))); clou(.76, 1.89)
     return [Piece("outils_tableau", o, son="bois", contact=("ecole_mur_tableau",))]
 
 
@@ -511,10 +511,10 @@ def debris_fenetres():
 
 
 # ------------------------------------------------------------------ what she left
-@objet((RANGS[2] - .05, COLS[0] - .62, .55), (RANGS[2] + .60, COLS[0] + .02, 1.05), (6.52, .44, 1.02), (6.171, .67, .59), (6.5, 1.3, 1.7), angle=26, expo=.5, fond=("pupitre_7",))
+@objet((RANGS[2] - .05, COLS[0] - .62, .55), (RANGS[2] + .60, COLS[0] + .02, 1.05), (6.40, .52, 1.22), (6.085, .665, .60), (6.5, 1.3, 1.7), angle=24, expo=.5, fond=("pupitre_7",))
 def bracelet_ecole():
     """Child's bracelet, worn thin: the one missing from the wall of the cave."""
-    M = POSE_A(7, 0) @ Ry_(-ANG) @ Tr(.300, .14, -.1515); R_ = .0245; P = [(R_ * math.cos(a), R_ * .92 * math.sin(a), 0) for a in np.linspace(.22, 2 * PI - .22, 44)]; rr = [.0022 + .0009 * math.sin(PI * i / 43) for i in range(44)]; o = [tube(P, rr, "argent_grave", 10, flat=1.25)] + [ellipse_boule(Vector(p), .0036, "argent_use") for p in (P[0], P[-1])]
+    M = POSE_A(7, 0) @ Ry_(-ANG) @ Tr(.215, .14, -.1515); R_ = .0245; P = [(R_ * math.cos(a), R_ * .92 * math.sin(a), 0) for a in np.linspace(.22, 2 * PI - .22, 44)]; rr = [.0022 + .0009 * math.sin(PI * i / 43) for i in range(44)]; o = [tube(P, rr, "argent_grave", 10, flat=1.25)] + [ellipse_boule(Vector(p), .0036, "argent_use") for p in (P[0], P[-1])]
     return [Piece("bracelet_ecole", poser(o, M=M @ Tr(0, 0, .0030)), "libre", masse=.02, son="métal", note="bracelet d'enfant, dans le casier de la place sans nom : à pendre à la cheville vide de la grotte (foret/mur_bracelets)", contact=("pupitre_7", "ardoise_vide", "abattant_7g"))]
 
 

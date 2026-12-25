@@ -15,12 +15,13 @@ Toutes ces images sortent du moteur du jeu, sans retouche.
 
 ## Le jeu passe sur Unreal Engine
 
-La maquette ci-dessous (Godot) sert de référence. Le jeu lui-même se construit dans `unreal/`, avec des lieux, des objets, un monstre et des sons refaits en détail : la maison, sa cour, la caverne dessous, le moulin à huile, la source. L'histoire se passe en novembre 1989.
+La maquette ci-dessous (Godot) sert de référence. Le jeu lui-même se construit dans `unreal/`, avec des lieux, des objets, un monstre et des sons refaits en détail : la maison, sa cour, la caverne dessous, le moulin à huile, la source, la forêt de l'Akfadou, l'école abandonnée. L'histoire se passe en novembre 1989.
 
 | | |
 |---|---|
 | ![Teryel passe la porte de la chambre](media/teryel/porte_3.png) | ![La source la nuit](media/lieux/source_parvis.png) |
 | ![Le moulin à huile](media/lieux/moulin_aire.png) | ![La cuisine](media/lieux/cuisine.png) |
+| ![Les trois portes de l'Akfadou](media/lieux/foret_clairiere.png) | ![Bou Berrak au fond de la classe](media/lieux/ecole_berrak_1.png) |
 
 Images calculées dans Blender, pas dans le jeu. Le reste est dans `media/lieux/`, `media/objets/` et `media/teryel/`.
 
