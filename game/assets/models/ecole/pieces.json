@@ -1,0 +1,2206 @@
+{
+ "abattant_2d": {
+  "objet": "pupitres",
+  "genre": "ouvrant",
+  "origine": [
+   2.9042,
+   3.3762,
+   0.7357
+  ],
+  "axe": [
+   0.04997912049293518,
+   0.9987502694129944,
+   0.0
+  ],
+  "course": -78,
+  "unite": "degres",
+  "masse": 1.6,
+  "son": "bois",
+  "note": "se soulève ; casier vide dessous",
+  "montre": 0.0
+ },
+ "abattant_6g": {
+  "objet": "pupitres",
+  "genre": "ouvrant",
+  "origine": [
+   4.3838,
+   4.6353,
+   0.7357
+  ],
+  "axe": [
+   0.11971209198236465,
+   0.9928086400032043,
+   0.0
+  ],
+  "course": -78,
+  "unite": "degres",
+  "masse": 1.6,
+  "son": "bois",
+  "note": "se soulève ; casier vide dessous",
+  "montre": 0.0
+ },
+ "abattant_7g": {
+  "objet": "pupitres",
+  "genre": "ouvrant",
+  "origine": [
+   5.8697,
+   0.8875,
+   0.7357
+  ],
+  "axe": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "course": -78,
+  "unite": "degres",
+  "masse": 1.6,
+  "son": "bois",
+  "note": "se soulève ; casier vide dessous ; ne s'ouvre que lorsque le tableau est complet (PROPOSITION)",
+  "montre": 0.0
+ },
+ "abattant_8d": {
+  "objet": "pupitres",
+  "genre": "ouvrant",
+  "origine": [
+   5.8849,
+   3.3681,
+   0.7357
+  ],
+  "axe": [
+   -0.04997912049293518,
+   0.9987502694129944,
+   0.0
+  ],
+  "course": -78,
+  "unite": "degres",
+  "masse": 1.6,
+  "son": "bois",
+  "note": "se soulève ; casier vide dessous",
+  "montre": 0.0
+ },
+ "abattant_arrache": {
+  "objet": "pupitres",
+  "genre": "libre",
+  "origine": [
+   5.0999,
+   5.736,
+   0.0173
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.6,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "alphabet_mural": {
+  "objet": "affiches_ecole",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "papier",
+  "note": "",
+  "montre": 0.0
+ },
+ "ardoise_bracelets": {
+  "objet": "ardoises",
+  "genre": "libre",
+  "origine": [
+   6.34,
+   -0.62,
+   0.293
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "pierre",
+  "note": "troisième mot : « tes bracelets » ; dehors, sur le banc du préau",
+  "montre": 0.0
+ },
+ "ardoise_compte": {
+  "objet": "ardoises",
+  "genre": "libre",
+  "origine": [
+   4.5376,
+   3.4003,
+   0.7145
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "pierre",
+  "note": "18 - 1 = 17",
+  "montre": 0.0
+ },
+ "ardoise_dessin": {
+  "objet": "ardoises",
+  "genre": "libre",
+  "origine": [
+   6.0999,
+   2.7931,
+   0.7145
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "pierre",
+  "note": "dessin d'enfant : quatre élèves en rang, et une femme plus haute que le toit, trois bracelets au bras",
+  "montre": 0.0
+ },
+ "ardoise_efface": {
+  "objet": "ardoises",
+  "genre": "libre",
+  "origine": [
+   3.0607,
+   2.7826,
+   0.7145
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "pierre",
+  "note": "un mot mal effacé : « ma mère »",
+  "montre": 0.0
+ },
+ "ardoise_ghriba": {
+  "objet": "ardoises",
+  "genre": "rechange",
+  "origine": [
+   6.021,
+   0.8875,
+   0.591
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "pierre",
+  "note": "remplace ardoise_vide quand le joueur a écrit le nom",
+  "montre": 0.0
+ },
+ "ardoise_lettres": {
+  "objet": "ardoises",
+  "genre": "libre",
+  "origine": [
+   3.0643,
+   0.8968,
+   0.7145
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "ardoise_ligne": {
+  "objet": "ardoises",
+  "genre": "libre",
+  "origine": [
+   4.6071,
+   1.43,
+   0.7145
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "ardoise_maison": {
+  "objet": "ardoises",
+  "genre": "libre",
+  "origine": [
+   3.0632,
+   4.7305,
+   0.713
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "ardoise_pere": {
+  "objet": "ardoises",
+  "genre": "libre",
+  "origine": [
+   -1.62,
+   5.35,
+   1.0215
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "pierre",
+  "note": "deuxième mot : « mon père » ; dans la réserve, sur l'étagère",
+  "montre": 0.0
+ },
+ "ardoise_porte": {
+  "objet": "ardoises",
+  "genre": "libre",
+  "origine": [
+   4.5364,
+   4.637,
+   0.591
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "pierre",
+  "note": "premier mot : « la porte » ; dans le casier de Samir",
+  "montre": 0.0
+ },
+ "ardoise_soleil": {
+  "objet": "ardoises",
+  "genre": "libre",
+  "origine": [
+   3.86,
+   2.16,
+   0.0045
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "pierre",
+  "note": "tombée dans l'allée",
+  "montre": 0.0
+ },
+ "ardoise_vide": {
+  "objet": "ardoises",
+  "genre": "libre",
+  "origine": [
+   6.021,
+   0.8875,
+   0.591
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "pierre",
+  "note": "jamais servie ; dans le casier de la place sans nom ; le joueur y écrit le quatrième mot",
+  "montre": 0.0
+ },
+ "armoire_ecole": {
+  "objet": "armoire_ecole",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "armoire_ecole_porte_d": {
+  "objet": "armoire_ecole",
+  "genre": "ouvrant",
+  "origine": [
+   8.189,
+   5.02,
+   0.9855
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 112,
+  "unite": "degres",
+  "masse": 5,
+  "son": "bois",
+  "note": "vitrée ; vitre cassée",
+  "montre": 0.0
+ },
+ "armoire_ecole_porte_g": {
+  "objet": "armoire_ecole",
+  "genre": "ouvrant",
+  "origine": [
+   8.189,
+   4.02,
+   0.9855
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": -112,
+  "unite": "degres",
+  "masse": 5,
+  "son": "bois",
+  "note": "vitrée",
+  "montre": 0.0
+ },
+ "bac_robinets": {
+  "objet": "bac_robinets",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "ciment",
+  "note": "quatre robinets, un manque ; fixes",
+  "montre": 0.0
+ },
+ "balai_ecole": {
+  "objet": "reserve_rayons",
+  "genre": "libre",
+  "origine": [
+   -1.0182,
+   6.0526,
+   0.7479
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.7,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "balance_ecole": {
+  "objet": "livres_ecole",
+  "genre": "libre",
+  "origine": [
+   8.406,
+   4.7803,
+   1.3317
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 3.1,
+  "son": "métal",
+  "note": "balance de Roberval et ses poids de laiton",
+  "montre": 0.0
+ },
+ "banc_preau": {
+  "objet": "banc_preau",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "ciment",
+  "note": "",
+  "montre": 0.0
+ },
+ "boulier_ecole": {
+  "objet": "livres_ecole",
+  "genre": "libre",
+  "origine": [
+   8.4168,
+   4.25,
+   0.659
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.9,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "bracelet_ecole": {
+  "objet": "bracelet_ecole",
+  "genre": "libre",
+  "origine": [
+   6.1707,
+   1.0275,
+   0.589
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.02,
+  "son": "métal",
+  "note": "bracelet d'enfant, dans le casier de la place sans nom : à pendre à la cheville vide de la grotte (foret/mur_bracelets)",
+  "montre": 0.0
+ },
+ "bureau_maitre": {
+  "objet": "bureau_maitre",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "bureau_maitre_tiroir": {
+  "objet": "bureau_maitre",
+  "genre": "ouvrant",
+  "origine": [
+   1.705,
+   4.8065,
+   0.656
+  ],
+  "axe": [
+   -1,
+   0,
+   0
+  ],
+  "course": 0.34,
+  "unite": "metres",
+  "masse": 2.4,
+  "son": "bois",
+  "note": "coulisse de 34 cm ; plan_classe et craies dedans",
+  "montre": 0
+ },
+ "cahiers_maitre": {
+  "objet": "affaires_maitre",
+  "genre": "libre",
+  "origine": [
+   1.9992,
+   5.5381,
+   0.7807
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.9,
+  "son": "papier",
+  "note": "cahiers corrigés, jamais rendus",
+  "montre": 0.0
+ },
+ "cartable_1": {
+  "objet": "cartables",
+  "genre": "libre",
+  "origine": [
+   3.9837,
+   0.4124,
+   0.1525
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.6,
+  "son": "cuir",
+  "note": "debout",
+  "montre": 0.0
+ },
+ "cartable_2": {
+  "objet": "cartables",
+  "genre": "libre",
+  "origine": [
+   5.426,
+   2.229,
+   0.1521
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.6,
+  "son": "cuir",
+  "note": "debout",
+  "montre": 0.0
+ },
+ "cartable_3": {
+  "objet": "cartables",
+  "genre": "libre",
+  "origine": [
+   8.2287,
+   1.4203,
+   0.0625
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.6,
+  "son": "cuir",
+  "note": "couché",
+  "montre": 0.0
+ },
+ "carte_murale": {
+  "objet": "affiches_ecole",
+  "genre": "libre",
+  "origine": [
+   5.05,
+   0.012,
+   2.58
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.4,
+  "son": "papier",
+  "note": "carte de l'Algérie ; l'encre est partie à un endroit, à force d'un doigt posé dessus",
+  "montre": 0.0
+ },
+ "cartes_roulees": {
+  "objet": "reserve_rayons",
+  "genre": "libre",
+  "origine": [
+   -0.5313,
+   6.0063,
+   0.8514
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 3,
+  "son": "papier",
+  "note": "",
+  "montre": 0.0
+ },
+ "chaise_maitre": {
+  "objet": "chaise_maitre",
+  "genre": "libre",
+  "origine": [
+   1.1774,
+   5.1823,
+   0.4592
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 4.5,
+  "son": "bois",
+  "note": "repoussée, comme si le maître venait de se lever",
+  "montre": 0.0
+ },
+ "chaussure_ecole": {
+  "objet": "chaussure_ecole",
+  "genre": "libre",
+  "origine": [
+   8.4289,
+   3.6468,
+   0.0459
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.16,
+  "son": "caoutchouc",
+  "note": "pied gauche, sous la patère de la dix-huitième ; la droite est au sous-sol (sous_sol/chaussure_enfant)",
+  "montre": 0.0
+ },
+ "cloche_ecole": {
+  "objet": "cloche_ecole",
+  "genre": "ouvrant",
+  "origine": [
+   0.0,
+   -3.502,
+   2.226
+  ],
+  "axe": [
+   0,
+   1,
+   0
+  ],
+  "course": 24,
+  "unite": "degres",
+  "masse": 2.6,
+  "son": "métal",
+  "note": "cloche de la cour, oscille autour de son anneau ; elle sonne seule quand le tableau est complet (PROPOSITION)",
+  "montre": 0
+ },
+ "cloche_ecole_potence": {
+  "objet": "cloche_ecole",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "métal",
+  "note": "",
+  "montre": 0.0
+ },
+ "cloche_maitre": {
+  "objet": "affaires_maitre",
+  "genre": "libre",
+  "origine": [
+   2.14,
+   4.7,
+   0.8299
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.35,
+  "son": "métal",
+  "note": "clochette du maître",
+  "montre": 0.0
+ },
+ "cour_ecole_sol": {
+  "objet": "cour_ecole_sol",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "continue 4 m devant le portail",
+  "montre": 0.0
+ },
+ "craies_tiroir": {
+  "objet": "tiroir_maitre",
+  "genre": "libre",
+  "origine": [
+   1.895,
+   4.9565,
+   0.6245
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.08,
+  "son": "papier",
+  "note": "boîte de craies ; une craie suffit pour écrire sur l'ardoise vide",
+  "montre": 0.0
+ },
+ "dormant_porte_classe": {
+  "objet": "porte_classe",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "dormant, chambranle, seuil et marche",
+  "montre": 0.0
+ },
+ "dormant_porte_reserve": {
+  "objet": "porte_reserve",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "drisse": {
+  "objet": "mat_drapeau",
+  "genre": "libre",
+  "origine": [
+   10.561,
+   -6.396,
+   6.929
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.3,
+  "son": "métal",
+  "note": "corde du mât ; la faire battre contre le tube quand le vent se lève",
+  "montre": 0.0
+ },
+ "ecole_facade": {
+  "objet": "ecole_facade",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "ciment",
+  "note": "nom de l'école au-dessus du préau ; à droite de la porte, les tailles des enfants : une marque à 2,31 m porte le nom de Ghriba",
+  "montre": 0.0
+ },
+ "ecole_mur_cour": {
+  "objet": "ecole_mur_cour",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "côté cour : porte et deux fenêtres hautes ; la face extérieure est ecole_facade",
+  "montre": 0.0
+ },
+ "ecole_mur_fond": {
+  "objet": "ecole_mur_fond",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "mur du fond, derrière les pupitres",
+  "montre": 0.0
+ },
+ "ecole_mur_nord": {
+  "objet": "ecole_mur_nord",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "trois grandes fenêtres au-dessus du ravin",
+  "montre": 0.0
+ },
+ "ecole_mur_tableau": {
+  "objet": "ecole_mur_tableau",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "mur du tableau, face classe ; ouverture de la réserve comprise",
+  "montre": 0.0
+ },
+ "ecole_plafond": {
+  "objet": "ecole_plafond",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "grand trou au-dessus du dernier rang, un fer pend à 24 cm ; les gravats sont dessous (gravats_classe)",
+  "montre": 0.0
+ },
+ "ecole_sol": {
+  "objet": "ecole_sol",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "carrelage",
+  "note": "carreaux de 25 cm ; creusés dans les allées ; quatre manquent",
+  "montre": 0.0
+ },
+ "encrier_maitre": {
+  "objet": "affaires_maitre",
+  "genre": "libre",
+  "origine": [
+   2.18,
+   5.2,
+   0.7802
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.5,
+  "son": "verre",
+  "note": "encre noire et encre rouge, séchées",
+  "montre": 0.0
+ },
+ "estrade": {
+  "objet": "estrade",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "18 cm de haut ; sonne creux",
+  "montre": 0.0
+ },
+ "fenetre_ecole_1": {
+  "objet": "fenetre_ecole_1",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "dormant, appui et grille",
+  "montre": 0.0
+ },
+ "fenetre_ecole_1_d": {
+  "objet": "fenetre_ecole_1",
+  "genre": "ouvrant",
+  "origine": [
+   2.4785,
+   6.2745,
+   1.825
+  ],
+  "axe": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "course": 95,
+  "unite": "degres",
+  "masse": 6,
+  "son": "bois",
+  "note": "battant, s'ouvre vers la classe",
+  "montre": 0.0
+ },
+ "fenetre_ecole_1_g": {
+  "objet": "fenetre_ecole_1",
+  "genre": "ouvrant",
+  "origine": [
+   1.0215,
+   6.2745,
+   1.825
+  ],
+  "axe": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "course": -95,
+  "unite": "degres",
+  "masse": 6,
+  "son": "bois",
+  "note": "battant, s'ouvre vers la classe",
+  "montre": 0.0
+ },
+ "fenetre_ecole_2": {
+  "objet": "fenetre_ecole_2",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "dormant, appui et grille",
+  "montre": 0.0
+ },
+ "fenetre_ecole_2_d": {
+  "objet": "fenetre_ecole_2",
+  "genre": "ouvrant",
+  "origine": [
+   5.0285,
+   6.2745,
+   1.825
+  ],
+  "axe": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "course": 95,
+  "unite": "degres",
+  "masse": 6,
+  "son": "bois",
+  "note": "battant, s'ouvre vers la classe",
+  "montre": 0.0
+ },
+ "fenetre_ecole_2_g": {
+  "objet": "fenetre_ecole_2",
+  "genre": "ouvrant",
+  "origine": [
+   3.5715,
+   6.2745,
+   1.825
+  ],
+  "axe": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "course": -95,
+  "unite": "degres",
+  "masse": 6,
+  "son": "bois",
+  "note": "battant, s'ouvre vers la classe",
+  "montre": 0.0
+ },
+ "fenetre_ecole_3": {
+  "objet": "fenetre_ecole_3",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "dormant, appui et grille",
+  "montre": 0.0
+ },
+ "fenetre_ecole_3_d": {
+  "objet": "fenetre_ecole_3",
+  "genre": "ouvrant",
+  "origine": [
+   7.5785,
+   6.2745,
+   1.825
+  ],
+  "axe": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "course": 95,
+  "unite": "degres",
+  "masse": 6,
+  "son": "bois",
+  "note": "battant, s'ouvre vers la classe",
+  "montre": 0.0
+ },
+ "fenetre_ecole_3_g": {
+  "objet": "fenetre_ecole_3",
+  "genre": "ouvrant",
+  "origine": [
+   6.1215,
+   6.2745,
+   1.825
+  ],
+  "axe": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "course": -95,
+  "unite": "degres",
+  "masse": 6,
+  "son": "bois",
+  "note": "battant, s'ouvre vers la classe",
+  "montre": 0.0
+ },
+ "fenetre_preau_1": {
+  "objet": "fenetres_preau",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "dormant, appui et grille",
+  "montre": 0.0
+ },
+ "fenetre_preau_1_d": {
+  "objet": "fenetres_preau",
+  "genre": "ouvrant",
+  "origine": [
+   2.9965,
+   -0.0745,
+   1.91
+  ],
+  "axe": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "course": 95,
+  "unite": "degres",
+  "masse": 6,
+  "son": "bois",
+  "note": "battant, s'ouvre vers la classe",
+  "montre": 0.0
+ },
+ "fenetre_preau_1_g": {
+  "objet": "fenetres_preau",
+  "genre": "ouvrant",
+  "origine": [
+   4.3035,
+   -0.0745,
+   1.91
+  ],
+  "axe": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "course": -95,
+  "unite": "degres",
+  "masse": 6,
+  "son": "bois",
+  "note": "battant, s'ouvre vers la classe",
+  "montre": 0.0
+ },
+ "fenetre_preau_2": {
+  "objet": "fenetres_preau",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "dormant, appui et grille",
+  "montre": 0.0
+ },
+ "fenetre_preau_2_d": {
+  "objet": "fenetres_preau",
+  "genre": "ouvrant",
+  "origine": [
+   5.7965,
+   -0.0745,
+   1.91
+  ],
+  "axe": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "course": 95,
+  "unite": "degres",
+  "masse": 6,
+  "son": "bois",
+  "note": "battant, s'ouvre vers la classe",
+  "montre": 0.0
+ },
+ "fenetre_preau_2_g": {
+  "objet": "fenetres_preau",
+  "genre": "ouvrant",
+  "origine": [
+   7.1035,
+   -0.0745,
+   1.91
+  ],
+  "axe": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "course": -95,
+  "unite": "degres",
+  "masse": 6,
+  "son": "bois",
+  "note": "battant, s'ouvre vers la classe",
+  "montre": 0.0
+ },
+ "feuilles_classe": {
+  "objet": "debris_fenetres",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuilles",
+  "note": "deux faces, découpé par l'alpha, sans ombre portée ni collision",
+  "montre": 0.0
+ },
+ "feuilles_cour_ecole": {
+  "objet": "feuilles_cour_ecole",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuilles",
+  "note": "deux faces, découpé par l'alpha, sans ombre portée ni collision",
+  "montre": 0.0
+ },
+ "gravats_classe": {
+  "objet": "gravats_classe",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "on marche dessus : bruit (Bou Berrak entend)",
+  "montre": 0.0
+ },
+ "horaire_mural": {
+  "objet": "affiches_ecole",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "papier",
+  "note": "",
+  "montre": 0.0
+ },
+ "horloge_ecole": {
+  "objet": "horloge_ecole",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "métal",
+  "note": "arrêtée à 11 h 06",
+  "montre": 0.0
+ },
+ "lampe_ecole_1": {
+  "objet": "lampes_ecole",
+  "genre": "libre",
+  "origine": [
+   2.95,
+   3.1,
+   3.299
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.1,
+  "son": "métal",
+  "note": "pend au plafond ; l'ampoule ne marche plus",
+  "montre": 0.0
+ },
+ "lampe_ecole_2": {
+  "objet": "lampes_ecole",
+  "genre": "libre",
+  "origine": [
+   6.05,
+   3.1,
+   3.299
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.1,
+  "son": "métal",
+  "note": "pend au plafond ; l'ampoule ne marche plus",
+  "montre": 0.0
+ },
+ "livres_ecole": {
+  "objet": "livres_ecole",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "papier",
+  "note": "manuels ; un vide dans la rangée du haut",
+  "montre": 0.0
+ },
+ "manteau_rouge": {
+  "objet": "tabliers",
+  "genre": "libre",
+  "origine": [
+   8.534,
+   3.76,
+   1.181
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.8,
+  "son": "tissu",
+  "note": "patère de la dix-huitième : manteau de laine rouge d'enfant, le seul sans poussière",
+  "montre": 0.0
+ },
+ "mat_drapeau": {
+  "objet": "mat_drapeau",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "métal",
+  "note": "sans drapeau",
+  "montre": 0.0
+ },
+ "mesures_ecole": {
+  "objet": "livres_ecole",
+  "genre": "libre",
+  "origine": [
+   8.416,
+   4.3216,
+   0.9957
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 1.2,
+  "son": "métal",
+  "note": "mesures en étain, du litre au centilitre",
+  "montre": 0.0
+ },
+ "mur_ecole_est": {
+  "objet": "mur_ecole_est",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "mur_ecole_nord": {
+  "objet": "mur_ecole_nord",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "mur_ecole_ouest": {
+  "objet": "mur_ecole_ouest",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "mur_ecole_sud": {
+  "objet": "mur_ecole_sud",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "piliers du portail compris",
+  "montre": 0.0
+ },
+ "outils_tableau": {
+  "objet": "outils_tableau",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "pages_classe": {
+  "objet": "debris_fenetres",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "papier",
+  "note": "",
+  "montre": 0.0
+ },
+ "pignons_ecole": {
+  "objet": "pignons_ecole",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "ciment",
+  "note": "vus de la cour seulement",
+  "montre": 0.0
+ },
+ "place_ardoise_1": {
+  "objet": "tableau_noir",
+  "genre": "fixe",
+  "origine": [
+   0.034,
+   4.11,
+   0.9302
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "place de la première ardoise, de droite à gauche comme on lit l'arabe ; l'origine est le milieu du bord bas, l'ardoise penche de 14° vers le mur",
+  "montre": 0.0
+ },
+ "place_ardoise_2": {
+  "objet": "tableau_noir",
+  "genre": "fixe",
+  "origine": [
+   0.034,
+   3.69,
+   0.9302
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "place de la deuxième ardoise, de droite à gauche comme on lit l'arabe ; l'origine est le milieu du bord bas, l'ardoise penche de 14° vers le mur",
+  "montre": 0.0
+ },
+ "place_ardoise_3": {
+  "objet": "tableau_noir",
+  "genre": "fixe",
+  "origine": [
+   0.034,
+   3.27,
+   0.9302
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "place de la troisième ardoise, de droite à gauche comme on lit l'arabe ; l'origine est le milieu du bord bas, l'ardoise penche de 14° vers le mur",
+  "montre": 0.0
+ },
+ "place_ardoise_4": {
+  "objet": "tableau_noir",
+  "genre": "fixe",
+  "origine": [
+   0.034,
+   2.85,
+   0.9302
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "place de la quatrième ardoise, de droite à gauche comme on lit l'arabe ; l'origine est le milieu du bord bas, l'ardoise penche de 14° vers le mur",
+  "montre": 0.0
+ },
+ "plan_classe": {
+  "objet": "tiroir_maitre",
+  "genre": "libre",
+  "origine": [
+   1.905,
+   4.7265,
+   0.6148
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.01,
+  "son": "papier",
+  "note": "plan de la classe : une place est barrée, au fond à gauche",
+  "montre": 0.0
+ },
+ "poele_ecole": {
+  "objet": "poele_ecole",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "métal",
+  "note": "froid ; tuyau vers le mur nord",
+  "montre": 0.0
+ },
+ "poele_ecole_porte": {
+  "objet": "poele_ecole",
+  "genre": "ouvrant",
+  "origine": [
+   7.8448,
+   5.4601,
+   0.345
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": -110,
+  "unite": "degres",
+  "masse": 2.2,
+  "son": "métal",
+  "note": "on peut cacher ou trouver quelque chose dans le foyer",
+  "montre": 0
+ },
+ "portail_ecole_d": {
+  "objet": "portail_ecole",
+  "genre": "ouvrant",
+  "origine": [
+   6.388,
+   -14.16,
+   -0.36
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": -88,
+  "unite": "degres",
+  "masse": 46,
+  "son": "métal",
+  "note": "s'ouvre vers la cour ; une chaîne ouverte pend au montant",
+  "montre": 0
+ },
+ "portail_ecole_g": {
+  "objet": "portail_ecole",
+  "genre": "ouvrant",
+  "origine": [
+   3.612,
+   -14.16,
+   -0.36
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 62,
+  "unite": "degres",
+  "masse": 46,
+  "son": "métal",
+  "note": "s'ouvre vers la cour ; livré entrouvert de 24°",
+  "montre": 0
+ },
+ "porte_classe": {
+  "objet": "porte_classe",
+  "genre": "ouvrant",
+  "origine": [
+   1.6065,
+   0.0035,
+   1.04
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": 104,
+  "unite": "degres",
+  "masse": 21,
+  "son": "bois",
+  "note": "s'ouvre vers la classe ; trois carreaux cassés sur quatre",
+  "montre": 0.25
+ },
+ "porte_reserve": {
+  "objet": "porte_reserve",
+  "genre": "ouvrant",
+  "origine": [
+   0.0035,
+   5.1635,
+   1.0
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": -98,
+  "unite": "degres",
+  "masse": 11,
+  "son": "bois",
+  "note": "cachette : persiennes, deux lames manquent, on voit la classe de l'intérieur ; loquet côté réserve",
+  "montre": 0.3
+ },
+ "portemanteaux": {
+  "objet": "portemanteaux",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "dix-huit patères ; origine du crochet n à y = 0,72 + 0,179 (n - 1)",
+  "montre": 0.0
+ },
+ "preau_poteaux": {
+  "objet": "preau_poteaux",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "métal",
+  "note": "poteaux, poutre, chevrons",
+  "montre": 0.0
+ },
+ "preau_sol": {
+  "objet": "preau_sol",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "ciment",
+  "note": "marelle à la craie comprise (découpée par l'alpha)",
+  "montre": 0.0
+ },
+ "preau_toit": {
+  "objet": "preau_toit",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "métal",
+  "note": "une tôle manque au-dessus de la marelle (x de 6,4 à 7,3) : le clair de lune passe ; le coin de la suivante est relevé, elle peut battre au vent",
+  "montre": 0.0
+ },
+ "pupitre_1": {
+  "objet": "pupitres",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 31,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "pupitre_2": {
+  "objet": "pupitres",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 31,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "pupitre_3": {
+  "objet": "pupitres",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 31,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "pupitre_4": {
+  "objet": "pupitres",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 31,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "pupitre_5": {
+  "objet": "pupitres",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 31,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "pupitre_6": {
+  "objet": "pupitres",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 31,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "pupitre_7": {
+  "objet": "pupitres",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 31,
+  "son": "bois",
+  "note": "place de gauche : celle qui n'a pas de nom sur le plan de classe ; bois propre, cinq griffures",
+  "montre": 0.0
+ },
+ "pupitre_8": {
+  "objet": "pupitres",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 31,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "pupitre_9": {
+  "objet": "pupitres",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 31,
+  "son": "bois",
+  "note": "renversé sur le côté, sous le trou du plafond ; un abattant arraché",
+  "montre": 0.0
+ },
+ "registre_appel": {
+  "objet": "affaires_maitre",
+  "genre": "libre",
+  "origine": [
+   1.9201,
+   5.0793,
+   0.7697
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.7,
+  "son": "papier",
+  "note": "à lire : registre_ouvert ; reliure à droite, comme un livre arabe",
+  "montre": 0.0
+ },
+ "registre_ouvert": {
+  "objet": "affaires_maitre",
+  "genre": "rechange",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.7,
+  "son": "papier",
+  "note": "remplace registre_appel quand on le lit : dix-sept élèves avec un nom, et une ligne avec seulement « Ghriba »",
+  "montre": 0.0
+ },
+ "reserve_fournitures": {
+  "objet": "reserve_rayons",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "papier",
+  "note": "cahiers, bouteille d'encre, boîtes",
+  "montre": 0.0
+ },
+ "reserve_mur_classe": {
+  "objet": "reserve_ecole",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "face réserve du mur du tableau, tableau de la porte compris",
+  "montre": 0.0
+ },
+ "reserve_mur_nord": {
+  "objet": "reserve_ecole",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "",
+  "montre": 0.0
+ },
+ "reserve_mur_ouest": {
+  "objet": "reserve_ecole",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "",
+  "montre": 0.0
+ },
+ "reserve_mur_sud": {
+  "objet": "reserve_ecole",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "",
+  "montre": 0.0
+ },
+ "reserve_plafond": {
+  "objet": "reserve_ecole",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "plâtre",
+  "note": "",
+  "montre": 0.0
+ },
+ "reserve_rayons": {
+  "objet": "reserve_rayons",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "reserve_sol": {
+  "objet": "reserve_ecole",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "ciment",
+  "note": "seuil de pierre compris",
+  "montre": 0.0
+ },
+ "tableau_cadre": {
+  "objet": "tableau_noir",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "tableau_panneaux": {
+  "objet": "tableau_noir",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "quatre mots effacés, dans les deux langues",
+  "montre": 0.0
+ },
+ "tableau_panneaux_complet": {
+  "objet": "tableau_complet",
+  "genre": "rechange",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "remplace tableau_panneaux quand les quatre ardoises sont en place : les mots sont revenus, écrits par une autre main",
+  "montre": 0.0
+ },
+ "tablier_11": {
+  "objet": "tabliers",
+  "genre": "libre",
+  "origine": [
+   8.534,
+   2.5082,
+   1.181
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.3,
+  "son": "tissu",
+  "note": "",
+  "montre": 0.0
+ },
+ "tablier_14": {
+  "objet": "tabliers",
+  "genre": "libre",
+  "origine": [
+   8.534,
+   3.0447,
+   1.181
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.3,
+  "son": "tissu",
+  "note": "",
+  "montre": 0.0
+ },
+ "tablier_2": {
+  "objet": "tabliers",
+  "genre": "libre",
+  "origine": [
+   8.534,
+   0.8988,
+   1.181
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.3,
+  "son": "tissu",
+  "note": "",
+  "montre": 0.0
+ },
+ "tablier_4": {
+  "objet": "tabliers",
+  "genre": "libre",
+  "origine": [
+   8.534,
+   1.2565,
+   1.181
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.3,
+  "son": "tissu",
+  "note": "",
+  "montre": 0.0
+ },
+ "tablier_5": {
+  "objet": "tabliers",
+  "genre": "libre",
+  "origine": [
+   8.534,
+   1.4353,
+   1.181
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.3,
+  "son": "tissu",
+  "note": "",
+  "montre": 0.0
+ },
+ "tablier_8": {
+  "objet": "tabliers",
+  "genre": "libre",
+  "origine": [
+   8.534,
+   1.9718,
+   1.181
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.3,
+  "son": "tissu",
+  "note": "",
+  "montre": 0.0
+ },
+ "terrain_ecole": {
+  "objet": "terrain_ecole",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "hors de portée du joueur ; arbres dans arbres/poses.json, lieu ecole",
+  "montre": 0.0
+ },
+ "verre_casse_classe": {
+  "objet": "debris_fenetres",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "verre",
+  "note": "on marche dessus : bruit",
+  "montre": 0.0
+ }
+}

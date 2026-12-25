@@ -121,27 +121,114 @@ def tableau_complet():
 
 
 # ------------------------------------------------------------------ slates
-ARDOISES = {"porte": (0, 0, 512, 341), "pere": (512, 0, 512, 341), "bracelets": (0, 341, 512, 341), "dessin": (512, 341, 512, 341), "vide": (0, 682, 512, 341), "compte": (512, 682, 512, 341)}
+CASES_A = ("porte", "pere", "bracelets", "ghriba", "vide", "compte", "dessin", "lettres", "maison", "ligne", "soleil", "efface")
+ARDOISES = {k: (i % 3 * 682, i // 3 * 455, 682, 455) for i, k in enumerate(CASES_A)}
 
 
-@mat(.60, "nouvelle matière : ardoises d'écoliers, mots à la craie (planche de six)", 1024, True)
+@mat(.72, "nouvelle matière : ardoises d'écoliers, écrites à la craie (planche de douze, 24 x 16 cm chacune)", 2048, True)
 def ardoises_ecole():
-    """Six slates: three words of the lesson in both languages, a drawing, one left blank, one with a sum."""
-    n = 1024; k = 3; im = Image.new("L", (n * k, n * k), 0); d = ImageDraw.Draw(im); r = random.Random(77)
+    """Twelve slates: the three words of the lesson in both languages, the name that nobody wrote, one left blank, a sum, drawings, lines of writing."""
+    n = 2048; k = 2; im = Image.new("L", (n * k, n * k), 0); d = ImageDraw.Draw(im); r = random.Random(77)
     class E:
         def ligne(s, P, e, bouts=False):
-            P = [(a * k, b * k) for a, b in P]; w = max(2, round(e * k)); d.line(P, fill=255, width=w, joint="curve")
-    e = E(); mot = lambda c, t, f, g: (arabe.poser(d, t, (c[0] + 256) * k, (c[1] + 150) * k, 92 * k, gras=.36, carre=False, tremble=.16, graine=g), griffonne(e, f, c[0] + 256 - len(f) * 17, c[1] + 270, 34, 460, .17, graine=g + 5))
-    mot(ARDOISES["porte"], "الباب", "porte", 11); mot(ARDOISES["pere"], "أبي", "père", 21); mot(ARDOISES["bracelets"], "أساورك", "bracelets", 31)
-    x, y = ARDOISES["dessin"][:2]; q = lambda P, w=6: d.line([((x + a + r.gauss(0, 1.2)) * k, (y + b + r.gauss(0, 1.2)) * k) for a, b in P], fill=255, width=w * k // 2, joint="curve"); cer = lambda cx, cy, a, b=None, n_=16: q([(cx + a * math.cos(t), cy + (b or a) * math.sin(t)) for t in np.linspace(0, 6.4, n_)])
-    q([(40, 300), (40, 190), (110, 130), (180, 190), (180, 300)]); q([(95, 300), (95, 235), (128, 235), (128, 300)]); q([(20, 302), (490, 306)]); [q([(230 + i * 26, 300), (230 + i * 26, 274)]) or cer(230 + i * 26, 266, 7) or q([(220 + i * 26, 284), (242 + i * 26, 282)]) for i in range(4)]                # the house, the children in line
-    q([(410, 304), (404, 200), (412, 104), (430, 104), (440, 202), (436, 304)]); cer(420, 80, 17, 24); q([(404, 66), (384, 150), (380, 236)]); q([(438, 66), (456, 150), (462, 240)]); q([(410, 130), (366, 214), (340, 262)], 5); [q([(340, 262), (326 + i * 5, 290 + (i % 2) * 6)], 4) for i in range(5)]; q([(432, 130), (468, 200), (478, 270)], 5); [cer(350 + i * 9, 240 - i * 17, 8, 5, 9) for i in range(3)]      # and she who is as tall as the roof, three bracelets on her arm
+            P = [(a * k, b * k) for a, b in P]; w = max(2, round(e * k)); d.line(P, fill=255, width=w, joint="curve"); [d.ellipse((a - w / 2, b - w / 2, a + w / 2, b + w / 2), fill=255) for a, b in (P[0], P[-1])]
+    e = E(); C = lambda c: (ARDOISES[c][0] + 341, ARDOISES[c][1] + 228); ar = lambda c, t, dy, h, g=.34, s=1: arabe.poser(d, t, C(c)[0] * k, (C(c)[1] + dy) * k, h * k, gras=g, carre=False, tremble=.12, graine=s)
+    for c, t, f, g in (("porte", "الباب", "porte", 11), ("pere", "أبي", "père", 21), ("bracelets", "أساورك", "bracelets", 31)):
+        ar(c, t, 14, 112, s=g); griffonne(e, f, C(c)[0] - len(f) * 21, C(c)[1] + 158, 42, 640, .17, graine=g + 5)
+    ar("ghriba", "غريبة", 40, 158, .42, 51)                                    # no French beside it, and pressed until the chalk broke
+    ar("lettres", "ب ب ت ت", -92, 70, s=61); ar("lettres", "بنت بيت باب", 26, 66, s=62); ar("lettres", "بنت بيت باب", 142, 66, s=63); ar("efface", "أمي", 20, 130, s=71)
+    [griffonne(e, "je suis sage", C("ligne")[0] - 270, C("ligne")[1] - 120 + i * 92, 36, 640, .15, graine=80 + i) for i in range(4)]
+    T = lambda c, w=5: ((lambda P: d.line([((C(c)[0] - 300 + a + r.gauss(0, 1.4)) * k, (C(c)[1] - 200 + b + r.gauss(0, 1.4)) * k) for a, b in P], fill=255, width=w * k, joint="curve")), None)[0]
+    def cer(q, cx, cy, a, b=None, m=18):
+        q([(cx + a * math.cos(t), cy + (b or a) * math.sin(t)) for t in np.linspace(0, 6.4, m)])
+    q = T("dessin"); q([(30, 390), (30, 240), (122, 158), (214, 240), (214, 390)]); q([(98, 390), (98, 300), (146, 300), (146, 390)]); q([(0, 392), (600, 397)])
+    for i in range(4):                                                         # the house, the children in line
+        x = 270 + i * 34; q([(x, 390), (x, 354)]); cer(q, x, 344, 9); q([(x - 13, 368), (x + 13, 366)])
+    q([(500, 394), (492, 250), (503, 122), (527, 122), (540, 254), (536, 394)]); cer(q, 514, 92, 21, 30); q([(494, 74), (470, 190), (464, 300)]); q([(536, 74), (560, 190), (566, 306)]); q([(502, 160), (446, 262), (412, 330)]); [q([(412, 330), (394 + i * 8, 372 + (i % 2) * 8)]) for i in range(5)]; q([(530, 160), (576, 250), (588, 340)]); [cer(q, 424 + i * 12, 306 - i * 21, 10, 6, 10) for i in range(3)]      # and she who is as tall as the roof, three bracelets on her arm
+    q = T("maison"); q([(120, 370), (120, 200), (290, 80), (460, 200), (460, 370), (120, 370)]); q([(250, 370), (250, 260), (330, 260), (330, 370)]); q([(150, 230), (210, 230), (210, 290), (150, 290), (150, 230)]); q([(370, 230), (430, 230), (430, 290), (370, 290), (370, 230)]); q([(510, 370), (510, 240)]); [cer(q, 510 + a, 210 + b, 34) for a, b in ((0, 0), (-28, 26), (28, 24))]
+    q = T("soleil"); cer(q, 300, 190, 70); [q([(300 + 86 * math.cos(t), 190 + 86 * math.sin(t)), (300 + 128 * math.cos(t), 190 + 128 * math.sin(t))]) for t in np.arange(0, 6.2, .523)]; q([(0, 360), (150, 320), (300, 356), (450, 316), (600, 360)])
     x, y = ARDOISES["compte"][:2]
     for i, t in enumerate(("18", "1", "17")):
-        [d.line([((x + 300 + a - lettres_l(t) * 74) * k, (y + 112 + i * 92 - b) * k) for a, b in s], fill=255, width=8 * k, joint="curve") for s in traits(t, 0, 0, 66)]
-    [d.line([((x + a) * k, (y + b) * k), ((x + a2) * k, (y + b2) * k)], fill=255, width=7 * k) for a, b, a2, b2 in ((150, 174, 184, 172), (170, 222, 330, 219))]
-    m = np.asarray(im.resize((n, n), Image.LANCZOS), np.float32) / 255; a, b = champ(n, 18301, 2.2, 3), champ(n, 18302, .7, 150); f = spectral(n, 18303, 1.0, 60); c = mix(rgb(44, 48, 52), rgb(60, 64, 66), a) * (1 + f * .05)[..., None]; es = spectral(n, 18304, 1.4, 5, 90, (1, .3)); c = mix(c, rgb(146, 148, 144), np.clip(.20 + es * .12, 0, 1) * .5); w = m * np.clip(.62 + (b - .42) * 2.3, 0, 1); c = mix(c, rgb(210, 208, 198), np.clip(w + blur(m, 2.5) * .15, 0, 1) * .92); ra = scratches(n, 18305, thr=1.9); c = mix(c, rgb(120, 122, 120), ra * .4)
-    save("ardoises_ecole", c, w * .0001 + f * .00002 - ra * .0001, .62 + w * .2, size=.60, ao_k=.3)
+        [d.line([((x + 420 + a - lettres_l(t) * 100) * k, (y + 148 + i * 128 - b) * k) for a, b in s], fill=255, width=11 * k, joint="curve") for s in traits(t, 0, 0, 92)]
+    [d.line([((x + a) * k, (y + b) * k), ((x + a2) * k, (y + b2) * k)], fill=255, width=9 * k) for a, b, a2, b2 in ((216, 232, 262, 229), (240, 300, 452, 295))]
+    m = np.asarray(im.resize((n, n), Image.LANCZOS), np.float32) / 255; a, b = champ(n, 18301, 2.2, 3), champ(n, 18302, .7, 150); f = spectral(n, 18303, 1.0, 60); u, v = grid(n); X, Y = u * n, v * n; x, y, w_, h_ = ARDOISES["efface"]; pas = smooth(champ(n, 18306, 1.8, 7), .36, .66); m = np.where((X > x) & (Y > y), m * (.10 + .28 * pas), m)
+    c = mix(rgb(44, 48, 52), rgb(60, 64, 66), a) * (1 + f * .05)[..., None]; es = spectral(n, 18304, 1.4, 5, 90, (1, .3)); vi = ((X >= ARDOISES["vide"][0]) & (X < ARDOISES["vide"][0] + 682) & (Y >= ARDOISES["vide"][1]) & (Y < ARDOISES["vide"][1] + 455)).astype(np.float32); c = mix(c, rgb(146, 148, 144), np.clip(.20 + es * .12, 0, 1) * (.5 - .42 * vi)); w = m * np.clip(.62 + (b - .42) * 2.3, 0, 1); c = mix(c, rgb(210, 208, 198), np.clip(w + blur(m, 3.5) * .15, 0, 1) * .92); ra = scratches(n, 18305, thr=1.9); c = mix(c, rgb(120, 122, 120), ra * .4)
+    save("ardoises_ecole", c, w * .0001 + f * .00002 - ra * .0001, .62 + w * .2, size=.72, ao_k=.3)
+
+
+# ------------------------------------------------------------------ desks
+def _hetre(n, seed):
+    """Beech of the school desks: honey varnish gone grey where the sleeves rubbed. Colour, height, roughness."""
+    ring, pore, soie, e = veines(n, seed, 26, 1.0); cl, fo = rgb(150, 112, 70), rgb(104, 68, 38); c = mix(np.broadcast_to(cl, (n, n, 3)), fo, np.clip(ring * .50 + (e - .5) * .45, 0, 1)); c = c * (.90 + .16 * soie)[..., None]; c = mix(c, fo * .5, pore * .55); us = smooth(champ(n, seed + 1, 2.3, 2) * .7 + champ(n, seed + 2, 1.3, 12) * .3, .50, .72); c = mix(c, rgb(142, 124, 98) * (.85 + .2 * (1 - ring))[..., None], us * .62); sa = smooth(champ(n, seed + 3, 2.6, 2), .5, 1); c = mix(c, rgb(52, 36, 24), sa * .45); sc = scratches(n, seed + 4, (1, .10), 2.1); c = mix(c, rgb(176, 154, 118), sc * .4)
+    return c, -pore * .00006 - us * .00005 - sc * .00008 + ring * .00002, .34 + us * .34 + sa * .08 + sc * .15, us
+
+
+@mat(.70, "nouvelle matière : bois des pupitres", 1024)
+def bois_pupitre():
+    c, h, r, _ = _hetre(1024, 18501); save("bois_pupitre", c, h, r, size=.70, ao_k=.6)
+
+
+DESSUS = {i: (i % 2 * 1024, i // 2 * 682, 1024, 682) for i in range(6)}
+
+
+@mat(1.24, "nouvelle matière : abattants des pupitres, encre et couteau (planche de six, 62 x 41 cm chacun)", 2048, True)
+def dessus_pupitre():
+    """Six lids: ink that ran, blotting, names and hearts cut with the point of a compass. The last one is bare: nobody ever wrote on it, only five long scratches."""
+    n = 2048; c, h, ro, us = _hetre(n, 18521); u, v = grid(n); X, Y = u * n, v * n; im, en = Image.new("L", (n, n), 0), Image.new("L", (n, n), 0); d, q = ImageDraw.Draw(im), ImageDraw.Draw(en); r = random.Random(18522); prop = ((X >= DESSUS[5][0]) & (Y >= DESSUS[5][1])).astype(np.float32)
+    for i in range(5):
+        x0, y0, w, hh = DESSUS[i]
+        for k in range(r.randrange(9, 15)):
+            x, y, t = x0 + r.uniform(90, w - 130), y0 + r.uniform(90, hh - 90), r.uniform(22, 54); L = lambda P, e=5: d.line([(x + a * t, y + b * t) for a, b in P], fill=r.randrange(150, 255), width=e, joint="curve"); s = r.randrange(8)
+            if s == 0:
+                arabe.poser(d, r.choice(("سمير", "رابح", "نادية", "كهينة", "مالك", "زهرة")), x, y, t * 1.1, gras=.17, tremble=.12, graine=k + i * 20)
+            elif s == 1:
+                L([(-1, -.2), (-.6, -.8), (0, -.3), (.6, -.8), (1, -.2), (0, 1.1), (-1, -.2)])
+            elif s == 2:
+                [L([(a, -.8), (a + .06, .8)]) for a in np.arange(0, r.randrange(3, 9)) * .34]
+            elif s == 3:
+                L([(-1.2, .3), (1.2, .3), (.7, .9), (-.7, .9), (-1.2, .3)]); L([(0, .3), (0, -1.1), (.8, .1), (0, .1)])
+            elif s == 4:
+                L([(math.cos(a), math.sin(a)) for a in np.arange(0, 6.3, 2.513)] + [(1, 0)])
+            elif s == 5:
+                [d.line(P, fill=230, width=4, joint="curve") for P in [[(x + a, y - b) for a, b in z] for z in traits(r.choice(("1986", "1987", "1988", "MCA", "JSK", "18")), 0, 0, t)]]
+            elif s == 6:
+                [L([(a * 2 - 1, -1), (a * 2 - 1, 1)]) or L([(-1, a * 2 - 1), (1, a * 2 - 1)]) for a in (.33, .66)]
+            else:
+                L([(math.cos(a) * (.2 + a * .06), math.sin(a) * (.2 + a * .06)) for a in np.linspace(0, 14, 60)], 4)
+        for k in range(r.randrange(4, 8)):                                      # ink
+            x, y, t = x0 + r.uniform(60, w - 60), y0 + r.uniform(40, hh * .6), r.uniform(5, 34); q.ellipse((x - t, y - t * r.uniform(.6, 1), x + t, y + t), fill=r.randrange(110, 255)); [q.ellipse((x + a - b, y + e_ - b, x + a + b, y + e_ + b), fill=200) for a, e_, b in ((r.gauss(0, t * 2), r.gauss(0, t * 2), r.uniform(1.5, 6)) for _ in range(9))]
+        if i in (1, 3):
+            x, y = x0 + w * .5, y0 + 60; P = [(x, y)]; [P.append((P[-1][0] + r.gauss(0, 5), P[-1][1] + 14)) for _ in range(24)]; [q.line(P[j:j + 2], fill=210, width=max(4, 15 - j // 3)) for j in range(24)]
+    x0, y0 = DESSUS[5][:2]
+    for i in range(5):
+        x, y = x0 + 420 + i * 52, y0 + 150 + abs(i - 2) * 20; P = [(x + 7 * math.sin(j * .4 + i) - j * 3, y + j * 22) for j in range(16 - abs(i - 2) * 2)]; [d.line(P[j:j + 2], fill=255, width=max(3, 9 - j // 2)) for j in range(len(P) - 1)]
+    g = np.asarray(im, np.float32) / 255; g = blur(g, .7); ink = np.asarray(en, np.float32) / 255; W = spectral(n, 18523, 1.6, 14, 200); bv = champ(n, 18524, 1.7, 10); ink = np.clip(blur(ink, 2.5) * (1.1 + W * .25), 0, 1); c = mix(c, rgb(30, 34, 62), smooth(ink, .25, .7) * (.55 + .35 * bv)); bo = np.minimum(np.minimum(X % 1024, 1024 - X % 1024), np.minimum(Y % 682.5, 682.5 - Y % 682.5)); man = np.exp(-((Y % 682.5 - 600) / 120) ** 2) * smooth(bv, .2, .8); c = mix(c, rgb(150, 132, 104), man * .35 * (1 - prop)); c = mix(c, rgb(26, 18, 12), g * .80); c = mix(c, rgb(166, 138, 100), np.clip(np.roll(g, -2, 0) - g, 0, 1) * .5); c = mix(c, rgb(60, 42, 28), np.exp(-bo / 7) * .5)
+    po = smooth(champ(n, 18525, 1.7, 4), .28, .85) * (1 - prop); c = mix(c, rgb(152, 142, 120), po * .42); c = mix(c, c * .86, prop); save("dessus_pupitre", c, h - g * .0006 - np.exp(-bo / 5) * .0003, ro + po * .26 - prop * .10 + g * .2, size=1.24, ao_k=.6)
+
+
+# ------------------------------------------------------------------ stencil and chalk outside
+POCHOIR_E = {"nom": (0, 0, 2048, 560), "marelle": (0, 580, 640, 1440), "tailles": (680, 580, 300, 1440), "doigts": (1010, 580, 500, 500), "coeur": (1010, 1100, 500, 440), "feu": (1530, 580, 500, 400), "mains": (1530, 1000, 500, 1020)}
+
+
+@mat(3.0, "nouvelle matière : peinture et craie sur les murs de l'école (nom de l'école, marelle, tailles des enfants), découpées par l'alpha", 2048, True)
+def pochoir_ecole():
+    """Name of the school in blue paint, a hopscotch drawn in chalk, the children measured on the wall: seventeen marks under five feet, one above the door."""
+    n = 2048; e = Etiquette(n, n, (0, 0, 0), 195, 2, 0); k = e.encre((0, 0, 0)); k.ar_dans("مدرسة إغيل الابتدائية", n / 2, 262, 1880, 200, gras=.86); k.fr("ÉCOLE PRIMAIRE D'IGHIL", n / 2, 486, 84, gras=.17); p = np.asarray(k.im.resize((n, n), Image.LANCZOS), np.float32) / 255
+    im = Image.new("L", (n, n), 0); d = ImageDraw.Draw(im); r = random.Random(196); T = lambda P, e_=9: d.line([(a + r.gauss(0, 1.6), b + r.gauss(0, 1.6)) for a, b in P], fill=255, width=e_, joint="curve")
+    class E:
+        def ligne(s, P, e_, bouts=False):
+            d.line(P, fill=255, width=max(2, round(e_)), joint="curve")
+    x, y, w, h = POCHOIR_E["marelle"]; q = 200; c0 = x + w / 2; B = [(c0 - q / 2, y + h - 20 - q * (i + 1), q, str(i + 1)) for i in range(3)] + [(c0 - q, y + h - 20 - q * 4, q, "4"), (c0, y + h - 20 - q * 4, q, "5"), (c0 - q / 2, y + h - 20 - q * 5, q, "6"), (c0 - q, y + h - 20 - q * 6, q, "7"), (c0, y + h - 20 - q * 6, q, "8")]
+    for a, b, l, t in B:
+        T([(a, b), (a + l, b), (a + l, b + l), (a, b + l), (a, b)], 11); [T([(a + l / 2 - 26 + i, b + l / 2 + 40 - j) for i, j in z], 10) for z in traits(t, 0, 0, 84)]
+    T([(c0 + q * math.cos(a), y + h - 20 - q * 6 - q * .95 * math.sin(a)) for a in np.linspace(0, PI, 26)], 11); arabe.poser(d, "الباب", c0, y + h - 20 - q * 6 - 60, 84, gras=.17, carre=False, tremble=.10, graine=5)            # where the sky should be, a child has written: the door
+    x, y, w, h = POCHOIR_E["tailles"]; Z = lambda z: y + h - (z - .90) / (2.40 - .90) * h
+    for i, z in enumerate(sorted(r.uniform(1.10, 1.42) for _ in range(17))):
+        T([(x + 14, Z(z)), (x + 74, Z(z))], 5); arabe.poser(d, ELEVES[(i * 7) % 18] if ELEVES[(i * 7) % 18] != "غريبة" else "زهرة", x + 292 - (i % 3) * 72, Z(z) + 8, 31, gras=.17, cote="droite", carre=False, tremble=.1, graine=i)
+    T([(x + 10, Z(2.31)), (x + 120, Z(2.31))], 9); arabe.poser(d, "غريبة", x + 290, Z(2.31) + 16, 60, gras=.2, cote="droite", carre=False, tremble=.14, graine=9)
+    x, y, w, h = POCHOIR_E["coeur"]; T([(x + 60, y + 60), (x + 60, y + 380), (x + 440, y + 380), (x + 440, y + 60)], 9); arabe.poser(d, "سمير", x + 250, y + 170, 90, gras=.17, carre=False, tremble=.12, graine=3); arabe.poser(d, "كهينة", x + 250, y + 310, 90, gras=.17, carre=False, tremble=.12, graine=4)
+    cr = np.asarray(im, np.float32) / 255; g = champ(n, 19301, .7, 200); a, b = champ(n, 19302, 2.1, 3), champ(n, 19303, 1.6, 12); f = spectral(n, 19304, 1.0, 70); pe = p * (1 - smooth(a * .55 + b * .45, .62, .72)); cr = blur(cr, 1.0) * np.clip(.55 + (g - .42) * 3.0, 0, 1) * (1 - .6 * smooth(a, .55, .8)); al = np.maximum(pe, cr); C = np.where((pe > cr)[..., None], mix(rgb(44, 76, 118), rgb(70, 98, 128), b), rgb(206, 204, 192)) * (1 + f * .03)[..., None]; al[:4] = al[-4:] = 0; al[:, :4] = al[:, -4:] = 0; nn = blur((al > .02).astype(np.float32), 6)[..., None]
+    save("pochoir_ecole", np.where(pe[..., None] + 0 > 0, C, C), al * .0001, .80, size=3.0, ao_k=0, alpha=np.clip(al, 0, 1))
 
 
 # ------------------------------------------------------------------ papers

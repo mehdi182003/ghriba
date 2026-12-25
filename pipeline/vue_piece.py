@@ -1,6 +1,6 @@
 """Whole rooms, put back together from the delivered files and lit as in the story.
 
-usage: vue_piece.py <salon|axxam|sous_sol|cuisine|cour|chambre|salle_eau|facade|moulin> <picture> --cam=x,y,z --cible=x,y,z [--angle=70] [--torche] [--expo=0] [--res=1280x720] [--spp=32] [--jour] [--sauf=a,b] [--avec=a,b] [--ouvert] [--pose=trappe:1,...] [--plus=lieu/objet,...]
+usage: vue_piece.py <salon|axxam|sous_sol|cuisine|cour|chambre|salle_eau|facade|moulin|source|foret|ecole> <picture> --cam=x,y,z --cible=x,y,z [--angle=70] [--torche] [--expo=0] [--res=1280x720] [--spp=32] [--jour] [--sauf=a,b] [--avec=a,b] [--ouvert] [--pose=trappe:1,...] [--plus=lieu/objet,...]
 --torche: the player's lamp, held a little below and to the right of the eye. --jour: flat light, to check shapes.
 """
 import importlib, sys
@@ -155,6 +155,12 @@ def source(opt):
         p = J["place_lampe_" + k]["origine"]; q = Vector((p[0], p[1], p[2] + .055)); point("lampe_" + k, q, (1, .58, .24), 20, .008); f = make("flamme", *flamme(q), "noir"); f.data.materials.clear(); m = bpy.data.materials.get("_flamme_vive") or bpy.data.materials.new("_flamme_vive"); m.use_nodes = True; t = m.node_tree; e = t.nodes.new("ShaderNodeEmission"); e.inputs[0].default_value = (1, .52, .16, 1); e.inputs[1].default_value = 26; t.links.new(e.outputs[0], next(n for n in t.nodes if n.type == "OUTPUT_MATERIAL").inputs[0]); f.data.materials.append(m)
 
 
+def brume(opt):
+    """Mist laid over the picture by distance (--brume=metres)."""
+    sc = bpy.context.scene; sc.world.mist_settings.start, sc.world.mist_settings.depth, sc.world.mist_settings.falloff = 3, float(opt["brume"]), "LINEAR"; bpy.context.view_layer.use_pass_mist = True; g = bpy.data.node_groups.new("brume", "CompositorNodeTree"); sc.compositing_node_group = g; g.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor"); a, m, s, p = (g.nodes.new(k) for k in ("CompositorNodeRLayers", "ShaderNodeMix", "NodeGroupOutput", "ShaderNodeMath")); m.data_type = "RGBA"
+    p.operation = "POWER"; p.inputs[1].default_value = .75; g.links.new(a.outputs["Mist"], p.inputs[0]); g.links.new(p.outputs[0], m.inputs[0]); g.links.new(a.outputs["Image"], m.inputs[6]); m.inputs[7].default_value = (.030, .042, .066, 1); g.links.new(m.outputs[2], s.inputs[0])
+
+
 LUNE_F = Vector((-.46, .62, -.63)).normalized()                 # moon of the wood: behind the player's right shoulder when he reaches the clearing
 
 
@@ -166,8 +172,17 @@ def foret(opt):
         if k.startswith("lampe_porte") and "lampes" in opt:
             x, y, z = v["origine"]; point(k, (x, y, z + .085), (1, .56, .22), 5.0, .012)
     if "brume" in opt:                                                          # mist laid over the picture by distance: no noise, unlike a real volume
-        sc.world.mist_settings.start, sc.world.mist_settings.depth, sc.world.mist_settings.falloff = 3, float(opt["brume"]), "LINEAR"; bpy.context.view_layer.use_pass_mist = True; g = bpy.data.node_groups.new("brume", "CompositorNodeTree"); sc.compositing_node_group = g; g.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor"); a, m, s, p = (g.nodes.new(k) for k in ("CompositorNodeRLayers", "ShaderNodeMix", "NodeGroupOutput", "ShaderNodeMath")); m.data_type = "RGBA"
-        p.operation = "POWER"; p.inputs[1].default_value = .75; g.links.new(a.outputs["Mist"], p.inputs[0]); g.links.new(p.outputs[0], m.inputs[0]); g.links.new(a.outputs["Image"], m.inputs[6]); m.inputs[7].default_value = (.030, .042, .066, 1); g.links.new(m.outputs[2], s.inputs[0])
+        brume(opt)
+
+
+LUNE_E = Vector((-.25, .35, -.90)).normalized()                 # moon of the school: high over the yard, through the missing sheet onto the hopscotch; the classroom only gets the sky
+
+
+def ecole(opt):
+    """Moon on the front and on the yard; in the classroom, the grey of the sky in the windows over the ravine."""
+    l = bpy.data.lights.new("lune", "SUN"); l.energy, l.color, l.angle = float(opt.get("lune", 1.4)), (.58, .72, 1), math.radians(.6); o = bpy.data.objects.new("lune", l); o.rotation_euler = LUNE_E.to_track_quat("-Z", "Y").to_euler(); sc = bpy.context.scene; sc.collection.objects.link(o); montrer("ecole"); sc.world.node_tree.nodes["Background"].inputs[1].default_value = float(opt.get("ciel", .09))
+    if "brume" in opt:
+        brume(opt)
 
 
 def flamme(q):
@@ -177,7 +192,7 @@ def flamme(q):
 
 def main():
     noms = [a for a in sys.argv[1:] if not a.startswith("--")]; opt = {a[2:].split("=")[0]: a.split("=")[1] if "=" in a else True for a in sys.argv[1:] if a.startswith("--")}; v3 = lambda k: Vector(tuple(float(x) for x in opt[k].split(",")))
-    l, img = noms; importlib.import_module("objets_" + {"salle_eau": "bain", "facade": "rue", "moulin": "olives", "source": "tala"}.get(l, l)); preparer(); room("vue"); sauf = str(opt.get("sauf", "")).split(","); pose = dict(q.split(":") for q in str(opt.get("pose", "")).split(",") if q); [charger(l, [k], float(t)) for k, t in pose.items()]; charger(l, [k for k, v in carnet(l).items() if k not in sauf and k not in pose and (v["genre"] != "rechange" or k in str(opt.get("avec", "")).split(","))], "ouvert" in opt); sc = bpy.context.scene; cam, c = v3("cam"), v3("cible"); d = (c - cam).normalized(); s = d.cross(Vector((0, 0, 1))).normalized()
+    l, img = noms; importlib.import_module("objets_" + {"salle_eau": "bain", "facade": "rue", "moulin": "olives", "source": "tala", "foret": "sentier"}.get(l, l)); preparer(); room("vue"); sauf = str(opt.get("sauf", "")).split(","); pose = dict(q.split(":") for q in str(opt.get("pose", "")).split(",") if q); [charger(l, [k], float(t)) for k, t in pose.items()]; charger(l, [k for k, v in carnet(l).items() if k not in sauf and k not in pose and (v["genre"] != "rechange" or k in str(opt.get("avec", "")).split(","))], "ouvert" in opt); sc = bpy.context.scene; cam, c = v3("cam"), v3("cible"); d = (c - cam).normalized(); s = d.cross(Vector((0, 0, 1))).normalized()
     w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; b = w.node_tree.nodes["Background"]; b.inputs[0].default_value = (.25, .36, .60, 1); b.inputs[1].default_value = .02 if "jour" not in opt else .15
     if l == "salon":
         neige(); q = make("noir", [(-1.10, 3.8, -.1), (-1.10, 5.1, -.1), (-1.10, 5.1, 2.3), (-1.10, 3.8, 2.3)], [(0, 1, 2, 3)], "noir")
@@ -205,6 +220,8 @@ def main():
         source(opt)
     if l == "foret":
         foret(opt)
+    if l == "ecole":
+        ecole(opt)
     if "jour" in opt:
         point("jour", cam + Vector((0, 0, .5)), (1, .95, .88), 160, .5); point("jour2", (cam + c) / 2 + Vector((0, 0, .6)), (1, .95, .88), 60, .5)
     if "torche" in opt:
