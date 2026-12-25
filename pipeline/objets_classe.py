@@ -8,7 +8,7 @@ from objets_ecole import *
 lieu("ecole")
 AVANT = set(ATELIER)
 BUDGET.update(pupitres=60000, tabliers=22000, chaussure_ecole=6000, chaise_maitre=7500, portemanteaux=6000, estrade=5200, gravats_classe=8000, cartables=10500, bou_berrak_1=33000, bou_berrak_2=33000, bou_berrak_3=33000, livres_ecole=14000)
-COLS, RANGS = (1.18, 3.07, 4.96), (2.75, 4.25, 5.75)           # desks: middle in y, front edge in x
+COLS, RANGS = (.82, 3.07, 5.32), (2.75, 4.25, 5.75)            # desks: middle in y, front edge in x; two aisles of 0.86 m, the player walks there
 ANG = math.atan2(.055, .36)                                    # slope of the lids
 SURF_T = ("tableau_cadre", "tableau_panneaux", "estrade")
 PUP = tuple("pupitre_%d" % k for k in range(1, 10)) + ("abattant_2d", "abattant_6g", "abattant_7g", "abattant_8d")
@@ -86,14 +86,14 @@ def pupitre(graine, encre=(1, 1)):
 def pose_pupitre(k):
     """Where desk k (1..9, from the door side of the front row) stands. Pushed about; the ninth lies on its side under the hole in the ceiling."""
     l, c = divmod(k - 1, 3); r = random.Random(k * 7 + 3); dx, dy, a = {1: (0, 0, .03), 2: (.02, .02, -.05), 3: (-.03, .03, .10), 4: (.04, -.03, -.04), 5: (0, .02, .06), 6: (.05, -.02, -.12), 7: (0, 0, 0), 8: (.03, 0, .05), 9: (.10, -.06, .22)}[k]
-    M = Tr(RANGS[l] + dx, COLS[c] + dy, .0) @ Rz_(a); return M if k != 9 else Tr(RANGS[l] + .42, COLS[c] + .16, .600 - .002) @ Rz_(.24) @ Rx(-PI / 2) @ Tr(-.47, 0, 0)
+    M = Tr(RANGS[l] + dx, COLS[c] + dy, .0) @ Rz_(a); return M if k != 9 else Tr(RANGS[l] + .42, 5.12, .600 - .002) @ Rz_(.24) @ Rx(-PI / 2) @ Tr(-.47, 0, 0)
 
 
 LIBRES_A = {(2, 1): 1, (6, 0): 3, (7, 0): 5, (8, 1): 0}        # lids that open: (desk, side) -> drawing
 POSE_A = lambda k, s: pose_pupitre(k) @ Tr(.121, (s * 2 - 1) * .2925, .7375) @ Ry_(ANG)
 
 
-@objet((2.55, .40, -.02), (7.55, 6.12, 1.26), (8.2, .55, 1.75), (4.5, 3.4, .35), (6.8, 1.6, 2.6), angle=66)
+@objet((2.55, .03, -.02), (7.55, 6.18, 1.26), (8.2, .55, 1.75), (4.5, 3.4, .35), (6.8, 1.6, 2.6), angle=66)
 def pupitres():
     """Nine two-seat desks in beech, as they were left in the middle of a lesson. The seventh, door side, back row, left place, was never written on."""
     P = []; tous = tuple("abattant_%d%s" % (k, "gd"[s]) for k, s in LIBRES_A)
@@ -105,7 +105,7 @@ def pupitres():
         P.append(Piece("pupitre_%d" % k, o, masse=31, son="bois", note={7: "place de gauche : celle qui n'a pas de nom sur le plan de classe ; bois propre, cinq griffures", 9: "renversé sur le côté, sous le trou du plafond ; un abattant arraché"}.get(k, ""), contact=tous + ("abattant_arrache",)))
     for (k, s), c in LIBRES_A.items():
         M = POSE_A(k, s); P.append(Piece("abattant_%d%s" % (k, "gd"[s]), poser(abattant(c), M=M), "ouvrant", tuple(M @ Vector((-.001, 0, -.002))), tuple(M.to_3x3() @ Vector((0, 1, 0))), -78, masse=1.6, son="bois", note="se soulève ; casier vide dessous" + (" ; ne s'ouvre que lorsque le tableau est complet (PROPOSITION)" if k == 7 else ""), contact=("pupitre_%d" % k,)))
-    P.append(Piece("abattant_arrache", poser(abattant(2), M=Tr(5.16, 5.56, .0215) @ Rz_(1.9) @ Rx(.0)), "libre", masse=1.6, son="bois", contact=("ecole_sol",))); return P
+    P.append(Piece("abattant_arrache", poser(abattant(2), M=Tr(5.74, 4.32, .0215) @ Rz_(1.9) @ Rx(.0)), "libre", masse=1.6, son="bois", contact=("ecole_sol",))); return P
 
 
 # ------------------------------------------------------------------ blackboard, platform
@@ -214,7 +214,7 @@ def tiroir_maitre():
 @objet((.70, 4.62, -.005), (1.72, 5.80, .99), (2.9, 3.9, 1.35), (1.2, 5.2, .45), (2.4, 3.8, 2.1), haut=True, angle=40)
 def chaise_maitre():
     from objets_couloir import chaise_droite
-    return [Piece("chaise_maitre", poser(chaise_droite(), M=Tr(1.20, 5.18, 0) @ Rz_(PI / 2 + .35)), "libre", masse=4.5, son="bois", note="repoussée, comme si le maître venait de se lever")]
+    return [Piece("chaise_maitre", poser(chaise_droite(), M=Tr(1.36, 5.04, 0) @ Rz_(PI / 2 + .16)), "libre", masse=4.5, son="bois", note="repoussée, comme si le maître venait de se lever")]
 
 
 # ------------------------------------------------------------------ slates
@@ -234,7 +234,7 @@ PLAT = lambda x, y, z, a: Tr(x, y, z + .0045) @ Rz_(a)
 SUR = lambda k, s, a, dx=0, dy=0: POSE_A(k, s) @ Tr(.186 + dx, dy, .0052) @ Rz_(PI / 2 + a)
 
 
-@objet((-1.86, -1.2, -.05), (7.5, 5.8, 1.3), (3.72, 4.86, 1.36), (2.95, 5.00, .74), (4.4, 4.4, 2.1), angle=52, fond=PUP)
+@objet((-1.86, -1.2, -.05), (7.5, 6.05, 1.3), (3.72, 5.22, 1.36), (2.95, 5.36, .74), (4.4, 4.7, 2.1), angle=52, fond=PUP)
 def ardoises():
     """The slates, where the children dropped them. Three carry the words that are missing from the board."""
     P = []
@@ -471,11 +471,11 @@ def cartable(graine):
     o.append(tube(spline([(-.055, .002, h + .012), (-.050, 0, h + .030), (0, -.004, h + .040), (.050, 0, h + .030), (.055, .002, h + .012)], 5), .0062, "cuir_harnais", 8, flat=1.5)); return o
 
 
-@objet((2.6, .30, -.01), (8.62, 5.9, .90), (4.62, 2.02, .78), (5.42, 2.24, .15), (4.5, 2.3, 1.7), angle=36, fond=PUP)
+@objet((2.2, .03, -.01), (8.62, 5.9, .90), (4.72, 1.80, .78), (5.42, 2.25, .15), (4.5, 2.3, 1.7), angle=36, fond=PUP)
 def cartables():
     """Three satchels: nobody went back for them."""
     P = []
-    for i, (x, y, a, t) in enumerate(((3.98, .42, .4, 0), (5.42, 2.22, 2.5, 0), (8.20, 1.42, -1.62, 1))):
+    for i, (x, y, a, t) in enumerate(((2.46, .30, .4, 0), (5.42, 2.25, 3.05, 0), (8.20, 1.42, -1.62, 1))):
         G = Tr(x, y, .0015) @ Rz_(a) if not t else Tr(x, y, .0015 + .055) @ Rz_(a) @ Rx(-PI / 2 + .06) @ Tr(0, 0, -.12); P.append(Piece("cartable_%d" % (i + 1), poser(cartable(i + 1), M=G), "libre", masse=1.6, son="cuir", note="debout" if not t else "couché", contact=("ecole_sol",)))
     return P
 
@@ -511,7 +511,7 @@ def debris_fenetres():
 
 
 # ------------------------------------------------------------------ what she left
-@objet((RANGS[2] - .05, COLS[0] - .62, .55), (RANGS[2] + .60, COLS[0] + .02, 1.05), (6.52, .80, 1.02), (6.171, 1.03, .59), (6.5, 1.3, 1.7), angle=26, expo=.5, fond=("pupitre_7",))
+@objet((RANGS[2] - .05, COLS[0] - .62, .55), (RANGS[2] + .60, COLS[0] + .02, 1.05), (6.52, .44, 1.02), (6.171, .67, .59), (6.5, 1.3, 1.7), angle=26, expo=.5, fond=("pupitre_7",))
 def bracelet_ecole():
     """Child's bracelet, worn thin: the one missing from the wall of the cave."""
     M = POSE_A(7, 0) @ Ry_(-ANG) @ Tr(.300, .14, -.1515); R_ = .0245; P = [(R_ * math.cos(a), R_ * .92 * math.sin(a), 0) for a in np.linspace(.22, 2 * PI - .22, 44)]; rr = [.0022 + .0009 * math.sin(PI * i / 43) for i in range(44)]; o = [tube(P, rr, "argent_grave", 10, flat=1.25)] + [ellipse_boule(Vector(p), .0036, "argent_use") for p in (P[0], P[-1])]

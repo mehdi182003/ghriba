@@ -653,7 +653,7 @@ Accordée par Mehdi le 25 décembre 2026. Une école de village à classe unique
 
 ### Passage du joueur
 
-Porte de la classe : 0,90 m sur 2,12 m. Allées de 0,50 à 0,70 m entre les pupitres. Porte de la réserve : 0,76 m sur 2,04 m ; dedans, 1,2 m libre entre l'étagère et la porte. Les fenêtres ont des barreaux. Fermer la marche au portail et le long des murs de la cour. Non mesuré avec une capsule, contrairement aux autres lieux.
+Porte de la classe : 0,90 m sur 2,12 m. Deux allées de 0,86 m entre les pupitres. Porte de la réserve : 0,86 m sur 2,04 m. Mesuré debout (1,75 m) sur les fichiers livrés, objets compris, avec la capsule par défaut d'Unreal (rayon 34 cm) : du portail au tableau, au bureau, aux deux allées, au pupitre 7, au poêle, à l'armoire et jusque dans la réserve, tout se rejoint. Pas encore essayé dans Unreal. Les fenêtres ont des barreaux. Fermer la marche au portail et le long des murs de la cour.
 
 ### Pour Unreal
 

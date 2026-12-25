@@ -24,7 +24,7 @@
   "genre": "ouvrant",
   "origine": [
    4.3838,
-   4.6353,
+   4.9953,
    0.7357
   ],
   "axe": [
@@ -44,7 +44,7 @@
   "genre": "ouvrant",
   "origine": [
    5.8697,
-   0.8875,
+   0.5275,
    0.7357
   ],
   "axe": [
@@ -83,8 +83,8 @@
   "objet": "pupitres",
   "genre": "libre",
   "origine": [
-   5.0999,
-   5.736,
+   5.6799,
+   4.496,
    0.0173
   ],
   "axe": null,
@@ -132,7 +132,7 @@
   "genre": "libre",
   "origine": [
    4.6385,
-   5.1938,
+   5.5538,
    0.7145
   ],
   "axe": null,
@@ -148,7 +148,7 @@
   "genre": "libre",
   "origine": [
    4.5837,
-   0.8455,
+   0.4855,
    0.7145
   ],
   "axe": null,
@@ -164,7 +164,7 @@
   "genre": "libre",
   "origine": [
    2.9949,
-   5.3116,
+   5.6716,
    0.7145
   ],
   "axe": null,
@@ -180,7 +180,7 @@
   "genre": "rechange",
   "origine": [
    6.0675,
-   0.9075,
+   0.5475,
    0.7127
   ],
   "axe": null,
@@ -196,7 +196,7 @@
   "genre": "libre",
   "origine": [
    3.0643,
-   0.8968,
+   0.5368,
    0.7145
   ],
   "axe": null,
@@ -212,7 +212,7 @@
   "genre": "libre",
   "origine": [
    4.6071,
-   1.43,
+   1.07,
    0.7145
   ],
   "axe": null,
@@ -228,7 +228,7 @@
   "genre": "libre",
   "origine": [
    3.0632,
-   4.7305,
+   5.0905,
    0.713
   ],
   "axe": null,
@@ -260,7 +260,7 @@
   "genre": "libre",
   "origine": [
    4.5364,
-   4.637,
+   4.997,
    0.591
   ],
   "axe": null,
@@ -292,7 +292,7 @@
   "genre": "libre",
   "origine": [
    6.0675,
-   0.9075,
+   0.5475,
    0.7127
   ],
   "axe": null,
@@ -492,7 +492,7 @@
   "genre": "libre",
   "origine": [
    6.1707,
-   1.0275,
+   0.6675,
    0.589
   ],
   "axe": null,
@@ -559,8 +559,8 @@
   "objet": "cartables",
   "genre": "libre",
   "origine": [
-   3.9837,
-   0.4124,
+   2.4637,
+   0.2924,
    0.1525
   ],
   "axe": null,
@@ -575,8 +575,8 @@
   "objet": "cartables",
   "genre": "libre",
   "origine": [
-   5.426,
-   2.229,
+   5.4206,
+   2.2607,
    0.152
   ],
   "axe": null,
@@ -639,8 +639,8 @@
   "objet": "chaise_maitre",
   "genre": "libre",
   "origine": [
-   1.1773,
-   5.1823,
+   1.3339,
+   5.0486,
    0.4592
   ],
   "axe": null,
@@ -1692,7 +1692,7 @@
   "genre": "ouvrant",
   "origine": [
    0.0035,
-   5.1635,
+   5.0835,
    1.0
   ],
   "axe": [

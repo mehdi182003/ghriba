@@ -20,7 +20,7 @@ WOOD.update({"bois_pupitre"})
 LX, LY, HE = 8.60, 6.20, 3.30                                  # classroom
 EPN, EPS, EPO = .30, .30, .22                                  # thickness of the walls: north, south (yard), west (behind the board)
 PORTE_CL = (.75, 1.65, 2.12)                                   # door to the yard: x0, x1, height
-PORTE_R = (5.12, 5.88, 2.04)                                   # door of the store room, beside the board: y0, y1, height
+PORTE_R = (5.04, 5.90, 2.04)                                   # door of the store room, beside the board: y0, y1, height
 FEN_N = [(.975, 2.525), (3.525, 5.075), (6.075, 7.625)]; ZN = (.95, 2.70)      # large windows over the ravine
 FEN_S = [(2.95, 4.35), (5.75, 7.15)]; ZS = (1.40, 2.42)                        # high windows under the covered playground
 RX, RY, RH = (-1.90, -EPO), (3.75, LY), 2.70                   # store room
@@ -68,7 +68,7 @@ def bas_mur(M, a, b, g, saute=()):
 
 @objet((-.03, -.01, -.01), (.03, LY + .01, HE + .01), (5.6, 2.2, 1.55), (0, 3.1, 1.50), (4.4, .9, 2.6), angle=66)
 def ecole_mur_tableau():
-    o = paroi("mur", M_TAB, LY, HE, ZON_E, [breche(.42, 2.72, .24, .30, 701), breche(5.98, .52, .12, .26, 702), breche(4.72, 2.78, .16, .13, 703)], [(PORTE_R[0], 0, PORTE_R[1], PORTE_R[2])], .01, 71, du=.31, fissures=[fissure((PORTE_R[0] - .01, PORTE_R[2] + .02), (4.80, 2.68), 401, .0032), fissure((PORTE_R[1], PORTE_R[2] + .01), (6.05, 2.95), 402), fissure((.55, 2.46), (.78, .62), 403, .0030), fissure((4.62, 2.88), (3.70, 3.18), 404)])
+    o = paroi("mur", M_TAB, LY, HE, ZON_E, [breche(.42, 2.72, .24, .30, 701), breche(6.07, .52, .085, .24, 702), breche(4.72, 2.78, .16, .13, 703)], [(PORTE_R[0], 0, PORTE_R[1], PORTE_R[2])], .01, 71, du=.31, fissures=[fissure((PORTE_R[0] - .01, PORTE_R[2] + .02), (4.80, 2.68), 401, .0032), fissure((PORTE_R[1], PORTE_R[2] + .01), (6.05, 2.95), 402), fissure((.55, 2.46), (.78, .62), 403, .0030), fissure((4.62, 2.88), (3.70, 3.18), 404)])
     return [Piece("ecole_mur_tableau", o + bas_mur(M_TAB, 0, PORTE_R[0] - .006, 71, (3,)) + bas_mur(M_TAB, PORTE_R[1] + .006, LY, 72), son="plâtre", note="mur du tableau, face classe ; ouverture de la réserve comprise")]
 
 
@@ -110,7 +110,7 @@ def ecole_sol():
     """Grey and ox-blood tiles, one by one; hollowed along the aisles, a few gone under the hole in the ceiling."""
     r = random.Random(781); o = []; T = .25; nx, ny = math.ceil(LX / T), math.ceil(LY / T); parti = {(27, 15), (28, 15), (28, 16), (6, 22)}; casse = {(26, 16): 1, (27, 17): 2, (12, 9): 1, (29, 14): 2, (4, 3): 2, (19, 21): 1, (15, 4): 2, (31, 18): 1}
     G = {p: [c for c in range(16) if (c % 4 + c // 4) % 2 == p] for p in (0, 1)}
-    al = lambda x, y: max(math.exp(-((y - 2.12) / .28) ** 2) * (1.9 < x), math.exp(-((y - 4.02) / .28) ** 2) * (1.9 < x), math.exp(-((x - 2.15) / .40) ** 2), math.exp(-((x - 1.2) / .5) ** 2 - (y / .9) ** 2))
+    al = lambda x, y: max(math.exp(-((y - 1.945) / .30) ** 2) * (1.9 < x), math.exp(-((y - 4.195) / .30) ** 2) * (1.9 < x), math.exp(-((x - 2.15) / .40) ** 2), math.exp(-((x - 1.2) / .5) ** 2 - (y / .9) ** 2))
     for j in range(ny):
         for i in range(nx):
             X, Y = i * T, j * T; w, h = min(1, (LX - X) / T), min(1, (LY - Y) / T)
@@ -134,7 +134,7 @@ def mur_r(nom, M, L, H, graine, trous=(), ep=.12, br=(), fi=()):
     return paroi(nom, M, L, H, [(99, "chaux", 0.0, SIZE["chaux"])], br, trous, ep, graine, onde=.006, fissures=fi)
 
 
-@objet((RX[0] - .15, RY[0] - .15, -.10), (RX[1] + .03, RY[1] + .15, RH + .16), (-.50, 4.05, 1.55), (-1.5, 5.6, 1.1), (-.6, 5.4, 2.2), angle=80, expo=.5)
+@objet((RX[0] - .15, RY[0] - .15, -.10), (.012, RY[1] + .15, RH + .16), (-.50, 4.05, 1.55), (-1.5, 5.6, 1.1), (-.6, 5.4, 2.2), angle=80, expo=.5)
 def reserve_ecole():
     """Store room behind the board: five faces, each its own file, bare limewash and a cement floor."""
     a, b = RX; c, d = RY; W, D = b - a, d - c; P = []
@@ -145,7 +145,7 @@ def reserve_ecole():
     P.append(Piece("reserve_mur_sud", mur_r("mur", Matrix(((-1, 0, 0, b), (0, 0, 1, c), (0, 1, 0, 0), (0, 0, 0, 1))), W, RH, 84, fi=[fissure((.30, .10), (.62, 1.90), 503)]), son="plâtre"))
     P.append(Piece("reserve_plafond", paroi("plafond", Matrix(((1, 0, 0, a), (0, -1, 0, d), (0, 0, -1, RH), (0, 0, 0, 1))), W, D, [(9, "cuisine_plafond", 0, 2.0)], (), (), .15, 85, onde=.006), son="plâtre"))
     q = paroi("sol", Matrix(((1, 0, 0, a), (0, 1, 0, c), (0, 0, 1, 0), (0, 0, 0, 1))), W, D, [(9, "ciment_use", 0, SIZE["ciment_use"])], (), (), .09, 86, onde=.0025, fissures=[fissure((.35, .4), (1.2, 1.9), 504)])
-    seuil = solide(lambda x, y, z: rbox(x, y, z, (-EPO / 2, (PORTE_R[0] + PORTE_R[1]) / 2, -.016), (EPO / 2 + .004, .375, .018), .004) + .006 * np.exp(-((y - 5.5) / .16) ** 2) * (z > -.02) + .0010 * bruit(x, y, z, 24), (-EPO - .01, PORTE_R[0] - .004, -.040), (.010, PORTE_R[1] + .004, .008), .0045, "pierre", 1400, "seuil"); P.append(Piece("reserve_sol", q + [seuil], son="ciment", note="seuil de pierre compris")); return P
+    seuil = solide(lambda x, y, z: rbox(x, y, z, (-EPO / 2, (PORTE_R[0] + PORTE_R[1]) / 2, -.016), (EPO / 2 + .004, (PORTE_R[1] - PORTE_R[0]) / 2 - .005, .018), .004) + .006 * np.exp(-((y - 5.5) / .16) ** 2) * (z > -.02) + .0010 * bruit(x, y, z, 24), (-EPO - .01, PORTE_R[0] - .004, -.040), (.010, PORTE_R[1] + .004, .008), .0045, "pierre", 1400, "seuil"); P.append(Piece("reserve_sol", q + [seuil], son="ciment", note="seuil de pierre compris")); return P
 
 
 # ------------------------------------------------------------------ doors
