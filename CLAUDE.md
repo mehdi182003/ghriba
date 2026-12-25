@@ -20,9 +20,14 @@ Faire `git pull` d'abord, puis relancer `prepare_matieres.py`, `prepare_maison.p
 
 ### Nouveautés à importer (25 décembre 2026)
 
+**D'abord, trois ajouts dans tes scripts.** Sans les deux premiers, `prepare_maison.py` s'arrête (code 1). Essayés sur une copie : il passe. Les autres réglages n'ont pas été essayés.
+- `prepare_maison.PLACES` : `moulin=("Moulin", (-128, -128, -50), (128, 128, 74))`, parce que son terrain est maintenant livré avec lui.
+- `prepare_maison.SWAPS` : `mariee_loin=None, mariee_loin_voile=None, mariee_pres=None, mariee_pres_voile=None`. Mettre leur collision à « aucune », comme celle de `moulin_arbres`.
+- `prepare_matieres` : `voile_noye` dans `FEUILLAGE` et `TRAME`, comme `voile_mariee` ; `robe_noyee` dans `TISSU` et `DEUX_FACES`. Feuillages : Specular 0,15, sinon des rameaux entiers brillent en blanc face à la lune.
+
 1. **Teryel v4** (`teryel_v4.glb`, bracelets, cinq Grooms) : 2,35 m, large et lourde, 45 mouvements dont cinq passages de porte. **Échelle 1,0**, enlever l'élargissement par les os et le retournement des yeux, garder 1,2 pour les distances. Tout est dans `docs/TERYEL.md`, « Passer de la troisième à la quatrième » et « Les portes ».
 2. **Voix refaite** : jouer les cris à hauteur 1,0, sans la seconde couche grave. Sons nouveaux dans `audio/moulin/`, `audio/source/` et `audio/maison/` (meule, pressoir, pompe, robinets, bouilloire, planches) : `docs/SONS.md`.
-3. **Moulin** : `moulin_terrain`, `moulin_chemin`, `moulin_talus`, trois `moulin_olivier_*`, `moulin_arbres`, `moulin_herbes`. Retirer le sol de `prepare_terrain.py`. L'extérieur compte à part dans le budget : 150 000 triangles, en plus de la salle.
+3. **Moulin** : `moulin_terrain`, `moulin_chemin`, `moulin_talus`, trois `moulin_olivier_*`, `moulin_arbres`, `moulin_herbes`. Retirer le sol de `prepare_terrain.py`. L'extérieur compte à part dans le budget : 160 000 triangles, en plus de la salle (415 000, dont 47 000 de tuiles).
 4. **Source** : `mariee_loin` et `mariee_pres` avec leurs voiles, masquées au départ. Mode d'emploi du reflet dans `docs/LIEUX.md`.
 5. **Matières nouvelles** : `salon_platre` (remplace `salon_haut`), `email_frigo`, `voile_noye`, `robe_noyee`, `peau_noyee`. **Refaites sous le même nom**, parce que les UV et le rôle n'ont pas changé : `comptes_moulin`, `drap`, `bois_gris`.
 6. **Claustra de la cuisine** déplacé sur le mur de la cour : relancer `lumieres.calcul()` après l'import.
