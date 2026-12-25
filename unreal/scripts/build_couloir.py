@@ -390,7 +390,11 @@ def level():
             mesh("bouchon_salon_" + n, cube, ue(-1.75, 4.475, z), scale=unreal.Vector(1.2, 2.7, .1), folder="Provisoire", mat="vide")
     if not EAL.does_asset_exist("/Game/Axxam/Axxam"):
         mesh("bouchon_axxam", cube, ue(0, 11.9, 1.0), scale=unreal.Vector(2.2, .1, 3), folder="Provisoire", mat="vide")
-    mesh("ciel_fenetre", cube, ue(9.0, 7.2, 2.0), scale=unreal.Vector(.1, 14, 8), folder="Provisoire", mat="nuit", shadow=False)
+    # the old house is loaded from the middle of the corridor on: seen from further, its open door showed the sky. Black, inside the thickness of its far wall and of its floor
+    for n, p, k in (("mur", (-.55, 18.7, .95), (7.4, .05, 3.2)), ("sol", (.55, 15.0, -.22), (5.0, 7.3, .03))):
+        c = mesh("fond_axxam_" + n, cube, ue(*p), scale=unreal.Vector(*k), folder="Fonds", mat="vide", shadow=False).static_mesh_component; c.set_collision_profile_name("NoCollision"); c.set_editor_property("affect_dynamic_indirect_lighting", False)
+    if not EAL.does_asset_exist("/Game/Cour/Cour"):                          # the real yard and the real sky are there now: from the street this panel stuck out of the wall
+        mesh("ciel_fenetre", cube, ue(9.0, 7.2, 2.0), scale=unreal.Vector(.1, 14, 8), folder="Provisoire", mat="nuit", shadow=False)
 
     U = unreal.LightUnits.CANDELAS
     def light(cls, name, loc, rot, cd, color, radius, reach, fog, **k):

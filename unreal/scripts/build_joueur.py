@@ -957,7 +957,7 @@ def build():
 # x0, x1, y0, y1, z0, z1 in Blender axes, plain boxes so that nothing snags (same list as Monde._collisions, corridor only)
 # ways out of the corridor: room -> wall, from y, to y, height. A room whose level does not exist yet stays walled up
 OPEN = dict(salon=("g", 4.02, 4.93, 2.08), chambre=("g", 9.02, 9.88, 2.08), cuisine=("d", 1.06, 1.94, 2.08))
-WALLS = [(-6, 4, -1, 11.35, -.2, 0), (-1.2, 1.2, -.3, 0, 0, 3), (-1.2, 1.2, -.3, 11.6, 2.85, 3),
+WALLS = [(-1.2, 1.25, -.28, 11.35, -.2, 0), (-1.2, 1.2, -.3, 0, 0, 3), (-1.2, 1.2, -.3, 11.6, 2.85, 3),
          (-.95, -.53, 11, 11.62, 0, 3), (.53, .95, 11, 11.62, 0, 3), (-.6, .6, 11.10, 11.62, 0, 3),
          (.58, .95, 2.25, 3.25, 0, 1.0), (.55, .95, 4.4, 5.1, 0, .5), (.70, .95, 8.6, 9.2, 0, 2.0), (.22, .8, 9.45, 10.05, 0, .5)]
 

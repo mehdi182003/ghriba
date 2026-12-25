@@ -7,7 +7,7 @@ import json, math, os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 DOSSIERS = dict(salon="Salon", axxam="Axxam", cuisine="Cuisine", cour="Cour", chambre="Chambre", salle_eau="SalleEau", facade="Facade", dehors="Dehors", cachettes="Cachettes", objets="Objets", sous_sol="SousSol", moulin="Moulin", source="Source")
-DEFAUTS = dict(texte="", portee=170, apres=[], exige=[], manque="", donne=[], perd=[], dit="", duree=4, page="", modele="", loin=45, pose=None, sur="", montre=[], cache=[], ouvre=[], son="", auto=False, garder=False, delai=0, prend=False, pose_la=None, tourne=[], vers=None, cap=0)
+DEFAUTS = dict(texte="", portee=170, apres=[], exige=[], manque="", donne=[], perd=[], dit="", duree=4, page="", modele="", loin=45, pose=None, sur="", montre=[], cache=[], ouvre=[], son="", auto=False, garder=False, delai=0, prend=False, pose_la=None, tourne=[], entrouvre=0, vers=None, cap=0)
 
 LETTRE = """Ma fille,
 
@@ -29,6 +29,7 @@ CLE_MOULIN, CAHIER, BRACELET = "objet:La clé du moulin", "objet:Le cahier de Nn
 
 # prend=True: the part leaves the room and goes into the bag
 # pose_la=(place, part, (x, y, z), turn): a copy of a part, hidden until the step is done
+# entrouvre: how far what the step unlocks swings by itself, 0 (stays shut) to 1
 # tourne=[(part, degrees)]: hands of a clock, clockwise for who looks at it
 # vers=(place, (x, y, z), turn): the player walks there, through a black screen; cap: where the eyes point on arrival, degrees around z in Blender axes (0 = +x)
 # PROPOSITION: words or links that docs/LIEUX.md leaves open, to be confirmed by Mehdi
@@ -42,7 +43,7 @@ ETAPES = dict(
         dict(nom="bracelet_entier", ou=(0, .4, 1.2), auto=True, exige=[BRACELET, "objet:L'autre moitié du bracelet"], perd=[BRACELET, "objet:L'autre moitié du bracelet"], donne=[ENTIER], son="bracelets", dit="Les deux moitiés n'en font plus qu'une."),       # PROPOSITION
     ],
     cuisine=[
-        dict(nom="cuisine_ouverte", piece="porte_cuisine", auto=True, apres=["apparition"], delai=1, ouvre=["piece:porte_cuisine"], son="serrure", dit="Ça vient de la cuisine."),
+        dict(nom="cuisine_ouverte", piece="porte_cuisine", auto=True, apres=["apparition"], delai=1, ouvre=["piece:porte_cuisine"], entrouvre=.18, son="serrure", dit="Ça vient de la cuisine."),
         dict(nom="allumettes", piece="allumettes", texte="Prendre les allumettes", prend=True, donne=[FEU], son="papier", dit="Il en reste quatre."),
         dict(nom="huile", piece="bidon_huile", texte="Prendre un peu d'huile", donne=[HUILE], dit="De l'huile d'olive. Le bidon est presque vide."),
         dict(nom="calendrier", piece="calendrier", texte="Regarder le calendrier", garder=True, loin=50, son="papier", page="Moulin du village, novembre 1989. « Nous pressons vos olives jour et nuit. »\nLes jours sont barrés jusqu'au 17. Le mardi 21 est entouré."),
@@ -64,18 +65,18 @@ ETAPES = dict(
         dict(nom="gaz_plein", piece="bouteille_gaz_pleine", texte="Prendre la bouteille de gaz", prend=True, donne=[GAZ], son="impact", dit="Lourde. Livrée, et jamais rentrée."),
         dict(nom="bois", ou=(6.69, 5.92, 0.56), texte="Prendre quelques bûches", donne=[BOIS], son="impact", dit="De l'olivier. Il brûlera longtemps."),
         dict(nom="collier", piece="collier_chien", texte="Regarder le collier", garder=True, loin=30, page="Un collier de fer, encore bouclé.\nLa bête n'a pas été détachée."),
-        dict(nom="chaine", piece="cadenas_portail", texte="Casser la chaîne du portail", exige=[HACHETTE], manque="Un cadenas neuf. Quelqu'un a fermé la grille depuis peu.", cache=["piece:cadenas_portail", "piece:chaine_portail"], montre=["piece:chaine_portail_cassee", "piece:cadenas_tombe"], ouvre=["piece:portail_g", "piece:portail_d"], son="frappe_forte", dit="Le bruit a dû s'entendre jusqu'en bas."),        # PROPOSITION: nothing else opened the way to the mill
+        dict(nom="chaine", piece="cadenas_portail", texte="Casser la chaîne du portail", exige=[HACHETTE], manque="Un cadenas neuf. Quelqu'un a fermé la grille depuis peu.", cache=["piece:cadenas_portail", "piece:chaine_portail"], montre=["piece:chaine_portail_cassee", "piece:cadenas_tombe"], ouvre=["piece:portail_g", "piece:portail_d"], entrouvre=.15, son="frappe_forte", dit="Le bruit a dû s'entendre jusqu'en bas."),        # PROPOSITION: nothing else opened the way to the mill
         dict(nom="vers_le_moulin", ou=(8.3, 9.4, 1.1), texte="Descendre au moulin", apres=["chaine"], exige=[CLE_MOULIN], manque="Le sentier descend au moulin. La porte est fermée, il faudrait la clé.", garder=True, vers=("moulin", (1.8, -4.6, .95), 90)),
     ],
     chambre=[
         dict(nom="planche_haut", piece="planche_clouee_h", texte="Arracher la planche", portee=150, exige=[HACHETTE], manque="Clouée de ce côté. On n'a pas voulu empêcher d'entrer.", cache=["piece:planche_clouee_h"], son="griffes_bois_1"),
         dict(nom="planche_bas", piece="planche_clouee_b", texte="Arracher la planche", portee=150, exige=[HACHETTE], manque="On a voulu empêcher de sortir.", cache=["piece:planche_clouee_b"], son="griffes_bois_2"),
-        dict(nom="chambre_ouverte", piece="porte_chambre", auto=True, apres=["planche_haut", "planche_bas"], ouvre=["piece:porte_chambre"]),
+        dict(nom="chambre_ouverte", piece="porte_chambre", auto=True, apres=["planche_haut", "planche_bas"], ouvre=["piece:porte_chambre"], entrouvre=.25),
         dict(nom="drap", piece="drap_glace", texte="Tirer le drap", cache=["piece:drap_glace"], montre=["piece:drap_tombe"], son="etoffe_1", dit="Dans la glace, la chambre n'est pas tout à fait la même."),
         dict(nom="reveil", piece="reveil", texte="Mettre le réveil à l'heure du miroir", apres=["drap"], son="maison_craque_1", portee=140, tourne=[("reveil_aiguille_heures", 235.5), ("reveil_aiguille_minutes", -54)], dit="Onze heures six. L'heure de l'horloge du salon."),
         dict(nom="peigne", piece="peigne", texte="Poser le peigne sur la table de nuit", apres=["drap"], cache=["piece:peigne"], son="maison_craque_2", pose_la=("chambre", "peigne", (-5.02, 9.28, .635), 40)),
         dict(nom="pantoufles", piece="pantoufle_g", texte="Tourner les pantoufles vers le lit", apres=["drap"], cache=["piece:pantoufle_g", "piece:pantoufle_d"], son="maison_craque_3", pose_la=("chambre", "pantoufle_g", (-4.22, 9.47, .03), 180)),
-        dict(nom="armoire", piece="armoire_porte_c", auto=True, apres=["reveil", "peigne", "pantoufles"], delai=1.5, ouvre=["piece:armoire_porte_c", "piece:armoire_porte_d", "piece:armoire_porte_g", "piece:armoire_double_fond"], son="maison_craque_6", dit="L'armoire s'est ouverte."),
+        dict(nom="armoire", piece="armoire_porte_c", auto=True, apres=["reveil", "peigne", "pantoufles"], delai=1.5, ouvre=["piece:armoire_porte_c", "piece:armoire_porte_d", "piece:armoire_porte_g", "piece:armoire_double_fond"], entrouvre=.92, son="maison_craque_6", dit="L'armoire s'est ouverte."),
         dict(nom="cahier", piece="cahier_nna", texte="Prendre le cahier", apres=["armoire"], prend=True, donne=[CAHIER], modele="/Game/Chambre/Mesh/cahier_ouvert", son="papier", loin=40,
              page="Elle ne savait pas écrire. Elle dessinait.\nSur une page, quelqu'un se tient derrière un métier à tisser.\nSur l'autre, une meule, et une flèche barrée."),
         dict(nom="cle_moulin", piece="cle_moulin", texte="Tendre la main vers le clou vide", apres=["cahier"], donne=[CLE_MOULIN], modele="/Game/Chambre/Mesh/cle_moulin", son="cle", loin=26, page="La clé du moulin.\nElle n'était que dans la glace."),

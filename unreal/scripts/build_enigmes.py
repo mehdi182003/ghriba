@@ -19,7 +19,7 @@ def etape(BI, BJ, BC):
     bp = blueprint("BP_Etape", BI.generated_class(), [
         ("Nom", "string", None), ("Apres", ["string"], None), ("Exige", ["string"], None), ("Manque", "string", None), ("Donne", ["string"], None), ("Perd", ["string"], None), ("Dit", "string", None), ("Duree", "float", 4.0),
         ("Page", "string", None), ("Modele", unreal.StaticMesh, None), ("Pose", "Rotator", None), ("Loin", "float", 45.0), ("Montre", ["name"], None), ("Cache", ["name"], None), ("Ouvre", ["name"], None),
-        ("Bruit", unreal.SoundBase, None), ("Auto", "bool", False), ("Garder", "bool", False), ("Delai", "float", 0.0),
+        ("Bruit", unreal.SoundBase, None), ("Auto", "bool", False), ("Garder", "bool", False), ("Delai", "float", 0.0), ("Entrouvre", "float", 0.0),
         ("Faite", "bool", False), ("Prete", "bool", False), ("Va", "bool", False), ("Aller", "Vector", None), ("Cap", "float", 0.0), ("Joueur", BJ.generated_class(), None), ("Couloir", BC.generated_class(), None)])
     root = '(Actor|GetComponentbyClass :self a :ComponentClass "/Script/Engine.SceneComponent")'
     tous = "(for a (Actor|GetAllActorswithTag :Tag t)"
@@ -38,7 +38,9 @@ def etape(BI, BJ, BC):
         (Collision|SetActorEnableCollision :self a :bNewActorEnableCollision false)))
       %(ouvre)s""" % dict(tous=tous, root=root, ouvre='' if not EAL.does_asset_exist(OUVRANT) else """(for t $Ouvre %s
         (Utilities|Casting|CastToBP_Ouvrant :Object a
-          (:then (Class|BP_Ouvrant|SetVerrou :self _asbp_ouvrant :Verrou false)))))""" % tous))
+          (:then
+            (Class|BP_Ouvrant|SetVerrou :self _asbp_ouvrant :Verrou false)
+            (if (> $Entrouvre 0.0) (Class|BP_Ouvrant|Aller :self _asbp_ouvrant :Part $Entrouvre :Force 0.4))))))""" % tous))
     func(bp, "Lecture", [], """
       (if (not (Utilities|String|IsEmpty $Page))
         (Components|StaticMesh|SetStaticMesh :self (Joueur::GetExamen :self $Joueur) :NewMesh $Modele)
@@ -110,7 +112,7 @@ def place(lieu, spawn):
     for e in steps:
         x, y, z = e["ou"]
         k = dict(Nom=e["nom"], Texte=e["texte"], Portee=float(e["portee"]), Actif=False, Apres=e["apres"], Exige=e["exige"], Manque=e["manque"], Donne=e["donne"], Perd=e["perd"], Dit=e["dit"], Duree=float(e["duree"]), Page=e["page"], Loin=float(e["loin"]),
-                 Pose=unreal.Rotator(roll=e["pose"][0], pitch=e["pose"][1], yaw=e["pose"][2]), Montre=names(e["montre"]), Cache=names(e["cache"]), Ouvre=names(e["ouvre"]), Auto=e["auto"], Garder=e["garder"], Delai=float(e["delai"]), Sur=unreal.Name(e["sur"]))
+                 Pose=unreal.Rotator(roll=e["pose"][0], pitch=e["pose"][1], yaw=e["pose"][2]), Montre=names(e["montre"]), Cache=names(e["cache"]), Ouvre=names(e["ouvre"]), Auto=e["auto"], Garder=e["garder"], Entrouvre=float(e["entrouvre"]), Delai=float(e["delai"]), Sur=unreal.Name(e["sur"]))
         if e["vers"]:
             l, p, turn = e["vers"]; x1, y1, z1 = enigmes.monde(l, p); k.update(Va=True, Aller=unreal.Vector(100 * x1, -100 * y1, 100 * z1 + 6), Cap=float(-turn))
         if e["modele"]:

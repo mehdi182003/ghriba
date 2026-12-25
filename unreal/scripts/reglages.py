@@ -10,7 +10,8 @@ SAYS = ("le plus fluide : ombres et reflets simplifiés", "bon compromis entre f
 # The groups come first: what follows corrects them, and what DefaultEngine.ini pins (fog grid, texture memory) has to be set by hand
 ORDERS = [("sg.ViewDistanceQuality", (2, 2, 3, 4)), ("sg.AntiAliasingQuality", (1, 2, 3, 4)), ("sg.ShadowQuality", (1, 2, 3, 4)), ("sg.GlobalIlluminationQuality", (1, 2, 3, 4)), ("sg.ReflectionQuality", (1, 2, 3, 4)),
           ("sg.PostProcessQuality", (1, 2, 3, 4)), ("sg.TextureQuality", (1, 2, 3, 4)), ("sg.EffectsQuality", (1, 2, 3, 4)), ("sg.FoliageQuality", (1, 2, 3, 4)), ("sg.ShadingQuality", (1, 2, 3, 4)),
-          ("r.ScreenPercentage", (45, 55, 60, 100)), ("r.VolumetricFog", (1, 1, 1, 1)), ("r.VolumetricFog.GridPixelSize", (16, 12, 8, 4)), ("r.VolumetricFog.GridSizeZ", (64, 96, 128, 128)), ("r.Streaming.PoolSize", (700, 1100, 1400, 3000))]
+          ("r.ScreenPercentage", (45, 55, 60, 100)), ("r.VolumetricFog", (1, 1, 1, 1)), ("r.VolumetricFog.GridPixelSize", (16, 12, 8, 4)), ("r.VolumetricFog.GridSizeZ", (64, 96, 128, 128)), ("r.Streaming.PoolSize", (700, 1100, 1400, 3000)),
+          ("r.HairStrands.Strands", (0, 0, 1, 1))]                              # Teryel close by: real strands over the cards of her head, which are there in every mode
 
 
 def saved(J):
