@@ -1,6 +1,8 @@
 # Sons de Teryel, de la maison et de la chasse
 
-106 fichiers dans `game/assets/audio/` (`teryel/`, `maison/`, `chasse/`), en plus des 35 sons de la maquette. Tout est calculé par `pipeline/sons_teryel.py` : cordes vocales, gorge, souffle, os, ongles, peau nue sur le carrelage. Aucun enregistrement, aucun échantillon.
+138 fichiers dans `game/assets/audio/` (`teryel/`, `maison/`, `chasse/`, `moulin/`, `source/`), en plus des 35 sons de la maquette. Tout est calculé, rien n'est enregistré : Teryel, la maison et la chasse par `pipeline/sons_teryel.py`, les mécanismes et l'eau par `pipeline/sons_objets.py`.
+
+**Voix refaite le 25 décembre 2026** (`cri_*`, `grogne_*`, `rale_*`, `souffle*`, `rire_*`, `se_deplie`, `sursaut_*`, `disparait`) : elle vient maintenant d'un corps de 2,35 m. Les cordes vocales sont simulées (deux plis de chair inégaux poussés par les poumons), avec un conduit de 24 cm, de fausses cordes plus lourdes et la cage thoracique. **Les jouer à hauteur normale (1.0)** et retirer la seconde couche grave ajoutée pour la capture. Les cris vont de 60 à 400 Hz environ, contre 370 à 750 avant. Aucun enregistrement, aucun échantillon.
 
 **Ils n'ont pas été écoutés par la session qui les a faits**, seulement mesurés : niveau, saturation, silence, raccord des boucles, spectres dans `media/sons/`. À écouter au casque avant de les garder. `media/sons/scene_cachette.mp3` donne une idée de l'ensemble : 74 secondes dans l'armoire.
 
@@ -43,6 +45,33 @@
 
 `maison_craque_1..6` (une toutes les 20 à 60 s, loin du joueur), `volet_1..3`, `goutte_1..4`, `corde_puits_boucle`, `vent_cheminee_boucle`, `radio_boucle`, `telephone_sonne`, `telephone_souffle_boucle` (dans le combiné, ligne coupée) sont en mono. `cave_boucle` (sous-sol), `chacal_loin_1..2` et `chouette_1..2` (dehors) sont en stéréo.
 
+### Mécanismes et eau (ajoutés le 25 décembre 2026, mono)
+
+| Fichiers | Quand | Portée |
+|---|---|---|
+| `pompe_grippee_1..2` | la pompe avant l'huile : l'axe hurle, rien ne monte | 15 m |
+| `pompe_1..4` | un coup de levier (1,8 s) une fois huilée ; l'eau arrive à 0,7 s | 15 m |
+| `robinet_tousse` | on ouvre un robinet pendant la coupure d'eau (6,5 s) | 10 m |
+| `robinet_boucle` | le filet d'eau dans l'émail | 6 m |
+| `gaz_allume`, `gaz_boucle` | allumette puis brûleur (prend à 1,2 s) ; la flamme | 6 m |
+| `bouilloire_chauffe` | 24 s : l'émail claque, l'eau chante, se tait un peu, puis bout ; enchaîner sur `bouilloire_boucle` | 8 m |
+| `planche_arrachee_1..4`, `planche_tombe_1..2` | la hachette sous une planche clouée ; la rupture tombe à 0,9 s, 0,5 s, 1,25 s et 0,7 s | 25 m, elle entend |
+
+## Moulin (`moulin/`, mono)
+
+| Fichiers | Quand | Portée |
+|---|---|---|
+| `meule_demarre` | on pousse le bras (6 s) : rien, un craquement à 1,6 s, puis la pierre part ; enchaîner sur `meule_boucle` | 25 m |
+| `meule_boucle` | un tour en 9 s ; suivre la vitesse réelle avec la hauteur, de 0,6 à 1,2 | 25 m |
+| `axe_moulin_boucle` | en même temps, sur l'axe : il se plaint une fois par tour | 20 m |
+| `meule_arrete` | elle s'arrête et retombe dans son creux (à 3,4 s) | 25 m |
+| `pressoir_vis_1..3` | un quart de tour de vis | 15 m |
+| `huile_boucle` | l'huile dans la jarre | 5 m |
+
+## Source (`source/`, mono)
+
+`filet_eau_boucle` (un par goulotte, décalés de quelques secondes et de ±8 % de hauteur), `bassin_boucle` (le débordement vers le lavoir), `pas_eau_1..4` (pieds nus dans une main d'eau : la mariée, ou le joueur).
+
 ## Chasse (`chasse/`, stéréo)
 
 | Fichier | Quand |
@@ -56,4 +85,4 @@
 
 Le silence compte autant : couper toutes les ambiances 1 à 2 secondes avant un `sursaut` ou la fin de `s_effondre`.
 
-Refaire : `python pipeline/sons_teryel.py` ; mesurer : `... controle` ; remonter la scène : `... scene`.
+Refaire : `python pipeline/sons_teryel.py` et `python pipeline/sons_objets.py` ; mesurer : `... controle` ; remonter la scène : `... scene`.
