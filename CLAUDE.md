@@ -5,9 +5,9 @@ Jeu d'horreur PC à la première personne (style Outlast / Resident Evil 7), ins
 ## Où on en est
 
 - Une maquette jouable d'environ cinq minutes existe dans `game/` (Godot 4.6). Elle est finie et sert de **référence** : ambiance, plan des pièces, histoire, sons. Images dans `media/`.
-- **Décision : le jeu passe sur Unreal Engine.** Le couloir est importé et éclairé avec Lumen dans `unreal/Ghriba/` (niveau `/Game/Couloir/Couloir`). En cours sur le PC : le rendre jouable et importer ce que la session cloud a livré.
-- **Livré par la session cloud au 24 décembre 2026 : toute la maison, le dehors, le sous-sol, Teryel (troisième version) et les sons.** Rien n'a été essayé dans Unreal. Liste et ordre d'import : « Pour la session Unreal » ci-dessous.
-- **En cours sur le cloud : le moulin à huile et la source**, accordés par Mehdi le 24 décembre 2026.
+- **Décision : le jeu passe sur Unreal Engine.** Au 25 décembre 2026, il se joue dans `unreal/Ghriba/` : les treize lieux livrés, les énigmes, Teryel qui chasse, la physique, la sauvegarde, quatre modes graphiques et un mode visite. Lancement : `unreal/Jouer.cmd`.
+- **À faire côté Unreal** : écouter tous les sons (jamais écoutés), faire valider par Mehdi les lignes `PROPOSITION` de `enigmes.py`, corriger les restes notés dans `docs/TECHNIQUE.md`.
+- **À faire côté cloud** : les lignes sans « fait » de `docs/RETOURS_UNREAL.md`, dont Teryel plus grande et plus imposante, jamais élégante.
 - La maquette a été fabriquée sur une machine sans carte graphique ; la fluidité et les sons n'ont jamais été vérifiés.
 - L'histoire se passe en **novembre 1989**, choisi par Mehdi : aucun objet ni texte plus récent.
 - **But final : un jeu entier avec exploration et énigmes, façon Resident Evil 7**, pas seulement la maquette de cinq minutes. Le couloir sert à mettre la méthode au point.
@@ -154,7 +154,7 @@ Ne relancer que si Mehdi le demande. Lire d'abord `docs/OBJETS.md` pour ne pas r
 Tout vient de scripts dans `unreal/scripts/` : ne rien poser à la main dans l'éditeur, les niveaux sont effacés puis refaits.
 
 - **L'éditeur doit être en anglais** (`UnrealEditor.exe ... -culture=en`) : les noms des nœuds de Blueprint sont traduits.
-- Hors ligne d'abord : `prepare_couloir.py` (murs de la maquette et 23 objets), `prepare_matieres.py`, `prepare_maison.py`. Sortie dans `build/unreal/`.
+- Hors ligne d'abord : `prepare_couloir.py` (murs de la maquette et 23 objets), `prepare_terrain.py` (sol autour du moulin), `prepare_matieres.py`, `prepare_maison.py`. Sortie dans `build/unreal/`.
 - Dans l'éditeur : `build_couloir.py` (couloir, avec le joueur), `matieres.py` (matières de tous les lieux), `build_maison.py` (les autres lieux, un niveau chacun).
 - `build_joueur.py` : joueur, interactions, sous-titres, sons, petite scène de la vieille porte. Les Blueprints sont écrits en texte dans ce fichier et refaits à chaque fois. Un avertissement ou un nœud débranché arrête la construction.
 - `enigmes.py` : **tout le contenu des énigmes, en un tableau** (objets à prendre, conditions, textes, portes, trajets entre lieux). Sans Unreal : `python unreal/scripts/enigmes.py` le contrôle. Les lignes `PROPOSITION` attendent l'avis de Mehdi. Après un changement, relancer `build_maison.level(<lieu>)`.
@@ -163,6 +163,7 @@ Tout vient de scripts dans `unreal/scripts/` : ne rien poser à la main dans l'�
 - `build_physique.py` (portes, tiroirs, objets qui tombent), `build_teryel.py` (import, matières, cheveux, mouvements).
 - `build_traque.py` : la chasse (elle rôde, entend, poursuit, fouille les cachettes). Lieux et moments dans `enigmes.py` (`CACHETTES`, `HANTISES`). Teryel est posée une seule fois, dans le couloir, cachée ; les scènes l'appellent.
 - `essai_couloir.py` joue le jeu tout seul dans l'éditeur, une minute par essai, et écrit `build/unreal/captures/jeu/essai.json` et des images. Essais : le couloir, l'histoire (`tale=True`), le feu (`"feu"`), la traque (`"traque"`), les énigmes d'un lieu (`["cuisine"]`), la visite (`"visite"`), les modes graphiques (`"image"`), la fluidité par lieu (`"mesure"`). À relancer après chaque changement.
+- `lumieres.py` : quelles lampes se voient de quelle pièce, porte par porte, dans `lumieres.json`. Le jeu éteint les autres : rien ne change à l'image, et la carte respire. Après avoir ajouté ou déplacé une lampe, un mur ou une porte, rappeler `lumieres.calcul()` sur `/Game/Maison/Maison` jusqu'à ce qu'il réponde True (environ 4 minutes), puis `lumieres.poser()`.
 - `reglages.py` : les quatre modes graphiques (Bas, Moyen, Haut, Max ; touche G en jeu, H pour les images par seconde), gardés dans leur propre sauvegarde. « Haut » reprend les valeurs de `DefaultEngine.ini` : changer les deux ensemble. Les essais se font toujours en « Haut ».
 - Mode visite (V à l'écran titre) : tous les lieux ouverts, sans monstre ni sauvegarde ; T et R changent de lieu, V vole, L éclaire, P photographie. Ses arrêts viennent de `build_maison.CAMERAS` : relancer `build_joueur.player()` quand un lieu s'ajoute.
 - `unreal/Jouer.cmd` lance le jeu en plein écran sans l'éditeur, qui doit être fermé.
@@ -170,7 +171,7 @@ Tout vient de scripts dans `unreal/scripts/` : ne rien poser à la main dans l'�
 - Ouvrir l'éditeur sur `/Game/Couloir/Couloir` : la maison entière au premier affichage a déjà fait planter la carte graphique.
 - Niveau de départ : `/Game/Maison/Maison`, qui charge les autres. Ne jamais ajouter deux fois le même lieu : Unreal ouvre une fenêtre qui fige l'éditeur (voir `build_maison.opened`).
 - `capture.py` : images de contrôle du couloir ; la commande est en tête du fichier.
-- PC cible : RTX 3050 portable 4 Go, 16 Go de RAM. Rendu à 60 % agrandi par TSR, sans ray tracing matériel : 35 images/s en 1080p, mesurées sur le premier couloir avec la carte bridée à 20 W.
+- PC cible : RTX 3050 portable 4 Go, 16 Go de RAM. Carte bridée à 20 W. Sans ray tracing matériel, image agrandie par TSR : 31 images/s en 1080p en mode Moyen, 13 en Haut (chiffres et leçons dans `docs/TECHNIQUE.md`).
 
 ## Règles
 

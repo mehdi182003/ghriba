@@ -229,8 +229,31 @@ def prise():
     n = L(.26); return band(noise(n), 300, 3800) * decay(n, .13, .012) + .5 * band(noise(n), 70, 320) * decay(n, .10, .006)
 
 
+# ------------------------------------------------------------------ Teryel against the doors, and what her steps bring down
+def craque():
+    """A board that splits: a few sharp snaps, closer and closer, in the body of the door, then splinters."""
+    n = L(.95); y = np.zeros(n); t = .0
+    for i in range(int(rng.integers(5, 8))):
+        k = pulse(n, rng.uniform(.15, .5), L(t)); y += rng.uniform(.45, 1) * one(ring(k, spread(rng.uniform(420, 900), (1, 1.63, 2.5, 3.7, 5.3, 7.4), .045, .4, tilt=.15)) + .8 * band(k, 1800, 9000)); t += rng.uniform(.012, .085) * (1.25 - .15 * i)
+    return y + .30 * np.sin(2 * np.pi * rng.uniform(70, 95) * np.arange(n) / SR) * decay(n, .18, .004) + .26 * grains(n, 70, .6, .0026, 1200, 9000, 1.3)
+
+
+def coup():
+    """A heavy shoulder against a shut door: the panel booms, the latch and the hinges jump after it."""
+    n = L(1.0); f = rng.uniform(62, 80)
+    y = one(ring(pulse(n, 7.0, rough=.1), [(f, .42, 1.2), (f * 1.9, .28, 1.1), (f * 3.1, .20, 1.2), (f * 5.2, .13, 1.1), (f * 8.3, .09, .9), (f * 13, .05, .6)])) 
+    for a in (.030, .062, .118):
+        y += .16 * one(ring(pulse(n, .35, L(a * rng.uniform(.8, 1.25))), spread(rng.uniform(900, 1500), (1, 1.6, 2.5, 3.9), .07, .3, tilt=.3)))
+    return y + .34 * band(noise(n), 250, 2600) * decay(n, .09, .002)
+
+
+def gravats():
+    """Dust and grit coming down from the ceiling."""
+    n = L(1.5); return grains(n, 95, 1.1, .0022, 1500, 10000, 1.6) + .5 * grains(n, 30, .05, .0022, 1500, 10000) + .06 * band(noise(n), 1200, 5000) * decay(n, .9, .06)
+
+
 LOOPS = dict(grince_bois=grince_bois, grince_metal=grince_metal, glisse_bois=glisse_bois, glisse_metal=glisse_metal, glisse_pierre=glisse_pierre, glisse_tissu=glisse_tissu)
-ONCE = dict(loquet=(loquet, 2), declic=(declic, 2), prise=(prise, 3))
+ONCE = dict(loquet=(loquet, 2), declic=(declic, 2), prise=(prise, 3), craque=(craque, 3), coup=(coup, 3), gravats=(gravats, 2))
 
 
 def catalogue():
@@ -242,7 +265,7 @@ def catalogue():
     for f, fn in SOFT.items():
         for i in (1, 2, 3):
             c["choc_%s_%d" % (f, i)] = (lambda fn=fn: fn(.5), -4)
-    c.update({n + "_boucle": (fn, -5) for n, fn in LOOPS.items()}); c.update({"%s_%d" % (n, i + 1): (fn, -6) for n, (fn, k) in ONCE.items() for i in range(k)})
+    c.update({n + "_boucle": (fn, -5) for n, fn in LOOPS.items()}); c.update({"%s_%d" % (n, i + 1): (fn, -6) for n, (fn, k) in ONCE.items() for i in range(k)}); c.update({n: (c[n][0], -2) for n in c if n.startswith(("craque", "coup"))})
     return c
 
 

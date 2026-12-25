@@ -19,7 +19,7 @@ def etape(BI, BJ, BC):
     bp = blueprint("BP_Etape", BI.generated_class(), [
         ("Nom", "string", None), ("Apres", ["string"], None), ("Exige", ["string"], None), ("Manque", "string", None), ("Donne", ["string"], None), ("Perd", ["string"], None), ("Dit", "string", None), ("Duree", "float", 4.0),
         ("Page", "string", None), ("Modele", unreal.StaticMesh, None), ("Pose", "Rotator", None), ("Loin", "float", 45.0), ("Montre", ["name"], None), ("Cache", ["name"], None), ("Ouvre", ["name"], None),
-        ("Bruit", unreal.SoundBase, None), ("Auto", "bool", False), ("Garder", "bool", False), ("Delai", "float", 0.0),
+        ("Bruit", unreal.SoundBase, None), ("Auto", "bool", False), ("Garder", "bool", False), ("Delai", "float", 0.0), ("Entrouvre", "float", 0.0),
         ("Faite", "bool", False), ("Prete", "bool", False), ("Va", "bool", False), ("Aller", "Vector", None), ("Cap", "float", 0.0), ("Joueur", BJ.generated_class(), None), ("Couloir", BC.generated_class(), None)])
     root = '(Actor|GetComponentbyClass :self a :ComponentClass "/Script/Engine.SceneComponent")'
     tous = "(for a (Actor|GetAllActorswithTag :Tag t)"
@@ -34,10 +34,13 @@ def etape(BI, BJ, BC):
         (Rendering|SetVisibility :self %(root)s :bNewVisibility true :bPropagateToChildren true)))
       (for t $Cache %(tous)s
         (Rendering|SetVisibility :self %(root)s :bNewVisibility false :bPropagateToChildren true)
+        (Rendering|SetActorHiddenInGame :self a :bNewHidden true)
         (Collision|SetActorEnableCollision :self a :bNewActorEnableCollision false)))
       %(ouvre)s""" % dict(tous=tous, root=root, ouvre='' if not EAL.does_asset_exist(OUVRANT) else """(for t $Ouvre %s
         (Utilities|Casting|CastToBP_Ouvrant :Object a
-          (:then (Class|BP_Ouvrant|SetVerrou :self _asbp_ouvrant :Verrou false)))))""" % tous))
+          (:then
+            (Class|BP_Ouvrant|SetVerrou :self _asbp_ouvrant :Verrou false)
+            (if (> $Entrouvre 0.0) (Class|BP_Ouvrant|Aller :self _asbp_ouvrant :Part $Entrouvre :Force 0.4))))))""" % tous))
     func(bp, "Lecture", [], """
       (if (not (Utilities|String|IsEmpty $Page))
         (Components|StaticMesh|SetStaticMesh :self (Joueur::GetExamen :self $Joueur) :NewMesh $Modele)
@@ -66,17 +69,11 @@ def etape(BI, BJ, BC):
             (@Utilise false)
             (Couloir::Dire :self $Couloir :Phrase $Manque :Duree 3.0))))))))
     (event Custom|Partir
-      (Couloir::SetNoirBut :self $Couloir :NoirBut 1.0)
-      (Couloir::SetOccupe :self $Couloir :Occupe true)
-      (Utilities|FlowControl|Delay 1.0)
-      (Transformation|SetActorLocation :self $Joueur :NewLocation $Aller :bTeleport true)
-      (Couloir::SetRetour :self $Couloir :Retour $Aller)
+      (Couloir::SetBut :self $Couloir :But $Aller)
+      (Couloir::SetVoyage :self $Couloir :Voyage true)
+      (Utilities|FlowControl|Delay 0.9)
       (Joueur::SetYaw :self $Joueur :Yaw $Cap)
-      (Joueur::SetPitch :self $Joueur :Pitch 0.0)
-      (Utilities|FlowControl|Delay 2.6)
-      (Transformation|SetActorLocation :self $Joueur :NewLocation $Aller :bTeleport true)
-      (Couloir::SetNoirBut :self $Couloir :NoirBut 0.0)
-      (Couloir::SetOccupe :self $Couloir :Occupe false))
+      (Joueur::SetPitch :self $Joueur :Pitch 0.0))
     (event Custom|Faire
       (@Actif false)
       (Utilities|FlowControl|Delay $Delai)
@@ -109,7 +106,7 @@ def place(lieu, spawn):
     for e in steps:
         x, y, z = e["ou"]
         k = dict(Nom=e["nom"], Texte=e["texte"], Portee=float(e["portee"]), Actif=False, Apres=e["apres"], Exige=e["exige"], Manque=e["manque"], Donne=e["donne"], Perd=e["perd"], Dit=e["dit"], Duree=float(e["duree"]), Page=e["page"], Loin=float(e["loin"]),
-                 Pose=unreal.Rotator(roll=e["pose"][0], pitch=e["pose"][1], yaw=e["pose"][2]), Montre=names(e["montre"]), Cache=names(e["cache"]), Ouvre=names(e["ouvre"]), Auto=e["auto"], Garder=e["garder"], Delai=float(e["delai"]), Sur=unreal.Name(e["sur"]))
+                 Pose=unreal.Rotator(roll=e["pose"][0], pitch=e["pose"][1], yaw=e["pose"][2]), Montre=names(e["montre"]), Cache=names(e["cache"]), Ouvre=names(e["ouvre"]), Auto=e["auto"], Garder=e["garder"], Entrouvre=float(e["entrouvre"]), Delai=float(e["delai"]), Sur=unreal.Name(e["sur"]))
         if e["vers"]:
             l, p, turn = e["vers"]; x1, y1, z1 = enigmes.monde(l, p); k.update(Va=True, Aller=unreal.Vector(100 * x1, -100 * y1, 100 * z1 + 6), Cap=float(-turn))
         if e["modele"]:
@@ -121,6 +118,11 @@ def place(lieu, spawn):
             l, n, (x, y, z), turn = e["pose_la"]
             c = spawn(unreal.StaticMeshActor, "pose_" + e["nom"], unreal.Vector(100 * x, -100 * y, 100 * z), unreal.Rotator(yaw=-turn), "Enigmes", [lieu, "pose:" + e["nom"]]).static_mesh_component
             c.set_mobility(unreal.ComponentMobility.MOVABLE); c.set_static_mesh(unreal.load_asset("/Game/%s/Mesh/%s" % (enigmes.DOSSIERS[l], n))); c.set_collision_profile_name("NoCollision"); c.set_visibility(False)
+        for n, turn in e["tourne"]:                                          # a hand of the clock: its copy, already turned, takes its place (degrees, clockwise for who looks at it)
+            old = next(a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors() if "piece:" + n in [str(t) for t in a.tags]).get_component_by_class(unreal.StaticMeshComponent)
+            ax, ay, az = enigmes.piece(lieu, n)["axe"]; T = old.get_world_transform(); L = unreal.MathLibrary
+            c = spawn(unreal.StaticMeshActor, "tourne_" + n, T.translation, L.compose_rotators(T.rotation.rotator(), L.rotator_from_axis_and_angle(unreal.Vector(ax, -ay, az), turn)), "Enigmes", [lieu, "pose:" + e["nom"]]).static_mesh_component
+            c.set_mobility(unreal.ComponentMobility.MOVABLE); c.set_static_mesh(old.static_mesh); c.set_collision_profile_name("NoCollision"); c.set_visibility(False)
     lock, away = ({"piece:" + n for n in D.get(lieu, ())} for D in (enigmes.VERROUS, enigmes.ABSENTS))
     for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors():
         t = {str(x) for x in a.tags}

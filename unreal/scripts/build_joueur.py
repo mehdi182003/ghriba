@@ -4,7 +4,7 @@ The editor must run in English (-culture=en): Blueprint node names are translate
 Every Blueprint is rebuilt from the text in this file, so change the graphs here and not in the editor.
 Values come from the mock-up: game/scripts/joueur.gd, recit.gd, sons.gd.
 """
-import hashlib, importlib, json, math, os, re, sys
+import functools, hashlib, importlib, json, math, os, re, sys
 import unreal
 from editor_toolset.toolsets.actor import ActorTools
 import toolset_registry
@@ -123,14 +123,14 @@ def blueprint(name, parent, variables=(), components=()):
 # Finding a node by its name costs the editor 0.1 to 0.4 s, making it from its function 1 ms. A shortcut that does not give the node of that name is reported once, then no longer used.
 _A, _S, _P, _K, _M, _L, _H = ("/Script/Engine.%s:" % c for c in ("Actor", "SceneComponent", "PlayerController", "KismetSystemLibrary", "KismetMathLibrary", "KismetStringLibrary", "HUD")); _G = "/Script/Engine.GameplayStatics:"
 DIRECT = {"Actor|GetActorOfClass": _G + "GetActorOfClass", "Actor|GetAllActorsOfClass": _G + "GetAllActorsOfClass", "Actor|GetAllActorswithTag": _G + "GetAllActorsWithTag", "Game|GetPlayerPawn": _G + "GetPlayerPawn", "Game|GetPlayerController": _G + "GetPlayerController",
-          "Audio|PlaySoundatLocation": _G + "PlaySoundAtLocation", "Actor|GetComponentbyClass": _A + "GetComponentByClass", "Transformation|GetActorLocation": _A + "K2_GetActorLocation", "Transformation|SetActorLocation": _A + "K2_SetActorLocation",
+          "Game|GetStreamingLevel": _G + "GetStreamingLevel", "Game|IsStreamingStatePending": "/Script/Engine.LevelStreaming:IsStreamingStatePending", "Game|IsLevelVisible": "/Script/Engine.LevelStreaming:IsLevelVisible", "Audio|PlaySoundatLocation": _G + "PlaySoundAtLocation", "Pawn|Components|CharacterMovement|StopMovementImmediately": "/Script/Engine.MovementComponent:StopMovementImmediately", "Actor|GetComponentbyClass": _A + "GetComponentByClass", "Transformation|GetActorLocation": _A + "K2_GetActorLocation", "Transformation|SetActorLocation": _A + "K2_SetActorLocation",
           "Transformation|GetActorRotation": _A + "K2_GetActorRotation", "Transformation|SetActorRotation": _A + "K2_SetActorRotation", "Transformation|SetActorScale3D": _A + "SetActorScale3D", "Rendering|SetActorHiddenInGame": _A + "SetActorHiddenInGame",
           "Collision|SetActorEnableCollision": _A + "SetActorEnableCollision", "Rendering|SetVisibility": _S + "SetVisibility", "Transformation|GetWorldLocation": _S + "K2_GetComponentLocation", "Transformation|GetWorldRotation": _S + "K2_GetComponentRotation",
           "Transformation|GetForwardVector": _S + "GetForwardVector", "Transformation|GetRightVector": _S + "GetRightVector", "Transformation|GetUpVector": _S + "GetUpVector", "Transformation|SetWorldLocation": _S + "K2_SetWorldLocation",
           "Game|Player|IsInputKeyDown": _P + "IsInputKeyDown", "Game|Player|WasInputKeyJustPressed": _P + "WasInputKeyJustPressed", "Utilities|FlowControl|Delay": _K + "Delay", "Rendering|Components|Light|SetIntensity": "/Script/Engine.LightComponent:SetIntensity",
           "Math|Float|Clamp(Float)": _M + "FClamp", "Math|Float|Floor": _M + "FFloor", "Math|Float|Max(Float)": _M + "FMax", "Math|Float|Min(Float)": _M + "FMin", "Math|Float|Absolute(Float)": _M + "Abs", "Math|Vector|MakeVector": _M + "MakeVector",
           "Math|Vector|BreakVector": _M + "BreakVector", "Math|Rotator|MakeRotator": _M + "MakeRotator", "Math|Trig|Sin(Radians)": _M + "Sin", "Math|Trig|Cos(Radians)": _M + "Cos", "Math|Interpolation|FInterpTo": _M + "FInterpTo",
-          "Math|Interpolation|FInterptoConstant": _M + "FInterpTo_Constant", "Utilities|Struct|MakeLinearColor": _M + "MakeColor", "Utilities|String|Append": _L + "Concat_StrStr", "Utilities|String|IsEmpty": _L + "IsEmpty", "Utilities|String|ToString(Integer)": _L + "Conv_IntToString", "Math|Float|Round": _M + "Round",
+          "Math|Interpolation|FInterptoConstant": _M + "FInterpTo_Constant", "Utilities|Struct|MakeLinearColor": _M + "MakeColor", "Utilities|String|Append": _L + "Concat_StrStr", "Utilities|String|IsEmpty": _L + "IsEmpty", "Utilities|String|ToString(Integer)": _L + "Conv_IntToString", "Utilities|String|StringToName": _L + "Conv_StringToName", "Math|Float|Round": _M + "Round",
           "Math|Boolean|NOTBoolean": _M + "Not_PreBool", "Math|Boolean|ANDBoolean": _M + "BooleanAND", "Math|Boolean|ORBoolean": _M + "BooleanOR", "Math|Rotator|CombineRotators": _M + "ComposeRotators", "Transformation|SetWorldRotation": _S + "K2_SetWorldRotation",
           "SystemLibrary!!Utilities|IsValid": _K + "IsValid", "Utilities|Array|ForEachLoop": "macro:/Engine/EditorBlueprintResources/StandardMacros.StandardMacros:ForEachLoop",
           "Utilities|GetDisplayName": _K + "GetDisplayName", "Development|ExecuteConsoleCommand": _K + "ExecuteConsoleCommand",
@@ -310,6 +310,7 @@ def sites():
 
 
 def corridor(BI, BS):
+    import lumieres, build_maison as bm; importlib.reload(lumieres)
     A = unreal.AmbientSound; T = unreal.load_asset(TERYEL) if EAL.does_asset_exist(TERYEL) else None      # without her, the same scenes play with the lights and the sounds alone
     has = {str(v) for v in B.list_variables(T)} if T else set()
     bp = blueprint("BP_Couloir", unreal.Actor, [
@@ -317,7 +318,7 @@ def corridor(BI, BS):
         ("Ampoule", unreal.PointLight, None), ("VerreAmpoule", unreal.StaticMeshActor, None), ("Force", "float", 300.0), ("Niveau", "float", 1.0), ("Scintille", "float", 0.0),
         ("Pluie", A, None), ("Vent", A, None), ("Nappe", A, None), ("Tonalite", A, None), ("Souffle", A, None), ("Coeur", A, None), ("Ecouter", BI.generated_class(), None), ("Porte", "Vector", None),
         ("Connait", ["string"], None), ("Depuis", "float", 0.0), ("Coups", "float", 0.0), ("AEcoute", "bool", False), ("EtatCoup", "int", 0), ("Battant", unreal.StaticMeshActor, None), ("Angle", "float", 0.0), ("AngleBut", "float", 0.0), ("VitessePorte", "float", 34.0),
-        ("Noir", "float", 0.0), ("NoirBut", "float", 0.0), ("Message", "string", None), ("Feu", "float", 1.0), ("Tele", "float", 0.0), ("Retour", "Vector", unreal.Vector(-20, -800, 90)), ("Fini", "bool", False), ("Titre", "bool", True), ("Essai", "bool", False), ("Existe", "bool", False), ("Connus", "int", 0), ("Garde", BS.generated_class(), None), ("Traque", "bool", False), ("Bruit", "Vector", None), ("BruitForce", "float", 0.0), ("Visite", "bool", False), ("Saisi", "bool", False), ("CapSaisi", "float", 0.0), ("OuPrise", "Vector", None)] + ([("Elle", T.generated_class(), None)] if T else []))
+        ("Noir", "float", 0.0), ("NoirBut", "float", 0.0), ("Voyage", "bool", False), ("Voile", "bool", False), ("VoileDepuis", "float", 0.0), ("Calme", "float", 0.0), ("Paquets", ["name"], ["Couloir"] + list(bm.data()["lieux"].values())), ("VueLune", "float", 0.0), ("VueLampes", "float", 0.0), ("Vues", ["name"], None), ("Vu", "bool", False), ("Ouvertes", "int", 0), ("Arrivee", "bool", False), ("But", "Vector", None), ("Message", "string", None), ("Feu", "float", 1.0), ("Tele", "float", 0.0), ("Retour", "Vector", unreal.Vector(-20, -800, 90)), ("Fini", "bool", False), ("Titre", "bool", True), ("Essai", "bool", False), ("Existe", "bool", False), ("Connus", "int", 0), ("Garde", BS.generated_class(), None), ("Traque", "bool", False), ("Bruit", "Vector", None), ("BruitForce", "float", 0.0), ("Visite", "bool", False), ("Saisi", "bool", False), ("CapSaisi", "float", 0.0), ("OuPrise", "Vector", None)] + ([("Elle", T.generated_class(), None)] if T else []))
     joueur = "(Game|GetPlayerPawn 0)"
     show = lambda x, y, z, g: '(Elle::Montrer :self $Elle :Ou (%s %s %s %s) :Vers (Transformation|GetActorLocation :self %s) :Geste "%s")' % (V3, x, y, z, joueur, g) if T else ""
     hide = "(Elle::Cacher :self $Elle)" if T else ""
@@ -329,9 +330,9 @@ def corridor(BI, BS):
     stop = lambda v, d=.8: bed("FadeOut", v, d, ":FadeVolumeLevel 0.0")
     here = "(Transformation|GetActorLocation :self $Cible)"; at_him = "(Transformation|GetActorLocation :self (Game|GetPlayerPawn 0))"
     LEGS = '(Actor|GetComponentbyClass :self (Game|GetPlayerPawn 0) :ComponentClass "/Script/Engine.CharacterMovementComponent")'
-    # she takes his face in her hands ("saisie": the hands close after 0.4 s, 85 cm in front of her). She steps back to the right distance; when he was hidden, he is pulled in front of her instead
+    # she takes his face in her hands ("saisie": the hands close after 0.4 s, 85 cm in front of her). She steps back to the right distance; when he was hidden, he is pulled in front of her instead. She comes in at full speed: without the stop she slides through him
     if T:
-        import importlib, build_teryel; importlib.reload(build_teryel)
+        import build_teryel; importlib.reload(build_teryel)
         func(bp, "Empoigner", [], """
       (bind la (Transformation|GetActorLocation :self $Elle))
       (bind (x y z) (Math|Vector|BreakVector la))
@@ -345,8 +346,9 @@ def corridor(BI, BS):
         (Collision|SetActorEnableCollision :self (Game|GetPlayerPawn 0) :bNewActorEnableCollision false)
         (Transformation|SetActorLocation :self (Game|GetPlayerPawn 0) :NewLocation (- (+ $OuPrise (%(v)s 0.0 0.0 86.0)) (* (Math|Vector|GetForwardVector (%(rot)s :Roll 0.0 :Pitch 0.0 :Yaw $CapSaisi)) %(loin)s)) :bTeleport true))
       (@Saisi true)
-      (Elle::Montrer :self $Elle :Ou $OuPrise :Vers (- $OuPrise (* (Math|Vector|GetForwardVector (%(rot)s :Roll 0.0 :Pitch 0.0 :Yaw $CapSaisi)) 100.0)) :Geste "saisie")"""
-             % dict(lui=at_him, v=V3, rot=ROT, jambes=LEGS, demi=build_teryel.HALF, loin=85.0 * getattr(build_teryel, "S", 1.0)))
+      (Elle::Montrer :self $Elle :Ou $OuPrise :Vers (- $OuPrise (* (Math|Vector|GetForwardVector (%(rot)s :Roll 0.0 :Pitch 0.0 :Yaw $CapSaisi)) 100.0)) :Geste "saisie")
+      (Pawn|Components|CharacterMovement|StopMovementImmediately :self %(siennes)s)"""
+             % dict(lui=at_him, v=V3, rot=ROT, jambes=LEGS, siennes=LEGS.replace("(Game|GetPlayerPawn 0)", "$Elle"), demi=build_teryel.HALF, loin=85.0 * getattr(build_teryel, "S", 1.0)))
     func(bp, "Dire", [("Phrase", "string"), ("Duree", "float")], """
       (@SousTitre Phrase)
       (@FinSousTitre (+ $Temps Duree))""")
@@ -365,6 +367,38 @@ def corridor(BI, BS):
     cle, tag = knows("objet:La clé de la vieille maison"), lambda t: '(Actor|GetAllActorswithTag :Tag "%s")' % t
     comp = lambda c: '(Actor|GetComponentbyClass :self a :ComponentClass "/Script/Engine.%s")' % c
     # the door turns on its hinge towards AngleBut; what blocks the way follows
+    # the moon outside costs 5 ms and is not seen from the corridor, the living room, the bedroom and the old house: their windows have lights of their own
+    func(bp, "Lune", [], """
+      (@VueLune $Temps)
+      (bind (x y z) (Math|Vector|BreakVector (Transformation|GetActorLocation :self (Game|GetPlayerPawn 0))))
+      (bind dedans (and (and (and (< x 95.0) (> x -650.0)) (and (< y -150.0) (> y -1850.0))) (and (< z 320.0) (> z -120.0))))
+      (for a (Actor|GetAllActorswithTag :Tag "lune_dehors") (Rendering|SetActorHiddenInGame :self a :bNewHidden dedans))
+      (bind moulin (and (and (> x 39950.0) (< x 41050.0)) (and (< y 20.0) (> y -650.0))))
+      (for r (Actor|GetAllActorswithTag :Tag "rayon_dedans") (Rendering|SetActorHiddenInGame :self r :bNewHidden (not moulin)))""")
+    # a lamp behind a wall costs as much as the one overhead: only the ones that can be seen from this room, through the doors that are open, stay lit (lumieres.py worked out which)
+    name = lambda t: "(Utilities|String|StringToName :InString %s)" % t; where = '"%s"' % lumieres.ROOMS[-1][0]
+    for n, a, b in reversed(lumieres.ROOMS[:-1]):
+        far = [("(> %s %.1f)" if w == 0 else "(< %s %.1f)") % (q, v[i]) for i, q in enumerate("xyz") for w, v in enumerate((a, b)) if abs(v[i]) not in (9999, 99999)]
+        where = '(select %s "%s" %s)' % (functools.reduce(lambda u, v: "(and %s %s)" % (u, v), far), n, where)
+    seen = lambda d: "(@Ouvertes (+ $Ouvertes 1)) (Utilities|Array|Add $Vues %s)" % name('(Utilities|String|Append (Utilities|String|Append "vue:" ou) "+%s")' % d)
+    leaf = lambda d: """      (for a %s
+        (bind (roulis tangage lacet) (Math|Rotator|BreakRotator (Transformation|GetWorldRotation :self %s)))
+        (if (> (+ (Math|Float|Absolute(Float) roulis) (+ (Math|Float|Absolute(Float) tangage) (Math|Float|Absolute(Float) lacet))) 1.0) %s))""" % (tag("piece:" + d), comp("StaticMeshComponent"), seen(d))
+    func(bp, "Lampes", [], """
+      (@VueLampes $Temps)
+      (bind (x y z) (Math|Vector|BreakVector (Transformation|GetActorLocation :self (Game|GetPlayerPawn 0))))
+      (bind ou %s)
+      (@Ouvertes 0)
+      (Utilities|Array|Clear $Vues)
+      (Utilities|Array|Add $Vues %s)
+%s
+      (if (> (Math|Float|Absolute(Float) $Angle) 1.0) %s)
+      (if (> $Ouvertes 1) (Utilities|Array|Add $Vues %s))
+      (for l %s
+        (@Vu false)
+        (for v $Vues (if (Actor|ActorHasTag :self l :Tag v) (@Vu true)))
+        (Rendering|SetActorHiddenInGame :self l :bNewHidden (not $Vu)))""" % (where, name('(Utilities|String|Append "vue:" ou)'), "\n".join(leaf(d) for d in lumieres.PASSAGES if d != "porte_ancienne"), seen("porte_ancienne"),
+          name('(Utilities|String|Append (Utilities|String|Append "vue:" ou) "+2")'), tag("compte")))
     func(bp, "Tourner", [("Dt", "float")], """
       (if (!= $Angle $AngleBut)
         (@Angle (Math|Interpolation|FInterptoConstant $Angle $AngleBut Dt $VitessePorte))
@@ -381,6 +415,24 @@ def corridor(BI, BS):
             (Class|BP_Sauvegarde|SetOu :self _asbp_sauvegarde :Ou (Transformation|GetActorLocation :self (Game|GetPlayerPawn 0)))
             (Class|BP_Sauvegarde|SetCap :self _asbp_sauvegarde :Cap (.yaw (Transformation|GetActorRotation :self (Game|GetPlayerPawn 0))))
             (SaveGame|SaveGametoSlot :SaveGameObject _asbp_sauvegarde :SlotName "ghriba" :UserIndex 0))))""" % dict(cls=DIR + "/BP_Sauvegarde.BP_Sauvegarde_C"))
+    # a black screen as long as a place is loading. Unreal gives it a few milliseconds per image so as not to stutter: at 13 images per second a kitchen took more than five seconds to come, and one stood in the void. Nothing to see, nothing to spare: it takes all it wants
+    func(bp, "Voiler", [], """
+      (if (not $Voile) (Development|ExecuteConsoleCommand :Command "s.LevelStreamingActorsUpdateTimeLimit 40"))
+      (@Voile true)
+      (@VoileDepuis 0.0)
+      (@Calme 0.0)
+      (@Noir 1.0)""")
+    # a place still seen and already changing is one that leaves: it takes its time, nobody waits for it
+    func(bp, "Devoiler", [("Dt", "float")], """
+      (@VoileDepuis (+ $VoileDepuis Dt))
+      (@Calme (+ $Calme Dt))
+      (for paquet $Paquets
+        (bind lieu (Game|GetStreamingLevel :PackageName paquet))
+        (if (SystemLibrary!!Utilities|IsValid lieu)
+          (if (and (Game|IsStreamingStatePending :self lieu) (not (Game|IsLevelVisible :self lieu))) (@Calme 0.0))))
+      (if (or (> $Calme 0.5) (> $VoileDepuis 20.0))
+        (@Voile false)
+        (Development|ExecuteConsoleCommand :Command "s.LevelStreamingActorsUpdateTimeLimit 8"))""")
     # back to the last thing learnt; a scene that was under way starts again from its beginning
     func(bp, "Charger", [], """
       (Utilities|Casting|CastToBP_Sauvegarde :Object (SaveGame|LoadGamefromSlot :SlotName "ghriba" :UserIndex 0)
@@ -389,6 +441,7 @@ def corridor(BI, BS):
           (@Etat (select (>= (Class|BP_Sauvegarde|GetEtat :self _asbp_sauvegarde) 5) (Class|BP_Sauvegarde|GetEtat :self _asbp_sauvegarde) (select (>= (Class|BP_Sauvegarde|GetEtat :self _asbp_sauvegarde) 1) 1 0)))
           (@Retour (Class|BP_Sauvegarde|GetOu :self _asbp_sauvegarde))
           (Transformation|SetActorLocation :self (Game|GetPlayerPawn 0) :NewLocation $Retour :bTeleport true)
+          (CallFunction|Voiler)
           (@Connus (Utilities|Array|Length $Connait))
           (if (>= $Etat 5) (@AngleBut 104.0) (@VitessePorte 900.0))
           (if (== $Etat 6) (@Niveau 0.0))))""")
@@ -397,7 +450,7 @@ def corridor(BI, BS):
       %(trouver)s
       (CallFunction|Television :Allumee false)
       (@Existe (SaveGame|DoesSaveGameExist :SlotName "ghriba" :UserIndex 0))
-      (@Noir 1.0)
+      (CallFunction|Voiler)
       (@NoirBut 1.0)
       (@Message "GHRIBA")
       (@Aide (select $Existe "E : continuer          N : nouvelle partie          V : visiter les lieux" "E : commencer          V : visiter les lieux")))
@@ -442,11 +495,18 @@ def corridor(BI, BS):
     (event EventTick (DeltaSeconds)
       (@Temps (+ $Temps DeltaSeconds))
       (@Depuis (+ $Depuis DeltaSeconds))
-      (@Noir (Math|Interpolation|FInterptoConstant $Noir $NoirBut DeltaSeconds 1.2))
+      (if $Voile (CallFunction|Devoiler :Dt DeltaSeconds)
+      (else (@Noir (Math|Interpolation|FInterptoConstant $Noir $NoirBut DeltaSeconds 1.2))))
       (CallFunction|Lampe :Dt DeltaSeconds)
       (CallFunction|Tourner :Dt DeltaSeconds)
+      (if (> (- $Temps $VueLune) 0.3) (CallFunction|Lune))
+      (if (> (- $Temps $VueLampes) 0.15) (CallFunction|Lampes))
       %(attrapee)s
       (if (and (and (not $Titre) (not $Occupe)) (!= $Connus (Utilities|Array|Length $Connait))) (CallFunction|Sauver))
+      (if (and $Voyage (not $Occupe)) (@Voyage false) (@Occupe true) (CallFunction|Voyager))
+      (if $Arrivee
+        (bind (hs sol) (Collision|LineTraceByChannel :Start (+ $But (%(v)s 0.0 0.0 60.0)) :End (- $But (%(v)s 0.0 0.0 200.0))))
+        (if (and sol (not $Voile)) (@Arrivee false) (CallFunction|Arriver)))
       (if $Titre
         (bind pc (Game|GetPlayerController 0))
         (if %(oui)s (if $Existe (CallFunction|Continuer) (else (CallFunction|Commencer)))
@@ -481,6 +541,21 @@ def corridor(BI, BS):
       (CallFunction|Television :Allumee false)
       %(w1)s
       %(sait_vue)s)
+    (event Custom|Voyager
+      (@NoirBut 1.0)
+      (Utilities|FlowControl|Delay 1.0)
+      (Pawn|Components|CharacterMovement|DisableMovement :self %(jambes)s)
+      (Transformation|SetActorLocation :self (Game|GetPlayerPawn 0) :NewLocation $But :bTeleport true)
+      (CallFunction|Voiler)
+      (@Retour $But)
+      (Utilities|FlowControl|Delay 1.0)
+      (@Arrivee true))
+    (event Custom|Arriver
+      (Utilities|FlowControl|Delay 1.2)
+      (Transformation|SetActorLocation :self (Game|GetPlayerPawn 0) :NewLocation $But :bTeleport true)
+      (Pawn|Components|CharacterMovement|SetMovementMode :self %(jambes)s :NewMovementMode "MOVE_Walking")
+      (@NoirBut 0.0)
+      (@Occupe false))
     (event Custom|Attraper
       (Utilities|FlowControl|Delay 0.06)
       %(empoigne)s
@@ -778,14 +853,15 @@ def player(BI, BC):
         (Transformation|SetActorLocation :NewLocation (Utilities|Array|Get(acopy) $Points $Lieu) :bTeleport true)
         (@Yaw (Utilities|Array|Get(acopy) $Caps $Lieu))
         (@Pitch 0.0)
-        (@Attente 1.5)
+        (Couloir::Voiler :self $Couloir)
+        (@Attente 0.5)
         (@Retombe (not $Vole))
       (elif %(v)s
         (@Vole (not $Vole))
         (@Retombe false)
         (Collision|SetActorEnableCollision :bNewActorEnableCollision (not $Vole))
         (if $Vole %(vole)s (else %(marche)s))
-      (elif (and $Retombe (< $Attente 0.0))
+      (elif (and (and $Retombe (< $Attente 0.0)) (not (Couloir::GetVoile :self $Couloir)))
         (bind (h touche) (Collision|LineTraceByChannel :Start (Transformation|GetActorLocation) :End (- (Transformation|GetActorLocation) (%(vec)s 0.0 0.0 400.0))))
         (if touche
           (@Retombe false)
@@ -815,7 +891,7 @@ def player(BI, BC):
       (@Cible)
       (@Invite (select $Retient "" "[E]  sortir          [Espace]  retenir son souffle"))
       (if %(sort)s (@Cache false) (@Invite ""))""" % dict(v=V3, sin=SIN, rot=ROT, sort=pressed("E", "Gamepad_FaceButton_Bottom"), retient='(or (Game|Player|IsInputKeyDown :self pc :Key "SpaceBar") (Game|Player|IsInputKeyDown :self pc :Key "Gamepad_RightTrigger"))'))
-    # caught (BP_Couloir.Empoigner): the head is turned to her, then the feet leave the ground, up to her own eyes
+    # caught (BP_Couloir.Empoigner): the head is turned to her, then the feet leave the ground. Measured on "saisie": her palms close at 0.4 s, 1.02 m in front of her and 1.80 m up; the face has to be there by then
     import importlib, build_teryel; importlib.reload(build_teryel)
     func(bp, "Soulever", [("Dt", "float")], look + """
       (@Empoigne (+ $Empoigne Dt))
@@ -823,10 +899,10 @@ def player(BI, BC):
       (@Allumee true)
       (@Invite "")
       (@Yaw (.yaw (Math|Interpolation|RInterpTo (%(rot)s :Roll 0.0 :Pitch 0.0 :Yaw $Yaw) (%(rot)s :Roll 0.0 :Pitch 0.0 :Yaw (Couloir::GetCapSaisi :self $Couloir)) Dt 15.0)))
-      (@Pitch (Math|Interpolation|FInterpTo $Pitch (select serre (* 1.6 (%(sin)s (* $Temps 47.0))) 6.0) Dt 14.0))
-      (@Hauteur (Math|Interpolation|FInterpTo $Hauteur (select serre %(haut)s %(debout)s) Dt 5.5))
+      (@Pitch (Math|Interpolation|FInterpTo $Pitch (select serre (+ 11.0 (* 1.6 (%(sin)s (* $Temps 47.0)))) 7.0) Dt 14.0))
+      (@Hauteur (Math|Interpolation|FInterpTo $Hauteur (select (> $Empoigne 0.1) %(haut)s %(debout)s) Dt 9.0))
       (Pawn|SetControlRotation :self pc :NewRotation (%(rot)s :Roll 0.0 :Pitch $Pitch :Yaw (+ $Yaw (select serre (* 0.9 (%(sin)s (* $Temps 61.0))) 0.0))))"""
-         % dict(rot=ROT, sin=SIN, haut=158.0 * getattr(build_teryel, "S", 1.0), debout=85.0 + EYE))
+         % dict(rot=ROT, sin=SIN, haut=150.0 * getattr(build_teryel, "S", 1.0), debout=85.0 + EYE))
     events(bp, """
     (event EventBeginPlay
       (@Yaw (.yaw (Transformation|GetActorRotation)))
@@ -956,7 +1032,7 @@ def build():
 # x0, x1, y0, y1, z0, z1 in Blender axes, plain boxes so that nothing snags (same list as Monde._collisions, corridor only)
 # ways out of the corridor: room -> wall, from y, to y, height. A room whose level does not exist yet stays walled up
 OPEN = dict(salon=("g", 4.02, 4.93, 2.08), chambre=("g", 9.02, 9.88, 2.08), cuisine=("d", 1.06, 1.94, 2.08))
-WALLS = [(-6, 4, -1, 11.35, -.2, 0), (-1.2, 1.2, -.3, 0, 0, 3), (-1.2, 1.2, -.3, 11.6, 2.85, 3),
+WALLS = [(-1.2, 1.25, -.28, 11.35, -.2, 0), (-1.2, 1.2, -.3, 0, 0, 3), (-1.2, 1.2, -.3, 11.6, 2.85, 3),
          (-.95, -.53, 11, 11.62, 0, 3), (.53, .95, 11, 11.62, 0, 3), (-.6, .6, 11.10, 11.62, 0, 3),
          (.58, .95, 2.25, 3.25, 0, 1.0), (.55, .95, 4.4, 5.1, 0, .5), (.70, .95, 8.6, 9.2, 0, 2.0), (.22, .8, 9.45, 10.05, 0, .5)]
 

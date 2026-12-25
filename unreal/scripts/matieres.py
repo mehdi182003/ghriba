@@ -4,7 +4,7 @@ ensure(["teck", ...])     textures + MI_<name> for these names (default: everyth
 noms("salon", ...)        names used in these rooms, to slice: ensure(noms("salon")[0:12])
 controle(names)           compares every instance with matieres.json -> list of faults, empty when all is well
 planche(names)            rebuilds /Game/Essais/Matieres/Matieres: one ball and one plate per name; vue(k) takes the picture of row k
-fondu, on/off at run time: scalar parameters Opacite (voile), Lueur (lumineux), Allume and Visite (ecran)
+fondu, on/off at run time: scalar parameters Opacite (voile, buee), Lueur (lumineux), Allume and Visite (ecran)
 """
 import hashlib, inspect, json, math, os, sys
 import unreal
@@ -147,6 +147,35 @@ def M_Objet():
     m = master("M_Objet"); corps(m); return m
 
 
+def M_Rompu():
+    """M_Objet for textures with marks one recognises: the picture is shifted from zone to zone, and zones meet where it hides best. Two objects never show the same marks at the same place."""
+    m = master("M_Rompu"); uv = node(m, unreal.MaterialExpressionTextureCoordinate, -2200, 0); d = [node(m, k, -2000, 200) for k in (unreal.MaterialExpressionDDX, unreal.MaterialExpressionDDY)]
+    for e in d:
+        link(uv, "", e, "")
+    z = custom(m, "float2 p = UV * 1.9 + O.xy * .013 + O.z * .007; float k = 3.5 * (2 + sin(p.x * 1.7 + 1.5 * sin(p.y * 1.3)) + sin(p.y * 2.1 + 1.7 * cos(p.x * .9))), i = floor(k); float2 h = O.xy * .0137;\nPart = k - i; Autre = float3(UV + sin(float2(3.1, 7.3) * (i + 1) + h), 0);\nreturn float3(UV + sin(float2(3.1, 7.3) * i + h), 0);", ["UV", "O"], [("Autre", 3), ("Part", 1)], "Zones")
+    link(uv, "", z, "UV"); link(node(m, unreal.MaterialExpressionObjectPositionWS, -2200, 300), "", z, "O"); T = []
+    for o in ("return", "Autre"):
+        c = node(m, unreal.MaterialExpressionComponentMask, -1600, 0, r=True, g=True, b=False, a=False); link(z, o, c, "")
+        for k, t, a in (("Albedo", "enduit_albedo", ST.SAMPLERTYPE_COLOR), ("Normal", "enduit_normal", ST.SAMPLERTYPE_NORMAL), ("ORM", "enduit_orm", ST.SAMPLERTYPE_MASKS)):
+            e = sample(m, k, t, a, c); e.set_editor_property("mip_value_mode", unreal.TextureMipValueMode.TMVM_DERIVATIVE); I = [str(x) for x in MEL.get_material_expression_input_names(e)]
+            for x, w in zip(d, ("DDX", "DDY")):
+                link(x, "", e, next(j for j in I if w in j.upper()))
+            T.append(e)
+    b = custom(m, "float w = smoothstep(.38, .62, Part + dot(A1 - A2, .5)); Nor = lerp(N1, N2, w); Orm = lerp(O1, O2, w);\nreturn lerp(A1, A2, w);", ["A1", "N1", "O1", "A2", "N2", "O2", "Part"], [("Nor", 3), ("Orm", 3)], "Rencontre des zones")
+    for e, i in zip(T, ("A1", "N1", "O1", "A2", "N2", "O2")):
+        link(e, "RGB", b, i)
+    link(z, "Part", b, "Part"); de = sample(m, "Detail", "detail_grain", ST.SAMPLERTYPE_LINEAR_COLOR, times(m, uv, "", sc(m, "DetailEchelle", 4.0)))
+    c = custom(m, MATIERE, ["Alb", "Nor", "Orm", "Det", "Tache", "Teinte", "Rug", "Relief", "Detail", "Cavite", "Macro"], [("Normale", 3), ("Rugosite", 1), ("Speculaire", 1)], "Matiere et detail")
+    for a, o, i in ((b, "return", "Alb"), (b, "Nor", "Nor"), (b, "Orm", "Orm"), (de, "RGBA", "Det"), (node(m, unreal.MaterialExpressionConstant4Vector, -900, 0, constant=L(.5, .5, .5, .5)), "", "Tache"), (ve(m, "Teinte", (1, 1, 1)), "", "Teinte"), (sc(m, "Rugosite", 1.0), "", "Rug"), (sc(m, "Relief", 1.0), "", "Relief"), (sc(m, "Detail", .2), "", "Detail"), (sc(m, "Cavite", .45), "", "Cavite"), (node(m, unreal.MaterialExpressionConstant, -900, 0, r=0), "", "Macro")):
+        link(a, o, c, i)
+    x = [node(m, unreal.MaterialExpressionComponentMask, -400, 0, r=k == 0, g=False, b=k == 2, a=False) for k in (0, 2)]
+    for e in x:
+        link(b, "Orm", e, "")
+    for e, o, q in ((c, "return", P.MP_BASE_COLOR), (c, "Rugosite", P.MP_ROUGHNESS), (c, "Speculaire", P.MP_SPECULAR), (c, "Normale", P.MP_NORMAL), (x[1], "", P.MP_METALLIC), (x[0], "", P.MP_AMBIENT_OCCLUSION)):
+        to(e, o, q)
+    return m
+
+
 def M_Grand():
     """Walls, floors, ceilings: the same with virtual textures."""
     m = master("M_Grand"); corps(m, vt=True); return m
@@ -203,6 +232,12 @@ def M_Voile():
     to(times(m, al, "A", sc(m, "Opacite", 1.0)), "", P.MP_OPACITY); return m
 
 
+def M_Buee():
+    """Mist on a window or a mirror, what is written in it left clear. Opacite 0 = no mist: a puzzle can make it come."""
+    m = master("M_Buee", blend=BM.BLEND_TRANSLUCENT, two_sided=True, translucency_lighting_mode=unreal.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING); al, om = sample(m, "Albedo", "main_henne", ST.SAMPLERTYPE_COLOR), sample(m, "ORM", "enduit_orm", ST.SAMPLERTYPE_MASKS); no = sample(m, "Normal", "enduit_normal", ST.SAMPLERTYPE_NORMAL)
+    to(times(m, al, "RGB", ve(m, "Teinte", (1, 1, 1))), "", P.MP_BASE_COLOR); to(times(m, al, "A", sc(m, "Opacite", 1.0)), "", P.MP_OPACITY); to(om, "G", P.MP_ROUGHNESS); to(no, "RGB", P.MP_NORMAL); return m
+
+
 def M_Roche():
     """Bare rock projected along the three axes: no seams. Taille = centimetres per repeat."""
     m = master("M_Roche", tangent_space_normal=False)
@@ -230,8 +265,8 @@ return a * Teinte * lerp(1, o.r, .45);
 
 
 def M_Ciel():
-    """Painted sky, mountains, moon: their own light, no fog."""
-    m = master("M_Ciel", SM.MSM_UNLIT, BM.BLEND_TRANSLUCENT, two_sided=True, opacity_mask_clip_value=.5, use_translucency_vertex_fog=False)
+    """Painted sky, mountains, moon: their own light. The mountains take the mist that hangs in front of them, like everything else, or they stay black behind grey trees."""
+    m = master("M_Ciel", SM.MSM_UNLIT, BM.BLEND_TRANSLUCENT, two_sided=True, opacity_mask_clip_value=.5, use_translucency_vertex_fog=True, compute_fog_per_pixel=True)
     al = sample(m, "Albedo", "main_henne", ST.SAMPLERTYPE_COLOR); to(times(m, al, "RGB", sc(m, "Intensite", 1.76)), "", P.MP_EMISSIVE_COLOR); to(al, "A", P.MP_OPACITY); to(al, "A", P.MP_OPACITY_MASK); return m
 
 
@@ -319,7 +354,7 @@ return float3(.62, .80, 1) * v * Lueur * Allume;
     to(c, "", P.MP_EMISSIVE_COLOR); to(node(m, unreal.MaterialExpressionConstant3Vector, -300, 0, constant=L(.010, .011, .010, 1)), "", P.MP_BASE_COLOR); to(node(m, unreal.MaterialExpressionConstant, -300, 0, r=.08), "", P.MP_ROUGHNESS); return m
 
 
-MAITRES = {f.__name__: f for f in (M_Objet, M_Grand, M_Tissu, M_Cire, M_Decoupe, M_Meche, M_Feuillage, M_Lumineux, M_Voile, M_Roche, M_Ciel, M_Verre, M_Eau, M_Liquide, M_Filet, M_Ecran)}
+MAITRES = {f.__name__: f for f in (M_Objet, M_Rompu, M_Grand, M_Tissu, M_Cire, M_Decoupe, M_Meche, M_Feuillage, M_Lumineux, M_Voile, M_Buee, M_Roche, M_Ciel, M_Verre, M_Eau, M_Liquide, M_Filet, M_Ecran)}
 
 
 def maitre(n):
@@ -451,6 +486,10 @@ def vue(k, nom, n=14):
     rt = unreal.RenderingLibrary.create_render_target2d(w, 1280, 720, unreal.TextureRenderTargetFormat.RTF_RGBA8_SRGB); a = act.spawn_actor_from_class(unreal.SceneCapture2D, cam.get_actor_location(), cam.get_actor_rotation()); c = a.capture_component2d
     for x, y in dict(texture_target=rt, fov_angle=61.0, capture_source=unreal.SceneCaptureSource.SCS_FINAL_COLOR_LDR, capture_every_frame=False, capture_on_movement=False, always_persist_rendering_state=True).items():
         c.set_editor_property(x, y)
+    q = c.get_editor_property("post_process_settings"); LU = (("dynamic_global_illumination_method", unreal.DynamicGlobalIlluminationMethod.LUMEN), ("reflection_method", unreal.ReflectionMethod.LUMEN))
+    for x, y in LU:                                                                   # a capture comes without Lumen: no bounce, no mirror
+        q.set_editor_property("override_" + x, True); q.set_editor_property(x, y)
+    c.set_editor_property("post_process_settings", q); c.set_editor_property("show_flag_settings", [unreal.EngineShowFlagsSetting(x, True) for x in ("LocalExposure", "LumenGlobalIllumination", "LumenReflections")])
     for _ in range(n):                                                                # Lumen settles over a few passes
         c.capture_scene()
     unreal.RenderingLibrary.export_render_target(w, rt, CAPTURES, nom + ".png"); act.destroy_actor(a)

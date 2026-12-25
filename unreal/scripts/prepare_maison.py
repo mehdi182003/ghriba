@@ -18,13 +18,13 @@ PLACES = dict(salon=("Salon", (-5.7, 2.7, -.3), (-1.0, 7.9, 3.1)), axxam=("Axxam
               cachettes=("Cachettes", (.3, 7.1, -.1), (1.0, 8.6, 2.2)), objets=("Objets", (-4, 5, -.3), (1.2, 17.4, .6)), sous_sol=("SousSol", (-8, 16, -12), (8, 37, .2)), moulin=("Moulin", (-6, -12, -4), (18, 12, 8)), source=("Source", (-26, -26, -14), (26, 26, 14)))
 LIMIT = 400000                                              # triangles per place agreed with the modelling session (the basement counts as three)
 # a "rechange" part takes over from this one. None: appears on its own. "couloir/...": belongs to the corridor level
-SWAPS = dict(paille_ecartee="paille_etable", couloir_mur_d_ouvert="couloir/mur_droit", couloir_plinthe_d_ouverte="couloir/plinthes", couloir_mur_g_ouvert="couloir/mur_gauche", couloir_plinthe_g_ouverte="couloir/plinthes",
+SWAPS = dict(cadenas_tombe="cadenas_portail", chaine_portail_cassee="chaine_portail", bracelet_cheveux="cheveux_bonde", buee_cuisine_g=None, buee_cuisine_d=None, buee_miroir_eau=None, paille_ecartee="paille_etable", couloir_mur_d_ouvert="couloir/mur_droit", couloir_plinthe_d_ouverte="couloir/plinthes", couloir_mur_g_ouvert="couloir/mur_gauche", couloir_plinthe_g_ouverte="couloir/plinthes",
              cahier_ouvert="cahier_nna", cle_moulin=None, drap_tombe="drap_glace", forme_couverte="couverture_lit", mains_glace=None, eau_baignoire_basse="eau_baignoire", rideau_bain_ouvert="rideau_bain")
 GLASS = {"verre", "verre_vitre", "verre_the", "verre_vert", "verre_lampe", "verre_martele", "the", "ampoule", "ampoule_morte", "ampoule_poudree"}      # no shadow: the lamps and the moon go through
-WATER = {"eau_noire", "eau_mare", "eau_flaque"}
-FADING = {"coulures_facade", "boue_rive", "mains_glace", "toile_araignee", "griffures", "empreintes_boue", "empreintes_moulin", "comptes_moulin", "mains_roche", "pochoirs"}      # veils laid on another part: no shadow either
+WATER = {"eau_noire", "eau_mare", "eau_flaque", "eau_source", "eau_repandue", "filet_source"}
+FADING = {"coulures_facade", "boue_rive", "mains_glace", "toile_araignee", "griffures", "empreintes_boue", "empreintes_moulin", "comptes_moulin", "mains_roche", "pochoirs", "pochoir_source", "pas_mouilles", "buee_cuisine", "buee_miroir", "buee_vitre"}      # veils laid on another part: no shadow either
 CLOTH = {"velours_uni", "dentelle", "drap_lave", "robe_fleurie", "robe_fete", "amendil", "linceul", "toile_bain", "vichy_rouge", "coton", "drap", "jute", "tissage_axxam", "couverture_laine", "toile_matelas"}
-LITTER = ("gravats", "miettes", "eclats", "tache", "empreinte", "coulure", "toile_araignee", "feuille", "herbe", "lierre", "ortie", "ronce", "plume", "cailloux", "grain_repandu", "farine", "paille", "flaque", "rideau", "poussiere", "sel")
+LITTER = ("gravats", "miettes", "eclats", "tache", "empreinte", "coulure", "toile_araignee", "feuille", "herbe", "lierre", "ortie", "ronce", "plume", "cailloux", "grain_repandu", "farine", "paille", "flaque", "rideau", "poussiere", "sel", "cheveux_bonde", "cheveux_grille")
 RULES = 3                                                   # raise it to import everything again after a change of rules
 DT = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 
@@ -101,9 +101,10 @@ def main():
         if not os.path.exists(os.path.join(d, "pieces.json")):
             note.append("%s: not delivered yet" % l); continue
         J = json.load(open(os.path.join(d, "pieces.json"), encoding="utf8")); files = {f[:-4] for f in os.listdir(d) if f.endswith(".glb") and not f.startswith("tmp_")}
+        t = os.path.join(ROOT, "build", "unreal", "terrain", l); own = json.load(open(os.path.join(t, "pieces.json"), encoding="utf8")) if os.path.exists(os.path.join(t, "pieces.json")) else {}; J.update(own); files |= set(own)      # ground made by prepare_terrain.py
         note += ["%s/%s: model without a sheet, not placed" % (l, n) for n in sorted(files - set(J))]; bad += ["%s/%s: sheet without a model" % (l, n) for n in sorted(set(J) - files)]
         for n in sorted(files & set(J)):
-            s, src, key = J[n], os.path.join(d, n + ".glb"), l + "/" + n; h = hashlib.sha1(open(src, "rb").read()).hexdigest()[:16]
+            s, src, key = J[n], os.path.join(t if n in own else d, n + ".glb"), l + "/" + n; h = hashlib.sha1(open(src, "rb").read()).hexdigest()[:16]
             g = old[key]["geo"] if key in old and old[key]["empreinte"] == h and "meches" in old[key]["geo"] else geometry(src)
             q = quat(*s.get("rotation", (0, 0, 0))); p = dict(nom=n, lieu=l, dossier=folder, fichier=os.path.relpath(src, ROOT).replace("\\", "/"), empreinte=h, objet=s["objet"], genre=s["genre"], pos=ue(s["origine"]), quat=q, masse=s["masse"], son=s["son"], note=s["note"], geo=g)
             # ---- movement, in the local axes of the part: Unreal turns the other way round because y is mirrored
@@ -122,7 +123,7 @@ def main():
             p["lo"], p["hi"] = [g["lo"][0] * 100, -g["hi"][1] * 100, g["lo"][2] * 100], [g["hi"][0] * 100, -g["lo"][1] * 100, g["hi"][2] * 100]
             box = np.array([turn(q, [(p["lo"], p["hi"])[i >> k & 1][k] for k in range(3)]) for i in range(8)]) + p["pos"]
             w = p["monde"] = [[round(float(c), 2) for c in box.min(0)], [round(float(c), 2) for c in box.max(0)]]
-            if any(a < b * 100 - 1 or c > e * 100 + 1 for a, c, b, e in ((w[0][0], w[1][0], low[0], high[0]), (-w[1][1], -w[0][1], low[1], high[1]), (w[0][2], w[1][2], low[2], high[2]))):
+            if n not in own and any(a < b * 100 - 1 or c > e * 100 + 1 for a, c, b, e in ((w[0][0], w[1][0], low[0], high[0]), (-w[1][1], -w[0][1], low[1], high[1]), (w[0][2], w[1][2], low[2], high[2]))):
                 bad.append("%s/%s: stands outside its place, %s to %s cm" % (l, n, *w))
             if g["tris"] > 60000:
                 note.append("%s/%s: %d triangles" % (l, n, g["tris"]))
