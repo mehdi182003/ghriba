@@ -288,7 +288,10 @@ class Run:
             if k:
                 yield from self.tap("T")
             yield 1.4; yield from self.until(lambda: not self.p("Retombe"), 6); yield .5; q = self.me.get_actor_location(); d = q - points[k]; ok(names[k], math.hypot(d.x, d.y) < 60 and abs(d.z) < 160 and not self.p("Retombe") and self.p("Lieu") == k, "écart %.0f cm, hauteur %.0f, regarde %s" % (math.hypot(d.x, d.y), d.z, self.p("Regarde"))); self.photo("v_%02d" % k); yield .35
-        yield from self.tap("V"); z = self.me.get_actor_location().z; self.key("SpaceBar", True); yield .8; self.key("SpaceBar", False); up = self.me.get_actor_location().z - z; ok("V vole, Espace monte", self.p("Vole") and up > 80, "%.0f cm" % up)
+        yield 1.0; yield from self.tap("V"); yield .2
+        if not self.p("Vole"):                                                 # a picture being written can swallow a key
+            yield from self.tap("V"); yield .2
+        z = self.me.get_actor_location().z; self.key("SpaceBar", True); yield .8; self.key("SpaceBar", False); up = self.me.get_actor_location().z - z; ok("V vole, Espace monte", self.p("Vole") and up > 80, "%.0f cm" % up)
         yield from self.tap("L"); yield .4; ok("L éclaire", self.p("Eclaire")); self.photo("v_eclaire"); yield .3; yield from self.tap("V"); yield 1.2; ok("V marche", not self.p("Vole") and self.me.get_actor_location().z < z + 40, "%.0f cm" % (self.me.get_actor_location().z - z)); ok("rien n'est sauvegardé, personne ne chasse", self.c("Essai") and self.c("Traque"))
 
     # ---- frame time of each place, turning on the spot: the worst direction is what counts
@@ -321,7 +324,7 @@ class Run:
             self.hall.set_editor_property(k, v)
         self.hall.set_editor_property("Connait", ["porte_ouverte", "feu_ranime", "cuisine_ouverte", "courant"]); self.table = []
         for place, x, y, yaw in (("couloir", 0, 1.0, -90), ("axxam", 0, 13.4, -60)):
-            yield from self.land(x, y); self.me.set_editor_property("Yaw", float(yaw))
+            yield from self.land(x, y); self.me.set_editor_property("Yaw", float(yaw)); self.hud.call_method("Regler", (0,)); yield 4.0      # what has just been loaded slows the first mode down
             for m, name in enumerate(names):
                 self.hud.call_method("Regler", (m,)); yield 2.5; n = len(self.ms); yield 2.0; a = sorted(self.ms[n:]) or [0]; self.table.append(dict(lieu=place, mode=name, ms=round(a[len(a) // 2], 1))); self.photo("i_%s_%d" % (place, m)); yield .6
         yield from self.tap("B"); yield .5; ok("B lance la mesure", h("Banc") == 0 and h("Mode") == 0, h("Banc")); yield from self.until(lambda: h("Banc") < 0, 30); ok("la mesure choisit un mode", h("Banc") < 0 and h("Mode") == h("Mieux") and len(h("Mesures")) > 0, "%s gardé, images par seconde : %s" % (names[h("Mode")], ", ".join(str(x) for x in h("Mesures")))); self.photo("i_mesure"); yield .5

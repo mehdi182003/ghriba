@@ -101,9 +101,10 @@ def main():
         if not os.path.exists(os.path.join(d, "pieces.json")):
             note.append("%s: not delivered yet" % l); continue
         J = json.load(open(os.path.join(d, "pieces.json"), encoding="utf8")); files = {f[:-4] for f in os.listdir(d) if f.endswith(".glb") and not f.startswith("tmp_")}
+        t = os.path.join(ROOT, "build", "unreal", "terrain", l); own = json.load(open(os.path.join(t, "pieces.json"), encoding="utf8")) if os.path.exists(os.path.join(t, "pieces.json")) else {}; J.update(own); files |= set(own)      # ground made by prepare_terrain.py
         note += ["%s/%s: model without a sheet, not placed" % (l, n) for n in sorted(files - set(J))]; bad += ["%s/%s: sheet without a model" % (l, n) for n in sorted(set(J) - files)]
         for n in sorted(files & set(J)):
-            s, src, key = J[n], os.path.join(d, n + ".glb"), l + "/" + n; h = hashlib.sha1(open(src, "rb").read()).hexdigest()[:16]
+            s, src, key = J[n], os.path.join(t if n in own else d, n + ".glb"), l + "/" + n; h = hashlib.sha1(open(src, "rb").read()).hexdigest()[:16]
             g = old[key]["geo"] if key in old and old[key]["empreinte"] == h and "meches" in old[key]["geo"] else geometry(src)
             q = quat(*s.get("rotation", (0, 0, 0))); p = dict(nom=n, lieu=l, dossier=folder, fichier=os.path.relpath(src, ROOT).replace("\\", "/"), empreinte=h, objet=s["objet"], genre=s["genre"], pos=ue(s["origine"]), quat=q, masse=s["masse"], son=s["son"], note=s["note"], geo=g)
             # ---- movement, in the local axes of the part: Unreal turns the other way round because y is mirrored
@@ -122,7 +123,7 @@ def main():
             p["lo"], p["hi"] = [g["lo"][0] * 100, -g["hi"][1] * 100, g["lo"][2] * 100], [g["hi"][0] * 100, -g["lo"][1] * 100, g["hi"][2] * 100]
             box = np.array([turn(q, [(p["lo"], p["hi"])[i >> k & 1][k] for k in range(3)]) for i in range(8)]) + p["pos"]
             w = p["monde"] = [[round(float(c), 2) for c in box.min(0)], [round(float(c), 2) for c in box.max(0)]]
-            if any(a < b * 100 - 1 or c > e * 100 + 1 for a, c, b, e in ((w[0][0], w[1][0], low[0], high[0]), (-w[1][1], -w[0][1], low[1], high[1]), (w[0][2], w[1][2], low[2], high[2]))):
+            if n not in own and any(a < b * 100 - 1 or c > e * 100 + 1 for a, c, b, e in ((w[0][0], w[1][0], low[0], high[0]), (-w[1][1], -w[0][1], low[1], high[1]), (w[0][2], w[1][2], low[2], high[2]))):
                 bad.append("%s/%s: stands outside its place, %s to %s cm" % (l, n, *w))
             if g["tris"] > 60000:
                 note.append("%s/%s: %d triangles" % (l, n, g["tris"]))

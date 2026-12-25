@@ -265,8 +265,8 @@ return a * Teinte * lerp(1, o.r, .45);
 
 
 def M_Ciel():
-    """Painted sky, mountains, moon: their own light, no fog."""
-    m = master("M_Ciel", SM.MSM_UNLIT, BM.BLEND_TRANSLUCENT, two_sided=True, opacity_mask_clip_value=.5, use_translucency_vertex_fog=False)
+    """Painted sky, mountains, moon: their own light. The mountains take the mist that hangs in front of them, like everything else, or they stay black behind grey trees."""
+    m = master("M_Ciel", SM.MSM_UNLIT, BM.BLEND_TRANSLUCENT, two_sided=True, opacity_mask_clip_value=.5, use_translucency_vertex_fog=True, compute_fog_per_pixel=True)
     al = sample(m, "Albedo", "main_henne", ST.SAMPLERTYPE_COLOR); to(times(m, al, "RGB", sc(m, "Intensite", 1.76)), "", P.MP_EMISSIVE_COLOR); to(al, "A", P.MP_OPACITY); to(al, "A", P.MP_OPACITY_MASK); return m
 
 
