@@ -155,6 +155,21 @@ def source(opt):
         p = J["place_lampe_" + k]["origine"]; q = Vector((p[0], p[1], p[2] + .055)); point("lampe_" + k, q, (1, .58, .24), 20, .008); f = make("flamme", *flamme(q), "noir"); f.data.materials.clear(); m = bpy.data.materials.get("_flamme_vive") or bpy.data.materials.new("_flamme_vive"); m.use_nodes = True; t = m.node_tree; e = t.nodes.new("ShaderNodeEmission"); e.inputs[0].default_value = (1, .52, .16, 1); e.inputs[1].default_value = 26; t.links.new(e.outputs[0], next(n for n in t.nodes if n.type == "OUTPUT_MATERIAL").inputs[0]); f.data.materials.append(m)
 
 
+LUNE_F = Vector((-.46, .62, -.63)).normalized()                 # moon of the wood: behind the player's right shoulder when he reaches the clearing
+
+
+def foret(opt):
+    """A misty night under the oaks, the moon through the bare part of the crowns. --brume=metres: how far one sees."""
+    l = bpy.data.lights.new("lune", "SUN"); l.energy, l.color, l.angle = float(opt.get("lune", 1.8)), (.58, .72, 1), math.radians(.8); o = bpy.data.objects.new("lune", l); o.rotation_euler = LUNE_F.to_track_quat("-Z", "Y").to_euler(); sc = bpy.context.scene; sc.collection.objects.link(o); montrer("foret"); sc.world.node_tree.nodes["Background"].inputs[1].default_value = float(opt.get("ciel", .10))
+    J = carnet("foret")
+    for k, v in J.items():
+        if k.startswith("lampe_porte") and "lampes" in opt:
+            x, y, z = v["origine"]; point(k, (x, y, z + .085), (1, .56, .22), 5.0, .012)
+    if "brume" in opt:                                                          # mist laid over the picture by distance: no noise, unlike a real volume
+        sc.world.mist_settings.start, sc.world.mist_settings.depth, sc.world.mist_settings.falloff = 3, float(opt["brume"]), "LINEAR"; bpy.context.view_layer.use_pass_mist = True; g = bpy.data.node_groups.new("brume", "CompositorNodeTree"); sc.compositing_node_group = g; g.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor"); a, m, s, p = (g.nodes.new(k) for k in ("CompositorNodeRLayers", "ShaderNodeMix", "NodeGroupOutput", "ShaderNodeMath")); m.data_type = "RGBA"
+        p.operation = "POWER"; p.inputs[1].default_value = .75; g.links.new(a.outputs["Mist"], p.inputs[0]); g.links.new(p.outputs[0], m.inputs[0]); g.links.new(a.outputs["Image"], m.inputs[6]); m.inputs[7].default_value = (.030, .042, .066, 1); g.links.new(m.outputs[2], s.inputs[0])
+
+
 def flamme(q):
     """Small tear of light, seen in the water as well."""
     P = [(0, -.012), (.0035, -.008), (.0046, -.001), (.0036, .008), (.0018, .016), (0, .024)]; n = 8; V = [(q.x + r * math.cos(2 * math.pi * i / n), q.y + r * math.sin(2 * math.pi * i / n), q.z + z) for r, z in P for i in range(n)]; return V, [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(len(P) - 1) for i in range(n)]
@@ -188,6 +203,8 @@ def main():
         moulin(opt)
     if l == "source":
         source(opt)
+    if l == "foret":
+        foret(opt)
     if "jour" in opt:
         point("jour", cam + Vector((0, 0, .5)), (1, .95, .88), 160, .5); point("jour2", (cam + c) / 2 + Vector((0, 0, .6)), (1, .95, .88), 60, .5)
     if "torche" in opt:

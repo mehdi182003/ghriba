@@ -575,6 +575,38 @@
   "note": "le même, léger, à plus de douze mètres du joueur",
   "montre": 0.0
  },
+ "zeen_loin_a": {
+  "objet": "zeen_loin_a",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "chêne zéen pour le fond du bois, à plus de vingt mètres ; modèle à répéter, voir poses.json",
+  "montre": 0.0
+ },
+ "zeen_loin_b": {
+  "objet": "zeen_loin_b",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "chêne zéen pour le fond du bois, à plus de vingt mètres ; modèle à répéter, voir poses.json",
+  "montre": 0.0
+ },
  "zeen_mort": {
   "objet": "zeen_mort",
   "genre": "fixe",

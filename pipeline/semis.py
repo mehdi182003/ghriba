@@ -8,7 +8,7 @@ import numpy as np
 from mathutils import Euler, Matrix, Vector
 from atelier import MODELES, ROOT, carnet, charger
 
-HAUT = dict(olivier_a=5.0, olivier_b=5.85, chene_vert_a=6.85, chene_vert_b=4.9, frene=8.5, lentisque_a=1.75, lentisque_b=1.30, lentisque_c=2.45)      # to the top of the leaves
+HAUT = dict(olivier_a=5.0, olivier_b=5.85, chene_vert_a=6.85, chene_vert_b=4.9, frene=8.5, lentisque_a=1.75, lentisque_b=1.30, lentisque_c=2.45, zeen_a=21.5, zeen_b=17.5, zeen_c=11.5, zeen_mort=9.0, zeen_loin_a=19.5, zeen_loin_b=16.0, houx=3.3, fougere_a=1.02, fougere_b=.65)      # to the top of the leaves
 PRES_ARBRE, PRES_BUISSON = 28.0, 12.0                          # metres from where the player walks; further they stay flat pictures (arbres_loin)
 FICHIER = os.path.join(MODELES, "arbres", "poses.json")
 

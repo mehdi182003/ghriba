@@ -1,0 +1,350 @@
+{
+ "cadre_porte_voix_1": {
+  "objet": "cadre_voix_1",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "cadre_porte_voix_2": {
+  "objet": "cadre_voix_2",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "",
+  "montre": 0.0
+ },
+ "cadre_porte_voix_3": {
+  "objet": "cadre_voix_3",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "tôle",
+  "note": "",
+  "montre": 0.0
+ },
+ "falaise_droite": {
+  "objet": "falaise_droite",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "falaise_gauche": {
+  "objet": "falaise_gauche",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "falaise_haut": {
+  "objet": "falaise_haut",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "falaise_milieu": {
+  "objet": "falaise_milieu",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "bouche de la grotte : 6,5 m de large, 2,8 m de haut",
+  "montre": 0.0
+ },
+ "foret_sentier": {
+  "objet": "foret_sentier",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "boue",
+  "note": "posé sur foret_terrain ; coupé par le ruisseau",
+  "montre": 0.0
+ },
+ "foret_terrain": {
+  "objet": "foret_terrain",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuilles",
+  "note": "tout le bois, de l'arrivée au-dessus de la falaise ; le joueur reste sur le sentier et dans la clairière",
+  "montre": 0.0
+ },
+ "grotte_galerie": {
+  "objet": "grotte_galerie",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "passage de 9 m derrière la porte de droite, salle ronde de 4,9 m sur 4,3 m ; on s'y baisse au milieu (1,32 m)",
+  "montre": 0.0
+ },
+ "grotte_mur": {
+  "objet": "grotte_mur",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "trois ouvertures de 0,98 m sur 1,90 m, à x = -2,05, 0 et 2,05",
+  "montre": 0.0
+ },
+ "grotte_seuil": {
+  "objet": "grotte_seuil",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "",
+  "montre": 0.0
+ },
+ "grotte_sol": {
+  "objet": "grotte_sol",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "",
+  "montre": 0.0
+ },
+ "miroir_grotte": {
+  "objet": "miroir_grotte",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "miroir_pique : matière miroir, comme les autres ; ne reflète pas le joueur mais ce qui est derrière lui",
+  "montre": 0.0
+ },
+ "miroir_grotte_drap": {
+  "objet": "miroir_grotte",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "tissu",
+  "note": "glissé d'un côté : on voit déjà un coin de la glace",
+  "montre": 0.0
+ },
+ "porte_voix_1": {
+  "objet": "porte_voix_1",
+  "genre": "ouvrant",
+  "origine": [
+   -2.484,
+   0.07,
+   0.022
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": -108,
+  "unite": "degres",
+  "masse": 34,
+  "son": "bois",
+  "note": "porte d'un axxam ; derrière, un mur de terre",
+  "montre": 0.0
+ },
+ "porte_voix_2": {
+  "objet": "porte_voix_2",
+  "genre": "ouvrant",
+  "origine": [
+   -0.434,
+   0.07,
+   0.022
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": -108,
+  "unite": "degres",
+  "masse": 27,
+  "son": "bois",
+  "note": "porte de maison, un heurtoir en forme de main ; derrière, un miroir couvert",
+  "montre": 0.0
+ },
+ "porte_voix_3": {
+  "objet": "porte_voix_3",
+  "genre": "ouvrant",
+  "origine": [
+   1.616,
+   0.07,
+   0.022
+  ],
+  "axe": [
+   0,
+   0,
+   1
+  ],
+  "course": -108,
+  "unite": "degres",
+  "masse": 31,
+  "son": "tôle",
+  "note": "porte de tôle des maisons neuves ; derrière, le passage",
+  "montre": 0.0
+ },
+ "voix_niche": {
+  "objet": "voix_miroir",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "pierre",
+  "note": "",
+  "montre": 0.0
+ },
+ "voix_terre": {
+  "objet": "voix_terre",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "terre",
+  "note": "rien que la colline ; un creux à la hauteur d'un front",
+  "montre": 0.0
+ },
+ "voix_terre_tresse": {
+  "objet": "voix_terre",
+  "genre": "libre",
+  "origine": [
+   -1.92,
+   0.5447,
+   1.86
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": 0.09,
+  "son": "argent",
+  "note": "le bracelet qui tintait derrière la porte de gauche ; pend à une tresse",
+  "montre": 0.0
+ }
+}

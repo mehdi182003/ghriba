@@ -227,5 +227,21 @@ def fougere_b():
     return touffe("fougere_b", 3552, 13, .80)
 
 
+def lointain(nom, graine, H, rt, fut, nb, portee, monte, lobe, fleche, part, penche=(.3, .1)):
+    """A zean oak for the back of the wood: still a real trunk, real limbs and leaves all round, for a few hundred triangles."""
+    T_ = pousser(graine, H, rt, fut, nb, portee, monte, lobe, fleche, penche, (.02, .92), 420, .48, .60, .016, 2.2, 4, bas=fut * .92, plat=.75, tombant=.03, hasard=.30); r = random.Random(nom); b = T_.bois("ecorce_zeen", .055, .10, 520, lambda x, y, z, rr: 0 * x, (), T_.racines_, fondu=.16); f, k = feuillir(T_, "feuilles_zeen", (1, 2), (1.5, 2.3), (0, 1, 1, 2, 2, 3), r, 1, .05, garde=part); houppe(f, T_.lobes); print("%-16s bois %d feuilles %d" % (nom, sum(len(p.vertices) - 2 for p in b.data.polygons), k * 2), flush=True); b.location = (0, 0, 0)
+    return [Piece(nom, [b, f], son="", note="chêne zéen pour le fond du bois, à plus de vingt mètres ; modèle à répéter, voir poses.json")]
+
+
+@modele(21.0, 9.0)
+def zeen_loin_a():
+    return lointain("zeen_loin_a", 3561, 19.5, .46, 6.8, 8, (3.0, 5.2), (2.2, 5.0), 2.2, .78, .8)
+
+
+@modele(18.0, 7.0)
+def zeen_loin_b():
+    return lointain("zeen_loin_b", 3572, 16.0, .30, 6.2, 6, (2.2, 3.8), (1.8, 4.2), 1.8, .80, .8, (-.5, .2))
+
+
 if __name__ == "__main__":
     principal([k for k in ATELIER if k not in AVANT])
