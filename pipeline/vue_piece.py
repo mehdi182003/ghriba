@@ -53,9 +53,9 @@ LUNE = Vector((-4.45, 1.27, -3.38)).normalized()               # the moon of the
 
 
 def cuisine(opt):
-    """Moonlight through the pierced blocks; the neon tube when the power is back (--courant); lamp and burner (--lampe)."""
-    c = Vector((4.60, 2.50, 2.42)); spot("lune", c - LUNE * 9, c, (.55, .70, 1), 26000, 9, .05); l = bpy.data.lights.new("ciel", "AREA"); l.energy, l.color, l.shape, l.size, l.size_y = 9, (.45, .60, 1), "RECTANGLE", 1.6, 1.6
-    o = bpy.data.objects.new("ciel", l); o.location = (3.45, 4.7, 2.3); o.rotation_euler = (Vector((3.3, 2.6, 1.0)) - Vector(o.location)).to_track_quat("-Z", "Y").to_euler(); o.visible_camera = o.visible_transmission = o.visible_glossy = False; bpy.context.scene.collection.objects.link(o)
+    """The glow of the courtyard through the window and the pierced blocks; the neon tube when the power is back (--courant); lamp and burner (--lampe)."""
+    for nom, watts, large, ou, vers in (("ciel", 9, 1.6, (3.45, 4.7, 2.3), (3.3, 2.6, 1.0)), ("ciel_claustra", 5, .5, (4.255, 4.25, 2.75), (4.0, 2.4, 1.2))):
+        l = bpy.data.lights.new(nom, "AREA"); l.energy, l.color, l.shape, l.size, l.size_y = watts, (.45, .60, 1), "RECTANGLE", large, large; o = bpy.data.objects.new(nom, l); o.location = ou; o.rotation_euler = (Vector(vers) - Vector(ou)).to_track_quat("-Z", "Y").to_euler(); o.visible_camera = o.visible_transmission = o.visible_glossy = False; bpy.context.scene.collection.objects.link(o)
     if "courant" in opt:
         l = bpy.data.lights.new("neon", "AREA"); l.energy, l.color, l.shape, l.size, l.size_y = 80, (.90, 1, .92), "RECTANGLE", 1.10, .05; o = bpy.data.objects.new("neon", l); o.location = (2.90, 1.80, 2.735); o.visible_camera = False; bpy.context.scene.collection.objects.link(o)
     J = carnet("cuisine")

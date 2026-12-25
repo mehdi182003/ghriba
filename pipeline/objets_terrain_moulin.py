@@ -191,6 +191,11 @@ def moulin_herbes():
         i = int(len(P) * r.random() ** 1.6 * .62); x, y = P[i] + np.array((r.gauss(0, .16), r.gauss(0, .16)))
         if y < -7.6 and B(x, y, 7.0, 1.7) > -.15:
             g.plante(x, y, float(zr[i]) - .01, r.uniform(.08, .22), HERBE, a_(), 2, .06, 1.2)
+    N = np.gradient(P, axis=0); N = np.stack([-N[:, 1], N[:, 0]], 1) / np.linalg.norm(N, axis=1)[:, None]
+    for _ in range(1500):                                                      # both edges of the road: short, uneven, eating into it
+        i = int(len(P) * r.random() ** 1.5 * .55); x, y = P[i] + N[i] * r.choice((-1, 1)) * r.gauss(1.62, .24)
+        if y < -7.0 and _libre(x, y, .1) and B(x, y, 7.0, 1.7) > -.35:
+            pose(x, y, r.uniform(.07, .26) if r.random() < .8 else r.uniform(.26, .5), HERBE, 1, r.uniform(1.0, 1.6))
     for _ in range(260):                                                       # foot of the walls of the mill and of the cut
         u = r.random(); x, y = r.choice(((-.75 - abs(r.gauss(0, .12)), MY * u), (MX + .75 + abs(r.gauss(0, .12)), MY * u), (MX * u, MY + .75 + abs(r.gauss(0, .15))), (-4 + 18 * u, 8.5 - abs(r.gauss(0, .15)))))
         pose(x, y, r.uniform(.16, .55))
