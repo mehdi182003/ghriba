@@ -197,7 +197,8 @@ class Run:
     def puzzles(self, places):
         import enigmes
         ok, hall = self.ok, self.hall; yield .5
-        for k, v in dict(Titre=False, Message="", Aide="", Noir=0.0, NoirBut=0.0, Etat=6, AngleBut=104.0).items():
+        # "Traque" taken: she stays away. She caught the player in the bathroom once, in the middle of the steps
+        for k, v in dict(Titre=False, Message="", Aide="", Noir=0.0, NoirBut=0.0, Etat=6, AngleBut=104.0, Traque=True).items():
             hall.set_editor_property(k, v)
         know = lambda: [str(x) for x in self.c("Connait")]
         hall.set_editor_property("Connait", ["porte_ouverte", "apparition", "feu_ranime"]); yield .5
@@ -233,14 +234,18 @@ class Run:
             aim = self.p("Cible"); seen = self.p("Invite"); self.console('HighResShot 960x540 filename="%s/%s_%s.png"' % (shots.replace("\\", "/"), l, n)); yield .25
             yield .3; yield from self.tap("E"); yield from self.until(lambda: self.knows(n) or self.p("Lit"), 1.5); again = not self.knows(n) and not self.p("Lit")
             if again:                                                         # a picture can swallow the key: a second press, held as a finger does, tells a lost key from a step that refuses
-                self.key("E", True); yield .12; self.key("E", False); yield from self.until(lambda: self.knows(n), 1.5)
+                q = self.me.get_actor_location(); eye = q.z - 87 + (LOW if s[3] else EYE)      # pushed aside by a curtain, a stool: he looks at it again from where he is
+                self.me.set_editor_property("Yaw", math.degrees(math.atan2(t.y - q.y, t.x - q.x))); self.me.set_editor_property("Pitch", math.degrees(math.atan2(t.z - eye, math.hypot(t.x - q.x, t.y - q.y)))); yield .5
+                self.key("E", True); yield .12; self.key("E", False); yield from self.until(lambda: self.knows(n), 2.5)
+            if e["page"]:                                                     # known a little before the page is up
+                yield from self.until(lambda: self.p("Lit"), 1.5)
             page = self.p("Lit")
             if page:
                 self.console('HighResShot 960x540 filename="%s/%s_%s_page.png"' % (shots.replace("\\", "/"), l, n)); yield .3; yield from self.tap("E")
             if e["vers"]:                                                      # there, on his feet, with the picture back: the step is unloaded on the way
                 q = self.me.get_actor_location(); far = lambda: (self.me.get_actor_location() - q).length(); yield from self.until(lambda: far() > 300 and not self.c("Occupe") and self.c("Noir") < .05, 14); yield .5
                 ok("%s : %s emmène ailleurs" % (l, n), far() > 300 and not self.c("Occupe") and self.c("Noir") < .05 and abs(self.me.get_velocity().z) < 5, "%.0f m, noir %.1f, vitesse %.0f" % (far() / 100, self.c("Noir"), self.me.get_velocity().length())); self.photo("va_" + n); yield .3
-            ok("%s : %s" % (l, n), aim == a and self.knows(n) and bool(page) == bool(e["page"]) and not self.p("Lit"), seen if aim == a else "vise %s (%s)" % (aim.get_actor_label() if aim else "rien", seen)); self.checks[-1]["vu"] += " (accroupi)" * s[3] + " (2e appui)" * again + ("" if self.knows(n) else " | pas fait, dit : %s | place %s, joueur %s, objet %s" % (self.c("SousTitre"), tuple(round(v) for v in s[:3]), self.me.get_actor_location().to_tuple(), t.to_tuple())); self.key("C", False)
+            ok("%s : %s" % (l, n), aim == a and self.knows(n) and bool(page) == bool(e["page"]) and not self.p("Lit"), seen if aim == a else "vise %s (%s)%s" % (aim.get_actor_label() if aim else "rien", seen, " cachée" if aim and aim.get_editor_property("hidden") else "")); self.checks[-1]["vu"] += " (accroupi)" * s[3] + " (2e appui)" * again + ("" if self.knows(n) else " | pas fait, dit : %s | place %s, joueur %s, objet %s" % (self.c("SousTitre"), tuple(round(v) for v in s[:3]), self.me.get_actor_location().to_tuple(), t.to_tuple())); self.key("C", False)
 
     # ---- mechanisms of build_mecanismes.py, used the way a player does
     def land(self, x, y):                                       # metres, Blender axes: on whatever floor is there, once the place is loaded
@@ -287,7 +292,7 @@ class Run:
         for k in range(len(names)):
             if k:
                 yield from self.tap("T")
-            yield 1.4; yield from self.until(lambda: not self.p("Retombe"), 6); yield .5; q = self.me.get_actor_location(); d = q - points[k]; ok(names[k], math.hypot(d.x, d.y) < 60 and abs(d.z) < 160 and not self.p("Retombe") and self.p("Lieu") == k, "écart %.0f cm, hauteur %.0f, regarde %s" % (math.hypot(d.x, d.y), d.z, self.p("Regarde"))); self.photo("v_%02d" % k); yield .35
+            yield 1.0; yield from self.until(lambda: not self.p("Retombe") and not self.c("Voile") and self.c("Noir") < .02, 20); yield .7; q = self.me.get_actor_location(); d = q - points[k]; ok(names[k], math.hypot(d.x, d.y) < 60 and abs(d.z) < 160 and not self.p("Retombe") and self.p("Lieu") == k, "écart %.0f cm, hauteur %.0f, regarde %s" % (math.hypot(d.x, d.y), d.z, self.p("Regarde"))); self.photo("v_%02d" % k); yield .35
         yield 1.0; yield from self.tap("V"); yield .2
         if not self.p("Vole"):                                                 # a picture being written can swallow a key
             yield from self.tap("V"); yield .2

@@ -123,7 +123,7 @@ def blueprint(name, parent, variables=(), components=()):
 # Finding a node by its name costs the editor 0.1 to 0.4 s, making it from its function 1 ms. A shortcut that does not give the node of that name is reported once, then no longer used.
 _A, _S, _P, _K, _M, _L, _H = ("/Script/Engine.%s:" % c for c in ("Actor", "SceneComponent", "PlayerController", "KismetSystemLibrary", "KismetMathLibrary", "KismetStringLibrary", "HUD")); _G = "/Script/Engine.GameplayStatics:"
 DIRECT = {"Actor|GetActorOfClass": _G + "GetActorOfClass", "Actor|GetAllActorsOfClass": _G + "GetAllActorsOfClass", "Actor|GetAllActorswithTag": _G + "GetAllActorsWithTag", "Game|GetPlayerPawn": _G + "GetPlayerPawn", "Game|GetPlayerController": _G + "GetPlayerController",
-          "Audio|PlaySoundatLocation": _G + "PlaySoundAtLocation", "Pawn|Components|CharacterMovement|StopMovementImmediately": "/Script/Engine.MovementComponent:StopMovementImmediately", "Actor|GetComponentbyClass": _A + "GetComponentByClass", "Transformation|GetActorLocation": _A + "K2_GetActorLocation", "Transformation|SetActorLocation": _A + "K2_SetActorLocation",
+          "Game|GetStreamingLevel": _G + "GetStreamingLevel", "Game|IsStreamingStatePending": "/Script/Engine.LevelStreaming:IsStreamingStatePending", "Game|IsLevelVisible": "/Script/Engine.LevelStreaming:IsLevelVisible", "Audio|PlaySoundatLocation": _G + "PlaySoundAtLocation", "Pawn|Components|CharacterMovement|StopMovementImmediately": "/Script/Engine.MovementComponent:StopMovementImmediately", "Actor|GetComponentbyClass": _A + "GetComponentByClass", "Transformation|GetActorLocation": _A + "K2_GetActorLocation", "Transformation|SetActorLocation": _A + "K2_SetActorLocation",
           "Transformation|GetActorRotation": _A + "K2_GetActorRotation", "Transformation|SetActorRotation": _A + "K2_SetActorRotation", "Transformation|SetActorScale3D": _A + "SetActorScale3D", "Rendering|SetActorHiddenInGame": _A + "SetActorHiddenInGame",
           "Collision|SetActorEnableCollision": _A + "SetActorEnableCollision", "Rendering|SetVisibility": _S + "SetVisibility", "Transformation|GetWorldLocation": _S + "K2_GetComponentLocation", "Transformation|GetWorldRotation": _S + "K2_GetComponentRotation",
           "Transformation|GetForwardVector": _S + "GetForwardVector", "Transformation|GetRightVector": _S + "GetRightVector", "Transformation|GetUpVector": _S + "GetUpVector", "Transformation|SetWorldLocation": _S + "K2_SetWorldLocation",
@@ -310,7 +310,7 @@ def sites():
 
 
 def corridor(BI, BS):
-    import lumieres; importlib.reload(lumieres)
+    import lumieres, build_maison as bm; importlib.reload(lumieres)
     A = unreal.AmbientSound; T = unreal.load_asset(TERYEL) if EAL.does_asset_exist(TERYEL) else None      # without her, the same scenes play with the lights and the sounds alone
     has = {str(v) for v in B.list_variables(T)} if T else set()
     bp = blueprint("BP_Couloir", unreal.Actor, [
@@ -318,7 +318,7 @@ def corridor(BI, BS):
         ("Ampoule", unreal.PointLight, None), ("VerreAmpoule", unreal.StaticMeshActor, None), ("Force", "float", 300.0), ("Niveau", "float", 1.0), ("Scintille", "float", 0.0),
         ("Pluie", A, None), ("Vent", A, None), ("Nappe", A, None), ("Tonalite", A, None), ("Souffle", A, None), ("Coeur", A, None), ("Ecouter", BI.generated_class(), None), ("Porte", "Vector", None),
         ("Connait", ["string"], None), ("Depuis", "float", 0.0), ("Coups", "float", 0.0), ("AEcoute", "bool", False), ("EtatCoup", "int", 0), ("Battant", unreal.StaticMeshActor, None), ("Angle", "float", 0.0), ("AngleBut", "float", 0.0), ("VitessePorte", "float", 34.0),
-        ("Noir", "float", 0.0), ("NoirBut", "float", 0.0), ("Voyage", "bool", False), ("VueLune", "float", 0.0), ("VueLampes", "float", 0.0), ("Vues", ["name"], None), ("Vu", "bool", False), ("Ouvertes", "int", 0), ("Arrivee", "bool", False), ("But", "Vector", None), ("Message", "string", None), ("Feu", "float", 1.0), ("Tele", "float", 0.0), ("Retour", "Vector", unreal.Vector(-20, -800, 90)), ("Fini", "bool", False), ("Titre", "bool", True), ("Essai", "bool", False), ("Existe", "bool", False), ("Connus", "int", 0), ("Garde", BS.generated_class(), None), ("Traque", "bool", False), ("Bruit", "Vector", None), ("BruitForce", "float", 0.0), ("Visite", "bool", False), ("Saisi", "bool", False), ("CapSaisi", "float", 0.0), ("OuPrise", "Vector", None)] + ([("Elle", T.generated_class(), None)] if T else []))
+        ("Noir", "float", 0.0), ("NoirBut", "float", 0.0), ("Voyage", "bool", False), ("Voile", "bool", False), ("VoileDepuis", "float", 0.0), ("Calme", "float", 0.0), ("Paquets", ["name"], ["Couloir"] + list(bm.data()["lieux"].values())), ("VueLune", "float", 0.0), ("VueLampes", "float", 0.0), ("Vues", ["name"], None), ("Vu", "bool", False), ("Ouvertes", "int", 0), ("Arrivee", "bool", False), ("But", "Vector", None), ("Message", "string", None), ("Feu", "float", 1.0), ("Tele", "float", 0.0), ("Retour", "Vector", unreal.Vector(-20, -800, 90)), ("Fini", "bool", False), ("Titre", "bool", True), ("Essai", "bool", False), ("Existe", "bool", False), ("Connus", "int", 0), ("Garde", BS.generated_class(), None), ("Traque", "bool", False), ("Bruit", "Vector", None), ("BruitForce", "float", 0.0), ("Visite", "bool", False), ("Saisi", "bool", False), ("CapSaisi", "float", 0.0), ("OuPrise", "Vector", None)] + ([("Elle", T.generated_class(), None)] if T else []))
     joueur = "(Game|GetPlayerPawn 0)"
     show = lambda x, y, z, g: '(Elle::Montrer :self $Elle :Ou (%s %s %s %s) :Vers (Transformation|GetActorLocation :self %s) :Geste "%s")' % (V3, x, y, z, joueur, g) if T else ""
     hide = "(Elle::Cacher :self $Elle)" if T else ""
@@ -415,6 +415,24 @@ def corridor(BI, BS):
             (Class|BP_Sauvegarde|SetOu :self _asbp_sauvegarde :Ou (Transformation|GetActorLocation :self (Game|GetPlayerPawn 0)))
             (Class|BP_Sauvegarde|SetCap :self _asbp_sauvegarde :Cap (.yaw (Transformation|GetActorRotation :self (Game|GetPlayerPawn 0))))
             (SaveGame|SaveGametoSlot :SaveGameObject _asbp_sauvegarde :SlotName "ghriba" :UserIndex 0))))""" % dict(cls=DIR + "/BP_Sauvegarde.BP_Sauvegarde_C"))
+    # a black screen as long as a place is loading. Unreal gives it a few milliseconds per image so as not to stutter: at 13 images per second a kitchen took more than five seconds to come, and one stood in the void. Nothing to see, nothing to spare: it takes all it wants
+    func(bp, "Voiler", [], """
+      (if (not $Voile) (Development|ExecuteConsoleCommand :Command "s.LevelStreamingActorsUpdateTimeLimit 40"))
+      (@Voile true)
+      (@VoileDepuis 0.0)
+      (@Calme 0.0)
+      (@Noir 1.0)""")
+    # a place still seen and already changing is one that leaves: it takes its time, nobody waits for it
+    func(bp, "Devoiler", [("Dt", "float")], """
+      (@VoileDepuis (+ $VoileDepuis Dt))
+      (@Calme (+ $Calme Dt))
+      (for paquet $Paquets
+        (bind lieu (Game|GetStreamingLevel :PackageName paquet))
+        (if (SystemLibrary!!Utilities|IsValid lieu)
+          (if (and (Game|IsStreamingStatePending :self lieu) (not (Game|IsLevelVisible :self lieu))) (@Calme 0.0))))
+      (if (or (> $Calme 0.5) (> $VoileDepuis 20.0))
+        (@Voile false)
+        (Development|ExecuteConsoleCommand :Command "s.LevelStreamingActorsUpdateTimeLimit 8"))""")
     # back to the last thing learnt; a scene that was under way starts again from its beginning
     func(bp, "Charger", [], """
       (Utilities|Casting|CastToBP_Sauvegarde :Object (SaveGame|LoadGamefromSlot :SlotName "ghriba" :UserIndex 0)
@@ -423,6 +441,7 @@ def corridor(BI, BS):
           (@Etat (select (>= (Class|BP_Sauvegarde|GetEtat :self _asbp_sauvegarde) 5) (Class|BP_Sauvegarde|GetEtat :self _asbp_sauvegarde) (select (>= (Class|BP_Sauvegarde|GetEtat :self _asbp_sauvegarde) 1) 1 0)))
           (@Retour (Class|BP_Sauvegarde|GetOu :self _asbp_sauvegarde))
           (Transformation|SetActorLocation :self (Game|GetPlayerPawn 0) :NewLocation $Retour :bTeleport true)
+          (CallFunction|Voiler)
           (@Connus (Utilities|Array|Length $Connait))
           (if (>= $Etat 5) (@AngleBut 104.0) (@VitessePorte 900.0))
           (if (== $Etat 6) (@Niveau 0.0))))""")
@@ -431,7 +450,7 @@ def corridor(BI, BS):
       %(trouver)s
       (CallFunction|Television :Allumee false)
       (@Existe (SaveGame|DoesSaveGameExist :SlotName "ghriba" :UserIndex 0))
-      (@Noir 1.0)
+      (CallFunction|Voiler)
       (@NoirBut 1.0)
       (@Message "GHRIBA")
       (@Aide (select $Existe "E : continuer          N : nouvelle partie          V : visiter les lieux" "E : commencer          V : visiter les lieux")))
@@ -476,7 +495,8 @@ def corridor(BI, BS):
     (event EventTick (DeltaSeconds)
       (@Temps (+ $Temps DeltaSeconds))
       (@Depuis (+ $Depuis DeltaSeconds))
-      (@Noir (Math|Interpolation|FInterptoConstant $Noir $NoirBut DeltaSeconds 1.2))
+      (if $Voile (CallFunction|Devoiler :Dt DeltaSeconds)
+      (else (@Noir (Math|Interpolation|FInterptoConstant $Noir $NoirBut DeltaSeconds 1.2))))
       (CallFunction|Lampe :Dt DeltaSeconds)
       (CallFunction|Tourner :Dt DeltaSeconds)
       (if (> (- $Temps $VueLune) 0.3) (CallFunction|Lune))
@@ -486,7 +506,7 @@ def corridor(BI, BS):
       (if (and $Voyage (not $Occupe)) (@Voyage false) (@Occupe true) (CallFunction|Voyager))
       (if $Arrivee
         (bind (hs sol) (Collision|LineTraceByChannel :Start (+ $But (%(v)s 0.0 0.0 60.0)) :End (- $But (%(v)s 0.0 0.0 200.0))))
-        (if sol (@Arrivee false) (CallFunction|Arriver)))
+        (if (and sol (not $Voile)) (@Arrivee false) (CallFunction|Arriver)))
       (if $Titre
         (bind pc (Game|GetPlayerController 0))
         (if %(oui)s (if $Existe (CallFunction|Continuer) (else (CallFunction|Commencer)))
@@ -526,6 +546,7 @@ def corridor(BI, BS):
       (Utilities|FlowControl|Delay 1.0)
       (Pawn|Components|CharacterMovement|DisableMovement :self %(jambes)s)
       (Transformation|SetActorLocation :self (Game|GetPlayerPawn 0) :NewLocation $But :bTeleport true)
+      (CallFunction|Voiler)
       (@Retour $But)
       (Utilities|FlowControl|Delay 1.0)
       (@Arrivee true))
@@ -832,14 +853,15 @@ def player(BI, BC):
         (Transformation|SetActorLocation :NewLocation (Utilities|Array|Get(acopy) $Points $Lieu) :bTeleport true)
         (@Yaw (Utilities|Array|Get(acopy) $Caps $Lieu))
         (@Pitch 0.0)
-        (@Attente 1.5)
+        (Couloir::Voiler :self $Couloir)
+        (@Attente 0.5)
         (@Retombe (not $Vole))
       (elif %(v)s
         (@Vole (not $Vole))
         (@Retombe false)
         (Collision|SetActorEnableCollision :bNewActorEnableCollision (not $Vole))
         (if $Vole %(vole)s (else %(marche)s))
-      (elif (and $Retombe (< $Attente 0.0))
+      (elif (and (and $Retombe (< $Attente 0.0)) (not (Couloir::GetVoile :self $Couloir)))
         (bind (h touche) (Collision|LineTraceByChannel :Start (Transformation|GetActorLocation) :End (- (Transformation|GetActorLocation) (%(vec)s 0.0 0.0 400.0))))
         (if touche
           (@Retombe false)

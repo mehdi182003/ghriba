@@ -104,7 +104,7 @@ ETAPES = dict(
         dict(nom="silo_eau", ou=(-1.59, 23.1, -4.2), texte="Écouter le silo", exige=[PIERRES], manque="Un trou noir. Il faudrait y jeter quelque chose, et écouter.", garder=True, son="goutte_3", page="Un caillou, lâché par la fente.\nUne éclaboussure. Il y a de l'eau, tout au fond.", loin=60),
         dict(nom="silo_creve", ou=(-2.2, 25.5, -4.2), texte="Écouter le silo", exige=[PIERRES], manque="Un trou noir. Il faudrait y jeter quelque chose, et écouter.", garder=True, son="os_craque_6", page="Un caillou, lâché dans le trou.\nRien. Puis un écho, très loin.\nEt quelque chose qui se retourne dans son sommeil.", loin=60),
         dict(nom="corde", ou=(-2.2, 24.6, -3.9), texte="Nouer la corde", exige=[CORDE], perd=[CORDE], manque="Trop haut pour remonter par là, sans corde.", montre=["piece:corde_silo"], son="etoffe_4", dit="De quoi remonter vite."),
-        dict(nom="remonter", ou=(-2.2, 25.4, -8.9), texte="Remonter par la corde", apres=["corde"], garder=True, vers=("sous_sol", (-2.2, 23.2, -3.5), -90), son="corde_puits_boucle"),
+        dict(nom="remonter", ou=(-2.2, 25.4, -8.9), texte="Remonter par la corde", apres=["corde"], garder=True, vers=("sous_sol", (-2.6, 22.4, -3.5), -90), son="corde_puits_boucle"),
         dict(nom="chaussure", piece="chaussure_enfant", texte="Regarder la chaussure", garder=True, loin=30, page="Une seule. Pied droit.\nElle est neuve."),
     ],
     moulin=[

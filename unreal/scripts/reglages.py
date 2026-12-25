@@ -4,14 +4,17 @@ import unreal
 
 MODES = ("Bas", "Moyen", "Haut", "Max")
 FLUID, SETTLE, COUNT = 30, 2.0, 2.5                                         # images per second to hold; seconds left to a mode to settle, then to be counted
-FIRST = 1                                                                    # the mode of a first launch: what the target laptop keeps above 30 images per second
-SAYS = ("le plus fluide : ombres et reflets simplifiés", "bon compromis entre fluidité et beauté", "tous les effets, l'image prévue pour le jeu", "image la plus nette : pour une carte graphique puissante")
+FIRST = 1                                                                    # the mode of a first launch: the best one the target laptop holds at 30 images per second (32 measured in 1080p over eight places, the kitchen at 26)
+SAYS = ("le plus fluide : ombres et reflets simplifiés", "bon compromis entre fluidité et beauté", "tous les effets : pour une bonne carte graphique", "image la plus nette : pour une carte graphique puissante")
 # Max keeps the groups at 3: the "cinematic" 4 took the target laptop to 2 images per second for a picture one can hardly tell apart
 # console command: one value per mode. Lumen and the fog stay on everywhere, the house is black without them.
 # The groups come first: what follows corrects them, and what DefaultEngine.ini pins (fog grid, texture memory) has to be set by hand
 ORDERS = [("sg.ViewDistanceQuality", (2, 2, 3, 4)), ("sg.AntiAliasingQuality", (1, 2, 3, 4)), ("sg.ShadowQuality", (1, 2, 3, 3)), ("sg.GlobalIlluminationQuality", (1, 2, 3, 3)), ("sg.ReflectionQuality", (1, 2, 3, 3)),
           ("sg.PostProcessQuality", (1, 2, 3, 3)), ("sg.TextureQuality", (1, 2, 3, 4)), ("sg.EffectsQuality", (1, 2, 3, 3)), ("sg.FoliageQuality", (1, 2, 3, 4)), ("sg.ShadingQuality", (1, 2, 3, 4)),
-          ("r.ScreenPercentage", (45, 55, 60, 85)), ("r.VolumetricFog", (1, 1, 1, 1)), ("r.VolumetricFog.GridPixelSize", (16, 12, 8, 6)), ("r.VolumetricFog.GridSizeZ", (64, 96, 128, 128)), ("r.Streaming.PoolSize", (700, 1100, 1400, 2200))]          # not r.HairStrands.Strands: starting at 0, the strands are never made, even once it is back to 1
+          ("r.ScreenPercentage", (45, 55, 60, 85)), ("r.VolumetricFog", (1, 1, 1, 1)), ("r.VolumetricFog.GridPixelSize", (16, 12, 8, 6)), ("r.VolumetricFog.GridSizeZ", (64, 96, 128, 128)), ("r.Streaming.PoolSize", (700, 1100, 1400, 2200)),
+          ("r.Shadow.Virtual.SMRT.RayCountLocal", (2, 2, 8, 8)), ("r.Shadow.Virtual.SMRT.SamplesPerRayLocal", (2, 2, 4, 4)), ("r.Shadow.Virtual.ResolutionLodBiasLocal", (1, 1, 0, 0)),
+          # the two light modes let Unreal draw fewer points where the card struggles, to hold a time per image (ms). Not in the editor, which keeps the percentage above
+          ("r.DynamicRes.MinScreenPercentage", (38, 42, 50, 50)), ("r.DynamicRes.MaxScreenPercentage", (55, 60, 100, 100)), ("r.DynamicRes.FrameTimeBudget", (24, 32, 33, 33)), ("r.DynamicRes.OperationMode", (2, 2, 0, 0))]          # not r.HairStrands.Strands: starting at 0, the strands are never made, even once it is back to 1
 
 
 def saved(J):
