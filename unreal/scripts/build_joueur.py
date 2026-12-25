@@ -317,7 +317,7 @@ def corridor(BI, BS):
         ("Ampoule", unreal.PointLight, None), ("VerreAmpoule", unreal.StaticMeshActor, None), ("Force", "float", 300.0), ("Niveau", "float", 1.0), ("Scintille", "float", 0.0),
         ("Pluie", A, None), ("Vent", A, None), ("Nappe", A, None), ("Tonalite", A, None), ("Souffle", A, None), ("Coeur", A, None), ("Ecouter", BI.generated_class(), None), ("Porte", "Vector", None),
         ("Connait", ["string"], None), ("Depuis", "float", 0.0), ("Coups", "float", 0.0), ("AEcoute", "bool", False), ("EtatCoup", "int", 0), ("Battant", unreal.StaticMeshActor, None), ("Angle", "float", 0.0), ("AngleBut", "float", 0.0), ("VitessePorte", "float", 34.0),
-        ("Noir", "float", 0.0), ("NoirBut", "float", 0.0), ("Voyage", "bool", False), ("Arrivee", "bool", False), ("But", "Vector", None), ("Message", "string", None), ("Feu", "float", 1.0), ("Tele", "float", 0.0), ("Retour", "Vector", unreal.Vector(-20, -800, 90)), ("Fini", "bool", False), ("Titre", "bool", True), ("Essai", "bool", False), ("Existe", "bool", False), ("Connus", "int", 0), ("Garde", BS.generated_class(), None), ("Traque", "bool", False), ("Bruit", "Vector", None), ("BruitForce", "float", 0.0), ("Visite", "bool", False), ("Saisi", "bool", False), ("CapSaisi", "float", 0.0), ("OuPrise", "Vector", None)] + ([("Elle", T.generated_class(), None)] if T else []))
+        ("Noir", "float", 0.0), ("NoirBut", "float", 0.0), ("Voyage", "bool", False), ("VueLune", "float", 0.0), ("Arrivee", "bool", False), ("But", "Vector", None), ("Message", "string", None), ("Feu", "float", 1.0), ("Tele", "float", 0.0), ("Retour", "Vector", unreal.Vector(-20, -800, 90)), ("Fini", "bool", False), ("Titre", "bool", True), ("Essai", "bool", False), ("Existe", "bool", False), ("Connus", "int", 0), ("Garde", BS.generated_class(), None), ("Traque", "bool", False), ("Bruit", "Vector", None), ("BruitForce", "float", 0.0), ("Visite", "bool", False), ("Saisi", "bool", False), ("CapSaisi", "float", 0.0), ("OuPrise", "Vector", None)] + ([("Elle", T.generated_class(), None)] if T else []))
     joueur = "(Game|GetPlayerPawn 0)"
     show = lambda x, y, z, g: '(Elle::Montrer :self $Elle :Ou (%s %s %s %s) :Vers (Transformation|GetActorLocation :self %s) :Geste "%s")' % (V3, x, y, z, joueur, g) if T else ""
     hide = "(Elle::Cacher :self $Elle)" if T else ""
@@ -366,6 +366,12 @@ def corridor(BI, BS):
     cle, tag = knows("objet:La clé de la vieille maison"), lambda t: '(Actor|GetAllActorswithTag :Tag "%s")' % t
     comp = lambda c: '(Actor|GetComponentbyClass :self a :ComponentClass "/Script/Engine.%s")' % c
     # the door turns on its hinge towards AngleBut; what blocks the way follows
+    # the moon outside costs 5 ms and is not seen from the corridor, the living room, the bedroom and the old house: their windows have lights of their own
+    func(bp, "Lune", [], """
+      (@VueLune $Temps)
+      (bind (x y z) (Math|Vector|BreakVector (Transformation|GetActorLocation :self (Game|GetPlayerPawn 0))))
+      (bind dedans (and (and (and (< x 95.0) (> x -650.0)) (and (< y -150.0) (> y -1850.0))) (and (< z 320.0) (> z -120.0))))
+      (for a (Actor|GetAllActorswithTag :Tag "lune_dehors") (Rendering|SetActorHiddenInGame :self a :bNewHidden dedans))""")
     func(bp, "Tourner", [("Dt", "float")], """
       (if (!= $Angle $AngleBut)
         (@Angle (Math|Interpolation|FInterptoConstant $Angle $AngleBut Dt $VitessePorte))
@@ -446,6 +452,7 @@ def corridor(BI, BS):
       (@Noir (Math|Interpolation|FInterptoConstant $Noir $NoirBut DeltaSeconds 1.2))
       (CallFunction|Lampe :Dt DeltaSeconds)
       (CallFunction|Tourner :Dt DeltaSeconds)
+      (if (> (- $Temps $VueLune) 0.3) (CallFunction|Lune))
       %(attrapee)s
       (if (and (and (not $Titre) (not $Occupe)) (!= $Connus (Utilities|Array|Length $Connait))) (CallFunction|Sauver))
       (if (and $Voyage (not $Occupe)) (@Voyage false) (@Occupe true) (CallFunction|Voyager))

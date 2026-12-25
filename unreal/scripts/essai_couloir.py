@@ -374,15 +374,17 @@ class Run:
 
     # ---- where she can walk: what keeps the map from being finished, and the map itself
     def views(self):
-        """tale=dict(vues=[(name, x, y, yaw, pitch)], connait=[...]): a picture from each point (metres, Blender axes; degrees, Unreal), torch on, nobody around."""
+        """tale=dict(vues=[(name, x, y, yaw, pitch)], connait=[...], z={name: floor}, sans={name: [lights to put out]}): a picture from each point (metres, Blender axes; degrees, Unreal), torch on, nobody around."""
         hall, V = self.hall, unreal.Vector; yield .5
         for k, v in dict(Titre=False, Message="", Aide="", Noir=0.0, NoirBut=0.0, Etat=6, AngleBut=104.0).items():
             hall.set_editor_property(k, v)
         hall.set_editor_property("Connait", self.tale.get("connait", ["porte_ouverte", "apparition", "feu_ranime"])); self.me.set_editor_property("Allumee", True)
         for n, x, y, yaw, pitch in self.tale["vues"]:
             z = self.tale.get("z", {}).get(n, 0); self.me.character_movement.set_movement_mode(unreal.MovementMode.MOVE_FLYING); self.me.set_actor_location(V(100 * x, -100 * y, 100 * z + 87), False, True)
-            self.me.set_editor_property("Yaw", yaw); self.me.set_editor_property("Pitch", pitch); yield 3.0; t = len(self.ms); yield 1.5; ms = sorted(self.ms[t:]) or [0]
-            self.photo("v_" + n); self.ok("vue " + n, True, "%.0f ms, vise %s" % (ms[len(ms) // 2], self.p("Invite") or "rien")); yield .8
+            self.me.set_editor_property("Yaw", yaw); self.me.set_editor_property("Pitch", pitch); yield 3.0
+            off = [a for a in unreal.GameplayStatics.get_all_actors_of_class(self.world(), unreal.Light) if a.get_actor_label() in self.tale.get("sans", {}).get(n, [])]      # the same view without these lights: what they cost, what they bring
+            [a.set_actor_hidden_in_game(True) for a in off]; yield 1.5 if off else 0; t = len(self.ms); yield 1.5; ms = sorted(self.ms[t:]) or [0]
+            self.photo("v_" + n); self.ok("vue " + n, True, "%.1f ms, vise %s, %d lumières éteintes" % (ms[len(ms) // 2], self.p("Invite") or "rien", len(off))); yield .8; [a.set_actor_hidden_in_game(False) for a in off]
 
     def paths(self):
         ok, hall, w = self.ok, self.hall, self.world(); nav, V = unreal.NavigationSystemV1, unreal.Vector; yield .5

@@ -261,7 +261,7 @@ def lamps(lieu, P_):
     if lieu == "facade":
         x, y, z = at("lampadaire_ampoule"); L += [soft("rue", (1.0, -3.0, 2.4), 16, (.42, .60, 1.0), 7.0), soft("jardin", (-4.5, -2.6, 2.4), 14, (.42, .60, 1.0), 6.0), soft("ruelle", (9.0, 4.0, 2.4), 16, (.42, .60, 1.0), 7.0)]; L.append(("spot", "lampadaire", (x, y, z - .12), (x, y, z - 5), 900.0, (1, .70, .36), .05, 14, 2.0, dict(angle=75, tag="courant")))
     if lieu == "dehors":
-        L.append(("sun", "lune", MOON_AT, (0, 0, 0), 25.0, (.50, .67, 1), 0, 0, .6, {}))
+        L.append(("sun", "lune", MOON_AT, (0, 0, 0), 25.0, (.50, .67, 1), 0, 0, .6, dict(tag="lune_dehors")))      # put out by BP_Couloir.Lune while the player is deep inside
     if lieu == "sous_sol":
         for n in P_:
             if n.startswith(("lampe_", "bougie_")):
@@ -360,7 +360,7 @@ def light(spawn, kind, name, pos, target, cd, color, radius, reach, fog, x):
         put(c, source_width=x["w"] * 100, source_height=x["h"] * 100)
     if x.get("doux"):
         put(c, specular_scale=0.0, affect_translucent_lighting=False, indirect_lighting_intensity=0.0)
-    if x.get("tag") and x["tag"] not in LIT:
+    if x.get("tag") and x["tag"] != "lune_dehors" and x["tag"] not in LIT:
         c.set_visibility(False)                             # off until the game switches it on
     return a
 
