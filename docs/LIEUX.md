@@ -566,7 +566,7 @@ Accordée par Mehdi le 25 décembre 2026. C'est le dernier lieu : la forêt où 
 | Derrière la porte 3 | y de 0,5 à 9 | le passage : on avance courbé |
 | Salle ronde | centre (-0,35 ; 11,15) | un feu entretenu, une table basse mise pour deux, le mur des tresses et des bracelets, et au fond la vieille porte du couloir |
 
-La forêt est faite de 328 arbres et plantes répétés (`arbres/poses.json`, lieu `foret`) : chênes zéens jeunes, vieux et morts, houx, fougères.
+La forêt est faite de 335 arbres et plantes répétés (`arbres/poses.json`, lieu `foret`) : chênes zéens jeunes, vieux et morts, houx, fougères.
 
 ### Ce qu'on y joue (proposition)
 
@@ -581,9 +581,16 @@ La forêt est faite de 328 arbres et plantes répétés (`arbres/poses.json`, li
 
 ### Passage du joueur
 
-Portes de 0,86 m sur 1,80 m. Sous le tronc : 0,95 m, accroupi. Passage de la grotte : 1,32 m au plus bas, courbé ; il s'élargit après 6 m. Chêne creux : entrée de 0,72 m, 1,25 m de creux ; on y tient debout.
+Essayé dans Blender avec la capsule du jeu (rayon 0,24 m, 1,70 m debout, 1,00 m accroupi, marches de 0,20 m), arbres compris. Pas encore dans Unreal.
 
-Le terrain continue de tous les côtés. Fermer la marche à 6 m du sentier par des volumes invisibles : le brouillard et le noir font le reste.
+| Endroit | Résultat |
+|---|---|
+| Du panneau aux trois portes | Libre, sauf sous le tronc : **là, il faut s'accroupir**. À gauche et à droite du tronc, des fourrés de houx ferment la pente |
+| Portes | 0,86 m sur 1,80 m |
+| Passage de la grotte | Debout jusqu'à y = 3,2 environ, puis accroupi jusqu'à la salle ronde |
+| Chêne creux | On y entre accroupi, on s'y relève. Entrée de 0,72 m, 1,25 m de creux |
+
+Le terrain continue de tous les côtés. Fermer la marche à 6 m du sentier par des volumes invisibles : le brouillard et le noir font le reste. Les arbres repérés `arbre` n'ont pas de collision : en mettre une aux troncs `zeen_*` à moins de 6 m du sentier, et un volume dans les houx de chaque côté du tronc couché, vers (-3,3 ; -35,6) et (10,4 ; -32,1).
 
 ### Pour Unreal
 

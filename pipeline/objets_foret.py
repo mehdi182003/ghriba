@@ -185,6 +185,8 @@ def semer():
         x, y = bande(1.1, 11)()
         if libre(x, y, .85) and noise.noise(Vector((x * .16, y * .16, 5))) > .02 + .02 * prox(x, y) and all(math.hypot(x - a, y - b) > .75 for a, b in F) and all(math.hypot(x - a, y - b) > .9 for a, b, _c in T):
             F.append((x, y)); q = r.random(); S_.pose("fougere_a" if q < .6 else "fougere_b", x, y, t1(x, y) - .02, r.uniform(.75, 1.25) if q < .6 else r.uniform(.45, .75), 7.0, 14.0)
+    for x, y, h in ((-1.75, -35.75, 2.6), (-2.75, -35.55, 3.1), (-3.85, -35.75, 2.8), (-4.85, -35.60, 3.0), (9.45, -32.35, 3.0), (10.45, -32.10, 2.7), (11.45, -31.90, 3.2)):
+        S_.pose("houx", x, y, t1(x, y) - .05, h, 6.5, 5.0)                      # thickets that close both ends of the fallen trunk: under it is the only way
     S_.ecrire()
 
 
