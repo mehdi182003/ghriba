@@ -442,11 +442,22 @@ def main_os(A, p, d, larg, r, k=1.0, ouvert=.35):
             e = (e + n * (.16 * m) + Vector((r.gauss(0, .05), r.gauss(0, .05), 0))).normalized(); b = q + e * lo * k; M = aligne(q, b, r.uniform(0, 6)); A.os("petit", M @ Matrix.Diagonal((ep * k, ep * k, lo * k / .06, 1))); q = b + e * .0015
 
 
+def froncer(P, u, graine):
+    """Closes both ends of the shroud: the cloth drawn together, tucked in, in uneven pleats."""
+    a = np.linspace(0, 2 * np.pi, P.shape[1])
+    def bout(q, d):
+        c = q.mean(0); L = []
+        for k, y in ((.80, .012), (.56, .018), (.33, .016), (.14, .006), (.012, -.006)):
+            f = 1 + .20 * (1 - k) * np.sin(a * 7 + graine + 1.3 * np.sin(a * 2 + graine)) * (k > .05); e = c + (q - c) * (k * f)[:, None]; e[:, 1] = q[:, 1] + d * (y + .005 * np.sin(a * 7 + graine + 1.6)); e[:, 2] = np.maximum(e[:, 2], .002); e[-1] = e[0]; L.append(e)
+        return np.array(L)
+    e = .0015 * np.arange(1, 6); return np.concatenate([bout(P[0], -1)[::-1], P, bout(P[-1], 1)]), np.concatenate([u[0] - e[::-1], u, u[-1] + e])
+
+
 def gisant(i, graine, trous=None, os_=None, creux=0.0, dedans=False):
-    M = lit(i); P, u, a = peau_linceul(graine, creux=creux); U, A_ = np.meshgrid(u, a, indexing="ij"); g = trous(U, A_, P) if trous else None; o = [coudre(P, "linceul", g)]
+    M = lit(i); P, u, a = peau_linceul(graine, creux=creux); P0, u0 = P, u; P, u = froncer(P, u, graine); U, A_ = np.meshgrid(u, a, indexing="ij"); g = trous(U, A_, P) if trous else None; o = [coudre(P, "linceul", g, True)]
     if dedans:
-        c = P.mean(1, keepdims=True); k = np.ix_(np.r_[0:len(u):2, len(u) - 1], np.arange(0, len(a), 2)); o.append(coudre((c + (P - c) * .965)[k], "linceul", g[k], True))
-    liens = [l for l in LIENS if not trous or l not in dedans_sans(trous)]; o += liens_corde(P, u, a, graine, liens); poser(o, M=M)
+        gu, gv = np.gradient(P, axis=0), np.gradient(P, axis=1); gv[:, 0] = gv[:, -1] = (P[:, 1] - P[:, -2]) / 2; n = np.cross(gv, gu); n /= np.linalg.norm(n, axis=2, keepdims=True) + 1e-12; l = np.nonzero((g < 0).any(1))[0]; k = slice(max(5, l[0] - 9), min(len(u) - 5, l[-1] + 10)); o.append(coudre((P + n * .0032)[k], "linceul", g[k]))     # the other side of the cloth, where a tear lets the look in
+    liens = [l for l in LIENS if not trous or l not in dedans_sans(trous)]; o += liens_corde(P0, u0, a, graine, liens); poser(o, M=M)
     if os_:
         A = Amas(); os_(A, M); o.append(A.objet())
     return o

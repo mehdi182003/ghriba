@@ -20,7 +20,7 @@ import textures_chambre, textures_cuisine, textures_cour, textures_sous_sol, tex
 
 AVANT = set(ATELIER)
 SIZE.update(TAILLE_M)
-BUDGET.update(cruches_source=11500, bague_source=9000, timbale_source=4400, lessive_source=12600)
+BUDGET.update(cruches_source=11500, bague_source=9000, timbale_source=4400, lessive_source=5200, bassine_source=7400)
 lieu("source")
 B2, B3, B4, B5 = (-.66, 1.36, 1.92, 2.98), (-.70, .70, -1.28, -.50), (-3.33, -1.07, -4.28, -2.72), (1.67, 3.65, -5.90, -5.50)      # inside of the basins
 
@@ -62,7 +62,7 @@ def eaux_source():
          Piece("eau_source_3", [nappe_eau(3, B3, ((0, -.90, .0018),), 1700, .024)], son="eau"),
          Piece("eau_source_4", [nappe_eau(4, B4, (), 900, .06, None, .0013)], son="eau", note="le voile flotte dessus"),
          Piece("eau_source_5", [nappe_eau(5, B5, ((2.60, -5.665, .0016),), 1300, .028)], son="eau")]
-    f = lambda x, y: sol_s(x, y) + .017 + .0012 * vn(x, y, 9, 40); g = lambda x, y: float(gouttiere(np.array([[x]]), np.array([[y]]))[0, 0]) < .062 and pave(x, y); P.append(Piece("eau_rigoles", [nappe("filet", f, lignes(-2.0, 2.9, .030), lignes(-5.30, 1.90, .040), "eau_source", g, 2200)], son="eau", note="ce qui court dans les deux rigoles"))
+    f = lambda x, y: plan_s(x, y) + .008 - .055 + .018 + .0012 * vn(x, y, 9, 40); g = lambda x, y: float(gouttiere(np.array([[x]]), np.array([[y]]))[0, 0]) < .080 and pave(x, y); P.append(Piece("eau_rigoles", [nappe("filet", f, lignes(-2.0, 2.9, .030), lignes(-5.30, 1.90, .040), "eau_source", g, 2200)], son="eau", note="ce qui court dans les deux rigoles"))
     P.append(Piece("flaque_abreuvoir", [nappe("flaque", lambda x, y: ZT - .042 + 0 * x, lignes(1.35, 3.6, .05), lignes(-6.95, -6.04, .05), "eau_flaque", lambda x, y: float(boue_s(np.array([[x]]), np.array([[y]]))[0, 0]) < ZT - .026, 900)], son="eau", note="flaque devant l'abreuvoir")); return P
 
 
@@ -264,7 +264,7 @@ def figuier_source():
     chute = Feuillage("feuilles_figue"); T = surfaces("source_sol", "lavoir_source", "bassin_cruches", "source_terrasse", "murs_parvis", "source_toit", "eau_source_4", "eau_source_3", "eau_source_5")
     for _ in range(92):                                                        # November: the rest of them are on the ground and on the water
         x, y = (r.gauss(2.6, 1.2), r.gauss(-2.6, 1.3)) if r.random() < .74 else (r.uniform(-3.3, 3.8), r.uniform(-7, .6)); h = tenir(T, (x, y, 3.0 if y < -.6 else 1.0), (0, 0, -1), 5)
-        if h and h[1].z > .55:
+        if h and h[1].z > .55 and math.hypot(x + .46, y + 3.05) > .36:             # none under the basin
             zn = (h[1] + Vector((r.gauss(0, .10), r.gauss(0, .10), 0))).normalized(); u = zn.cross(Vector((math.cos(_ * 2.4), math.sin(_ * 2.4), 0))).normalized(); w = zn.cross(u); M = Matrix((u, w, zn)).transposed().to_4x4(); M.translation = h[0] + zn * .006; chute.feuille(M, r.choice((2, 3, 3, 3, 1)), r.uniform(.15, .25), r.uniform(-.10, .02), r.uniform(-.02, .10), n=2)
     print("figuier :", len(bois.data.polygons), len(ram.data.polygons), len(B), "bouts,", n, "feuilles"); return [Piece("figuier_source", [bois], son="bois", note="figuier sauvage pris dans le rocher ; une branche descend derrière le banc"), Piece("figuier_source_rameaux", [ram], son="bois", note="branches fines ; vent"), Piece("figuier_source_feuilles", [feu.objet()], son="feuillage", note="deux faces, découpe par l'alpha ; vent"), Piece("feuilles_source", [chute.objet()], son="feuillage", note="feuilles tombées, sur les dalles et sur l'eau ; sans collision")]
 
@@ -345,6 +345,16 @@ def drap_tombe(nom, lo, w, h, mat, col, pin=lambda i: False, n=64, frisson=.05, 
     o = make(nom, V, [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(m) for i in range(n)], mat, True, UV); o.data.transform(M or Tr(*lo)); o.data.update(); o = tissu(o, col, pin, frames, .22, pli, 2.0, tris, ep); o["uv"] = 1; return o
 
 
+def tas_mouille(nom, c, R, col, tris, graine=9):
+    """Wet dress dropped in loose pleats: they collapse on each other. c: middle of the heap at the start, R: its radius."""
+    r = np.random.default_rng(graine); ph = r.uniform(0, 6.28, 6); n, m = 108, 30; T = SIZE["robe_fleurie"]; V, UV = [], []; l = np.cumsum(np.r_[0, np.full(n, .0174)])
+    for j in range(m + 1):
+        for i in range(n + 1):
+            u, v = i / n, j / m - .5; a = 2 * PI * 6 * u + .9 * math.sin(v * 5 + ph[0]) + .5 * math.sin(v * 11 + ph[1]); x = (u - .5) * 1.75 * R + .010 * math.sin(v * 9 + ph[2]); y = v * 2 * R * math.sqrt(max(.10, 1 - (x / (R * 1.02)) ** 2)) * .98; h = (.062 + .020 * math.sin(u * 9 + ph[3]) + .014 * math.sin(v * 8 + ph[4])) * (1 - .45 * min(1, math.hypot(x, y) / R) ** 2); z = h * math.sin(a); q = 1.1 * (1 - math.hypot(x, y) / R) + .4
+            V.append((c[0] + x * math.cos(q) - y * math.sin(q), c[1] + x * math.sin(q) + y * math.cos(q), c[2] + z)); UV.append((l[i] / T, v * 2 * R / T))
+    o = make(nom, V, [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(m) for i in range(n)], "robe_fleurie", True, UV); o = tissu(o, col, lambda i: False, 46, .45, .004, 3.0, tris, .0026, True, 8, 4); o["uv"] = 1; return o
+
+
 def plan_eau(k, b):
     z = EAU[k - 1] - .004; return make("plan", [(b[0], b[2], z), (b[1], b[2], z), (b[1], b[3], z), (b[0], b[3], z)], [(0, 1, 2, 3)], "eau_source")
 
@@ -370,8 +380,15 @@ def lessive_source():
         w = np.interp(y, [-.20, -.19, -.05, .02, .06, .19, .205], [.020, .0165, .0150, .022, .074, .082, .078]); d = np.maximum(np.abs(x) - w, np.abs(y) - .203); d = np.sqrt(np.maximum(d + .006, 0) ** 2 + np.maximum(np.abs(z) - np.interp(y, [-.2, 0, .06, .2], [.0135, .0135, .0105, .0090]) + .006, 0) ** 2) - .006; return d + .0012 * bruit(x, y, z, 22) + .0005 * bruit(x * 4, y, z * 4, 60, 1)
     b = solide(bat, (-.10, -.22, -.03), (.10, .22, .03), .0042, "bois_mouille", 900, "battoir"); boxuv(b); q = touche(A, (-1.36, -4.36, .9), (0, 0, -1)); P.append(Piece("battoir_source", poser([b], M=Tr(q.x, q.y, q.z + .016) @ Rx(-.27) @ Rz(1.9)), "libre", masse=.45, son="bois", note="battoir à linge"))
     s = solide(lambda x, y, z: rbox(x, y, z, (0, 0, 0), (.036 - .010 * np.abs(y) / .03, .026, .017), .010) + .0022 * bruit(x, y, z, 26) + .003 * np.exp(-(x / .012) ** 2) * (z > 0), (-.04, -.03, -.02), (.04, .03, .02), .0038, "cire_use", 420, "savon"); boxuv(s); q = touche(A, (-1.62, -4.24, .9), (0, 0, -1)); P.append(Piece("savon_source", poser([s], M=Tr(q.x, q.y, q.z + .014) @ Rx(-.27) @ Rz(.5)), "libre", masse=.12, son="savon", note="morceau de savon de Marseille, fondu d'un côté"))
-    zb = z_s(-.46, -3.05) + .004; R_, H_ = .235, .125; bas = tour(arrondi([(0, .004), (.150, .004), (.156, 0), (.166, .002), (R_ - .010, H_ - .012), (R_ + .010, H_ - .002), (R_ + .014, H_ + .001), (R_ + .010, H_ + .004), (R_ - .013, H_ - .008), (.163, .0065), (.152, .0085), (0, .0085)], [0, .002, .003, .005, .006, .002, .002, .002, .006, .008, .003, 0], 2), "email_blanc", 40, (0, 0, 0)); ann = tube([((R_ + .011) * math.cos(a), (R_ + .011) * math.sin(a), H_ + .001) for a in np.linspace(0, 2 * PI, 41)], .0032, "email_bleu", 5); M = Tr(-.46, -3.05, zb) @ Rz(.8) @ Rx(.012); poser([bas, ann], M=M)
-    c = bas.copy(); c.data = bas.data.copy(); bpy.context.scene.collection.objects.link(c); cale = box((.33, .33, .02), (-.46, -3.05, zb + .008), "noir"); l2 = drap_tombe("linge", (0, 0, 0), 1.30, 1.10, "drap_lave", [c, cale], n=66, frisson=.085, serre=.32, graine=9, tris=3000, frames=50, ep=.0030, M=Tr(-.46, -3.05, zb + .27), pli=.10); [bpy.data.objects.remove(q) for q in (c, cale)]; P.append(Piece("bassine_source", [bas, ann], son="métal émaillé", note="cuvette émaillée")); P.append(Piece("bassine_linge", [l2], son="tissu mouillé", note="drap mouillé en tas dans la cuvette")); [bpy.data.objects.remove(o) for o in L + [e]]; return P
+    [bpy.data.objects.remove(o) for o in L + [e]]; return P
+
+
+@objet((-.80, -3.40, -.05), (-.12, -2.70, .30), (.05, -2.30, .85), (-.46, -3.05, .07), (-.9, -2.2, 1.6), angle=34, fond=("source_sol", "lavoir_source"))
+def bassine_source():
+    """Enamel basin with a wet dress left in it."""
+    P = []
+    gx, gy = np.meshgrid(np.linspace(-.17, .17, 60), np.linspace(-.17, .17, 60)); gx, gy = (q[np.hypot(gx, gy) < .168] for q in (gx, gy)); zb = float(np.max(sol_s(gx - .46, gy - 3.05))) + .001; R_, H_ = .235, .125; bas = tour(arrondi([(0, .004), (.150, .004), (.156, 0), (.166, .002), (R_ - .010, H_ - .012), (R_ + .010, H_ - .002), (R_ + .014, H_ + .001), (R_ + .010, H_ + .004), (R_ - .013, H_ - .008), (.163, .0065), (.152, .0085), (0, .0085)], [0, .002, .003, .005, .006, .002, .002, .002, .006, .008, .003, 0], 2), "email_blanc", 40, (0, 0, 0)); ann = tube([((R_ + .011) * math.cos(a), (R_ + .011) * math.sin(a), H_ + .001) for a in np.linspace(0, 2 * PI, 41)], .0032, "email_bleu", 5); M = Tr(-.46, -3.05, zb) @ Rz(.8) @ Rx(.012); poser([bas, ann], M=M)
+    c = tour([(0, -.10), (.42, -.10), (.42, H_), (R_ - .013, H_ - .008), (.163, .0085), (.152, .0105), (0, .0105)], "noir", 40, (0, 0, 0)); poser([c], M=M); l2 = tas_mouille("linge", (-.46, -3.05, zb + .112), .150, [c], 3000); bpy.data.objects.remove(c); P.append(Piece("bassine_source", [bas, ann], son="métal émaillé", note="cuvette émaillée")); P.append(Piece("bassine_linge", [l2], son="tissu mouillé", note="robe mouillée en tas dans la cuvette")); return P
 
 
 def savate(s, g):
