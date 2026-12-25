@@ -94,11 +94,15 @@ def drap():
     slub = spectral(n, 971, .8, 4, None, (1, .03)) + spectral(n, 972, .8, 4, None, (.03, 1))
     a, b = (u * w + .25 * spectral(n, 973, 1.6, 2)) % 1, (v * w + .25 * spectral(n, 974, 1.6, 2)) % 1
     weave = np.where(((u * w).astype(int) + (v * w).astype(int)) % 2, np.sin(a * np.pi), np.sin(b * np.pi)).astype(np.float32)
-    old = norm01(spectral(n, 975, 3.2, 1)); fld = norm01(spectral(n, 976, 3.0, 1)); ring = np.exp(-((fld - .62) / .008) ** 2) + .5 * np.exp(-((fld - .74) / .006) ** 2)
-    c = mix(np.broadcast_to(rgb(178, 168, 146), (n, n, 3)), rgb(150, 134, 104), smooth(old, .30, 1.0))
-    c = mix(c, rgb(118, 96, 64), np.clip(ring * .40 + smooth(fld, .62, .95) * .28, 0, 1))
-    c = c * (.93 + .07 * weave + .020 * slub)[..., None]
-    save("drap", c, weave * .00006 + slub * .00004, np.full((n, n), .90, np.float32), size=TAILLE["drap"], ao_k=.4)
+    old = norm01(spectral(n, 975, 2.0, 3, 20)); fin_ = norm01(spectral(n, 977, 1.2, 12)); fld = norm01(spectral(n, 976, 2.4, 2)); ring = np.exp(-((fld - .70) / .006) ** 2)
+    c = mix(np.broadcast_to(rgb(188, 179, 158), (n, n, 3)), rgb(166, 152, 123), smooth(old, .35, 1.0) * .55); c = mix(c, rgb(140, 118, 84), np.clip(ring * .16 + smooth(fld, .70, .95) * .12, 0, 1)); pts = np.zeros((n, n), np.float32); rg = np.random.default_rng(978)
+    for _ in range(46):                                                        # specks of rust, from the damp of the cupboard
+        x, y, q = rg.random(), rg.random(), rg.gamma(2.0, .0011); d = np.hypot((u - x + .5) % 1 - .5, (v - y + .5) % 1 - .5); pts = np.maximum(pts, np.exp(-(d / q) ** 2) * rg.uniform(.25, .9))
+    c = mix(c, rgb(128, 92, 56), pts * .7); h = np.zeros((n, n), np.float32)
+    for q, p, l in ((u, .27, v), (v, .61, u)):                                 # creases of the folded sheet, never quite gone
+        e = (q - p - .0016 * np.sin(l * 2 * np.pi * 2) + .5) % 1 - .5; h += np.exp(-(e / .0035) ** 2) * .00050 - np.exp(-((e - .008) / .006) ** 2) * .00022; c = c * (1 - .055 * np.exp(-((e - .004) / .0030) ** 2) * (.5 + fin_))[..., None]
+    c = c * (.90 + .10 * weave + .030 * slub + .05 * (fin_ - .5))[..., None]
+    save("drap", c, weave * .00010 + slub * .00008 + h, np.full((n, n), .90, np.float32), size=TAILLE["drap"], ao_k=.5)
 
 
 def email_jauni():

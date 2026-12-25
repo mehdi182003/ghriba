@@ -313,9 +313,9 @@ def descente_pluie():
         o += [tour(arrondi([(.0425, -.010), (.0450, -.009), (.0450, .009), (.0425, .010)], .0008, 1), "fer_rouille", 24, (x, y, z)), box((.036, .005, .016), (x + .058, y, z), "fer_rouille", bev=.001)] + vis((FXO - .001, y, z), (-1, 0, 0), .006, "fer_rouille", .4)
     o += [tube(coude([(x, y, 1.60), (x - .010, y - .015, .98), (x - .20, y + .02, .62)], .10, 7), .0435, g, 20)]
     fx, fy = FXO - .345, .36; zf = max(float(sol(fx + a, fy + b)) for a in (-.2, .2) for b in (-.2, .2)) - .012; R_, H_ = .286, .870; pr = [(0, .012), (R_ - .012, .012), (R_ - .008, 0), (R_ + .004, 0), (R_ + .004, .012), (R_, .018)]
-    for k in (.30, .58):
-        pr += [(R_, k - .022), (R_ + .010, k - .008), (R_ + .010, k + .008), (R_, k + .022)]
-    pr += [(R_, H_ - .010), (R_ + .005, H_ - .006), (R_ + .005, H_ + .004), (R_ - .004, H_ + .004), (R_ - .004, H_ - .02), (R_ - .004, .05), (0, .05)]; f = [tour(arrondi(pr, [0] + [.003] * (len(pr) - 2) + [0], 1), "tole_bleue", 56, (fx, fy, zf))]
+    for k, z_ in ((.30, (.09, .14, .19, .24)), (.58, (.37, .42, .47, .52))):
+        pr += [(R_, z) for z in z_] + [(R_, k - .022), (R_ + .010, k - .008), (R_ + .010, k + .008), (R_, k + .022)]
+    pr += [(R_, H_ - .010), (R_ + .005, H_ - .006), (R_ + .005, H_ + .004), (R_ - .004, H_ + .004), (R_ - .004, H_ - .02)] + [(R_ - .004, z) for z in (.58, .52, .47, .42, .37, .30, .24, .19, .14, .09, .05)] + [(0, .05)]; f = [tour(arrondi(pr, [0] + [.003] * (len(pr) - 2) + [0], 1), "tole_bleue", 56, (fx, fy, zf))]
     for v in f[0].data.vertices:                                               # knocked in
         d = v.co - Vector((fx - .26, fy - .14, zf + .46)); v.co += Vector((.040, .022, 0)) * math.exp(-(d.length / .13) ** 2); d = v.co - Vector((fx - .05, fy - .28, zf + .18)); v.co += Vector((.004, .028, 0)) * math.exp(-(d.length / .10) ** 2)
     return [Piece("descente_pluie", o, son="tôle", note="descente d'eau du toit"), Piece("fut_eau", f, "libre", masse=160, son="tôle", note="bidon de 200 litres, plein d'eau de pluie : trop lourd pour bouger ; vide, 15 kg", contact=("descente_pluie",)), Piece("fut_eau_eau", [tour([(R_ - .0045, zf + .765), (0, zf + .765)], "eau_noire", 40, (fx, fy, 0))], son="eau", note="surface de l'eau, sans collision")]

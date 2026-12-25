@@ -6,7 +6,7 @@ Tenu par la session Unreal (PC de Mehdi). Une ligne par défaut : pièce, probl�
 
 | Date | Pièce | Problème | Fait |
 |---|---|---|---|
-| 25 décembre 2026 | `console_miroir_telephone` | Le voile, vu de face à la lampe, paraît plat : les plis se lisent comme des traits fins. Il faudrait des plis plus creux, avec un vrai volume, et un bas moins régulier. | |
+| 25 décembre 2026 | `console_miroir_telephone` | Le voile, vu de face à la lampe, paraît plat : les plis se lisent comme des traits fins. Il faudrait des plis plus creux, avec un vrai volume, et un bas moins régulier. | fait le 25 décembre 2026 : le drap tombe vraiment (calcul de tissu), le haut retombe par-dessus la ficelle, plis profonds et inégaux, un coin resté accroché au cadre. Réimporter le modèle et la matière `drap`. Image : `media/objets/console_miroir_telephone.png` |
 
 ## Pièces qui manquent pour jouer les énigmes
 

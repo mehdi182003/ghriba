@@ -132,7 +132,13 @@ def bois_gris():
     """Softwood left outside for years: the soft spring wood is washed out into dark grooves, the winter grain stands up silver; knots the grain flows round, drying splits that follow it, rust under old nails."""
     n = 1024; hi, fib, fib2, kn, ck, dk, fe, lv = fil(n, 12381, 74, ((.21, .30, .021), (.68, .74, .028), (.86, .16, .012)), 52); us = champ(n, 12387, 2.0, 2, None, (1, .35)); a = champ(n, 12388, 2.2, 2)
     c = mix(rgb(92, 85, 75), rgb(166, 161, 150), np.clip(hi * .80 + .10 + fib * .11, 0, 1)); c = mix(c, c * np.array([1.02, .86, .68], np.float32), smooth(1 - hi, .45, .95)[..., None].repeat(3, -1).mean(-1) * .38 * (.3 + a)); c = c * (.80 + .34 * us + fib2 * .045)[..., None]; c = mix(c, rgb(132, 106, 78), smooth(a, .62, .88) * .40)
-    c = mix(c, mix(rgb(84, 66, 50), rgb(108, 88, 68), ck), kn * .85); c = mix(c, rgb(46, 38, 31), smooth(np.exp(-((dk - 1.12) / .10) ** 2), .2, .9) * .7); c = mix(c, rgb(60, 52, 44), lv * .30); c = mix(c, rgb(26, 21, 17), fe * .92); al = smooth(champ(n, 12389, 1.9, 4), .66, .90) * (1 - hi * .5); c = mix(c, rgb(86, 94, 62), al * .42)
+    # knots: weathered like the rest, sunk at the rim, split from the heart, the wood round them darkened by the resin
+    uu, vv = grid(n); g_ = champ(n, 12391, 1.6, 10); g2 = champ(n, 12392, 1.1, 60); etoile = np.zeros((n, n), np.float32); rk = np.random.default_rng(12393)
+    for x, y, q in ((.21, .30, .021), (.68, .74, .028), (.86, .16, .012)):
+        ici = np.hypot((uu - x + .5) % 1 - .5, (vv - y + .5) % 1 - .5) < .07; k = np.argmin(np.where(ici, dk, 99)); x, y = uu.flat[k], vv.flat[k]; dx, dy = (uu - x + .5) % 1 - .5 + .006 * (g_ - g_.flat[k]), ((vv - y + .5) % 1 - .5) * .80 + .006 * (g_.T - g_.T.flat[k]); d = np.hypot(dx, dy) / q
+        for a0 in rk.uniform(0, 2 * np.pi, 4):
+            l = np.abs(dx * np.sin(a0) - dy * np.cos(a0)) / q; av = dx * np.cos(a0) + dy * np.sin(a0) > 0; etoile = np.maximum(etoile, (1 - smooth(l, .02, .03 + .11 * np.clip(1.05 - d, 0, 1))) * av * smooth(1.05 - d, 0, .2))
+    noeud = np.clip(kn * (.40 + .45 * g_ + .15 * g2), 0, 1); c = mix(c, c * np.array([.72, .64, .55], np.float32), np.exp(-np.clip(dk - 1, 0, 9) / .55) * (.35 + .5 * g_)); c = mix(c, mix(rgb(78, 67, 55), rgb(134, 122, 106), np.clip(ck * .8 + fib * .12 + .1, 0, 1)), noeud); c = mix(c, rgb(44, 37, 30), smooth(np.exp(-((dk - 1.10 - .10 * (g2 - .5)) / .09) ** 2), .25, .95) * (.25 + .75 * smooth(g_, .35, .7)) * .75); c = mix(c, rgb(30, 25, 20), etoile * .9); fe = np.maximum(fe, etoile * .8); c = mix(c, rgb(60, 52, 44), lv * .30); c = mix(c, rgb(26, 21, 17), fe * .92); al = smooth(champ(n, 12389, 1.9, 4), .66, .90) * (1 - hi * .5); c = mix(c, rgb(86, 94, 62), al * .42)
     cl = smooth(champ(n, 12390, 1.5, 7, None, (1, .16)), .80, .95); c = mix(c, rgb(98, 58, 34), cl * .35); save("bois_gris", c, hi * .00095 + fib * .00016 + fib2 * .00012 - fe * .0032 + lv * .0002 + kn * .0005, .90 - kn * .10, size=.80, ao_k=.9)
 
 
