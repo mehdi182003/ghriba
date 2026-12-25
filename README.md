@@ -13,7 +13,18 @@ Jeu d'horreur à la première personne sur PC, inspiré des contes kabyles et de
 
 Toutes ces images sortent du moteur du jeu, sans retouche.
 
-## Jouer
+## Le jeu passe sur Unreal Engine
+
+La maquette ci-dessous (Godot) sert de référence. Le jeu lui-même se construit dans `unreal/`, avec des lieux, des objets, un monstre et des sons refaits en détail : la maison, sa cour, la caverne dessous, le moulin à huile, la source. L'histoire se passe en novembre 1989.
+
+| | |
+|---|---|
+| ![Teryel passe la porte de la chambre](media/teryel/porte_3.png) | ![La source la nuit](media/lieux/source_parvis.png) |
+| ![Le moulin à huile](media/lieux/moulin_aire.png) | ![La cuisine](media/lieux/cuisine.png) |
+
+Images calculées dans Blender, pas dans le jeu. Le reste est dans `media/lieux/`, `media/objets/` et `media/teryel/`.
+
+## Jouer à la maquette
 
 1. Installer [Godot 4.6](https://godotengine.org/download) (version standard).
 2. Ouvrir `game/project.godot`. Le premier import compresse les textures et prend quelques minutes.
@@ -64,4 +75,6 @@ godot --fixed-fps 60 -- --photo=couloir,axxam --sortie=/tmp   # captures (liste 
 ## Documents
 
 - [docs/CONCEPT.md](docs/CONCEPT.md) : histoire, règles, ce qui vient de la tradition et ce qui est inventé
+- [docs/LIEUX.md](docs/LIEUX.md) : plan des lieux, énigmes, raccords
+- [docs/OBJETS.md](docs/OBJETS.md), [docs/TERYEL.md](docs/TERYEL.md), [docs/SONS.md](docs/SONS.md), [docs/TEXTES.md](docs/TEXTES.md) : tout ce qui est livré, avec le mode d'emploi
 - [docs/TECHNIQUE.md](docs/TECHNIQUE.md) : choix du moteur, éclairage, limites connues, suite

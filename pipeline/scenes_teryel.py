@@ -140,7 +140,11 @@ class Porte(Scene):
         P = carnet("chambre"); charger("chambre", [k for k, v in P.items() if v["genre"] != "rechange" and k != "porte_chambre" and "planche" not in k]); charger("chambre", ["porte_chambre"], 1.0); fond((.25, .36, .60), .02); lumieres("chambre"); chambre({})
         make("sol_couloir", [(-1.0, 8.2, .0), (1.0, 8.2, .0), (1.0, 10.7, .0), (-1.0, 10.7, .0)], [(0, 1, 2, 3)], "granito"); make("mur_couloir", [(.95, 7.8, 0), (.95, 11.2, 0), (.95, 11.2, 2.85), (.95, 7.8, 2.85)], [(0, 3, 2, 1)], "chaux"); nappe_lumiere("lune_couloir", (.2, 7.4, 2.1), (-.2, 9.6, 1.4), (.50, .66, 1), 22, .8, .8)
     def camera(s, t, D):
-        return (-3.45, 8.75, 1.42), (-1.2, 9.42, 1.50)
+        w = .55 * ss(t, 5.6, 8.6); o = A((-3.45 + .010 * math.sin(t * 1.7), 8.75 + .012 * math.sin(t * 1.1), 1.42 + .008 * math.sin(t * 2.6))); v = A((-1.2, 9.42, 1.50)); h = D["tete"]; h = o + (h - o) * (np.linalg.norm(v - o) / np.linalg.norm(h - o))
+        return tuple(o), tuple(v * (1 - w) + h * w)                              # frozen in place, then the eyes cannot leave her face
+    son = (("presence_boucle", 0, .26, 0, 0, None), ("griffes_bois_1", .42, .34, -.2, .5, 6000), ("griffes_bois_3", .92, .30, -.2, .5, 6000), ("maison_craque_4", 1.7, .5, 0, .5, 4500), ("rale_2", 2.7, .42, 0, .4, 6500), ("os_craque_2", 3.35, .35, -.1, .3, 7000), ("renifle_1", 3.9, .45, 0, .3, 7000),
+           ("os_craque_4", 5.0, .60, 0, .2, None), ("etoffe_1", 5.7, .40, 0, .3, None), ("etoffe_3", 6.3, .40, 0, .3, None), ("griffes_mur_2", 5.75, .35, .4, .3, None), ("os_craque_1", 7.22, .60, 0, .2, None), ("os_craque_3", 7.64, .65, 0, .2, None), ("os_craque_6", 8.08, .70, 0, .15, None), ("grogne_2", 8.5, .85, 0, .15, None))
+    pas = (9, 9, 9, 9)
 
 
 SCENES = dict(porte=Porte, passage=Passage, recule=Recule, effondre=Effondre, plafond=Plafond, dessous=Dessous)
