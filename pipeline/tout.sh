@@ -56,6 +56,14 @@ python pipeline/objets_terrain_moulin.py --image   # land, road, bank, olive tre
 python pipeline/textures_source.py            # materials of the spring
 python pipeline/objets_source.py --image      # vault, basins, washing place, rock
 python pipeline/objets_tala.py --image        # what stands and grows there
+python pipeline/textures_foret.py papiers_foret      # sign and notebook of the forest service
+python pipeline/objets_foret.py --image       # Akfadou forest: land, great oaks, footbridge, hut
+python pipeline/objets_grotte.py --image      # the three doors, the bracelets, Teryel's round chamber
+python pipeline/objets_sentier.py --image     # what lies along the path
+python pipeline/textures_ecole.py             # materials of the school: paints, boards, papers, slates, Bou Berrak
+for i in 1 2 3; do python pipeline/berrak.py $i; done   # his blanket falls, cached in build/
+python pipeline/objets_ecole.py --image       # school: classroom, store room, covered yard, yard, land
+python pipeline/objets_classe.py --image      # what is in the classroom
 python pipeline/textures_enigmes.py           # steam on the panes
 python pipeline/objets_enigmes.py --image     # pieces asked for by the riddles, in every place
 for a in loin pres; do python pipeline/mariee.py $a; done   # her veil and her dress fall, cached in build/
@@ -97,6 +105,7 @@ TERYEL=4 python pipeline/scenes_teryel.py porte video --ips=12 --res=640x360 --s
 python pipeline/planche_teryel.py              # media/teryel/mouvements.png, ten poses on one sheet
 python pipeline/sons_teryel.py                 # her voice, the house, the chase
 python pipeline/sons_objets.py                 # mechanisms and water
+python pipeline/sons_lieux.py                  # forest and school
 python pipeline/images_objets.py moulin olives source tala      # one picture per prop, for those that have none yet
 python pipeline/fiche.py                       # docs/OBJETS.md, written from the delivered files
 python pipeline/export.py

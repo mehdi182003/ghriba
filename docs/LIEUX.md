@@ -649,11 +649,11 @@ Accordée par Mehdi le 25 décembre 2026. Une école de village à classe unique
 5. Les quatre ardoises posées, les mots reviennent au tableau, d'une autre main (`tableau_panneaux_complet`). Dehors, la cloche sonne seule. Le pupitre 7 se déverrouille : dedans, un **bracelet d'enfant**. C'est celui qui manque au mur de la grotte, dans la forêt.
 6. La leçon donne aussi la phrase de passe du conte, « fais sonner tes bracelets », avant les trois portes de l'Akfadou.
 
-**Bou Berrak.** Il dort sur le dernier pupitre de la rangée du milieu, sous une couverture. Règle : **quand son souffle s'arrête, ne plus bouger et ne plus respirer** (une touche à tenir). Chaque bruit, verre, abattant ou plâtre, le rapproche d'un rang, jamais sous les yeux du joueur : la lampe se détourne, on entend un poids se poser, et il est plus près. Trois places, `bou_berrak_1` à `3`. À la troisième il tend la main : noir, son poids sur la poitrine, et l'on se réveille assis au pupitre 7. Se cacher dans la réserve le fait retourner au fond.
+**Bou Berrak.** Il dort sur le dernier pupitre de la rangée du milieu, sous une couverture. Règle : **quand son souffle s'arrête, ne plus bouger et ne plus respirer** (une touche à tenir). Chaque bruit, verre, abattant ou plâtre, le rapproche d'un rang, jamais sous les yeux du joueur : la lampe se détourne, on entend un poids se poser, et il est plus près. Trois places, `bou_berrak_1` à `3`. À la troisième il tend la main : noir, son poids sur la poitrine, et l'on se réveille assis au pupitre 7. Se cacher dans la réserve le fait retourner au fond. **Depuis la réserve, lampe éteinte, on ne voit que les deux fenêtres de la cour** ; à sa troisième place, sa tête et ses épaules masquent le bas de la seconde. Le joueur sait où il est en regardant laquelle est entamée (vérifié : œil à 1,58 m, à 12 cm de la porte, là où manque une lame).
 
 ### Passage du joueur
 
-Porte de la classe : 0,90 m sur 2,12 m. Allées de 0,50 à 0,70 m entre les pupitres. Porte de la réserve : 0,76 m sur 2,04 m ; dedans, 1,2 m libre entre l'étagère et la porte. Les fenêtres ont des barreaux. Fermer la marche au portail et le long des murs de la cour.
+Porte de la classe : 0,90 m sur 2,12 m. Allées de 0,50 à 0,70 m entre les pupitres. Porte de la réserve : 0,76 m sur 2,04 m ; dedans, 1,2 m libre entre l'étagère et la porte. Les fenêtres ont des barreaux. Fermer la marche au portail et le long des murs de la cour. Non mesuré avec une capsule, contrairement aux autres lieux.
 
 ### Pour Unreal
 

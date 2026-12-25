@@ -8,7 +8,7 @@ Jeu d'horreur PC à la première personne (style Outlast / Resident Evil 7), ins
 - **Décision : le jeu passe sur Unreal Engine.** Au 25 décembre 2026, il se joue dans `unreal/Ghriba/` : les treize lieux livrés, les énigmes, Teryel qui chasse, la physique, la sauvegarde, quatre modes graphiques et un mode visite. Lancement : `unreal/Jouer.cmd`.
 - **À faire côté Unreal** : écouter tous les sons (jamais écoutés), faire valider par Mehdi les lignes `PROPOSITION` de `enigmes.py`, corriger les restes notés dans `docs/TECHNIQUE.md`.
 - **À faire côté Unreal, livré par la session cloud le 25 décembre 2026** : la section « Nouveautés à importer » ci-dessous, Teryel v4 en premier.
-- **À faire côté cloud** : les lignes sans « fait » de `docs/RETOURS_UNREAL.md`. L'école et la forêt attendent l'accord de Mehdi, la voix de Settut une vraie personne.
+- **À faire côté cloud** : les lignes sans « fait » de `docs/RETOURS_UNREAL.md`. La voix de Settut et les trois voix de la forêt attendent de vraies personnes.
 - La maquette a été fabriquée sur une machine sans carte graphique ; la fluidité et les sons n'ont jamais été vérifiés.
 - L'histoire se passe en **novembre 1989**, choisi par Mehdi : aucun objet ni texte plus récent.
 - **But final : un jeu entier avec exploration et énigmes, façon Resident Evil 7**, pas seulement la maquette de cinq minutes. Le couloir sert à mettre la méthode au point.
@@ -46,15 +46,22 @@ Faire `git pull` d'abord, puis relancer `prepare_matieres.py`, `prepare_maison.p
 3. **Moulin** : `moulin_terrain`, `moulin_chemin`, `moulin_talus`, trois `moulin_olivier_*`, `moulin_arbres`, `moulin_herbes`. Retirer le sol de `prepare_terrain.py`. L'extérieur compte à part dans le budget : 167 000 triangles, en plus de la salle (422 000, dont 47 000 de tuiles).
 4. **Source** : `mariee_loin` et `mariee_pres` avec leurs voiles, masquées au départ. Mode d'emploi du reflet dans `docs/LIEUX.md`.
 5. **Matières nouvelles** : `salon_platre` (remplace `salon_haut`), `email_frigo`, `voile_noye`, `robe_noyee`, `peau_noyee`, `bois_bout` (dessus scié des poteaux du moulin). **Refaites sous le même nom**, parce que les UV et le rôle n'ont pas changé : `comptes_moulin`, `drap`, `bois_gris`.
-6. **Claustra de la cuisine** déplacé sur le mur de la cour : relancer `lumieres.calcul()` après l'import.
+6. **Forêt de l'Akfadou** (`foret/`) et **école d'Ighil** (`ecole/`) : deux lieux entiers, accordés par Mehdi le 25 décembre 2026, chacun dans son propre repère. Plan, énigmes et réglages dans `docs/LIEUX.md`. Ce qu'on y joue est une **proposition**, à valider avant de l'écrire dans `enigmes.py`.
+   - `prepare_maison.PLACES` : `foret=("Foret", (-49, -89, -13), (49, 45, 18))`, `ecole=("Ecole", (-35, -43, -19), (43, 35, 8))`, et élargir `arbres` à `(-11.5, -11.5, -1.5), (11.5, 11.5, 24)`, à cause des grands chênes zéens.
+   - La fonction `arbres()` du point 0 les plante aussi : `poses.json` a déjà les lieux `foret` (328 arbres et buissons) et `ecole` (87).
+   - `prepare_matieres` : `feuilles_houx`, `fougere_aigle`, `feuilles_sol` dans `FEUILLAGE` ; `pochoir_ecole` découpé par l'alpha, sans ombre portée. Toutes les matières nouvelles sont dans `docs/OBJETS.md`.
+   - `prepare_maison.SWAPS` : `carnet_garde_ouvert="carnet_garde", registre_ouvert="registre_appel", ardoise_ghriba="ardoise_vide", tableau_panneaux_complet="tableau_panneaux", bou_berrak_1=None, bou_berrak_2=None, bou_berrak_3=None`. Masquées au départ ; un seul Bou Berrak à la fois. Essayé hors ligne avec ces réglages : `prepare_maison.py` passe (code 0).
+   - Triangles, sans les arbres répétés : forêt 550 000, dont 190 000 dans la salle ronde, qu'on ne voit jamais en même temps que le sentier ; école 375 000 dans la classe et 145 000 dehors, plus 33 000 pour Bou Berrak. Au-dessus des 400 000 habituels : faire deux niveaux de chacun si la carte peine.
+   - Sons : `audio/foret/` et `audio/ecole/`, mode d'emploi dans `docs/SONS.md`.
+7. **Claustra de la cuisine** déplacé sur le mur de la cour : relancer `lumieres.calcul()` après l'import.
 
 | Quoi | Où | Mode d'emploi |
 |---|---|---|
 | Objets du couloir | `game/assets/models/couloir/` | `docs/OBJETS_COULOIR.md` |
-| Salon, axxam, cuisine, cour, chambre, salle d'eau, façade et rue, sous-sol, cachettes, petits objets, moulin, source | `game/assets/models/<lieu>/` (980 pièces en tout) | `docs/OBJETS.md`, et `pieces.json` dans chaque dossier : origine, axe et course, masse, son |
+| Salon, axxam, cuisine, cour, chambre, salle d'eau, façade et rue, sous-sol, cachettes, petits objets, moulin, source, forêt, école | `game/assets/models/<lieu>/` (1 234 pièces en tout) | `docs/OBJETS.md`, et `pieces.json` dans chaque dossier : origine, axe et course, masse, son |
 | Montagnes, ciel, lune, versant | `game/assets/models/dehors/` | `docs/LIEUX.md`, « Le dehors » |
 | Teryel | `game/assets/models/teryel_v4.glb`, bracelets et cheveux à part | `docs/TERYEL.md` : 45 mouvements ; la robe est déjà dans l'animation, ne pas ajouter Chaos Cloth |
-| Sons | `game/assets/audio/{teryel,maison,chasse,moulin,source}/` | `docs/SONS.md` |
+| Sons | `game/assets/audio/{teryel,maison,chasse,moulin,source,foret,ecole}/` | `docs/SONS.md` |
 | Textes arabes et français des objets | déjà dans les textures | `docs/TEXTES.md` : traductions |
 
 **Ordre conseillé** : couloir, Teryel, salon, axxam ; puis cuisine et cour, chambre, salle d'eau, façade et dehors ; le sous-sol en dernier.
@@ -62,7 +69,7 @@ Faire `git pull` d'abord, puis relancer `prepare_matieres.py`, `prepare_maison.p
 **Écrire un seul script d'import** qui lit les `pieces.json`, plutôt que poser les pièces à la main : la session cloud retouche encore des objets, il faut pouvoir tout relancer. Une pièce `rechange` en remplace une autre à un moment du jeu : ne pas poser les deux.
 
 **À surveiller**
-- Matières : 268, liste et réglages particuliers dans `docs/OBJETS.md`. Relief OpenGL (inverser le vert), `orm` en linéaire.
+- Matières : 300, liste et réglages particuliers dans `docs/OBJETS.md`. Relief OpenGL (inverser le vert), `orm` en linéaire.
 - Matières découpées par l'alpha (feuilles, dentelle, cheveux, grillage, toiles d'araignée) : Masked, deux faces ; Two Sided Foliage pour le feuillage. `coulures_facade`, `boue_rive`, `eau_repandue`, `pas_mouilles` et les buées ont un alpha progressif : translucide ou Decal, ne pas les seuiller.
 - Verres et liquides (`verre_*`, `the`) : à faire dans Unreal, sans texture.
 - Murs du couloir : `couloir_mur_g_ouvert` et `couloir_mur_d_ouvert` remplacent les murs pleins quand la chambre et la cuisine s'ouvrent. Raccords dans `docs/LIEUX.md`.
@@ -135,17 +142,20 @@ Limites en mètres, axes de Blender (x y z) :
 
 Demande de Mehdi, le 23 décembre 2026 : les meilleures textures, décors et monstre possibles, une vraie démonstration de savoir-faire, sans perdre de vue l'ambiance et le jeu visés. Donc des objets faits pour être vus de près, à la lampe torche, dans une maison sombre, et qui servent l'exploration et les énigmes. Niveau minimum : celui des objets du couloir (`media/objets/`). Tout se fait sur processeur ; la session GPU sur Google Colab est en pause.
 
-**Fait** : salon, axxam, petits objets, sous-sol, cuisine et cour, chambre, salle d'eau, façade et rue, dehors, cachettes, moulin à huile et son terrain, source (*tala*), Teryel (quatrième version), sons, textes en arabe et en français, pièces demandées par les énigmes, puis revue de tout à la lampe torche.
+**Fait** : salon, axxam, petits objets, sous-sol, cuisine et cour, chambre, salle d'eau, façade et rue, dehors, cachettes, moulin à huile et son terrain, source (*tala*), forêt de l'Akfadou, école, Teryel (quatrième version), sons, textes en arabe et en français, pièces demandées par les énigmes, puis revue de tout à la lampe torche.
 
 | Lieu | Scripts |
 |---|---|
 | Moulin | `textures_moulin.py`, `objets_moulin.py`, `objets_olives.py`, `objets_terrain_moulin.py` |
 | Arbres et buissons répétés dehors | `textures_foret.py`, `objets_arbres.py`, `semis.py` (où ils poussent), `vue_arbres.py` |
 | Source | `textures_source.py`, `objets_source.py`, `objets_tala.py`, `mariee.py`, `objets_mariee.py` |
+| Forêt de l'Akfadou | `textures_foret.py`, `objets_foret.py`, `objets_grotte.py`, `objets_sentier.py`, `semis.py` |
+| École | `textures_ecole.py`, `objets_ecole.py`, `objets_classe.py`, `berrak.py` (Bou Berrak) |
+| Sons de la forêt et de l'école | `sons_lieux.py` |
 | Pièces des énigmes | `textures_enigmes.py`, `objets_enigmes.py` |
 | Teryel v4 | `teryel_v4.py`, `carrure.py`, `passages.py`, `drape.py` avec `TERYEL=4` |
 
-Plan, règles de jeu et raccords dans `docs/LIEUX.md`. **L'école et la forêt attendent l'accord de Mehdi.**
+Plan, règles de jeu et raccords dans `docs/LIEUX.md`.
 
 **À ne pas toucher** : `unreal/`, les 23 objets du couloir (sauf retouche demandée) et les fichiers existants de la maquette (`pipeline/level.py`, `game/assets/models/*.glb`, textures existantes).
 

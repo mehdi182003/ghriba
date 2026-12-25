@@ -92,7 +92,7 @@ def ecole_mur_nord():
     return [Piece("ecole_mur_nord", o + bas_mur(M_NOR, 0, LX, 76, (5, 21, 22)), son="plâtre", note="trois grandes fenêtres au-dessus du ravin")]
 
 
-@objet((-.01, -.01, HE - .04), (LX + .01, LY + .01, HE + .19), (1.6, .8, 1.0), (5.4, 3.6, HE), (3.4, 1.6, 1.0), angle=70)
+@objet((-.01, -.01, HE - .245), (LX + .01, LY + .01, HE + .19), (1.6, .8, 1.0), (5.4, 3.6, HE), (3.4, 1.6, 1.0), angle=70)
 def ecole_plafond():
     """Slab that has leaked for a year: over the last row the plaster is down and the bars show."""
     B = [breche(6.95, 2.05, .78, .56, 741), breche(2.15, 4.85, .34, .26, 742), breche(4.40, .62, .22, .18, 743)]
@@ -538,6 +538,8 @@ def terrain_ecole():
     X = lignes(-34, 42, 1.25, (CX[0] - .30, CX[1] + .30, PRX[0], PRX[1])); Y = lignes(-42, 34, 1.25, (CY[0] - 4.1, CY[0] - .3, -.2, LY + .28)); dedans_ = lambda x, y: CX[0] - .30 < x < CX[1] + .30 and CY[0] - 4.1 < y < -.2 or PRX[0] < x < PRX[1] and -.3 < y < LY + .28 or RX[0] - .1 < x < 0 and 3.6 < y < LY + .28
     o = nappe("terrain", ze, X, Y, "versant", lambda x, y: not dedans_(x, y)); s = Semis("ecole", "ecole", 31, lambda x, y: max(0, max(CX[0] - x, x - CX[1], CY[0] - 3 - y, y + 3.0))); z = lambda x, y: float(ze(x, y)) - .05; r = s.r
     s.pose("frene", -1.55, -11.35, float(zc(-1.55, -11.35)) - .04, 8.8, 9, 3); s.pose("zeen_c", 16.6, -8.2, z(16.6, -8.2), 12.5, 12, 3); s.pose("chene_vert_a", 9.4, -18.9, z(9.4, -18.9), 6.6, 12, 3); s.pose("frene", -8.4, -6.0, z(-8.4, -6.0), 9.2, 12, 3); s.pose("chene_vert_b", .2, -19.2, z(.2, -19.2), 5.1, 12, 3); s.pose("zeen_mort", -6.4, -16.4, z(-6.4, -16.4), 8.6, 12, 4)
+    for m, x, y, h in (("zeen_b", 2.3, 12.6, 18.5), ("zeen_a", 10.6, 13.4, 20.0), ("zeen_c", -5.6, 10.2, 13.5), ("zeen_mort", 6.5, 10.6, 11.5), ("zeen_loin_a", 15.6, 15.5, 19.0), ("zeen_loin_b", -11.5, 13.8, 18.0)):
+        s.pose(m, x, y, z(x, y), h, 999, 4)                                    # the first ones of the ravine stand higher than the roof: seen from the yard, and bark behind the bars
     P_ = [(p["origine"][0], p["origine"][1]) for p in s.P]
     for n, dom in ((26, "bas"), (30, "haut")):                                  # the wood in the ravine, the wood over the lane
         k = 0
