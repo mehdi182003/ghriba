@@ -149,7 +149,7 @@
   "origine": [
    0.6943,
    5.6155,
-   0.5609
+   0.5608
   ],
   "axe": null,
   "course": null,
@@ -1263,9 +1263,9 @@
   "objet": "coin_settut",
   "genre": "libre",
   "origine": [
-   0.5942,
-   4.9133,
-   0.0461
+   0.6436,
+   4.9001,
+   0.0462
   ],
   "axe": null,
   "course": null,
@@ -1327,9 +1327,9 @@
   "objet": "coin_settut",
   "genre": "libre",
   "origine": [
-   0.4993,
-   5.0117,
-   0.0325
+   0.5028,
+   5.001,
+   0.0374
   ],
   "axe": null,
   "course": null,
@@ -1595,9 +1595,9 @@
   "objet": "coin_settut",
   "genre": "libre",
   "origine": [
-   0.7394,
+   0.7388,
    4.62,
-   0.0831
+   0.0832
   ],
   "axe": null,
   "course": null,

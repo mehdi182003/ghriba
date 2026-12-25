@@ -158,15 +158,15 @@ def coin_settut():
     na = drape(lambda x, y: g(x, y) + .008 + .006 * bz_(x, y, 4, 1), lignes(.12, .86, .09), lignes(y0 + .02, y1 - .06, .09), "alfa_tresse", .006); P.append(Piece("natte_settut", [na], son="vannerie"))
     ha = lambda x, y: float(g(np.array([[x]]), np.array([[y]]))[0, 0]) + .020 + float(.024 - .014 * corps(x, y)) * max(0, min(1, (1.02 - bord(x, y)) / .25)) ** .5 + .007 * noise.noise(Vector((x * 24, y * 24, 4)))
     pe = nappe("peau", np.vectorize(ha), lignes(.12, .88, .030), lignes(4.46, 5.54, .030), "toison_brute", lambda x, y: bord(x, y) < .93, 1000); V, F_, uv, vus = [], [], [], []; from textures_tissus import MECHES; n = 0
-    while len(vus) < 380 and n < 20000:                                         # locks: cut-out cards that rise, bend and lie on one another
+    while len(vus) < 1250 and n < 40000:                                         # locks: cut-out cards that rise, bend and lie on one another
         n += 1; x, y = r.uniform(.12, .88), r.uniform(4.46, 5.54); q = bord(x, y)
-        if q > .97 or any((x - a) ** 2 + (y - b) ** 2 < .021 ** 2 for a, b in vus):
+        if q > .97 or any((x - a) ** 2 + (y - b) ** 2 < .0132 ** 2 for a, b in vus):
             continue
-        vus.append((x, y)); e = float(corps(x, y)); a = math.atan2((y - 4.99) * 1.2 + .06, (x - .50) * 1.6) + 1.2 * noise.noise(Vector((x * 6, y * 6, 2))) + r.gauss(0, .45); d = Vector((math.cos(a), math.sin(a), 0)); t = Vector((-d.y, d.x, 0)); L = r.uniform(.060, .085); w = r.uniform(.017, .024); h = r.uniform(.012, .020) * (1 - .65 * e); col = r.randrange(MECHES); b = len(V); inc = r.gauss(0, .3); tr = r.gauss(0, .6)
+        vus.append((x, y)); e = float(corps(x, y)); a = math.atan2((y - 4.99) * 1.2 + .06, (x - .50) * 1.6) + 1.2 * noise.noise(Vector((x * 6, y * 6, 2))) + r.gauss(0, .45); d = Vector((math.cos(a), math.sin(a), 0)); t = Vector((-d.y, d.x, 0)); L = r.uniform(.040, .058); w = r.uniform(.018, .025); h = r.uniform(.014, .025) * (1 - .65 * e); col = r.randrange(MECHES); b = len(V); inc = r.gauss(0, .3); tr = r.gauss(0, .6)
         for i in range(4):
             u = i / 3; c = Vector((x, y, 0)) + d * (L * u - .012) + t * tr * .014 * u * u
             for sx in (-1, 1):
-                k = c + t * sx * w * (1, 1.05, .95, .7)[i]; V.append((k.x, k.y, max(ha(k.x, k.y) if bord(k.x, k.y) < 1.05 else -9, float(g(np.array([[k.x]]), np.array([[k.y]]))[0, 0]) + .012) + h * (.1, .9, .8, .15)[i] + sx * inc * w * .5 * u))
+                k = c + t * sx * w * (1, 1.05, 1.0, .85)[i]; V.append((k.x, k.y, max(ha(k.x, k.y) if bord(k.x, k.y) < 1.05 else -9, float(g(np.array([[k.x]]), np.array([[k.y]]))[0, 0]) + .012) + h * (.1, .9, .8, .15)[i] + sx * inc * w * .5 * u))
         for i in range(3):
             k = b + i * 2; F_.append((k, k + 1, k + 3, k + 2)); u0, u1 = (col + .01) / MECHES, (col + .99) / MECHES; uv.append([(u0, i / 3), (u1, i / 3), (u1, (i + 1) / 3), (u0, (i + 1) / 3)])
     P.append(Piece("peau_settut", [pe, lisser(maille("meches", V, F_, ["toison_meche"], [0] * len(F_), uv), 180)], "libre", masse=2, son="tissu", note="peau de mouton creusée par un corps de la taille d'un enfant"))
