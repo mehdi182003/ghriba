@@ -1981,8 +1981,8 @@ Notes :
 | `miroir_settut` | libre | 0.068 5.024 0.371 | 0.05 4.95 0.28 | 0.09 5.09 0.46 | 140 | — | 0,1 kg | verre | miroir_pique |
 | `ouvrage_settut` | libre | 0.643 4.901 0.047 | 0.41 4.65 0.02 | 0.88 5.15 0.07 | 1400 | — | 0,3 kg |  | cheveux_feutres, scourtin_cheveux |
 | `peau_settut` | libre | 0.503 5.001 0.037 | 0.12 4.47 0.00 | 0.89 5.53 0.07 | 8499 | — | 2 kg | tissu | toison_brute, toison_meche |
-| `theiere_settut` | libre | 0.739 4.620 0.083 | 0.64 4.55 0.01 | 0.83 4.69 0.15 | 1593 | — | 0,5 kg | métal | email_bleu |
-| `verre_settut` | libre | 0.655 4.575 0.045 | 0.63 4.55 0.01 | 0.68 4.60 0.08 | 258 | — | 0,08 kg | verre | the, versant |
+| `theiere_settut` | libre | 0.794 4.612 0.084 | 0.70 4.54 0.01 | 0.89 4.68 0.15 | 1593 | — | 0,5 kg | métal | email_bleu |
+| `verre_settut` | libre | 0.738 4.516 0.046 | 0.71 4.49 0.01 | 0.76 4.54 0.08 | 258 | — | 0,08 kg | verre | the, versant |
 | `chevilles_harnais` | fixe | 0 0 0 | -0.06 0.42 1.57 | 0.16 1.36 1.76 | 324 | — | — | bois | bois_huile |
 | `bandeau_mulet_1` | libre | 0.056 0.980 1.397 | 0.00 0.90 1.10 | 0.11 1.06 1.69 | 2700 | — | 0,4 kg | cuir | corde_alfa, cuir_harnais |
 | `bandeau_mulet_2` | libre | 0.051 1.340 1.475 | -0.01 1.30 1.32 | 0.11 1.38 1.63 | 2700 | — | 0,208 kg | cuir | corde_alfa, cuir_harnais |
@@ -2578,39 +2578,39 @@ Notes :
 
 ## L'école d'Ighil
 
-`game/assets/models/ecole/` : 135 fichiers, 517 822 triangles (sans les pièces de rechange : 100942). Limites et origines en mètres, axes de Blender, **repère propre à l'école** : classe de x = 0 à 8,6 et de y = 0 à 6,2, sol à z = 0, tableau en x = 0 ; réserve de x = -1,90 à -0,22 ; cour vers -y. Les arbres sont dans `arbres/poses.json`, lieu `ecole`.
+`game/assets/models/ecole/` : 135 fichiers, 518 884 triangles (sans les pièces de rechange : 100942). Limites et origines en mètres, axes de Blender, **repère propre à l'école** : classe de x = 0 à 8,6 et de y = 0 à 6,2, sol à z = 0, tableau en x = 0 ; réserve de x = -1,90 à -0,22 ; cour vers -y. Les arbres sont dans `arbres/poses.json`, lieu `ecole`.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
-| `pupitre_1` | fixe | 0 0 0 | 2.72 0.57 0.00 | 3.74 1.82 0.76 | 7637 | — | 31 kg | bois | bois_pupitre, fer_rouille, laiton, noir_use, porcelaine |
-| `pupitre_2` | fixe | 0 0 0 | 2.73 2.44 0.00 | 3.77 3.69 0.76 | 7227 | — | 31 kg | bois | bois_pupitre, fer_rouille, laiton, noir_use, porcelaine |
-| `pupitre_3` | fixe | 0 0 0 | 2.65 4.39 0.00 | 3.75 5.68 0.76 | 7823 | — | 31 kg | bois | bois_pupitre, fer_rouille, laiton, porcelaine |
-| `pupitre_4` | fixe | 0 0 0 | 4.25 0.50 0.00 | 5.28 1.77 0.76 | 7804 | — | 31 kg | bois | bois_pupitre, fer_rouille, laiton, porcelaine |
-| `pupitre_5` | fixe | 0 0 0 | 4.20 2.48 0.00 | 5.26 3.75 0.76 | 7625 | — | 31 kg | bois | bois_pupitre, fer_rouille, laiton, noir_use, porcelaine |
-| `pupitre_6` | fixe | 0 0 0 | 4.22 4.23 0.00 | 5.33 5.54 0.76 | 7412 | — | 31 kg | bois | bois_pupitre, fer_rouille, laiton, porcelaine |
-| `pupitre_7` | fixe | 0 0 0 | 5.74 0.57 0.00 | 6.73 1.82 0.76 | 7223 | — | 31 kg | bois | bois_pupitre, fer_rouille, laiton, noir_use, porcelaine |
-| `pupitre_8` | fixe | 0 0 0 | 5.74 2.47 0.00 | 6.78 3.72 0.76 | 7419 | — | 31 kg | bois | bois_pupitre, fer_rouille, laiton, porcelaine |
-| `pupitre_9` | fixe | 0 0 0 | 5.53 5.01 0.00 | 6.63 5.97 1.23 | 7232 | — | 31 kg | bois | bois_pupitre, fer_rouille, laiton, noir_use, porcelaine |
+| `pupitre_1` | fixe | 0 0 0 | 2.72 0.19 0.00 | 3.74 1.46 0.76 | 7714 | — | 31 kg | bois | bois_pupitre, fer_rouille, laiton, noir_use, porcelaine |
+| `pupitre_2` | fixe | 0 0 0 | 2.73 2.44 0.00 | 3.78 3.69 0.76 | 7309 | — | 31 kg | bois | bois_pupitre, fer_rouille, laiton, noir_use, porcelaine |
+| `pupitre_3` | fixe | 0 0 0 | 2.65 4.75 0.00 | 3.75 6.04 0.76 | 7904 | — | 31 kg | bois | bois_pupitre, fer_rouille, laiton, porcelaine |
+| `pupitre_4` | fixe | 0 0 0 | 4.25 0.14 0.00 | 5.29 1.41 0.76 | 7900 | — | 31 kg | bois | bois_pupitre, fer_rouille, laiton, porcelaine |
+| `pupitre_5` | fixe | 0 0 0 | 4.20 2.49 0.00 | 5.25 3.75 0.76 | 7711 | — | 31 kg | bois | bois_pupitre, fer_rouille, laiton, noir_use, porcelaine |
+| `pupitre_6` | fixe | 0 0 0 | 4.22 4.59 0.00 | 5.34 5.90 0.76 | 7504 | — | 31 kg | bois | bois_pupitre, fer_rouille, laiton, porcelaine |
+| `pupitre_7` | fixe | 0 0 0 | 5.74 0.22 0.00 | 6.73 1.42 0.76 | 7320 | — | 31 kg | bois | bois_pupitre, fer_rouille, laiton, noir_use, porcelaine |
+| `pupitre_8` | fixe | 0 0 0 | 5.74 2.47 0.00 | 6.78 3.72 0.76 | 7505 | — | 31 kg | bois | bois_pupitre, fer_rouille, laiton, porcelaine |
+| `pupitre_9` | fixe | 0 0 0 | 5.53 5.01 0.00 | 6.62 5.98 1.23 | 7314 | — | 31 kg | bois | bois_pupitre, fer_rouille, laiton, noir_use, porcelaine |
 | `abattant_2d` | ouvrant | 2.904 3.376 0.736 | 2.89 3.07 0.66 | 3.29 3.66 0.74 | 586 | tourne autour de (0.05 1.00 0.00), de 0 à -78° | 1,6 kg | bois | bois_pupitre, dessus_pupitre, fer_rouille |
-| `abattant_6g` | ouvrant | 4.384 4.635 0.736 | 4.35 4.31 0.66 | 4.78 4.92 0.74 | 586 | tourne autour de (0.12 0.99 0.00), de 0 à -78° | 1,6 kg | bois | bois_pupitre, dessus_pupitre, fer_rouille |
-| `abattant_7g` | ouvrant | 5.870 0.887 0.736 | 5.87 0.60 0.66 | 6.24 1.17 0.74 | 586 | tourne autour de +y, de 0 à -78° | 1,6 kg | bois | bois_pupitre, dessus_pupitre, fer_rouille |
+| `abattant_6g` | ouvrant | 4.384 4.995 0.736 | 4.35 4.67 0.66 | 4.78 5.28 0.74 | 586 | tourne autour de (0.12 0.99 0.00), de 0 à -78° | 1,6 kg | bois | bois_pupitre, dessus_pupitre, fer_rouille |
+| `abattant_7g` | ouvrant | 5.870 0.527 0.736 | 5.87 0.24 0.66 | 6.24 0.81 0.74 | 586 | tourne autour de +y, de 0 à -78° | 1,6 kg | bois | bois_pupitre, dessus_pupitre, fer_rouille |
 | `abattant_8d` | ouvrant | 5.885 3.368 0.736 | 5.87 3.08 0.66 | 6.27 3.67 0.74 | 586 | tourne autour de (-0.05 1.00 0.00), de 0 à -78° | 1,6 kg | bois | bois_pupitre, dessus_pupitre, fer_rouille |
-| `abattant_arrache` | libre | 5.100 5.736 0.017 | 4.77 5.47 0.00 | 5.43 6.00 0.03 | 586 | — | 1,6 kg | bois | bois_pupitre, dessus_pupitre, fer_rouille |
+| `abattant_arrache` | libre | 5.680 4.496 0.017 | 5.35 4.23 0.00 | 6.01 4.76 0.03 | 586 | — | 1,6 kg | bois | bois_pupitre, dessus_pupitre, fer_rouille |
 | `alphabet_mural` | fixe | 0 0 0 | 1.79 0.00 1.50 | 2.85 0.02 2.26 | 1098 | — | — | papier | laiton, papiers_ecole |
 | `horaire_mural` | fixe | 0 0 0 | 7.63 0.00 1.55 | 8.09 0.02 1.89 | 1098 | — | — | papier | laiton, papiers_ecole |
 | `carte_murale` | libre | 5.050 0.012 2.580 | 4.40 0.00 1.19 | 5.70 0.04 2.59 | 3232 | — | 1,4 kg | papier | bois_huile, carte_algerie, corde_alfa, fer_rouille |
 | `ardoise_bracelets` | libre | 6.340 -0.620 0.293 | 6.17 -0.75 0.29 | 6.50 -0.49 0.31 | 1392 | — | 0,35 kg | pierre | ardoises_ecole, bois_pupitre, coton_file, laiton, toison_brute |
-| `ardoise_compte` | libre | 4.638 5.194 0.715 | 4.52 5.04 0.69 | 4.76 5.35 0.73 | 816 | — | 0,35 kg | pierre | ardoises_ecole, bois_pupitre, laiton |
-| `ardoise_dessin` | libre | 4.584 0.846 0.715 | 4.48 0.70 0.69 | 4.69 1.02 0.74 | 1392 | — | 0,35 kg | pierre | ardoises_ecole, bois_pupitre, coton_file, laiton, toison_brute |
-| `ardoise_efface` | libre | 2.995 5.312 0.715 | 2.89 5.17 0.70 | 3.10 5.48 0.73 | 1392 | — | 0,35 kg | pierre | ardoises_ecole, bois_pupitre, coton_file, laiton, toison_brute |
-| `ardoise_ghriba` | rechange | 6.067 0.907 0.713 | 5.96 0.76 0.69 | 6.17 1.05 0.73 | 816 | — | 0,35 kg | pierre | ardoises_ecole, bois_pupitre, laiton |
-| `ardoise_lettres` | libre | 3.064 0.897 0.715 | 2.96 0.75 0.69 | 3.17 1.04 0.73 | 816 | — | 0,35 kg | pierre | ardoises_ecole, bois_pupitre, laiton |
-| `ardoise_ligne` | libre | 4.607 1.430 0.715 | 4.51 1.29 0.70 | 4.70 1.57 0.73 | 816 | — | 0,35 kg | pierre | ardoises_ecole, bois_pupitre, laiton |
-| `ardoise_maison` | libre | 3.063 4.731 0.713 | 2.96 4.59 0.69 | 3.17 4.90 0.73 | 1392 | — | 0,35 kg | pierre | ardoises_ecole, bois_pupitre, coton_file, laiton, toison_brute |
+| `ardoise_compte` | libre | 4.638 5.554 0.715 | 4.52 5.40 0.69 | 4.76 5.71 0.73 | 816 | — | 0,35 kg | pierre | ardoises_ecole, bois_pupitre, laiton |
+| `ardoise_dessin` | libre | 4.584 0.485 0.715 | 4.48 0.34 0.69 | 4.69 0.66 0.74 | 1392 | — | 0,35 kg | pierre | ardoises_ecole, bois_pupitre, coton_file, laiton, toison_brute |
+| `ardoise_efface` | libre | 2.995 5.672 0.715 | 2.89 5.53 0.70 | 3.10 5.84 0.73 | 1392 | — | 0,35 kg | pierre | ardoises_ecole, bois_pupitre, coton_file, laiton, toison_brute |
+| `ardoise_ghriba` | rechange | 6.067 0.547 0.713 | 5.96 0.40 0.69 | 6.17 0.69 0.73 | 816 | — | 0,35 kg | pierre | ardoises_ecole, bois_pupitre, laiton |
+| `ardoise_lettres` | libre | 3.064 0.537 0.715 | 2.96 0.39 0.69 | 3.17 0.68 0.73 | 816 | — | 0,35 kg | pierre | ardoises_ecole, bois_pupitre, laiton |
+| `ardoise_ligne` | libre | 4.607 1.070 0.715 | 4.51 0.93 0.70 | 4.70 1.21 0.73 | 816 | — | 0,35 kg | pierre | ardoises_ecole, bois_pupitre, laiton |
+| `ardoise_maison` | libre | 3.063 5.090 0.713 | 2.96 4.95 0.69 | 3.17 5.26 0.73 | 1392 | — | 0,35 kg | pierre | ardoises_ecole, bois_pupitre, coton_file, laiton, toison_brute |
 | `ardoise_pere` | libre | -1.620 5.350 1.022 | -1.73 5.20 1.02 | -1.51 5.50 1.03 | 816 | — | 0,35 kg | pierre | ardoises_ecole, bois_pupitre, laiton |
-| `ardoise_porte` | libre | 4.536 4.637 0.591 | 4.44 4.50 0.59 | 4.64 4.78 0.60 | 816 | — | 0,35 kg | pierre | ardoises_ecole, bois_pupitre, laiton |
+| `ardoise_porte` | libre | 4.536 4.997 0.591 | 4.44 4.86 0.59 | 4.64 5.14 0.60 | 816 | — | 0,35 kg | pierre | ardoises_ecole, bois_pupitre, laiton |
 | `ardoise_soleil` | libre | 3.860 2.160 0.004 | 3.69 2.00 0.00 | 4.03 2.32 0.01 | 816 | — | 0,35 kg | pierre | ardoises_ecole, bois_pupitre, laiton |
-| `ardoise_vide` | libre | 6.067 0.907 0.713 | 5.96 0.76 0.69 | 6.17 1.05 0.73 | 816 | — | 0,35 kg | pierre | ardoises_ecole, bois_pupitre, laiton |
+| `ardoise_vide` | libre | 6.067 0.547 0.713 | 5.96 0.40 0.69 | 6.17 0.69 0.73 | 816 | — | 0,35 kg | pierre | ardoises_ecole, bois_pupitre, laiton |
 | `armoire_ecole` | fixe | 0 0 0 | 8.16 3.99 0.00 | 8.60 5.05 1.95 | 6740 | — | — | bois | bois_blanc, noyer_use |
 | `armoire_ecole_porte_d` | ouvrant | 8.189 5.020 0.986 | 8.17 4.52 0.09 | 8.19 5.02 1.88 | 2328 | tourne autour de +z, de 0 à 112° | 5 kg | bois | noyer_use, verre_vitre |
 | `armoire_ecole_porte_g` | ouvrant | 8.189 4.020 0.986 | 8.17 4.02 0.09 | 8.19 4.52 1.88 | 3000 | tourne autour de +z, de 0 à -112° | 5 kg | bois | laiton, noir_use, noyer_use, verre_vitre |
@@ -2619,7 +2619,7 @@ Notes :
 | `reserve_rayons` | fixe | 0 0 0 | -1.89 4.86 0.00 | -1.55 6.18 2.14 | 4752 | — | — | bois | bois_gris |
 | `balai_ecole` | libre | -1.018 6.053 0.748 | -1.12 5.96 0.01 | -0.92 6.14 1.48 | 2528 | — | 0,7 kg | bois | alfa_tresse, bois_gris, corde_alfa |
 | `cartes_roulees` | libre | -0.531 6.006 0.851 | -0.74 5.90 0.00 | -0.32 6.12 1.70 | 1956 | — | 3 kg | papier | bois_huile, carton, corde_alfa, coton |
-| `livres_ecole` | fixe | 0 0 0 | 8.33 4.04 0.53 | 8.52 4.94 1.82 | 8040 | — | — | papier | carton, chaux, cuir_harnais, cuir_use, toile_rouge, tole_verte |
+| `livres_ecole` | fixe | 0 0 0 | 8.33 4.04 0.53 | 8.52 4.94 1.82 | 8040 | — | — | papier | carton, cuir_harnais, cuir_use, gros_sel, toile_rouge, tole_verte |
 | `balance_ecole` | libre | 8.406 4.780 1.337 | 8.34 4.60 1.25 | 8.47 4.96 1.43 | 1597 | — | 3,1 kg | métal | bois_huile, fonte_grasse, laiton |
 | `boulier_ecole` | libre | 8.417 4.250 0.659 | 8.39 4.08 0.53 | 8.45 4.42 0.79 | 5844 | — | 0,9 kg | bois | bois_blanc, bois_pupitre, toile_rouge |
 | `mesures_ecole` | libre | 8.416 4.322 0.996 | 8.37 4.10 0.91 | 8.46 4.55 1.08 | 2460 | — | 1,2 kg | métal | zinc_galva |
@@ -2627,7 +2627,7 @@ Notes :
 | `bou_berrak_1` | rechange | 0 0 0 | 5.53 2.45 0.01 | 6.83 3.78 1.78 | 32999 | — | 140 kg | tissu | couverture_berrak, noir_use, peau_berrak, tunique_berrak |
 | `bou_berrak_2` | rechange | 0 0 0 | 3.96 2.47 0.01 | 5.31 3.80 1.81 | 33000 | — | 140 kg | tissu | couverture_berrak, noir_use, peau_berrak, tunique_berrak |
 | `bou_berrak_3` | rechange | 0 0 0 | 2.16 2.38 0.01 | 3.83 3.71 1.79 | 32999 | — | 140 kg | tissu | couverture_berrak, noir_use, peau_berrak, tunique_berrak |
-| `bracelet_ecole` | libre | 6.171 1.028 0.589 | 6.14 1.00 0.59 | 6.20 1.05 0.59 | 740 | — | 0,02 kg | métal | argent_grave, argent_use |
+| `bracelet_ecole` | libre | 6.086 0.667 0.589 | 6.06 0.64 0.59 | 6.11 0.69 0.59 | 740 | — | 0,02 kg | métal | argent_grave, argent_use |
 | `bureau_maitre` | fixe | 0 0 0 | 1.67 4.45 0.00 | 2.29 5.75 0.76 | 5676 | — | — | bois | bois_blanc, laiton, noyer_use |
 | `bureau_maitre_tiroir` | ouvrant | 1.705 4.806 0.656 | 1.68 4.54 0.60 | 2.16 5.08 0.71 | 1528 | glisse le long de -x, de 0 à 34 cm | 2,4 kg | bois | bois_blanc, laiton, noyer_use |
 | `cahiers_maitre` | libre | 1.999 5.538 0.781 | 1.88 5.43 0.76 | 2.12 5.64 0.80 | 540 | — | 0,9 kg | papier | papiers_ecole |
@@ -2635,27 +2635,27 @@ Notes :
 | `encrier_maitre` | libre | 2.180 5.200 0.780 | 2.12 5.11 0.76 | 2.24 5.29 0.80 | 2484 | — | 0,5 kg | verre | bois_huile, bois_verni, noir_use, toile_rouge, verre_the, verre_vert |
 | `registre_appel` | libre | 1.920 5.079 0.770 | 1.76 4.96 0.76 | 2.08 5.20 0.78 | 552 | — | 0,7 kg | papier | papiers_ecole, toile_rouge |
 | `registre_ouvert` | rechange | 0 0 0 | 1.75 4.87 0.76 | 2.09 5.33 0.77 | 984 | — | 0,7 kg | papier | papiers_ecole |
-| `cartable_1` | libre | 3.984 0.412 0.152 | 3.81 0.30 0.00 | 4.16 0.52 0.31 | 3500 | — | 1,6 kg | cuir | cuir_harnais, cuir_use, laiton |
-| `cartable_2` | libre | 5.426 2.229 0.152 | 5.26 2.09 0.00 | 5.59 2.37 0.31 | 3500 | — | 1,6 kg | cuir | cuir_harnais, laiton |
+| `cartable_1` | libre | 2.464 0.292 0.152 | 2.29 0.18 0.00 | 2.64 0.40 0.31 | 3500 | — | 1,6 kg | cuir | cuir_harnais, cuir_use, laiton |
+| `cartable_2` | libre | 5.421 2.261 0.152 | 5.25 2.19 0.00 | 5.59 2.33 0.31 | 3500 | — | 1,6 kg | cuir | cuir_harnais, laiton |
 | `cartable_3` | libre | 8.229 1.420 0.062 | 8.07 1.24 0.00 | 8.38 1.60 0.13 | 3500 | — | 1,6 kg | cuir | cuir_harnais, cuir_use, laiton |
-| `chaise_maitre` | libre | 1.177 5.182 0.459 | 0.88 4.91 0.00 | 1.47 5.46 0.92 | 7500 | — | 4,5 kg | bois | bois_verni, paille |
+| `chaise_maitre` | libre | 1.334 5.049 0.459 | 1.07 4.81 0.00 | 1.60 5.29 0.92 | 7500 | — | 4,5 kg | bois | bois_verni, paille |
 | `chaussure_ecole` | libre | 8.429 3.647 0.046 | 8.34 3.59 0.00 | 8.52 3.71 0.07 | 6000 | — | 0,16 kg | caoutchouc | coton_file, gomme_blanche, laiton, linceul, toile_rouge |
 | `cloche_ecole_potence` | fixe | 0 0 0 | -0.05 -3.51 2.10 | 0.05 -3.28 2.27 | 930 | — | — | métal | fer_rouille, noir_use |
 | `cloche_ecole` | ouvrant | 0.000 -3.502 2.226 | -0.09 -3.59 1.39 | 0.09 -3.41 2.23 | 5786 | tourne autour de +y, de 0 à 24° | 2,6 kg | métal | bois_pupitre, cuivre, fer_rouille |
 | `cour_ecole_sol` | fixe | 0 0 0 | -4.30 -18.20 -0.50 | 13.30 -0.30 -0.25 | 13000 | — | — | terre | cour_terre |
-| `craies_tiroir` | libre | 1.895 4.957 0.625 | 1.85 4.90 0.61 | 1.94 5.01 0.64 | 1100 | — | 0,08 kg | papier | carton, chaux |
-| `plan_classe` | libre | 1.905 4.726 0.615 | 1.79 4.57 0.61 | 2.02 4.88 0.62 | 240 | — | 0,01 kg | papier | papiers_ecole |
+| `craies_tiroir` | libre | 1.895 4.957 0.632 | 1.85 4.90 0.62 | 1.94 5.01 0.64 | 1100 | — | 0,08 kg | papier | carton, gros_sel |
+| `plan_classe` | libre | 1.905 4.726 0.622 | 1.79 4.57 0.62 | 2.02 4.88 0.62 | 240 | — | 0,01 kg | papier | papiers_ecole |
 | `dormant_porte_classe` | fixe | 0 0 0 | 0.69 -0.33 -0.15 | 1.71 0.01 2.18 | 2993 | — | — | bois | bois_bleu, facade_chaux, pierre |
 | `porte_classe` | ouvrant | 1.607 0.004 1.040 | 0.79 -0.10 0.01 | 1.61 0.06 2.08 | 6504 | tourne autour de +z, de 0 à 104° | 21 kg | bois | bois_bleu, fer_rouille, noir_use, verre_vitre |
-| `dormant_porte_reserve` | fixe | 0 0 0 | -0.11 5.06 0.00 | 0.01 5.94 2.10 | 3216 | — | — | bois | bois_bleu |
-| `porte_reserve` | ouvrant | 0.004 5.163 1.000 | -0.05 5.16 0.01 | 0.04 5.84 2.00 | 4720 | tourne autour de +z, de 0 à -98° | 11 kg | bois | bois_bleu, fer_rouille, porcelaine |
+| `dormant_porte_reserve` | fixe | 0 0 0 | -0.11 4.98 0.00 | 0.01 5.96 2.10 | 3216 | — | — | bois | bois_bleu |
+| `porte_reserve` | ouvrant | 0.004 5.083 1.000 | -0.05 5.08 0.01 | 0.04 5.86 2.00 | 5392 | tourne autour de +z, de 0 à -98° | 11 kg | bois | bois_bleu, fer_rouille, porcelaine |
 | `mat_drapeau` | fixe | 0 0 0 | 10.26 -6.74 -0.46 | 10.94 -6.06 7.11 | 3328 | — | — | métal | ciment_use, fer_rouille, laiton, zinc_galva |
 | `drisse` | libre | 10.561 -6.396 6.929 | 10.45 -6.45 0.25 | 10.57 -6.30 6.94 | 1996 | — | 0,3 kg | métal | corde_alfa |
 | `ecole_facade` | fixe | 0 0 0 | -0.25 -0.34 -0.30 | 8.93 -0.11 4.22 | 17471 | — | — | ciment | beton_coffre, brique_creuse, facade_bleu, facade_chaux, platre_casse, pochoir_ecole |
 | `ecole_mur_cour` | fixe | 0 0 0 | 0.00 -0.15 0.00 | 8.60 0.01 3.30 | 11461 | — | — | plâtre | brique_creuse, ecole_bas, ecole_carreaux, ecole_haut, platre_casse |
 | `ecole_mur_fond` | fixe | 0 0 0 | 8.59 0.00 0.00 | 8.80 6.20 3.30 | 11601 | — | — | plâtre | brique_creuse, ecole_bas, ecole_carreaux, ecole_haut, platre_casse |
 | `ecole_mur_nord` | fixe | 0 0 0 | 0.00 6.19 0.00 | 8.60 6.50 3.30 | 12852 | — | — | plâtre | brique_creuse, ecole_bas, ecole_carreaux, ecole_haut, platre_casse |
-| `ecole_mur_tableau` | fixe | 0 0 0 | -0.03 0.00 0.00 | 0.01 6.20 3.30 | 8044 | — | — | plâtre | brique_creuse, ecole_bas, ecole_carreaux, ecole_haut, platre_casse |
+| `ecole_mur_tableau` | fixe | 0 0 0 | -0.03 0.00 0.00 | 0.01 6.20 3.30 | 7665 | — | — | plâtre | brique_creuse, ecole_bas, ecole_carreaux, ecole_haut, platre_casse |
 | `ecole_plafond` | fixe | 0 0 0 | 0.00 0.00 3.06 | 8.60 6.20 3.48 | 22809 | — | — | plâtre | brique_creuse, cuisine_plafond, fer_rouille, platre_casse |
 | `ecole_sol` | fixe | 0 0 0 | 0.00 0.00 -0.12 | 8.60 6.20 0.00 | 14460 | — | — | carrelage | ecole_carreaux, platre_casse |
 | `estrade` | fixe | 0 0 0 | 0.01 0.93 0.00 | 1.58 4.47 0.18 | 5200 | — | — | bois | bois_vieux, fer_rouille |
@@ -2693,7 +2693,7 @@ Notes :
 | `mur_ecole_nord` | fixe | 0 0 0 | -4.02 -0.38 -0.65 | 13.00 0.06 1.85 | 5736 | — | — | pierre | ciment_use, moellons_cour |
 | `mur_ecole_ouest` | fixe | 0 0 0 | -4.37 -14.20 -0.65 | -3.94 0.00 1.85 | 8075 | — | — | pierre | ciment_use, moellons_cour |
 | `mur_ecole_sud` | fixe | 0 0 0 | -4.00 -14.41 -0.77 | 13.00 -13.91 2.28 | 10999 | — | — | pierre | ciment_use, facade_chaux, moellons_cour |
-| `outils_tableau` | fixe | 0 0 0 | 0.00 0.18 1.02 | 0.04 0.82 2.02 | 2124 | — | — | bois | bois_pupitre, chaux, fer_rouille, laiton, noir_use |
+| `outils_tableau` | fixe | 0 0 0 | 0.00 0.18 1.02 | 0.04 0.82 2.02 | 2124 | — | — | bois | bois_pupitre, fer_rouille, gros_sel, laiton, noir_use |
 | `pignons_ecole` | fixe | 0 0 0 | -0.23 -0.30 1.75 | 8.91 6.50 4.15 | 9083 | — | — | ciment | beton_coffre, brique_creuse, facade_chaux, platre_casse |
 | `place_ardoise_1` | fixe | 0.034 4.110 0.930 | 0.08 4.00 0.93 | 0.09 4.22 0.94 | 216 | — | — | bois | bois_pupitre |
 | `place_ardoise_2` | fixe | 0.034 3.690 0.930 | 0.08 3.58 0.93 | 0.09 3.80 0.94 | 216 | — | — | bois | bois_pupitre |
@@ -2709,7 +2709,7 @@ Notes :
 | `preau_poteaux` | fixe | 0 0 0 | -0.22 -3.42 -0.15 | 8.90 -0.28 2.88 | 7660 | — | — | métal | bois_gris, fer_rouille, noir_use, tole_bleue |
 | `preau_sol` | fixe | 0 0 0 | -0.22 -3.40 -0.32 | 8.90 -0.30 -0.14 | 5429 | — | — | ciment | ciment_use, cour_dalle, moellons, pochoir_ecole |
 | `preau_toit` | fixe | 0 0 0 | -0.32 -3.62 2.48 | 8.98 -0.28 3.06 | 13000 | — | — | métal | fer_rouille, zinc_galva |
-| `reserve_mur_classe` | fixe | 0 0 0 | -0.22 3.75 0.00 | 0.00 6.20 2.70 | 371 | — | — | plâtre | chaux, ecole_haut, platre_casse |
+| `reserve_mur_classe` | fixe | 0 0 0 | -0.22 3.75 0.00 | 0.00 6.20 2.70 | 361 | — | — | plâtre | chaux, ecole_haut, platre_casse |
 | `reserve_mur_nord` | fixe | 0 0 0 | -1.90 6.19 0.00 | -0.22 6.32 2.70 | 1793 | — | — | plâtre | brique_creuse, chaux, platre_casse |
 | `reserve_mur_ouest` | fixe | 0 0 0 | -2.02 3.75 0.00 | -1.90 6.20 2.70 | 2990 | — | — | plâtre | brique_creuse, chaux, platre_casse |
 | `reserve_mur_sud` | fixe | 0 0 0 | -1.90 3.63 0.00 | -0.22 3.76 2.70 | 616 | — | — | plâtre | chaux, platre_casse |
