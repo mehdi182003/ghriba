@@ -247,7 +247,7 @@ def empreintes_moulin():
 
 @mat(1.6, "nouvelle matière : comptes des familles au charbon et à la chaux (découpe, posée une fois)", 2048, True)
 def comptes_moulin():
-    """What each family brought, in strokes: one stroke a sack, a bar every five, the family's sign above its column. Fingers dipped in whitewash, sticks of charcoal, rubbed out and begun again. The last column has far too many."""
+    """What each family brought, in strokes: one stroke a sack, a bar every five, the family's sign above its column. Fingers dipped in whitewash on the bare wall; charcoal over a band of thin limewash brushed there first, or nobody could read it. Rubbed out and begun again. The last column has far too many."""
     n = 2048; s = 14980; k = 2; m = n * k; r = np.random.default_rng(s); B, N_ = Image.new("L", (m, m), 0), Image.new("L", (m, m), 0); db, dn = ImageDraw.Draw(B), ImageDraw.Draw(N_); q = m / 1.6
     def trait(d, P, e, val=255):
         P = [np.array(p, float) for p in P]; L = sum(np.linalg.norm(b - a) for a, b in zip(P, P[1:])); nb = max(8, int(L / .0025)); t = np.linspace(0, 1, nb); cum = np.cumsum([0] + [np.linalg.norm(b - a) for a, b in zip(P, P[1:])]) / L; X, Y = np.interp(t, cum, [p[0] for p in P]), np.interp(t, cum, [p[1] for p in P]); w = np.cumsum(r.normal(0, 1, nb)) * .00022; w2 = np.cumsum(r.normal(0, 1, nb)) * .00022
@@ -259,7 +259,7 @@ def comptes_moulin():
             trait(d, [(x + a, y + b) for a, b in P], e)
     X = (.14, .36, .58, .80, 1.02, 1.24, 1.46); nb = (17, 9, 23, 14, 6, 11, 74)
     for j, (x, c) in enumerate(zip(X, nb)):
-        d, e = (db, .0058) if j % 2 == 0 else (dn, .0036); y = .16; signe(d, j, x, y - .055, e * .85); y += .04
+        d, e = (db, .0058) if j % 2 == 0 and j < 6 else (dn, .0036); y = .16; signe(d, j, x, y - .055, e * .85); y += .04
         if j == 6:
             d, e = dn, .0030
         for g in range(math.ceil(c / 5)):
@@ -271,7 +271,13 @@ def comptes_moulin():
     for x, y in ((.60, .74), (.60, .82), (.16, .55)):                          # rubbed out with the flat of the hand
         for _ in range(9):
             trait(db, [(x - .07 + r.normal(0, .01), y + r.normal(0, .02)), (x + .07 + r.normal(0, .01), y + r.normal(0, .02))], .006, 60)
-    b, g_ = champ(n, s + 1, 1.4, 20), champ(n, s + 2, 1.0, 90); red = lambda im: blur(np.asarray(im.resize((n, n), Image.BOX), np.float32) / 255, .7); bl, no = red(B), red(N_); us = .35 + .65 * smooth(b * .5 + g_ * .5, .30, .58); bl, no = bl * us, no * us; c = mix(rgb(24, 20, 17), rgb(206, 196, 172), smooth(bl - no, -.1, .1)); save("comptes_moulin", c, (bl * .0008 + no * .0002) * (.6 + .4 * g_), .92, size=1.6, ao_k=0, alpha=np.clip(np.maximum(bl * 1.1, no), 0, 1), etaler=.10)
+    lait = np.zeros((n, n), np.float32); yy, xx = np.mgrid[0:n, 0:n].astype(np.float32) / n * 1.6; fx, fy = spectral(n, s + 5, 1.5, 90, 900, (1, .03)), spectral(n, s + 6, 1.8, 3, 60)          # limewash: a few downward strokes side by side, dry at their ends
+    for j, (x, c) in enumerate(zip(X, nb)):
+        if j % 2 or j == 6:
+            y1 = .20 + math.ceil(c / 5) * .085 + .035
+            for t in range(4):
+                xc, ya, yb = x - .054 + t * .033 + r.normal(0, .004), .055 + r.uniform(-.02, .015), y1 + r.uniform(-.03, .045); q_ = np.abs(xx - xc - .0035 * fy) / .0262; bo = (1 - smooth(q_ + fx * .10, .80, 1.05)) * smooth(yy + fy * .004, ya, ya + .02) * (1 - smooth(yy + fx * .020 + fy * .006, yb - .07, yb)); lait = np.maximum(lait, bo * (.62 + .14 * r.random() - .10 * np.clip(fx, -1, 2)))
+    b, g_ = champ(n, s + 1, 1.4, 20), champ(n, s + 2, 1.0, 90); red = lambda im: blur(np.asarray(im.resize((n, n), Image.BOX), np.float32) / 255, .7); bl, no = red(B), red(N_); us = .35 + .65 * smooth(b * .5 + g_ * .5, .30, .58); bl, no = bl * us, no * (.62 + .38 * us); lait = np.clip(lait, 0, 1) * (.70 + .30 * smooth(b * .4 + g_ * .6, .25, .60)); c = mix(rgb(206, 196, 172), rgb(24, 20, 17), np.clip(no * 1.15, 0, 1) * (bl < .2)); save("comptes_moulin", c, (bl * .0008 + lait * .00022 + no * .0002) * (.6 + .4 * g_), .92, size=1.6, ao_k=0, alpha=np.clip(np.maximum.reduce([bl * 1.1, no, lait * .86]), 0, 1), etaler=.10)
 
 
 if __name__ == "__main__":

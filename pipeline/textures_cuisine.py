@@ -119,6 +119,22 @@ def email_blanc():
     email("email_blanc", rgb(204, 200, 186), rgb(190, 176, 140), 11201, .60, .84)
 
 
+@mat(1.40, "émail du réfrigérateur (remplace email_blanc sur lui) : un dessin plus grand que l'objet, rien ne se répète", 2048)
+def email_frigo():
+    """Stove enamel of a refrigerator, one sheet wider than any of its sides: hands have yellowed it, a few chips of unlike sizes, most of them hair-thin or dull bruises, one that bled for years."""
+    n = 2048; T = 1.40; s = 11900; k = n / T; u, v = grid(n); a, b, pe = champ(n, s, 2.6, 1, 6), champ(n, s + 1, 1.8, 6, 80), spectral(n, s + 2, 1.6, 60, 420); g = smooth(champ(n, s + 3, 2.1, 3), .52, .95); c = mix(np.broadcast_to(rgb(206, 201, 186), (n, n, 3)), rgb(192, 178, 144), a * .62 + b * .12); c = mix(c, rgb(140, 114, 72), g * .34); cra = smooth(champ(n, s + 10, 1.5, 4), .56, .92) * smooth(champ(n, s + 11, 1.0, 60), .30, .80); c = mix(c, rgb(112, 92, 62), cra * .42)
+    ch, an, bl, ro, cou = [np.zeros((n, n), np.float32) for _ in range(5)]; r = np.random.default_rng(s + 4); w = spectral(n, s + 5, 1.7, 40, 500); yy, xx = np.arange(n), np.arange(n)
+    for i, (R_, saigne) in enumerate([(.0135, .150), (.0090, .060), (.0072, .090), (.0062, .0), (.0052, .050), (.0045, 0), (.0040, .030)] + [(q, float(q > .0052) * r.uniform(.02, .11)) for q in r.uniform(.0030, .0092, 20)] + [(q, 0) for q in r.uniform(.0010, .0030, 40)]):      # chips: (radius, length of the rust that ran)
+        x, y, al, e = r.random() * n, r.random() * n, r.random() * 6.283, r.uniform(.55, 1); m = int(R_ * k * 2.6) + 6; ix, iy = np.arange(int(x) - m, int(x) + m + 1), np.arange(int(y) - m, int(y) + m + 1); G = np.ix_(iy % n, ix % n); X, Y = np.meshgrid(ix - x, iy - y); p, q = X * math.cos(al) + Y * math.sin(al), (Y * math.cos(al) - X * math.sin(al)) / e; th = np.arctan2(q, p); ph = r.random(5) * 6.283
+        d = np.hypot(p, q) / (R_ * k) + sum(np.cos(j * th + ph[j - 2]) * (.30 / j) for j in range(2, 7)) + w[G] * .10; ch[G] = np.maximum(ch[G], 1 - smooth(d, .72, .80)); an[G] = np.maximum(an[G], 1 - smooth(d, .98, 1.22)); ro[G] = np.maximum(ro[G], np.exp(-np.clip(d - .8, 0, 9) ** 2 * 1.6) * (.75 if saigne else .30))
+        if saigne:
+            l = int(saigne * k); jy = np.arange(int(y), int(y) + l); t = (jy - int(y)) / l; la = R_ * k * .62; jx = np.arange(int(x) - int(la * 1.7), int(x) + int(la * 1.7) + 1); prof = np.exp(-((jx - x) / la) ** 2)[None, :] * ((1 - t) ** 1.5)[:, None]; H_ = np.ix_(jy % n, jx % n); cou[H_] = np.maximum(cou[H_], prof * (.45 + .55 * champ(n, s + 6, 1.4, 60, None, (1, .03))[H_]))
+    for _ in range(34):                                                        # dull bruises, where the enamel crazed without falling
+        x, y, R_ = r.random() * n, r.random() * n, r.uniform(.0015, .0050) * k; m = int(R_ * 2) + 3; ix, iy = np.arange(int(x) - m, int(x) + m + 1), np.arange(int(y) - m, int(y) + m + 1); G = np.ix_(iy % n, ix % n); X, Y = np.meshgrid(ix - x, iy - y); bl[G] = np.maximum(bl[G], np.exp(-(X ** 2 + Y ** 2) / R_ ** 2) * r.uniform(.3, .9))
+    rou = champ(n, s + 7, 1.2, 60); scr = scratches(n, s + 8, thr=2.5); an = np.clip(an - ch, 0, 1); c = mix(c, rgb(150, 92, 46), np.clip(cou * .62 + ro * .26, 0, .8)); c = mix(c, rgb(120, 112, 98), bl * .35); c = mix(c, rgb(34, 30, 28), an * .82); c = mix(c, mix(rgb(98, 54, 32), rgb(50, 33, 25), rou), ch * .94); c = mix(c, rgb(126, 114, 88), scr * .40); po = smooth(champ(n, s + 9, 1.3, 40), .62, .95); c = mix(c, rgb(150, 138, 112), po * g * .28)
+    save("email_frigo", c, pe * .000012 - an * .00012 - ch * (.00020 - rou * .00010) - scr * .00002, .12 + g * .22 + cra * .28 + po * g * .2 + ch * .60 + an * .2 + bl * .22 + scr * .22 + cou * .22, ch * .20, size=T, ao_k=.4)
+
+
 @mat(.40, "email (casseroles bleues)")
 def email_bleu():
     email("email_bleu", rgb(30, 58, 104), rgb(36, 62, 92), 11221, .40, .78, rgb(156, 168, 178))

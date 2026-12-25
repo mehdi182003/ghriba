@@ -302,7 +302,7 @@
   "axe": null,
   "course": null,
   "unite": null,
-  "masse": null,
+  "masse": 0.08,
   "son": "eau",
   "note": "solidaire du verre ; eau trouble",
   "montre": 0.0
@@ -498,7 +498,7 @@
   ],
   "course": 105,
   "unite": "degres",
-  "masse": null,
+  "masse": 0.01,
   "son": "",
   "note": "calque alpha, solidaire de cour/porte_salle_eau, côté intérieur ; même pivot, même course",
   "montre": 0.0

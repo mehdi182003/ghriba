@@ -856,7 +856,7 @@
   "unite": null,
   "masse": null,
   "son": "ciment",
-  "note": "on voit dehors et on entend la nuit par ces trous",
+  "note": "donne sur la cour : on en voit la lueur et on entend la nuit par ces trous",
   "montre": 0.0
  },
  "cocotte": {
@@ -1068,7 +1068,7 @@
   "unite": null,
   "masse": null,
   "son": "plâtre",
-  "note": "ouvertures de la porte de la cour et de la fenêtre comprises",
+  "note": "ouvertures de la porte de la cour, de la fenêtre et du claustra comprises",
   "montre": 0.0
  },
  "cuisine_mur_droit": {
@@ -1084,7 +1084,7 @@
   "unite": null,
   "masse": null,
   "son": "plâtre",
-  "note": "trou d'aération du claustra compris",
+  "note": "plein : la salle d'eau est derrière",
   "montre": 0.0
  },
  "cuisine_mur_rue": {

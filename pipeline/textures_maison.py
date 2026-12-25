@@ -477,6 +477,21 @@ def salon_haut():
     h = tal * .00055 + pin * .00003 + por * .00003 * (1 + nu * 2) - nu * .00045 + rim * .0008 - crq * .0002 - fis * .0014; save("salon_haut", c, h, .86 - np.clip(an, 0, 1) * .10 + nu * .06 - moi * .08, size=2.0, ao_k=.7)
 
 
+@mat(2.0, "haut des murs du salon, de 1,35 à 2,85 m (remplace salon_haut)", 2048)
+def salon_platre():
+    """Plaster floated flat, then three coats of distemper: grain of sand, the arcs of the float, brush lines, rubbed-off chalk. What repeats every two metres stays faint; damp only under the ceiling. V = (height - 1.35) / 2 m."""
+    n = 2048; s = 2060; u, v = grid(n); z = (1 - v) * 2.0; a, b = norm01(spectral(n, s, 2.8, 1, 5)), norm01(spectral(n, s + 1, 1.6, 5, 60)); gr = spectral(n, s + 2, .7, 160); gr2 = spectral(n, s + 3, .5, 380); br = spectral(n, s + 4, 1.2, 60, 700, (1, .05)); br2 = spectral(n, s + 5, 1.2, 60, 700, (.05, 1)); cx = smooth(norm01(spectral(n, s + 6, 2.0, 3, 14)), .42, .58); pin = br * cx + br2 * (1 - cx)      # the brush crossed its own lines
+    r = np.random.default_rng(s + 7); ar = np.zeros((n, n), np.float32)                                   # edge of the float: long shallow arcs, one side of the line higher than the other
+    for _ in range(46):
+        x0, y0, R_, t0, dt = r.random(), r.random(), r.uniform(.16, .42), r.uniform(0, 6.283), r.uniform(.5, 1.1); du, dv = (u - x0 + .5) % 1 - .5, (v - y0 + .5) % 1 - .5; q = np.hypot(du, dv) - R_ / 2; t = (np.arctan2(dv, du) - t0) % 6.2832; w = smooth(t, 0, .25) * (1 - smooth(t, dt, dt + .35)); ar += w * r.uniform(.4, 1) * np.exp(-np.abs(q) / .0045) * (q > 0) * np.clip(1 - np.abs(du) * 2.0, 0, 1)
+    c = mix(rgb(182, 169, 140), rgb(166, 150, 118), a * .7 + b * .3) * (1 + pin * .016 + gr * .014 + gr2 * .010)[..., None]; cr = smooth(norm01(spectral(n, s + 8, 1.5, 8, 500, (1, .6))) + pin * .02, .50, .86); c = mix(c, rgb(194, 184, 158), cr * .26); gt = blur(np.clip(gr, 0, 3), 1.2); c = c * (1 - np.clip(-gr, 0, 2) * .022)[..., None]
+    fum = smooth(z + (a - .5) * .30 + (b - .5) * .10, .95, 1.62); c = mix(c, rgb(112, 92, 64), fum * .34); xw = np.arange(n) / n * 6.2832; q = np.random.default_rng(s + 9); wav = 1.24 + sum(np.sin(j * xw + q.uniform(0, 6.283)) * q.uniform(.4, 1) * .13 / j ** .8 for j in range(1, 9)); dz = z - wav[None, :] + (norm01(spectral(n, s + 13, 2.2, 3, 60, (1, .5))) - .5) * .34 + spectral(n, s + 14, 1.6, 30, 300) * .008                                           # damp come down from the slab: one ragged front, a brown line where it stopped
+    hum = smooth(dz, -.01, .22) * .8 + smooth(dz, -.004, .012) * .2; li = np.exp(-np.clip(np.abs(dz - .004) / .009, 0, 6) ** 1.2) * smooth(a * .5 + b * .5, .35, .65); c = mix(c, rgb(124, 100, 66), hum * .36); c = mix(c, rgb(98, 70, 40), li * .22); coul = coulures(n, s + 10, 26, 1.3, .16); c = mix(c, rgb(92, 72, 46), coul * smooth(z, .55, 1.4) * .34)
+    pts = smooth(norm01(spectral(n, s + 11, .8, 90)), .60, .80); moi = smooth(norm01(spectral(n, s + 12, 1.5, 8)) * .7 + smooth(z, 1.0, 1.5) * .30, .76, .92); c = mix(c, rgb(46, 47, 39), moi * (.18 + .62 * pts))
+    nu, rim = ecailles(n, s + 20, .10 + .20 * smooth(dz, -.10, .12), .0016); c = mix(c, rgb(146, 136, 118) * (1 + gr * .05)[..., None], nu * .9); c = mix(c, rgb(92, 78, 56), np.clip(blur(nu, 3) * (1 - nu), 0, 1) * .30); crq = cracks(n, 420, s + 15, .00035, .006, .26); c = mix(c, rgb(66, 54, 40), crq * .42); eg = scratches(n, s + 16, thr=2.5); c = mix(c, rgb(120, 104, 78), eg * .25)
+    h = gt * .00016 + gr2 * .00003 + pin * .00006 + b * .00060 + a * .0012 + ar * .00042 - nu * .00030 + rim * .00030 - crq * .00016 - eg * .00006; save("salon_platre", c, h, .90 - hum * .10 + nu * .04 - moi * .05, size=2.0, ao_k=.6)
+
+
 @mat(2.0, "enduit (plafond du salon)", 2048)
 def salon_plafond():
     """Whitewash browned by the stove: soft trowel waves, tide rings, soot, coats curling off."""

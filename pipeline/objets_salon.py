@@ -654,7 +654,7 @@ def chaise_salon():
 
 
 # ------------------------------------------------------------------ the room itself: one file per surface, as Lumen wants
-ZONES = [(1.35, "salon_bas", 0.0, 2.0), (H, "salon_haut", 1.35, 2.0)]
+ZONES = [(1.35, "salon_bas", 0.0, 2.0), (H, "salon_platre", 1.35, 2.0)]
 M_FEN = Matrix(((0, 0, 1, X0), (1, 0, 0, Y0), (0, 1, 0, 0), (0, 0, 0, 1)))       # wall of the window: s = y - Y0
 M_COU = Matrix(((0, 0, -1, X1), (-1, 0, 0, Y1), (0, 1, 0, 0), (0, 0, 0, 1)))     # wall of the corridor: s = Y1 - y
 M_ENT = Matrix(((-1, 0, 0, X1), (0, 0, 1, Y0), (0, 1, 0, 0), (0, 0, 0, 1)))      # wall of the sideboard: s = X1 - x

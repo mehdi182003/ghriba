@@ -298,7 +298,7 @@ def tablette():
         y = LY + s * .150; o += [tour(arrondi([(.017, 0), (.017, .003), (.008, .008), (.0065, .014)], .002, 2), "chrome", 18, (xb, y, zt - .010), (0, -PI / 2, 0)), tube([(xb - .012, y, zt - .0105), (xb - .108, y, zt - .0105), (xb - .122, y, zt - .008), (xb - .1235, y, zt + .006)], .0040, "chrome", 9)]
     P = [Piece("tablette_lavabo", o, masse=.6, son="verre")]; y = LY + .115; x = xb - .062
     v = [tour(arrondi([(0, .0005), (.026, .0005), (.029, .002), (.0335, .088), (.0345, .090), (.0322, .090), (.0275, .007), (0, .006)], [0, .001, .002, .001, .001, .001, .003, 0], 2), "verre_vitre", 32, (x, y, zt))]; P.append(Piece("verre_dentier", v, "libre", masse=.16, son="verre", contact=("tablette_lavabo",)))
-    P.append(Piece("eau_dentier", [tour([(.0310, .0605), (0, .0600)], "eau_flaque", 26, (x, y, zt))], "libre", son="eau", note="solidaire du verre ; eau trouble", contact=("verre_dentier",)))
+    P.append(Piece("eau_dentier", [tour([(.0310, .0605), (0, .0600)], "eau_flaque", 26, (x, y, zt))], "libre", masse=.08, son="eau", note="solidaire du verre ; eau trouble", contact=("verre_dentier",)))
     d = []; A = lambda t, k=1.0: (.0195 * k * math.cos(t), .0250 * k * math.sin(t) - .006)
     def gen(x, y, z):
         a = np.arctan2(y + .006, x); e = np.hypot(x / .0195, (y + .006) / .0250); r_ = (e - 1) * .021; h = np.hypot(np.maximum(0, np.abs(r_) - .0014), np.maximum(0, np.abs(z - .004) - .0030)) - .0026; h = np.maximum(h, -(y + .007)); pal = np.maximum(np.maximum((e - 1.0) * .021, np.abs(z - .0062 - .005 * (1 - np.clip(e, 0, 1) ** 2)) - .0011), -(y + .007)); return sunion(h, pal, .002)
@@ -598,7 +598,7 @@ def griffures_porte():
     y = CY0 - .004 - .006 - .024 - .0006; w = .555; x = (PORTE_S[0] + PORTE_S[1]) / 2; z0, z1 = .78, 1.38; q = make("griffures", [(x - w / 2, y, z0), (x + w / 2, y, z0), (x + w / 2, y, z1), (x - w / 2, y, z1)], [(0, 1, 2, 3)], "griffures", False, [(.04, 0), (.965, 0), (.965, 1), (.04, 1)])
     if q.data.polygons[0].normal.y > 0:
         q.data.flip_normals()
-    return [Piece("griffures_porte", [q], "ouvrant", (PORTE_S[0] + .058 - .008, CY0 - .004 - .006 + .004, .045), (0, 0, 1), 105, son="", note="calque alpha, solidaire de cour/porte_salle_eau, côté intérieur ; même pivot, même course")]
+    return [Piece("griffures_porte", [q], "ouvrant", (PORTE_S[0] + .058 - .008, CY0 - .004 - .006 + .004, .045), (0, 0, 1), 105, masse=.01, son="", note="calque alpha, solidaire de cour/porte_salle_eau, côté intérieur ; même pivot, même course")]
 
 
 @objet((SX0, SY0, -.03), (SX1, SY1, .75), (6.45, 3.45, 1.45), (5.45, 2.35, .05), (6.0, 3.0, 2.2), angle=48, expo=.6)

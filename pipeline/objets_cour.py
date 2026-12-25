@@ -9,7 +9,7 @@ from rustique import *
 import textures_cour, textures_cuisine, textures_sous_sol, textures_vegetal, imprimes
 import formes
 import atelier, objets_cuisine, objets_axxam
-from objets_cuisine import tour, tube, coude, PORTE_J, FEN
+from objets_cuisine import tour, tube, coude, PORTE_J, FEN, CLA
 from objets_axxam import ais, toit
 
 AVANT = set(ATELIER)
@@ -119,8 +119,8 @@ def cour_mur_ouest():
 
 @objet((CX0 - .05, CY0 - .06, CZ - .02), (CX1 + .02, CY0 + .13, CH + .02), (4.4, 9.4, 1.35), (4.3, CY0, 1.30), (6.2, 7.6, 2.9), angle=66, fond=("cour_sol",))
 def cour_mur_sud():
-    H = CH - CZ; z = -CZ; s = lambda x: CX1 - x; T = [(s(PORTE_J[1]), z, s(PORTE_J[0]), PORTE_J[2] + z), (s(FEN[1]), FEN[2] + z, s(FEN[0]), FEN[3] + z), (s(PORTE_S[1]), z, s(PORTE_S[0]), PORTE_S[2] + z)]
-    o = paroi("mur", M_S, s(CX0 - .02), H, ZC, [breche(.42, 1.45, .24, .34, 211), breche(2.55, .46, .34, .24, 212), breche(2.62, 2.62, .28, .17, 213), breche(4.62, 1.05, .13, .20, 214)], T, .04, 32, du=.35, onde=.006, fissures=[fissure((T[1][0] - .01, T[1][3]), (2.86, 2.90), 111, .0036), fissure((T[1][2], T[1][1]), (4.62, .50), 112, .0034), fissure((T[2][2], T[2][3]), (2.25, 2.72), 113, .0032), fissure((T[0][0], T[0][3]), (4.55, 2.80), 114, .0030)])
+    H = CH - CZ; z = -CZ; s = lambda x: CX1 - x; T = [(s(PORTE_J[1]), z, s(PORTE_J[0]), PORTE_J[2] + z), (s(FEN[1]), FEN[2] + z, s(FEN[0]), FEN[3] + z), (s(PORTE_S[1]), z, s(PORTE_S[0]), PORTE_S[2] + z), (s(CLA[1]), CLA[2] + z, s(CLA[0]), CLA[3] + z)]
+    o = paroi("mur", M_S, s(CX0 - .02), H, ZC, [breche(.42, 1.45, .24, .34, 211), breche(2.55, .46, .34, .24, 212), breche(2.06, 2.66, .26, .15, 213), breche(4.62, 1.05, .13, .20, 214)], T, .04, 32, du=.35, onde=.006, fissures=[fissure((T[1][0] - .01, T[1][3]), (2.86, 2.90), 111, .0036), fissure((T[1][2], T[1][1]), (4.62, .50), 112, .0034), fissure((T[2][2], T[2][3]), (2.25, 2.72), 113, .0032), fissure((T[0][0], T[0][3]), (4.55, 2.80), 114, .0030)])
     return [Piece("cour_mur_sud", o + appui(T[1][0], T[1][2], T[1][1], M_S), son="ciment", note="face extérieure de la cuisine et de la salle d'eau")]
 
 

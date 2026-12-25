@@ -19,7 +19,7 @@ KX0, KX1, KY0, KY1, KH = 1.26, 4.56, .0, 3.60, 2.85
 PORTE_C = (1.06, 1.94, 2.08)                                   # opening from the corridor: y0, y1, height
 PORTE_J = (1.55, 2.35, 2.08)                                   # opening to the courtyard: x0, x1, height
 FEN = (2.95, 3.95, 1.18, 2.18)                                 # window over the sink: x0, x1, z0, z1
-CLA = (2.20, 2.80, 2.22, 2.62)                                 # pierced blocks over the cooker: y0, y1, z0, z1
+CLA = (4.055, 4.455, 2.12, 2.72)                               # pierced blocks in the corner of the cooker, onto the courtyard: x0, x1, z0, z1 (the washroom, added later, blocks the other wall)
 EPM = .28                                                      # thickness of the wall towards the courtyard
 XT, YT, ZT = 2.50, 3.02, .86                                   # tiled worktop: left end, front edge, top
 M_COU = Matrix(((0, 0, 1, KX0), (1, 0, 0, KY0), (0, 1, 0, 0), (0, 0, 0, 1)))        # wall of the corridor: s = y - KY0
@@ -66,9 +66,8 @@ def cuisine_mur_couloir():
 
 @objet((KX1 - .03, KY0 - .01, -.01), (KX1 + .21, KY1 + .01, KH + .01), (1.6, 1.3, 1.55), (KX1, 1.9, 1.40), (2.2, .6, 2.3), angle=66)
 def cuisine_mur_droit():
-    b = KY1 - CLA[1], KY1 - CLA[0]
-    o = paroi("mur", M_DRO, KY1 - KY0, KH, ZONES, [breche(2.75, 2.48, .28, .20, 71), breche(3.30, .55, .14, .22, 72)], [(b[0], CLA[2], b[1], CLA[3])], .20, 22, du=.77, fissures=[fissure((1.405, 2.63), (1.95, 2.80), 61, .0026), fissure((.795, 2.215), (.42, 1.92), 62), fissure((2.60, 2.36), (2.05, 1.62), 63, .0032), fissure((3.26, .78), (3.02, 1.34), 64)])
-    return [Piece("cuisine_mur_droit", o + plinthe(M_DRO, .58, KY1 - KY0, "carreau_ciment", .085, .009, .20, graine=23, saute=(6,)), son="plâtre", note="trou d'aération du claustra compris")]
+    o = paroi("mur", M_DRO, KY1 - KY0, KH, ZONES, [breche(2.75, 2.48, .28, .20, 71), breche(3.30, .55, .14, .22, 72)], (), .20, 22, du=.77, fissures=[fissure((1.12, 2.50), (1.95, 2.80), 61, .0026), fissure((.98, 2.46), (.42, 1.92), 62), fissure((2.60, 2.36), (2.05, 1.62), 63, .0032), fissure((3.26, .78), (3.02, 1.34), 64)])
+    return [Piece("cuisine_mur_droit", o + plinthe(M_DRO, .58, KY1 - KY0, "carreau_ciment", .085, .009, .20, graine=23, saute=(6,)), son="plâtre", note="plein : la salle d'eau est derrière")]
 
 
 @objet((KX0 - .01, KY0 - .21, -.01), (KX1 + .01, KY0 + .03, KH + .01), (2.6, 3.3, 1.55), (2.9, KY0, 1.40), (1.9, 2.9, 2.3), angle=66)
@@ -79,15 +78,15 @@ def cuisine_mur_rue():
 
 @objet((KX0 - .01, KY1 - .03, -.01), (KX1 + .01, KY1 + EPM + .01, KH + .01), (2.8, .3, 1.55), (2.9, KY1, 1.35), (1.7, .8, 2.3), angle=66)
 def cuisine_mur_cour():
-    a, f = [x - KX0 for x in PORTE_J[:2]], [x - KX0 for x in FEN[:2]]
-    o = paroi("mur", M_JAR, KX1 - KX0, KH, ZONES, [breche(1.38, 2.36, .17, .13, 91), breche(1.36, .40, .10, .16, 92)], [(a[0], 0, a[1], PORTE_J[2]), (f[0], FEN[2], f[1], FEN[3])], EPM, 24, du=.53, fissures=[fissure((1.12, 2.11), (1.26, 2.28), 81, .0026), fissure((1.50, 2.44), (1.95, 2.76), 82, .0024), fissure((1.67, 2.21), (1.52, 2.30), 83, .0022), fissure((2.72, 2.20), (3.16, 2.66), 84, .0030)])
+    a, f, c = [x - KX0 for x in PORTE_J[:2]], [x - KX0 for x in FEN[:2]], [x - KX0 for x in CLA[:2]]
+    o = paroi("mur", M_JAR, KX1 - KX0, KH, ZONES, [breche(1.38, 2.36, .17, .13, 91), breche(1.36, .40, .10, .16, 92)], [(a[0], 0, a[1], PORTE_J[2]), (f[0], FEN[2], f[1], FEN[3]), (c[0], CLA[2], c[1], CLA[3])], EPM, 24, du=.53, fissures=[fissure((1.12, 2.11), (1.26, 2.28), 81, .0026), fissure((1.50, 2.44), (1.95, 2.76), 82, .0024), fissure((1.67, 2.21), (1.52, 2.30), 83, .0022), fissure((2.72, 2.19), (2.79, 2.42), 84, .0026)])
     j = []                                                                     # reveal of the doorway (paroi only lines the openings that do not reach the floor)
     x0, x1, h = a[0], a[1], PORTE_J[2]; pr = ((0, 0), (.0015, .0042), (.006, .006), (.03, .006), (EPM, .006)); per = [(x0, 0), (x0, h * .5), (x0, h), ((x0 + x1) / 2, h), (x1, h), (x1, h * .5), (x1, 0)]; V = [(x + (-e if x == x0 else e if x == x1 else 0), y + (e if y == h else 0), -d) for d, e in pr for x, y in per]; m = len(per)
     q = make("tableau", V, [(i * m + k, i * m + k + 1, (i + 1) * m + k + 1, (i + 1) * m + k) for i in range(len(pr) - 1) for k in range(m - 1)], "cuisine_haut", True); boxuv(q, 2.0)
     if sum(p.normal.dot(Vector(((x0 + x1) / 2, h / 2, 0)) - Vector((p.center.x, p.center.y, 0))) for p in q.data.polygons) < 0:
         q.data.flip_normals()
     j += poser([q], M=M_JAR)
-    return [Piece("cuisine_mur_cour", o + j + plinthe(M_JAR, 0, a[0] - .006, "carreau_ciment", .085, .009, .20, graine=25) + plinthe(M_JAR, a[1] + .006, XT - KX0, "carreau_ciment", .085, .009, .20, graine=26), son="plâtre", note="ouvertures de la porte de la cour et de la fenêtre comprises")]
+    return [Piece("cuisine_mur_cour", o + j + plinthe(M_JAR, 0, a[0] - .006, "carreau_ciment", .085, .009, .20, graine=25) + plinthe(M_JAR, a[1] + .006, XT - KX0, "carreau_ciment", .085, .009, .20, graine=26), son="plâtre", note="ouvertures de la porte de la cour, de la fenêtre et du claustra comprises")]
 
 
 @objet((KX0 - .01, KY0 - .01, KH - .02), (KX1 + .01, KY1 + .01, KH + .18), (1.7, .5, 1.0), (3.2, 2.1, KH), (2.4, .9, 1.1), angle=66)
@@ -161,17 +160,17 @@ def faience_cuisine():
     return [Piece("faience_cuisine", o, son="carrelage", note="carreaux de 15 cm posés un par un ; quatre sont tombés près de la cuisinière")]
 
 
-@objet((KX1 + .02, CLA[0] - .01, CLA[2] - .01), (KX1 + .20, CLA[1] + .01, CLA[3] + .01), (3.35, 2.05, 1.95), (KX1, 2.5, 2.42), (3.1, 2.6, 2.4), angle=26)
+@objet((CLA[0] - .01, KY1 + .08, CLA[2] - .01), (CLA[1] + .01, KY1 + .22, CLA[3] + .01), (3.75, 2.15, 1.95), (4.255, KY1, 2.42), (3.2, 2.3, 2.4), angle=30)
 def claustra():
     """Six pierced cement blocks: air for the cooker, and a pattern of light on the floor when the moon is up."""
     o = []; T = .1985; k = Tr(0, 0, 0)
     def petale(a, s=1.0):
         c, q = math.cos(a), math.sin(a); return [(c * u - q * w, q * u + c * w) for u, w in [(.014 + .098 * t, s * .0300 * math.sin(math.pi * t ** 1.25) ** .8) for t in np.linspace(0, 1, 9)] + [(.014 + .098 * t, -s * .0300 * math.sin(math.pi * t ** 1.25) ** .8) for t in np.linspace(1, 0, 9)[1:-1]]]
-    for i in range(3):
-        for j in range(2):
+    for i in range(2):
+        for j in range(3):
             h = T / 2 - .0012; C = [[(-h, -h), (h, -h), (h, h), (-h, h)]] + [petale(math.pi / 4 + a * math.pi / 2) for a in range(4)]
-            b = plaque(C, .052, .0030, "ciment_use"); q = R.uniform(-.006, .006); b.data.transform(Tr(KX1 + .105 + q, CLA[0] + .100 + i * .200, CLA[2] + .100 + j * .200) @ Matrix(((0, 0, -1, 0), (-1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1))) @ Rz(R.uniform(-.006, .006))); o.append(b)
-    return [Piece("claustra", o, son="ciment", note="on voit dehors et on entend la nuit par ces trous")]
+            b = plaque(C, .052, .0030, "ciment_use"); q = R.uniform(-.006, .006); b.data.transform(Tr(CLA[0] + .100 + i * .200, KY1 + .150 + q, CLA[2] + .100 + j * .200) @ Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1))) @ Rz(R.uniform(-.006, .006))); o.append(b)
+    return [Piece("claustra", o, son="ciment", note="donne sur la cour : on en voit la lueur et on entend la nuit par ces trous")]
 
 
 # ------------------------------------------------------------------ doors and window
@@ -487,7 +486,7 @@ FRI = Tr(3.930, .365, 0) @ Rz(-PI / 2)
 @objet((3.84, .03, 0), (4.57, .67, 1.36), (2.45, 1.35, 1.40), (4.15, .36, .70), (2.9, 1.9, 2.1), haut=True, expo=.5)
 def refrigerateur():
     """Round-shouldered refrigerator of the sixties, enamel gone cream, chrome latch. Off for three days: what it holds is in contenu_frigo."""
-    m = "email_blanc"; W, D, H_ = .560, .500, 1.300; c = "plastique_creme"; z0 = .075; iw, id_, zi0, zi1 = .232, .205, .270, 1.225; dy = .060                   # the carcass starts behind the door
+    m = "email_frigo"; W, D, H_ = .560, .500, 1.300; c = "plastique_creme"; z0 = .075; iw, id_, zi0, zi1 = .232, .205, .270, 1.225; dy = .060                   # the carcass starts behind the door
     f = lambda x, y, z: np.maximum(scut(rbox(x, y, z, (0, dy + D / 2 + .02, (z0 + H_) / 2), (W / 2, D / 2 + .02, (H_ - z0) / 2), .050), rbox(x, y, z, (0, dy + .170, (zi0 + zi1) / 2), (iw, .270, (zi1 - zi0) / 2), .030), .004), dy - y)
     o = [solide(f, (-W / 2, dy, z0), (W / 2, dy + D, H_), .0080, m, 4600, "caisse")]; me = o[0].data; me.materials.append(material(c))
     for p in me.polygons:                                                      # moulded liner inside

@@ -4,7 +4,7 @@ usage: fiche.py
 """
 import json, os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import textures_sous_sol, textures_cuisine, textures_cour, textures_chambre, textures_eau, textures_facade, textures_vegetal, textures_tissus, textures_mare, imprimes                      # they register their materials
+import textures_sous_sol, textures_cuisine, textures_cour, textures_chambre, textures_eau, textures_facade, textures_vegetal, textures_tissus, textures_mare, imprimes, textures_moulin, textures_source, textures_enigmes                      # they register their materials
 from textures_maison import TAILLE_M, REMPLACE_M
 from textures_objets import TAILLE
 
@@ -42,6 +42,23 @@ def entete(p):
             a = j["accessors"][q["attributes"]["POSITION"]]; b, c = a["min"], a["max"]; b, c = (b[0], -c[2], b[1]), (c[0], -b[2], c[1])      # glTF is Y up
             lo = [min(x, y) for x, y in zip(lo, b)]; hi = [max(x, y) for x, y in zip(hi, c)]; t += j["accessors"][q["indices"]]["count"] // 3; m.add(j["materials"][q["material"]]["name"])
     return lo, hi, t, sorted(m)
+
+
+def couvre(dossiers):
+    """How many metres one repeat of each material really covers, measured on the delivered files: {material: metres}."""
+    import glob
+    import numpy as np
+    D = {}; T = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
+    for f in [f for d in dossiers for f in glob.glob(os.path.join(ROOT, "game/assets/models", d, "*.glb"))]:
+        b = open(f, "rb").read(); n = struct.unpack("<I", b[12:16])[0]; g = json.loads(b[20:20 + n]); B = b[28 + n:]
+        def lire(i):
+            a = g["accessors"][i]; v = g["bufferViews"][a["bufferView"]]; k = dict(SCALAR=1, VEC2=2, VEC3=3, VEC4=4)[a["type"]]; return np.frombuffer(B, T[a["componentType"]], a["count"] * k, v.get("byteOffset", 0) + a.get("byteOffset", 0)).reshape(-1, k)
+        for m in g["meshes"]:
+            for p in m["primitives"]:
+                q = g["materials"][p["material"]]["name"]
+                if q in TAILLE_M and not REMPLACE_M[q][1] and "TEXCOORD_0" in p["attributes"]:
+                    V, U, F = lire(p["attributes"]["POSITION"]).astype(float), lire(p["attributes"]["TEXCOORD_0"]).astype(float), lire(p["indices"]).reshape(-1, 3).astype(int); s = np.linalg.norm(np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]), axis=1).sum(); e, h = U[F[:, 1]] - U[F[:, 0]], U[F[:, 2]] - U[F[:, 0]]; d = D.setdefault(q, [0, 0]); d[0] += s; d[1] += np.abs(e[:, 0] * h[:, 1] - e[:, 1] * h[:, 0]).sum()
+    return {k: (a / max(u, 1e-12)) ** .5 for k, (a, u) in D.items()}
 
 
 def nb(x, d=2):
@@ -99,8 +116,9 @@ def main():
          "- Unreal est en centimètres et main gauche : une position (x y z) de Blender devient (100x, -100y, 100z), et l'angle d'une rotation autour de z change de signe.", "- **fixe** : ne bouge pas. **ouvrant** : origine sur la charnière ou la glissière ; l'axe et la course sont dans les axes de Blender, 0 = fermé, tel que livré. **libre** : peut se prendre ou tomber ; origine au centre, sauf pour ce qui pend (au point d'accroche). **rechange** : remplace une autre pièce à un moment du jeu, ne pas poser les deux.",
          "- Pas de maillage de collision dans les fichiers. Masses approximatives. Tout est aussi dans `pieces.json`, à côté des modèles.", "",
          "## Matières à ajouter dans Unreal", "", "Fichiers `game/assets/textures/<nom>_{albedo,normal,orm}.webp`, relief OpenGL (inverser le vert). Les UV sont à l'échelle : une répétition = une unité d'UV. L'usure est déjà peinte.", "", "| Matière | Remplace dans la maquette | Taille | Une répétition couvre |", "|---|---|---|---|"]
+    reel = couvre([l for l, _, _ in LIEUX]); dit = lambda m: (lambda d, r: d if r is None or .8 < r / d < 1.25 else float("%.2g" % r))(TAILLE_M[m] or 1, reel.get(m))
     for m in neuf:
-        r, pose, n = REMPLACE_M[m]; t.append("| `%s` | %s | %d | %s |" % (m, r, n, "posée une fois, UV de 0 à 1" if pose else ("%g m" % (TAILLE_M[m] or 1)).replace(".", ",")))
+        r, pose, n = REMPLACE_M[m]; t.append("| `%s` | %s | %d | %s |" % (m, r, n, "posée une fois, UV de 0 à 1" if pose else ("%g m" % dit(m)).replace(".", ",")))
     t += ["", "Matières du couloir réutilisées : %s." % ", ".join("`%s`" % m for m in vieux), "", "Matières transparentes, à faire dans Unreal : %s." % ", ".join("`%s` (%s)" % (m, VITRES[m]) for m in sorted(tout & set(VITRES))) if tout & set(VITRES) else "", "", "Matières unies, sans texture : %s." % ", ".join("`%s`" % m for m in unis), ""]
     t += ["Réglages particuliers :", ""] + ["- `%s` : %s." % (m, SPECIAL[m]) for m in SPECIAL if m in tout] + [""]
     t += ["Vraies textures pour les matières unies du couloir. Les fichiers du couloir ne changent pas : il suffit de donner à la matière de gauche les textures de droite.", "", "| Nom dans le `.glb` | Textures à lui donner |", "|---|---|"] + ["| `%s` | `%s` |" % q for q in AUSSI] + [""]
