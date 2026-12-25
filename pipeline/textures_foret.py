@@ -186,12 +186,15 @@ def _sillons(n, seed, k, long, large, onde=.0):
     q = spectral(n, seed, .6, k * .55, k * 1.25, (long, 1)); q = q + spectral(n, seed + 1, 1.6, k * 2, k * 9, (long * .45, 1)) * onde; gx, gy = np.roll(q, -1, 1) - np.roll(q, 1, 1), np.roll(q, -1, 0) - np.roll(q, 1, 0); g = np.sqrt(blur((gx * gx + gy * gy) / 4, n / k * .10)) + 1e-6; return np.clip(np.abs(q) / g / (n / k * .25), 0, 1)
 
 
-def _ecorce(nom, n, size, seed, k, long, clair, fonce, fond, larg, prof, lichen, mousse, ecaille=2.4):
+def _ecorce(nom, n, size, seed, k, long, clair, fonce, fond, larg, prof, lichen, mousse, ecaille=2.4, casse=0.0, creux=.92, taches=0.0):
     """Furrowed bark, V along the trunk: long plates parted by furrows, cut across by short cracks, scaly on their backs; lichen on the backs, moss that starts in the hollows and closes over."""
     a, b, g_ = champ(n, seed + 1, 2.4, 2), champ(n, seed + 2, 1.7, 9), spectral(n, seed + 3, .9, 90); e = _sillons(n, seed, k, long, 1, .10); e2 = _sillons(n, seed + 20, k * ecaille, long * .55, 1, .16); e3 = _sillons(n, seed + 40, k * ecaille * 1.1, .45, 1, .20)
-    va = champ(n, seed + 6, 1.9, 5, 60, (2, 1)); la = larg * (.35 + 1.5 * va * va + .3 * b); e = np.clip(e + (ec_ := champ(n, seed + 7, 1.4, 30, None, (2, 1)) - .5) * .34, 0, 1); cr = smooth(e, 0, la); dos = np.clip(e, 0, 1) ** .55 * smooth(e, la * .3, la + .25); f1 = (1 - smooth(e2 + ec_ * .25, .0, .42)) * smooth(champ(n, seed + 4, 1.8, 6), .12, .50); f2 = (1 - smooth(e3, .01, .15)) * smooth(champ(n, seed + 5, 1.7, 10), .42, .66); fib = spectral(n, seed + 8, 1.2, 30, 400, (12, 1)); ec = champ(n, seed + 9, 1.6, 22, None, (2.2, 1)); pl = blur(champ(n, seed + 10, 1.2, k * 1.2, k * 4, (long * .5, 1)), 1)
-    h = cr * .40 + dos * .46 - f1 * .26 * dos - f2 * .12 * dos + (pl - .5) * .24 * dos + (ec - .5) * .10 * cr + fib * .012 + (a - .5) * .10
-    c = mix(rgb(*fonce), rgb(*clair), np.clip(dos * .60 + (pl - .5) * .75 + (a - .5) * .4 + (ec - .5) * .35, 0, 1)); c = mix(c, rgb(*fond), np.clip((1 - cr) * .92 + f1 * dos * .62 + f2 * dos * .40, 0, 1)); c = c * (1 + fib * .050 + g_ * .040)[..., None]; c = mix(c, np.clip(c * np.array((1.12, .98, .84), np.float32), 0, 1), smooth(champ(n, seed + 11, 2.0, 5), .55, .85) * .6)
+    va = champ(n, seed + 6, 1.9, 5, 60, (2, 1)); la = larg * (.35 + 1.5 * va * va + .3 * b); e = np.clip(e + (ec_ := champ(n, seed + 7, 1.4, 30, None, (2, 1)) - .5) * .34, 0, 1); cr = smooth(e, 0, la); dos = np.clip(e, 0, 1) ** .55 * smooth(e, la * .3, la + .25); f1 = (1 - smooth(e2 + ec_ * .25, .0, .42)) * smooth(champ(n, seed + 4, 1.8, 6), .12, .50); f2 = (1 - smooth(e3, .01, .15)) * smooth(champ(n, seed + 5, 1.7, 10), .42 - .22 * casse, .66 - .20 * casse); fib = spectral(n, seed + 8, 1.2, 30, 400, (12, 1)); ec = champ(n, seed + 9, 1.6, 22, None, (2.2, 1)); pl = blur(champ(n, seed + 10, 1.2, k * 1.2, k * 4, (long * .5, 1)), 1)
+    h = cr * .40 + dos * .46 - f1 * .26 * dos - f2 * (.12 + .12 * casse) * dos + (pl - .5) * .24 * dos + (ec - .5) * .10 * cr + fib * .012 + (a - .5) * .10
+    c = mix(rgb(*fonce), rgb(*clair), np.clip(dos * .60 + (pl - .5) * .75 + (a - .5) * .4 + (ec - .5) * .35, 0, 1)); c = mix(c, rgb(*fond), np.clip((1 - cr) * (creux if not taches else creux * (.45 + .85 * smooth(champ(n, seed + 31, 1.9, 4), .25, .75))) + f1 * dos * .62 + f2 * dos * (.40 + .30 * casse), 0, 1)); c = c * (1 + fib * .050 + g_ * .040)[..., None]
+    if taches:                                                                 # plates of different ages, long wet runs: from the front a trunk is not striped
+        ag = blur(champ(n, seed + 32, .8, k * .8, k * 3, (long * .8, 1)), 2); ru = champ(n, seed + 33, 1.7, 5, None, (3.2, 1)); c = c * (1 - taches * (.62 * smooth(ag, .46, .74) + .50 * smooth(ru, .48, .80) - .16))[..., None]
+    c = mix(c, np.clip(c * np.array((1.12, .98, .84), np.float32), 0, 1), smooth(champ(n, seed + 11, 2.0, 5), .55, .85) * .6)
     li = smooth(champ(n, seed + 12, 1.8, 16) * .55 + champ(n, seed + 13, 2.2, 3) * .55, .80 - lichen * .18, .88 - lichen * .14) * smooth(dos, .3, .8) * min(1, lichen); tl = smooth(champ(n, seed + 14, 2.0, 4), .45, .55); c = mix(c, mix(rgb(142, 146, 128), rgb(146, 138, 98), tl) * (.82 + .32 * ec)[..., None], li * .60); c = mix(c, rgb(78, 84, 58), smooth(champ(n, seed + 15, 2.1, 3), .50, .82) * .28); m = np.zeros_like(a)
     if mousse:
         q = champ(n, seed + 16, 2.3, 2) * .80 + (1 - dos) * .24 + b * .16; m = smooth(q, 1.04 - mousse * .62, 1.20 - mousse * .62); v1, v2 = champ(n, seed + 17, 1.1, 60), spectral(n, seed + 18, .7, 170); c = mix(c, mix(rgb(40, 47, 22), rgb(92, 98, 46), np.clip(v1 * .75 + v2 * .12 + (b - .5) * .6, 0, 1)), m * .94); h = h * (1 - m * .60) + m * (.46 + .20 * b + .12 * v1 + .022 * v2)
@@ -200,17 +203,17 @@ def _ecorce(nom, n, size, seed, k, long, clair, fonce, fond, larg, prof, lichen,
 
 @mat(1.30, "nouvelle matière : écorce de chêne zéen, avec sa mousse (V le long du tronc)", 2048)
 def ecorce_zeen():
-    _ecorce("ecorce_zeen", 2048, 1.30, 21401, 17, 4.2, (150, 138, 118), (92, 81, 66), (24, 19, 15), .95, .036, .9, .56, 2.1)
+    _ecorce("ecorce_zeen", 2048, 1.30, 21401, 17, 4.2, (131, 121, 105), (86, 77, 64), (36, 29, 23), .80, .036, .9, .60, 2.1, 1.0, .72, .75)
 
 
 @mat(.80, "nouvelle matière : écorce de chêne vert (V le long du tronc)", 1024)
 def ecorce_chene_vert():
-    _ecorce("ecorce_chene_vert", 1024, .80, 21451, 16, 3.6, (122, 113, 100), (70, 62, 53), (20, 16, 14), .90, .015, .6, .20, 1.9)
+    _ecorce("ecorce_chene_vert", 1024, .80, 21451, 16, 3.6, (122, 113, 100), (70, 62, 53), (20, 16, 14), .85, .015, .6, .20, 1.9, .8, .78, .55)
 
 
 @mat(.90, "nouvelle matière : écorce de frêne (V le long du tronc)", 1024)
 def ecorce_frene():
-    _ecorce("ecorce_frene", 1024, .90, 21501, 18, 3.4, (166, 157, 136), (112, 104, 88), (46, 40, 32), .72, .013, 1.0, .16, 2.0)
+    _ecorce("ecorce_frene", 1024, .90, 21501, 18, 3.4, (166, 157, 136), (112, 104, 88), (46, 40, 32), .72, .013, 1.0, .16, 2.0, .5, .75, .45)
 
 
 # ------------------------------------------------------------------ the floor of the forest
