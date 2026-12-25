@@ -267,6 +267,21 @@ def nappe(nom, f, X, Y, mat, garde=None, tris=None, uvs=None):
     o = maille(nom, V.tolist(), F, [mat], [0] * len(F), UV); return affiner(o, tris) if tris else o
 
 
+def deplier(o, u, v, mat, tours=80):
+    """Lays a whole rock face flat without a single seam (as rigid as possible): starts from its picture along u and v, then lets every triangle go back to its true shape. For faces seen from one side, holes and overhangs included."""
+    from scipy.sparse import coo_matrix, diags
+    from scipy.sparse.linalg import splu
+    me = o.data; me.calc_loop_triangles(); t = np.array([q.vertices[:] for q in me.loop_triangles]); P = np.array([c.co[:] for c in me.vertices], float); n = len(P); U = np.stack([P @ np.asarray(u, float), P @ np.asarray(v, float)], 1); a, b, c = P[t[:, 0]], P[t[:, 1]], P[t[:, 2]]; l = np.maximum(np.linalg.norm(b - a, axis=1), 1e-6); e = (b - a) / l[:, None]; N = np.cross(b - a, c - a); A = np.maximum(np.linalg.norm(N, axis=1), 1e-10); f = np.cross(N / A[:, None], e)
+    X = np.zeros((len(t), 3, 2)); X[:, 1, 0] = l; X[:, 2, 0] = np.einsum("ij,ij->i", c - a, e); X[:, 2, 1] = np.einsum("ij,ij->i", c - a, f); I, J, W, D = [], [], [], []
+    for i in range(3):                                                          # edge i, j facing corner k
+        j, k = (i + 1) % 3, (i + 2) % 3; p, q = X[:, i] - X[:, k], X[:, j] - X[:, k]; w = np.clip((p * q).sum(1) / A, .02, 12) / 2; I.append(t[:, i]); J.append(t[:, j]); W.append(w); D.append(X[:, i] - X[:, j])
+    I, J, W, D = np.concatenate(I), np.concatenate(J), np.concatenate(W), np.concatenate(D); k = np.tile(np.arange(len(t)), 3); L = coo_matrix((np.concatenate([W, W, -W, -W]), (np.concatenate([I, J, I, J]), np.concatenate([I, J, J, I]))), shape=(n, n)).tocsc(); r = 1e-4; S = splu((L + diags(np.full(n, r))).tocsc()); U0 = U.copy()
+    for _ in range(tours):
+        M = np.zeros((len(t), 2, 2)); np.add.at(M, k, W[:, None, None] * (U[I] - U[J])[:, :, None] * D[:, None, :]); th = np.arctan2(M[:, 1, 0] - M[:, 0, 1], M[:, 0, 0] + M[:, 1, 1]); co, si = np.cos(th)[k], np.sin(th)[k]; R = np.stack([co * D[:, 0] - si * D[:, 1], si * D[:, 0] + co * D[:, 1]], 1) * W[:, None]; B = r * U0; np.add.at(B, I, R); np.add.at(B, J, -R); U = S.solve(B)
+    uv = U[t]; e1, e2 = uv[:, 1] - uv[:, 0], uv[:, 2] - uv[:, 0]; g = (e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]) / A; q = np.quantile(g, (.02, .5, .98)); print("   deplie %-20s surface de texture par rapport a la vraie : %.2f, %.2f, %.2f (2 %%, moitie, 98 %%) ; retournes %.2f %%" % (o.name, *q, 100 * A[g < 0].sum() / A.sum()), flush=True)
+    vi = np.empty(len(me.loops), np.int32); me.loops.foreach_get("vertex_index", vi); lay = me.uv_layers.active or me.uv_layers.new(name="UVMap"); lay.data.foreach_set("uv", (U[vi] / SIZE.get(mat, 1.0)).astype(np.float32).ravel()); o["uv"] = 1; return o
+
+
 def affiner(o, tris):
     """Thins a dense mesh, then gives it back the shading of the dense one."""
     n = sum(len(p.vertices) - 2 for p in o.data.polygons)

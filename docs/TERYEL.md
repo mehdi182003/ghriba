@@ -1,6 +1,6 @@
 # Teryel, quatrième version
 
-Écrit par `python pipeline/fiche_teryel.py`, d'après le fichier livré. **Rien n'a été essayé dans Unreal.** Images : `media/teryel/`. Les films de `media/scenes/` montrent encore la troisième version : les gestes et les places sont les mêmes, pas la carrure.
+Écrit par `python pipeline/fiche_teryel.py`, d'après le fichier livré. **Rien n'a été essayé dans Unreal.** Images : `media/teryel/`. Dans `media/scenes/`, `porte.mp4` la montre telle qu'elle est ; les autres films montrent encore la troisième version : les gestes et les places sont les mêmes, pas la carrure.
 
 Demande de Mehdi : plus grande, plus imposante, jamais élégante. Elle mesure **2,35 m**, épaules et dos larges, nuque épaisse, bras et doigts longs, mains fortes. Le visage validé, les 52 os d'origine et les noms des mouvements n'ont pas changé. La robe a été recalculée sur ce corps pour les 45 mouvements.
 

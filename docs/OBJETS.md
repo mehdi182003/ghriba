@@ -2107,7 +2107,7 @@ Notes :
 
 ## La source (*tala*)
 
-`game/assets/models/source/` : 80 fichiers, 423 748 triangles (sans les pièces de rechange : 115216). Limites et origines en mètres, axes de Blender, **repère propre à la source** : parvis à z = 0, origine au milieu, au pied des arcs ; voûte de y = 0 à 4,2, parvis de y = 0 à -5, roche derrière.
+`game/assets/models/source/` : 80 fichiers, 423 749 triangles (sans les pièces de rechange : 115216). Limites et origines en mètres, axes de Blender, **repère propre à la source** : parvis à z = 0, origine au milieu, au pied des arcs ; voûte de y = 0 à 4,2, parvis de y = 0 à -5, roche derrière.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
@@ -2123,7 +2123,7 @@ Notes :
 | `battoir_source` | libre | -1.369 -4.387 0.438 | -1.58 -4.50 0.40 | -1.16 -4.28 0.48 | 664 | — | 0,45 kg | bois | bois_mouille |
 | `savon_source` | libre | -1.620 -4.240 0.406 | -1.66 -4.27 0.39 | -1.58 -4.21 0.43 | 420 | — | 0,12 kg | savon | cire_use |
 | `bords_parvis` | fixe | 0 0 0 | -5.40 -8.02 -0.78 | 4.98 -5.09 2.60 | 32499 | — | — | pierre | pierre_marche, pierre_seche, pierre_source, rocher |
-| `boyau_source` | fixe | 0 0 0 | -0.50 4.52 0.17 | 4.11 8.50 1.50 | 4970 | — | — | pierre | noir_use, roche_source |
+| `boyau_source` | fixe | 0 0 0 | -0.49 4.77 0.17 | 4.11 8.50 1.56 | 4970 | — | — | pierre | noir_use, roche_source |
 | `capillaires` | fixe | 0 0 0 | -3.64 -5.63 -0.30 | 3.64 4.99 2.92 | 3904 | — | — | feuillage | capillaire |
 | `cresson_source` | fixe | 0 0 0 | -3.37 -5.98 -0.20 | 3.61 2.32 0.39 | 522 | — | — | feuillage | cresson |
 | `mousses_source` | fixe | 0 0 0 | -3.61 -5.53 -0.35 | 3.61 4.00 1.04 | 2310 | — | — | mousse | mousse_source |
@@ -2177,7 +2177,7 @@ Notes :
 | `place_lampe_7` | fixe | -2.150 -4.720 1.348 | -2.21 -4.78 1.32 | -2.08 -4.65 1.36 | 884 | — | — | pierre | cire_use, meche_brulee, pierre_marche, suie |
 | `place_lampe_8` | fixe | -3.400 -2.650 0.414 | -3.48 -2.72 0.39 | -3.33 -2.57 0.43 | 890 | — | — | pierre | cire_use, meche_brulee, pierre_marche, suie |
 | `place_lampe_9` | fixe | 3.300 -5.230 0.031 | 3.22 -5.30 0.01 | 3.37 -5.15 0.05 | 878 | — | — | pierre | cire_use, meche_brulee, pierre_marche, suie |
-| `roche_oeil` | fixe | 0 0 0 | -3.74 3.47 -0.17 | 3.74 4.94 3.35 | 22963 | — | — | pierre | roche_source |
+| `roche_oeil` | fixe | 0 0 0 | -3.74 3.47 -0.17 | 3.74 4.94 3.35 | 22964 | — | — | pierre | roche_source |
 | `savates_source` | libre | -0.604 -3.862 0.038 | -0.75 -3.97 0.01 | -0.46 -3.75 0.07 | 3808 | — | 0,25 kg | plastique | plastique_bleu_use |
 | `source_facade` | fixe | 0 0 0 | -4.14 -0.60 -0.08 | 4.15 0.09 3.06 | 22256 | — | — | pierre | pierre_source |
 | `source_massif` | fixe | 0 0 0 | -7.90 -0.70 -0.30 | 7.90 6.40 7.42 | 24884 | — | — | pierre | roche_source |

@@ -41,7 +41,7 @@ fr = lambda x, d=1: ("%.*f" % (d, x)).replace(".", ","); mille = lambda n: forma
 def main():
     from PIL import Image
     j, T = lire("teryel_v4.glb"); b, Tb = lire("teryel_v4_bracelets.glb"); os_ = [j["nodes"][k]["name"] for k in j["skins"][0]["joints"]]; e = [k for k in os_ if k.startswith("e_")]; an = {a["name"] for a in j["animations"]}
-    t = ["# Teryel, quatrième version", "", "Écrit par `python pipeline/fiche_teryel.py`, d'après le fichier livré. **Rien n'a été essayé dans Unreal.** Images : `media/teryel/`. Les films de `media/scenes/` montrent encore la troisième version : les gestes et les places sont les mêmes, pas la carrure.", "",
+    t = ["# Teryel, quatrième version", "", "Écrit par `python pipeline/fiche_teryel.py`, d'après le fichier livré. **Rien n'a été essayé dans Unreal.** Images : `media/teryel/`. Dans `media/scenes/`, `porte.mp4` la montre telle qu'elle est ; les autres films montrent encore la troisième version : les gestes et les places sont les mêmes, pas la carrure.", "",
          "Demande de Mehdi : plus grande, plus imposante, jamais élégante. Elle mesure **2,35 m**, épaules et dos larges, nuque épaisse, bras et doigts longs, mains fortes. Le visage validé, les 52 os d'origine et les noms des mouvements n'ont pas changé. La robe a été recalculée sur ce corps pour les %d mouvements." % len(an), "",
          "## Passer de la troisième à la quatrième", "",
          "- **L'échelle est déjà dans le fichier : mettre l'acteur, les cheveux et les bijoux à 1,0.** Les 1,2 de `build_teryel.S` ne servent plus à agrandir le corps.",
