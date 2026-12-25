@@ -40,10 +40,10 @@ def seal(a, s):
 # ------------------------------------------------------------------ textures
 def textures(names, T):
     C, M = unreal.TextureCompressionSettings, unreal.TextureMipGenSettings
-    todo = []
+    todo, mark = [], lambda n: stamp([T[n]["sha1"], T[n]["sorte"], T[n].get("seuil"), 3] + (["vt"] if T[n].get("vt") else []))
     for n in names:
         a = tex(n)
-        if "fichier" in T[n] and not fresh(a, stamp([T[n]["sha1"], T[n]["sorte"], T[n].get("seuil"), 3])):
+        if "fichier" in T[n] and not fresh(a, mark(n)):
             todo.append(n)
     tasks = []
     for n in todo:
@@ -55,7 +55,7 @@ def textures(names, T):
         AT.import_asset_tasks(tasks)
     for n in sorted(todo, key=lambda x: x.endswith("_orm")):                         # relief before roughness, which leans on it
         a, s = tex(n), T[n]["sorte"]; assert a, "texture not imported: " + n
-        p = dict(srgb=s in ("albedo", "planche", "ciel"), virtual_texture_streaming=False, max_texture_size=0 if s == "ciel" else 4096,
+        p = dict(srgb=s in ("albedo", "planche", "ciel"), virtual_texture_streaming=bool(T[n].get("vt")), max_texture_size=0 if s == "ciel" else 4096,
                  compression_settings=dict(albedo=C.TC_DEFAULT, planche=C.TC_BC7, ciel=C.TC_BC7, detail=C.TC_BC7, normal=C.TC_NORMALMAP, orm=C.TC_MASKS)[s])
         if s == "normal":
             p["flip_green_channel"] = True                                            # OpenGL relief -> DirectX
@@ -68,7 +68,7 @@ def textures(names, T):
         for k, v in p.items():
             if a.get_editor_property(k) != v:
                 a.set_editor_property(k, v)
-        seal(a, stamp([T[n]["sha1"], s, T[n].get("seuil"), 3]))
+        seal(a, mark(n))
     return todo
 
 
@@ -118,9 +118,10 @@ def master(n, shading=SM.MSM_DEFAULT_LIT, blend=BM.BLEND_OPAQUE, **k):
     return bc.new_material(n)
 
 
-def corps(m, relie=True):
+def corps(m, relie=True, vt=False):
     """The common body: albedo, relief, ORM, detail and slow variation."""
-    al, no, om = sample(m, "Albedo", "enduit_albedo", ST.SAMPLERTYPE_COLOR), sample(m, "Normal", "enduit_normal", ST.SAMPLERTYPE_NORMAL), sample(m, "ORM", "enduit_orm", ST.SAMPLERTYPE_MASKS)
+    d, v = ("defaut_vt", "SAMPLERTYPE_VIRTUAL_") if vt else ("enduit", "SAMPLERTYPE_")
+    al, no, om = (sample(m, k, d + "_" + t, getattr(ST, v + s)) for k, t, s in (("Albedo", "albedo", "COLOR"), ("Normal", "normal", "NORMAL"), ("ORM", "orm", "MASKS")))
     de = sample(m, "Detail", "detail_grain", ST.SAMPLERTYPE_LINEAR_COLOR, times(m, node(m, unreal.MaterialExpressionTextureCoordinate, -1300, 0), "", sc(m, "DetailEchelle", 4.0)))
     w = node(m, unreal.MaterialExpressionComponentMask, -1200, 0, r=True, g=True, b=False, a=False)      # world position, sheared so walls vary too
     wp = node(m, unreal.MaterialExpressionWorldPosition, -1500, 0); z = node(m, unreal.MaterialExpressionComponentMask, -1300, 0, r=False, g=False, b=True, a=False); link(wp, "", w, ""); link(wp, "", z, "")
@@ -144,6 +145,11 @@ def dithered(m, al):
 
 def M_Objet():
     m = master("M_Objet"); corps(m); return m
+
+
+def M_Grand():
+    """Walls, floors, ceilings: the same with virtual textures."""
+    m = master("M_Grand"); corps(m, vt=True); return m
 
 
 def M_Tissu():
@@ -232,11 +238,36 @@ def M_Eau():
     al, om = sample(m, "Albedo", "enduit_albedo", ST.SAMPLERTYPE_COLOR), sample(m, "ORM", "enduit_orm", ST.SAMPLERTYPE_MASKS); uv = node(m, unreal.MaterialExpressionTextureCoordinate, -1500, 0); ns = []
     for k, v in ((1.0, (.006, .004)), (1.7, (-.005, .007))):
         p = node(m, unreal.MaterialExpressionPanner, -1200, 0, speed_x=v[0], speed_y=v[1]); link(times(m, uv, "", node(m, unreal.MaterialExpressionConstant, -1400, 0, r=k)), "", p, "Coordinate"); ns.append(sample(m, "Normal", "enduit_normal", ST.SAMPLERTYPE_NORMAL, p))
-    c = custom(m, "Normale = normalize(float3((A.xy + B.xy) * Rides, 1)); Rugosite = clamp(Orm.g * .8, .03, 1); Flotte = smoothstep(.10, .45, Orm.g);\nreturn Alb;", ["Alb", "Orm", "A", "B", "Rides"], [("Normale", 3), ("Rugosite", 1), ("Flotte", 1)], "Eau")
-    for e, o, i in ((al, "RGB", "Alb"), (om, "RGB", "Orm"), (ns[0], "RGB", "A"), (ns[1], "RGB", "B"), (sc(m, "Rides", .5), "", "Rides")):
+    c = custom(m, "Normale = normalize(float3((A.xy + B.xy) * Rides, 1)); Rugosite = clamp(Orm.g * .8, .025, 1); Flotte = lerp(smoothstep(.10, .45, Orm.g), Alb.a, FlotteAlpha);\nreturn Alb.rgb;", ["Alb", "Orm", "A", "B", "Rides", "FlotteAlpha"], [("Normale", 3), ("Rugosite", 1), ("Flotte", 1)], "Eau")
+    for e, o, i in ((al, "RGBA", "Alb"), (om, "RGB", "Orm"), (ns[0], "RGB", "A"), (ns[1], "RGB", "B"), (sc(m, "Rides", .5), "", "Rides"), (sc(m, "FlotteAlpha", 0.0), "", "FlotteAlpha")):
         link(e, o, c, i)
     to(c, "return", P.MP_BASE_COLOR); to(c, "Normale", P.MP_NORMAL); to(c, "Rugosite", P.MP_ROUGHNESS); to(c, "Flotte", P.MP_OPACITY)
     w = node(m, unreal.MaterialExpressionSingleLayerWaterMaterialOutput, 0, 400); link(ve(m, "Diffusion", (.0006, .0007, .0005)), "", w, "ScatteringCoefficients"); link(ve(m, "Absorption", (.030, .022, .028)), "", w, "AbsorptionCoefficients"); return m
+
+
+def coule(m, name, kind, t, flip=False):
+    """Texture running down the fall: the pieces have V going up. flip: the streaks of the picture lie along U."""
+    uv = node(m, unreal.MaterialExpressionTextureCoordinate, -1500, 0); c = custom(m, "float2 p = float2(UV.x, UV.y + View.GameTime * Defilement); return %s;" % ("p.yx" if flip else "p"), ["UV", "Defilement"], [], "Defilement"); c.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT2)
+    link(uv, "", c, "UV"); link(sc(m, "Defilement", .5), "", c, "Defilement"); return sample(m, name, t, kind, c)
+
+
+def M_Liquide():
+    """Oil and juice: glossy, opaque, running down where the surface is steep (Defilement: repeats per second), still in the tank."""
+    m = master("M_Liquide"); al, om, a, b = sample(m, "Albedo", "enduit_albedo", ST.SAMPLERTYPE_COLOR), sample(m, "ORM", "enduit_orm", ST.SAMPLERTYPE_MASKS), sample(m, "Normal", "enduit_normal", ST.SAMPLERTYPE_NORMAL), coule(m, "Normal", ST.SAMPLERTYPE_NORMAL, "enduit_normal")
+    e = coule(m, "Tache", ST.SAMPLERTYPE_MASKS, "ecaille")
+    c = custom(m, "float s = 1 - smoothstep(.55, .85, abs(N.z)); float3 n = lerp(A, B, s); n.xy += (E.rg - .5) * .35 * s; Normale = normalize(n); Rugosite = clamp(Orm.g, .035, 1);\nreturn Alb * lerp(1, .75 + .6 * E.b, s);", ["Alb", "Orm", "A", "B", "E", "N"], [("Normale", 3), ("Rugosite", 1)], "Liquide")
+    for x, o, i in ((al, "RGB", "Alb"), (om, "RGB", "Orm"), (a, "RGB", "A"), (b, "RGB", "B"), (e, "RGB", "E"), (node(m, unreal.MaterialExpressionVertexNormalWS, -900, 0), "", "N")):
+        link(x, o, c, i)
+    to(c, "return", P.MP_BASE_COLOR); to(c, "Normale", P.MP_NORMAL); to(c, "Rugosite", P.MP_ROUGHNESS); return m
+
+
+def M_Filet():
+    """Falling water: clear, streaks of light running down. Opacite 0 = the spring is dry."""
+    m = master("M_Filet", blend=BM.BLEND_TRANSLUCENT, two_sided=True, translucency_lighting_mode=unreal.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING); al = coule(m, "Albedo", ST.SAMPLERTYPE_COLOR, "main_henne", True)
+    c = custom(m, "float f = pow(1 - saturate(abs(dot(N, V))), 3); Voir = saturate(Alb.a * 1.4 + .05 + f * .30) * Opacite;\nreturn Alb.rgb * .8;", ["Alb", "N", "V", "Opacite"], [("Voir", 1)], "Filet")
+    for x, o, i in ((al, "RGBA", "Alb"), (node(m, unreal.MaterialExpressionPixelNormalWS, -900, 0), "", "N"), (node(m, unreal.MaterialExpressionCameraVectorWS, -900, 0), "", "V"), (sc(m, "Opacite", 1.0), "", "Opacite")):
+        link(x, o, c, i)
+    to(c, "return", P.MP_BASE_COLOR); to(c, "Voir", P.MP_OPACITY); to(node(m, unreal.MaterialExpressionConstant, -300, 0, r=.06), "", P.MP_ROUGHNESS); return m
 
 
 def M_Ecran():
@@ -258,14 +289,14 @@ return float3(.62, .80, 1) * v * Lueur * Allume;
     to(c, "", P.MP_EMISSIVE_COLOR); to(node(m, unreal.MaterialExpressionConstant3Vector, -300, 0, constant=L(.010, .011, .010, 1)), "", P.MP_BASE_COLOR); to(node(m, unreal.MaterialExpressionConstant, -300, 0, r=.08), "", P.MP_ROUGHNESS); return m
 
 
-MAITRES = {f.__name__: f for f in (M_Objet, M_Tissu, M_Cire, M_Decoupe, M_Feuillage, M_Lumineux, M_Voile, M_Roche, M_Ciel, M_Verre, M_Eau, M_Ecran)}
+MAITRES = {f.__name__: f for f in (M_Objet, M_Grand, M_Tissu, M_Cire, M_Decoupe, M_Feuillage, M_Lumineux, M_Voile, M_Roche, M_Ciel, M_Verre, M_Eau, M_Liquide, M_Filet, M_Ecran)}
 
 
 def maitre(n):
     """Builds a master once; again only when its code changes."""
     if n not in MAITRES:
         return unreal.load_asset(MAT + "/" + n)
-    s = stamp([inspect.getsource(f) for f in (MAITRES[n], corps, dithered, sample, sc, ve)] + [MATIERE]); m = unreal.load_asset(MAT + "/" + n)
+    s = stamp([inspect.getsource(f) for f in (MAITRES[n], corps, dithered, coule, sample, sc, ve)] + [MATIERE]); m = unreal.load_asset(MAT + "/" + n)
     if not fresh(m, s):
         m = MAITRES[n]()
         for a, b in PROPS[n].items():
@@ -307,7 +338,7 @@ def ensure(names=None):
     pret = lambda n: n in M and M[n]["genre"] not in ("couloir", "manquante") and all("fichier" in T[t] for t in M[n]["textures"].values())
     todo = [n for n in names if pret(n)]
     out["passees"] = [n for n in names if n not in todo and not (n in M and unreal.load_asset(MAT + "/MI_" + n))]      # neither made here nor by build_couloir: run prepare_matieres.py for its room
-    out["textures"] = len(textures(sorted({t for n in todo for t in M[n]["textures"].values()} | {t for t in T if t.startswith("detail_")}), T))
+    out["textures"] = len(textures(sorted({t for n in todo for t in M[n]["textures"].values()} | {t for t in T if t.startswith(("detail_", "defaut_vt_"))}), T))
     out["matieres"] = sum(instance(n, M[n]) for n in todo)
     bc.log("matieres", out); return out
 
@@ -327,7 +358,7 @@ def controle(names=None):
             a = MEL.get_material_instance_texture_parameter_value(i, k); s = F["textures"][t]["sorte"]
             if not a or a.get_name() != "T_" + t:
                 bad.append("%s.%s -> %s" % (n, k, a and a.get_name())); continue
-            if (a.get_editor_property("srgb"), a.get_editor_property("compression_settings").name) != S[s] or a.get_editor_property("flip_green_channel") != (s == "normal"):
+            if (a.get_editor_property("srgb"), a.get_editor_property("compression_settings").name) != S[s] or a.get_editor_property("flip_green_channel") != (s == "normal") or a.get_editor_property("virtual_texture_streaming") != bool(F["textures"][t].get("vt")):
                 bad.append("%s : reglages de %s" % (n, t))
     return bad
 
@@ -350,20 +381,20 @@ def planche(names, cols=8, reel=()):
         if mat:
             c.set_material(0, unreal.load_asset(mat))
         return a
-    rows = math.ceil(len(names) / cols); X = lambda c: ((cols - 1) / 2 - c) * 62; Z = lambda r: -r * 88
+    rows = math.ceil(len(names) / cols); X = lambda c: ((cols - 1) / 2 - c) * 62; Z = lambda r: -r * 77
     mesh("fond", "/Engine/BasicShapes/Cube", (0, 34, Z(rows / 2)), None, (cols, .1, rows + 3), MAT + "/MI_enduit")
     for k, n in enumerate(names):
         c, r = k % cols, k // cols; m = MAT + "/MI_" + n
-        mesh(n, "/Engine/BasicShapes/Plane", (X(c), 20, Z(r) + 12), unreal.Rotator(roll=-90, pitch=0, yaw=180), (.5, .5, .5), m); mesh(n + "_boule", "/Engine/BasicShapes/Sphere", (X(c) - 8, -4, Z(r) - 25), None, (.27, .27, .27), m)
+        mesh(n, "/Engine/BasicShapes/Plane", (X(c), 20, Z(r) + 12), unreal.Rotator(roll=-90, pitch=0, yaw=0), (.5, .5, .5), m); mesh(n + "_boule", "/Engine/BasicShapes/Sphere", (X(c) - 8, -4, Z(r) - 25), None, (.27, .27, .27), m)
         t = spawn(unreal.TextRenderActor, n + "_nom", (X(c) + 27, 2, Z(r) - 46), unreal.Rotator(yaw=-90)); t.text_render.set_editor_property("text", n); t.text_render.set_editor_property("world_size", 6.0)
     for r in range(0, rows, 4):
-        z = Z(r + 1.5); h = 4 * 88
+        z = Z(r + 1.5)
         k = spawn(unreal.RectLight, "douce_%d" % r, (60, -400, z + 80), unreal.Rotator(yaw=95, pitch=-10)).light_component; t = spawn(unreal.SpotLight, "torche_%d" % r, (330, -110, z + 60), unreal.Rotator(yaw=158, pitch=-10)).light_component
-        for l, p in ((k, dict(intensity=230, source_width=250, source_height=250, attenuation_radius=900)), (t, dict(intensity=420, inner_cone_angle=20, outer_cone_angle=60, attenuation_radius=1000, source_radius=1.5))):
+        for l, p in ((k, dict(intensity=130, source_width=250, source_height=250, attenuation_radius=900)), (t, dict(intensity=420, inner_cone_angle=20, outer_cone_angle=60, attenuation_radius=1000, source_radius=1.5))):
             l.set_mobility(unreal.ComponentMobility.MOVABLE); l.set_editor_property("intensity_units", unreal.LightUnits.CANDELAS)
             for a, b in p.items():
                 l.set_editor_property(a, b)
-        t.set_light_color(L(1, .90, .76)); c = spawn(unreal.CameraActor, "vue_%d" % (r // 4), (0, -430, z), unreal.Rotator(yaw=90)).camera_component; c.set_editor_property("field_of_view", 61.0); c.set_editor_property("aspect_ratio", 16 / 9)
+        t.set_light_color(L(1, .90, .76)); c = spawn(unreal.CameraActor, "vue_%d" % (r // 4), (0, -470, z), unreal.Rotator(yaw=90)).camera_component; c.set_editor_property("field_of_view", 61.0); c.set_editor_property("aspect_ratio", 16 / 9)
     pp = spawn(unreal.PostProcessVolume, "image", (0, 0, 0)); pp.set_editor_property("unbound", True); s = pp.get_editor_property("settings")
     for a, b in dict(auto_exposure_method=unreal.AutoExposureMethod.AEM_MANUAL, auto_exposure_apply_physical_camera_exposure=False, auto_exposure_bias=bc.EXPOSURE).items():
         s.set_editor_property("override_" + a, True); s.set_editor_property(a, b)
@@ -373,10 +404,27 @@ def planche(names, cols=8, reel=()):
 def vue(k, nom, n=14):
     """Picture of rows 4k to 4k+3 -> build/unreal/captures/matieres/<nom>.png. Written before it returns; call twice, some seconds apart, the first time the textures are loaded."""
     os.makedirs(CAPTURES, exist_ok=True); act = unreal.get_editor_subsystem(unreal.EditorActorSubsystem); w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
-    cam = next(a for a in act.get_all_level_actors() if a.get_actor_label() == "vue_%d" % k); unreal.SystemLibrary.execute_console_command(None, "r.Streaming.FullyLoadUsedTextures 1")
+    cam = next((a for a in act.get_all_level_actors() if a.get_actor_label() == "vue_%d" % k), None)
+    if not cam:
+        return
+    unreal.SystemLibrary.execute_console_command(None, "r.Streaming.FullyLoadUsedTextures 1")
     rt = unreal.RenderingLibrary.create_render_target2d(w, 1280, 720, unreal.TextureRenderTargetFormat.RTF_RGBA8_SRGB); a = act.spawn_actor_from_class(unreal.SceneCapture2D, cam.get_actor_location(), cam.get_actor_rotation()); c = a.capture_component2d
     for x, y in dict(texture_target=rt, fov_angle=61.0, capture_source=unreal.SceneCaptureSource.SCS_FINAL_COLOR_LDR, capture_every_frame=False, capture_on_movement=False, always_persist_rendering_state=True).items():
         c.set_editor_property(x, y)
     for _ in range(n):                                                                # Lumen settles over a few passes
         c.capture_scene()
     unreal.RenderingLibrary.export_render_target(w, rt, CAPTURES, nom + ".png"); act.destroy_actor(a)
+
+
+def eaux(names):
+    """Second trial: each liquid in a black-bottomed stone basin that gets deeper, a lamp flame above, seen from standing height."""
+    planche(names, cols=max(len(names), 4)); act = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    act.destroy_actors([a for a in act.get_all_level_actors() if isinstance(a, (unreal.StaticMeshActor, unreal.TextRenderActor, unreal.RectLight, unreal.SpotLight, unreal.CameraActor))])
+    def pose(m, loc, rot, s, mat):
+        a = act.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(*loc), rot or unreal.Rotator()); c = a.static_mesh_component; c.set_static_mesh(unreal.load_asset("/Engine/BasicShapes/" + m)); a.set_actor_scale3d(unreal.Vector(*s)); c.set_material(0, unreal.load_asset(MAT + "/MI_" + mat)); return a
+    pose("Plane", (0, 60, -22), unreal.Rotator(roll=-13), (len(names) * 1.2, 2.4, 1), "pave_etable"); pose("Plane", (0, 170, 60), unreal.Rotator(roll=90), (len(names) * 1.2, 2.4, 1), "moellons")
+    for k, n in enumerate(names):
+        x = ((len(names) - 1) / 2 - k) * 110; pose("Plane", (x, 60, 0), None, (1.0, 2.1, 1), n); f = pose("Sphere", (x, 110, 22), None, (.02, .02, .05), "braise_vive"); f.static_mesh_component.set_editor_property("cast_shadow", False)
+        l = act.spawn_actor_from_class(unreal.PointLight, unreal.Vector(x, 110, 24)).light_component; l.set_mobility(unreal.ComponentMobility.MOVABLE); l.set_editor_property("intensity_units", unreal.LightUnits.CANDELAS); l.set_editor_property("intensity", 14.0); l.set_editor_property("source_radius", 1.2); l.set_editor_property("attenuation_radius", 500.0); l.set_light_color(L(1, .62, .28))
+    c = act.spawn_actor_from_class(unreal.CameraActor, unreal.Vector(0, -200, 130), unreal.Rotator(yaw=90, pitch=-27)); c.set_actor_label("vue_0")
+    unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level()

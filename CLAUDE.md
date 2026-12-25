@@ -157,6 +157,10 @@ Tout vient de scripts dans `unreal/scripts/` : ne rien poser à la main dans l'�
 - Hors ligne d'abord : `prepare_couloir.py` (murs de la maquette et 23 objets), `prepare_matieres.py`, `prepare_maison.py`. Sortie dans `build/unreal/`.
 - Dans l'éditeur : `build_couloir.py` (couloir, avec le joueur), `matieres.py` (matières de tous les lieux), `build_maison.py` (les autres lieux, un niveau chacun).
 - `build_joueur.py` : joueur, interactions, sous-titres, sons, petite scène de la vieille porte. Les Blueprints sont écrits en texte dans ce fichier et refaits à chaque fois. Un avertissement ou un nœud débranché arrête la construction.
+- `enigmes.py` : **tout le contenu des énigmes, en un tableau** (objets à prendre, conditions, textes, portes, trajets entre lieux). Sans Unreal : `python unreal/scripts/enigmes.py` le contrôle. Les lignes `PROPOSITION` attendent l'avis de Mehdi. Après un changement, relancer `build_maison.level(<lieu>)`.
+- `build_enigmes.py` (une étape du tableau), `build_recit.py` (le feu de la vieille maison), `build_mecanismes.py` (moulin, pressoir, lampes de la source) ; les coups à la porte, l'apparition, la sauvegarde et la fin sont dans `build_joueur.corridor()`.
+- Ce que le joueur sait ou porte est une seule liste, `BP_Couloir.Connait` : la sauvegarde ne garde qu'elle, et chaque lieu rechargé se remet en état d'après elle. Tout nouveau mécanisme doit faire pareil.
+- `build_physique.py` (portes, tiroirs, objets qui tombent), `build_teryel.py` (import, matières, cheveux, mouvements).
 - `essai_couloir.py` joue tout le couloir tout seul dans l'éditeur et écrit `build/unreal/captures/jeu/essai.json`. À relancer après chaque changement du joueur ou du couloir.
 - `capture.py` : images de contrôle du couloir ; la commande est en tête du fichier.
 - PC cible : RTX 3050 portable 4 Go, 16 Go de RAM. Rendu à 60 % agrandi par TSR, sans ray tracing matériel : 35 images/s en 1080p, mesurées sur le premier couloir avec la carte bridée à 20 W.

@@ -25,6 +25,8 @@ CIRE = W("cire_use smen raquette citron oignon pousse_verte resine_rose calcite 
 FEUILLAGE = W("feuilles_olivier feuilles_figue plantes_sauvages lierre arbres_loin feuilles_vigne herbes_seches oliviers_loin capillaire laurier_rose voile_mariee cresson dentelle")
 VOILE = W("coulures_facade boue_rive griffures empreintes_boue empreintes_moulin mains_roche mains_glace pochoirs pochoir_source comptes_moulin pas_mouilles")
 ROCHE = W("roche_taillee roche_caverne sol_caverne")
+FILET = W("filet_source")                                                           # falling water
+COULE = W("jus_olive huile_neuve")                                                  # opaque liquids that run down where they are steep
 EAU = W("eau_noire eau_flaque eau_mare eau_source")
 DEUX_FACES = W("linceul tissage_axxam jute amendil robe_fete drap vichy_rouge fouta_rayee")
 TRAME = W("toile_araignee voile_mariee cheveux_meches cheveux_trempes toison_poil toison_meche")      # soft alpha: dithered, TSR smooths it
@@ -37,7 +39,9 @@ FORCE = dict(grain=.30, fibre=.30, veine=.22, rayure=.10)
 VERRES = dict(verre=((.86, .90, .87), 1.0), verre_vitre=((.84, .90, .87), .8), verre_the=((.84, .93, .87), .12), verre_vert=((.20, .42, .24), .25), verre_lampe=((.95, .93, .88), .35))
 REGLAGES = {                                                                        # what the eye asked for
     "velours_damas": dict(Duvet=.9), "velours_uni": dict(Duvet=.9), "soie_burnous": dict(Duvet=.25), "tapis_salon": dict(Duvet=.6),
-    "braise_vive": dict(Lueur=14.0, Palpitation=1.0), "arbres_loin": dict(Transmission=.5), "dentelle": dict(Transmission=.5), "drap_lave": dict(Transmission=.45), "toile_bain": dict(Transmission=.35), "verre_martele": dict(Transmission=.8),
+    "eau_source": dict(Absorption=(.060, .045, .050), Rides=.35), "eau_noire": dict(Absorption=(.35, .30, .32), Rides=.4), "eau_mare": dict(Absorption=(.30, .30, .36), Diffusion=(.0016, .0013, .0008)), "eau_flaque": dict(Absorption=(.050, .060, .085), Diffusion=(.0012, .0010, .0007)),
+    "jus_olive": dict(Defilement=.55), "huile_neuve": dict(Defilement=.16),         # repeats per second along the fall
+    "braise_vive": dict(Lueur=6.0, Palpitation=1.0), "arbres_loin": dict(Transmission=.5), "dentelle": dict(Transmission=.5), "drap_lave": dict(Transmission=.45), "toile_bain": dict(Transmission=.35), "verre_martele": dict(Transmission=.8),
 }
 
 
@@ -96,26 +100,31 @@ def matiere(n, u, sets, alpha, taille):
         d["melange"] = "opaque" if not alpha else "decoupe" if n == "lune" else "translucide"
     else:
         d["textures"] = {k: t[v] for k, v in (("Albedo", "albedo"), ("Normal", "normal"), ("ORM", "orm")) if v in t}
-        g = "voile" if n in VOILE else "eau" if n in EAU else "feuillage" if n in FEUILLAGE and alpha else "voilage" if n in VOILAGE else "roche" if n in ROCHE else "cire" if n in CIRE else "tissu" if n in TISSU else "lumineux" if n in ("braise_vive", "tube_neon", "ampoule_poudree") else ("decoupe" if alpha < .35 or n in TRAME else "voile") if alpha else "opaque"
-        d["genre"] = g; d["maitre"] = dict(opaque="M_Objet", tissu="M_Tissu", cire="M_Cire", decoupe="M_Decoupe", feuillage="M_Feuillage", voilage="M_Feuillage", voile="M_Voile", eau="M_Eau", roche="M_Roche", lumineux="M_Lumineux")[g]
+        g = "voile" if n in VOILE else "filet" if n in FILET else "coule" if n in COULE else "eau" if n in EAU else "feuillage" if n in FEUILLAGE and alpha else "voilage" if n in VOILAGE else "roche" if n in ROCHE else "cire" if n in CIRE else "tissu" if n in TISSU else "lumineux" if n in ("braise_vive", "tube_neon", "ampoule_poudree") else ("decoupe" if alpha < .35 or n in TRAME else "voile") if alpha else "opaque"
+        d["genre"] = g; d["maitre"] = dict(opaque="M_Objet", tissu="M_Tissu", cire="M_Cire", decoupe="M_Decoupe", feuillage="M_Feuillage", voilage="M_Feuillage", voile="M_Voile", eau="M_Eau", filet="M_Filet", coule="M_Liquide", roche="M_Roche", lumineux="M_Lumineux")[g]
         if g == "voilage":
             d.update(melange="opaque", deux_faces=True)
+        if g == "eau" and alpha:
+            S["FlotteAlpha"] = 1.0
         if g in ("decoupe", "feuillage") and n in TRAME:
             S["Trame"] = 1.0
         f = "fibre" if n in TISSU | VOILAGE or re.match(PAPIER, n) else "veine" if re.match(VEINE, n) else "rayure" if re.match(RAYURE, n) else "grain"
         if g == "roche":
             S["Taille"] = q * 100
-        elif g not in ("voile", "eau", "decoupe", "feuillage"):
+        elif g not in ("voile", "eau", "filet", "coule", "decoupe", "feuillage"):
             d["textures"]["Detail"] = "detail_" + f; S.update(DetailEchelle=round(q / MAILLE[f], 3), Detail=0 if n in ("miroir", "glace_armoire", "miroir_pique") else FORCE[f] * (.5 if re.match(PAPIER, n) else 1))
         if g == "opaque" and taille >= 2048 and q >= 1 and u.get("etendue", 0) > 1.3:
             d["interrupteurs"]["Macro"] = True                                       # large tiled surfaces: slow variation hides the repeats
+            d["maitre"] = "M_Grand"                                                  # same body, virtual textures: only the tiles on screen are in memory
     for k, v in REGLAGES.get(n, {}).items():
         (V if isinstance(v, tuple) else S)[k] = v
     return d
 
 
 def details():
-    """RG = relief (DirectX), B = colour, A = roughness. 512 px, seamless."""
+    """RG = relief (DirectX), B = colour, A = roughness. 512 px, seamless. Then three flat textures: defaults of the virtual texture master."""
+    for k, c in (("albedo", (128, 124, 118)), ("normal", (128, 128, 255)), ("orm", (255, 200, 0))):
+        Image.new("RGB", (512, 512), c).save(os.path.join(OUT, "tex", "defaut_vt_%s.png" % k))
     n = 512; o = os.path.join(OUT, "tex"); rng = np.random.default_rng(7); fx, fy = np.meshgrid(np.fft.fftfreq(n) * n, np.fft.fftfreq(n) * n)
     def bruit(lo, hi, ax=1.0, ay=1.0, p=1.0):
         r = np.hypot(fx * ax, fy * ay); s = np.fft.fft2(rng.standard_normal((n, n))) * np.where((r > lo) & (r < hi), 1 / np.maximum(r, 1) ** p, 0); x = np.real(np.fft.ifft2(s)); return x / x.std()
@@ -167,7 +176,7 @@ def main(lieux):
     for n in noms:
         s = sets.get(AUSSI.get(n, n), {}); a = dims.get(s.get("albedo"), {}); d = matiere(n, use.get(n, {}), sets, a.get("alpha") or 0, max(a.get("taille", [0]))); u = use.get(n, {})
         d.update(lieux=sorted(u.get("lieux", {})), m_par_uv=u.get("m_par_uv"), etendue_uv=round(u.get("etendue", 0), 2))
-        d.update(nanite=d["genre"] in ("opaque", "tissu", "cire", "roche", "couloir"), ombre=d["genre"] not in ("voile", "ciel", "verre", "eau"))        # advice for whoever places the pieces
+        d.update(nanite=d["genre"] in ("opaque", "tissu", "cire", "roche", "couloir"), ombre=d["genre"] not in ("voile", "ciel", "verre", "eau", "filet"))        # advice for whoever places the pieces
         M[n] = d
     T = {}
     for n, d in M.items():
@@ -175,7 +184,7 @@ def main(lieux):
             if t.startswith("detail_"):
                 T[t] = dict(fichier=t + ".png", sorte="detail"); continue
             T[t] = dict(dims[t], sorte="ciel" if n == "ciel_nuit" else "planche" if k == "Albedo" and (dims[t]["alpha"] or n in PLANCHES or re.match(r"^(portrait_|papiers_|calendrier|journal|cahier)", n)) else k.lower())
-            T[t]["seuil"] = d["genre"] in ("decoupe", "feuillage")
+            T[t].update(seuil=d["genre"] in ("decoupe", "feuillage"), vt=d["maitre"] == "M_Grand")
     want = {t for n, d in M.items() if not lieux or set(d["lieux"]) & set(lieux) for t in d["textures"].values() if not t.startswith("detail_")}
     vus = {k: [v["fichier"], v["sha1"]] for k, v in old.get("textures", {}).items() if v.get("sha1")}
     with ThreadPoolExecutor(3) as ex:
@@ -185,6 +194,8 @@ def main(lieux):
             d["fichier"], d["sha1"] = vus[t]
         elif t.startswith("detail_"):
             d["sha1"] = hashlib.sha1(open(os.path.join(OUT, "tex", t + ".png"), "rb").read()).hexdigest()
+    for k in ("albedo", "normal", "orm"):
+        T["defaut_vt_" + k] = dict(fichier="defaut_vt_%s.png" % k, sha1="1", sorte=k, taille=[512, 512], vt=True)
     G = {}
     for n, d in M.items():
         G.setdefault(d["genre"], []).append(n)

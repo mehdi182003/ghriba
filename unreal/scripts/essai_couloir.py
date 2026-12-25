@@ -1,6 +1,9 @@
 """Plays the corridor by itself inside the open editor: walks, runs, bumps into things, uses everything, listens at the old door.
 
-import essai_couloir; essai_couloir.start()      about one minute; results in build/unreal/captures/jeu/essai.json, pictures next to it
+import essai_couloir; essai_couloir.start()                                 everything one can touch in the corridor
+essai_couloir.start("/Game/Maison/Maison", tale=True)                       the story, from the letter to the open door
+essai_couloir.start("/Game/Maison/Maison", tale="feu")                      the old house, from the bracelets to what waits in the corridor
+About one minute each; results in build/unreal/captures/jeu/essai.json, pictures next to it
 """
 import json, math, os, time, traceback
 import unreal
@@ -50,9 +53,15 @@ class Run:
         self.checks.append(dict(essai=name, ok=bool(good), vu=str(seen)))
 
     # ---- what happens
+    def title(self):
+        """Through the title screen into a new game. "Essai" keeps the run away from the real saved game."""
+        yield .8; self.ok("écran titre", self.c("Titre") and self.c("Noir") == 1 and self.c("Message") == "GHRIBA", self.c("Aide")); self.photo("0_titre"); yield .5
+        q = self.me.get_actor_location(); self.key("W", True); yield .4; self.key("W", False); self.ok("on ne bouge pas pendant le titre", (self.me.get_actor_location() - q).length() < 3)
+        yield from self.tap("N"); self.ok("N : nouvelle partie", not self.c("Titre"))
+
     def play(self):
         ok, use = self.ok, {a.get_editor_property("Id"): a for a in self.find("BP_Interaction_C")}
-        yield 3.6
+        yield from self.title(); yield 5.0
         ok("texte d'arrivée", "changé" in self.c("SousTitre") and self.c("FinSousTitre") > self.c("Temps"), self.c("SousTitre"))
         ok("pluie, vent, tonalité jouent", all(self.plays(n) for n in ("Pluie", "Vent", "Tonalite")), [n for n in ("Pluie", "Vent", "Nappe", "Tonalite", "Coeur", "Souffle") if self.plays(n)])
         self.photo("1_arrivee"); yield .6
@@ -82,19 +91,69 @@ class Run:
             ok("utilise : " + name, said in self.c("SousTitre") if said else not self.plays("Tonalite") and not use[i].get_editor_property("Actif"), self.c("SousTitre"))
         t = use[5].get_actor_location(); self.look(5, -1010, (t.x, t.y, t.z)); yield .3
         ok("vise : vieille porte", self.p("Cible") == use[5], self.p("Invite")); yield from self.tap("E"); yield .3
-        ok("fermée à clé", "Fermée" in self.c("SousTitre") and self.c("Etat") == 1, self.c("SousTitre")); self.photo("4_vieille_porte")
-        yield 7.0; ok("la voix", "tabburt" in self.c("SousTitre"), self.c("SousTitre")); ok("on peut écouter", use[6].get_editor_property("Actif")); self.photo("5_voix"); yield .5
-        t = use[6].get_actor_location(); self.look(-15, -1020, (t.x, t.y, t.z)); yield .3
-        ok("vise : écouter", self.p("Cible") == use[6], self.p("Invite")); yield from self.tap("E"); yield 2.4
-        ok("le cœur, puis le souffle", self.plays("Coeur") and self.plays("Souffle")); yield 3.6
-        ok("quelqu'un respire", "respire" in self.c("SousTitre"), self.c("SousTitre"))
-        i = 0
-        while self.c("Niveau") > .5 and i < 60:
-            i += 1; yield .2
-        ok("la lampe tombe", self.c("Niveau") < .5, self.c("Niveau")); self.photo("6_coup"); yield .5
+        ok("fermée à clé", "Fermée" in self.c("SousTitre") and self.c("Etat") == 0, self.c("SousTitre")); self.photo("4_vieille_porte"); yield .5
         self.go(0, -80); yield .5
         yield from self.tap("Escape"); ok("Échap met en pause", self.p("Pause")); self.photo("7_pause"); yield .4
         yield from self.tap("LeftMouseButton"); ok("clic reprend", not self.p("Pause"))
+
+    # ---- the story: letter, key, knocks, the wrong voice, the bracelets, the open door
+    def knows(self, n): return n in [str(x) for x in self.c("Connait")]
+
+    def until(self, f, most):
+        t = 0.0
+        while not f() and t < most:
+            t += .1; yield .1
+
+    def step(self, name, x, y):                                  # stand at x, y, look at a step of enigmes.py and use it
+        a = next((b for b in self.find("BP_Etape_C") if b.get_editor_property("Nom") == name), None)
+        self.ok("étape posée : " + name, a)
+        if a:
+            yield .2; t = a.get_actor_location(); self.look(x, y, (t.x, t.y, t.z)); yield .4
+            self.ok("vise : " + name, self.p("Cible") == a, self.p("Invite")); yield from self.tap("E"); yield .5
+            self.ok("fait : " + name, self.knows(name))
+
+    def story(self):
+        ok, use = self.ok, {a.get_editor_property("Id"): a for a in self.find("BP_Interaction_C")}; yield from self.title(); yield 2.5
+        self.go(0, -447, 180); yield 1.5
+        for name, words in (("lettre", "Ma fille"), ("cle", "vieille maison")):
+            yield from self.step(name, -250, -500)
+            ok("lit : " + name, self.p("Lit") and words in self.p("Page"), self.p("Page")[:60]); self.photo("h_" + name); yield .6
+            yield from self.tap("E"); ok("repose : " + name, not self.p("Lit"))
+        self.key("Tab", True); yield .3; self.photo("h_sac"); yield .5; self.key("Tab", False)
+        yield from self.until(lambda: self.c("Etat") == 2, 14); ok("on frappe", self.c("Etat") == 2)
+        t = use[5].get_actor_location(); self.look(5, -1010, (t.x, t.y, t.z)); yield .4; yield from self.tap("E"); yield 2.6
+        ok("ouvrir à la voix tue", self.c("Noir") > .9 and "voix" in self.c("Message"), self.c("Message")); self.photo("h_mort")
+        yield from self.until(lambda: not self.c("Occupe"), 8); ok("on recommence devant la porte", self.c("Etat") == 2 and abs(self.me.get_actor_location().y + 800) < 60, self.c("Etat"))
+        for n, words, state in ((1, "respire", 2), (2, "tintent", 4)):
+            yield from self.until(lambda: self.c("Etat") == state and use[6].get_editor_property("Actif"), 30)
+            t = use[6].get_actor_location(); self.look(-15, -1020, (t.x, t.y, t.z)); yield .4; yield from self.tap("E")
+            yield from self.until(lambda: words in self.c("SousTitre"), 8); ok("écoute %d" % n, words in self.c("SousTitre"), self.c("SousTitre"))
+            yield from self.until(lambda: self.c("AEcoute"), 8)
+        yield .5; t = use[5].get_actor_location(); self.look(5, -1010, (t.x, t.y, t.z)); yield .4; yield from self.tap("E")
+        yield from self.until(lambda: self.c("Angle") > 100, 8); ok("la porte s'ouvre", self.c("Angle") > 100, round(self.c("Angle"))); self.photo("h_ouverte"); yield .6
+        self.go(-10, -1040, -90); self.key("W", True); yield 2.2; self.key("W", False); q = self.me.get_actor_location()
+        ok("on entre dans l'axxam", q.y < -1180 and q.z > 40, "x %.0f y %.0f z %.0f" % (q.x, q.y, q.z)); self.photo("h_axxam"); yield .6
+
+    # ---- the old house: bracelets, the fire that dies, the embers, what waits at the end of the corridor
+    def fire(self):
+        ok = self.ok; feu = (self.find("BP_Feu_C") or [None])[0]; yield .5
+        for k, v in dict(Titre=False, Message="", Aide="", Noir=0.0, NoirBut=0.0).items():
+            self.hall.set_editor_property(k, v)
+        if feu is None:                                          # the axxam only loads once the player is near
+            self.go(0, -900, -90); yield 3.0; feu = (self.find("BP_Feu_C") or [None])[0]
+        ok("le foyer est là", feu)
+        if feu is None:
+            return
+        f = lambda n: feu.get_editor_property(n)
+        self.hall.set_editor_property("Connait", ["porte_ouverte", "objet:La clé de la vieille maison"]); self.hall.set_editor_property("Etat", 5); self.hall.set_editor_property("AngleBut", 104.0); yield .5
+        a = next((b for b in self.find("BP_Etape_C") if b.get_editor_property("Nom") == "bracelets"), None); ok("les bracelets sont posés", a)
+        t = a.get_actor_location(); self.go(t.x, t.y + 130, -90); yield 1.0; self.photo("f_metier"); yield from self.step("bracelets", t.x, t.y + 130)
+        yield from self.until(lambda: f("Moment") == 2, 9); ok("le feu meurt, la porte claque", f("Niveau") < .1 and abs(self.hall.get_editor_property("Angle")) < 5, "niveau %.2f" % f("Niveau")); self.photo("f_noir")
+        h = feu.get_actor_location(); self.look(h.x - 20, h.y + 125, (h.x, h.y, h.z)); yield .5; ok("vise : les braises", self.p("Cible") == feu, self.p("Invite"))
+        self.key("E", True); yield 1.5; ok("souffler ranime les braises", f("Haleine") > .2, round(f("Haleine"), 2)); yield from self.until(lambda: f("Moment") == 3, 7); self.key("E", False); ok("le feu reprend", f("Moment") == 3)
+        yield from self.until(lambda: self.knows("feu_ranime"), 12); self.photo("f_feu"); yield 3.2; ok("la porte se rouvre", self.hall.get_editor_property("Angle") > 60, round(self.hall.get_editor_property("Angle")))
+        self.go(0, -1000, 90); yield .3; self.go(0, -930, 90); yield 1.6; ok("apparition", self.hall.get_editor_property("Etat") == 6); self.photo("f_apparition")
+        yield from self.until(lambda: self.knows("cuisine_ouverte") or not self.find("BP_Etape_C"), 14); ok("elle disparaît, l'histoire continue", self.knows("apparition"), [str(x) for x in self.hall.get_editor_property("Connait")])
 
     # ---- one step per frame
     def tick(self, dt):
@@ -104,7 +163,7 @@ class Run:
                     self.ok("la partie va au bout", False, "arrêtée après : " + (self.checks[-1]["essai"] if self.checks else "rien")); self.end()
                 return
             if not hasattr(self, "me"):
-                self.me, self.hall = GS.get_player_pawn(self.world(), 0), self.find("BP_Couloir_C")[0]; self.steps = self.play()
+                self.me, self.hall = GS.get_player_pawn(self.world(), 0), self.find("BP_Couloir_C")[0]; self.hall.set_editor_property("Essai", True); self.steps = (self.fire() if self.tale == "feu" else self.story()) if self.tale else self.play()
             now, game = time.time(), GS.get_time_seconds(self.world())       # waits follow the game's clock, speed is read on the wall clock: Slate cuts its own at 125 ms
             if self.last:
                 self.ms.append((now - self.last) * 1000)
@@ -125,9 +184,9 @@ class Run:
         LES.editor_request_end_play()
 
 
-def start(level="/Game/Couloir/Couloir"):
+def start(level="/Game/Couloir/Couloir", tale=False):
     os.makedirs(OUT, exist_ok=True)
     if os.path.exists(os.path.join(OUT, "essai.json")):
         os.remove(os.path.join(OUT, "essai.json"))
-    background(False); LES.load_level(level); r = Run(); r.handle = unreal.register_slate_post_tick_callback(r.tick); LES.editor_request_begin_play()
+    background(False); LES.load_level(level); r = Run(); r.tale = tale; r.handle = unreal.register_slate_post_tick_callback(r.tick); LES.editor_request_begin_play()
     return r

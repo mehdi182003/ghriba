@@ -363,8 +363,16 @@ def level():
         return a
 
     man = json.load(open(os.path.join(SRC, "couloir.json")))
+    # once the kitchen and the bedroom exist, their walls and skirtings with a doorway take the place of the plain ones
+    swap = {"mur_droit": ("cuisine", ["/Game/Cuisine/Mesh/couloir_mur_d_ouvert"]), "mur_gauche": ("chambre", ["/Game/Chambre/Mesh/couloir_mur_g_ouvert"])}
+    if build_joueur.ready("cuisine") and build_joueur.ready("chambre"):
+        swap["plinthes"] = ("cuisine", ["/Game/Cuisine/Mesh/couloir_plinthe_d_ouverte", "/Game/Chambre/Mesh/couloir_plinthe_g_ouverte"])
     for n, d in man.items():
         x, y, z = d["pivot"]
+        if n in swap and build_joueur.ready(swap[n][0]):
+            for m in swap[n][1]:
+                mesh(m.split("/")[-1], m, unreal.Vector(0, 0, 0), folder="Couloir/Murs")
+            continue
         clear = n in ("ampoule", "ampoule_morte", "fil_ampoule")          # the socket would print a black disc on the ceiling
         if n == "porte_ancienne":
             mesh(n, "%s/%s" % (MESH, n), ue(-.48, 11.16, .06), folder="Couloir/Portes"); continue
@@ -374,7 +382,7 @@ def level():
 
     # stand-ins until the other rooms are imported: dark boxes behind the living-room opening and the old door, night sky at the window
     cube = "/Engine/BasicShapes/Cube"
-    if not EAL.does_asset_exist("/Game/Salon/Salon"):
+    if not build_joueur.ready("salon"):
         mesh("bouchon_salon", cube, ue(-2.3, 4.475, 1.1), scale=unreal.Vector(.1, 3, 3), folder="Provisoire", mat="vide")
         for n, y in (("a", 3.2), ("b", 5.75)):
             mesh("bouchon_salon_" + n, cube, ue(-1.75, y, 1.1), scale=unreal.Vector(1.2, .1, 3), folder="Provisoire", mat="vide")

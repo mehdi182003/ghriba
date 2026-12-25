@@ -21,6 +21,9 @@ Relevé le 24 décembre 2026 en comparant `docs/LIEUX.md` aux `pieces.json`. Les
 | Chambre | heure montrée par le réveil dans le miroir, à écrire dans `LIEUX.md` | première différence à corriger |
 | Sous-sol | pierre à jeter, corde à porter (`corde_silo` est déjà nouée) | énigme des silos et raccourci |
 | Sous-sol | un silo avec de l'eau : les silos 1 et 3 sont pleins de grain | l'éclaboussure annoncée n'a pas de cause |
+| Moulin | voix de **Settut** (une dizaine de phrases, vieille femme, tout près) | elle n'existe qu'en sous-titres pour l'instant |
+| Moulin | pierre qui roule sur les noyaux (boucle), grincement de l'axe | pousser la flèche est presque muet |
+| Moulin | une corde à prendre | je prends celle du licol du mulet en attendant |
 | Source | la mariée, au moins son reflet dans l'eau | les autres pièces sont livrées, `bracelet_moitie` compris |
 
 ## Points de jeu à trancher
@@ -28,6 +31,8 @@ Relevé le 24 décembre 2026 en comparant `docs/LIEUX.md` aux `pieces.json`. Les
 - Quatre lampes sont nécessaires à la source : deux viennent de l'axxam, une du moulin ; la dernière viendrait du sous-sol, à visiter donc avant.
 - `bidon_huile` (cuisine) et `jarre_huile_1` contiennent déjà de l'huile : le moulin n'est plus obligatoire. Les vider, ou dire pourquoi elle ne brûle pas.
 - La clé du moulin s'obtient sans avoir lu le cahier : ajouter une condition, sinon l'indice peut être manqué.
+- Choix faits pour pouvoir jouer, tous modifiables dans `unreal/scripts/enigmes.py` (lignes marquées `PROPOSITION`) : la hachette casse la chaîne du portail et ouvre le chemin du moulin ; la moitié de bracelet est nouée dans les cheveux de la baignoire ; les deux moitiés réunies ouvrent la porte d'entrée et terminent le chapitre.
+- Source : chaque place de lampe éclaire un bassin, sauf la niche de gauche au fond, qui en éclaire deux. Quatre lampes suffisent donc tout juste.
 - Rien ne verrouille la trappe du sous-sol au premier passage dans l'axxam.
 - Sons absents : pompe, robinets, bouilloire, planches arrachées, meule, voix de Settut.
 
