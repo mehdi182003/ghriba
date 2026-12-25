@@ -274,6 +274,9 @@ def lamps(lieu, P_):
         L += [moonbeam("rayon_meule", (7.30, 1.98, 3.60), 100, 4.5, 6, (-3.16, .79, -2.80)), ("point", "cendres", (8.98, 5.18, .20), None, 6.0, (1, .30, .07), .10, 4, .4, {}), soft("presse", (7.3, 2.3, 1.9), 24, (.55, .66, .95), 4.5), soft("lune", (4.0, 2.9, 2.3), 34, (.50, .66, 1.0), 5.5), soft("bougies", (1.4, 4.7, 1.2), 20, (1.0, .62, .34), 3.5)]
     if lieu == "source":                                    # the lamps are the puzzle's (build_mecanismes)
         L += [("sun", "lune_source", (-2.05, -3.60, 2.50), (0, 0, 0), 25.0, (.50, .67, 1), 0, 0, .6, {}), soft("voute", (0, 2.2, 1.7), 26, (.45, .66, .85), 6.0)]
+    for i, l in enumerate(L):
+        if l[1] == "rayon_meule":                           # shown by BP_Couloir.Lune to who stands in the mill: from outside it hangs over the roof
+            L[i] = l[:-1] + (dict(l[-1], tag="rayon_dedans"),)
     return L
 
 
@@ -360,7 +363,7 @@ def light(spawn, kind, name, pos, target, cd, color, radius, reach, fog, x):
         put(c, source_width=x["w"] * 100, source_height=x["h"] * 100)
     if x.get("doux"):
         put(c, specular_scale=0.0, affect_translucent_lighting=False, indirect_lighting_intensity=0.0)
-    if x.get("tag") and x["tag"] != "lune_dehors" and x["tag"] not in LIT:
+    if x.get("tag") and x["tag"] not in LIT and x["tag"] not in ("lune_dehors", "rayon_dedans"):
         c.set_visibility(False)                             # off until the game switches it on
     return a
 

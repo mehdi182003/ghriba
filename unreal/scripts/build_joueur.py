@@ -371,7 +371,9 @@ def corridor(BI, BS):
       (@VueLune $Temps)
       (bind (x y z) (Math|Vector|BreakVector (Transformation|GetActorLocation :self (Game|GetPlayerPawn 0))))
       (bind dedans (and (and (and (< x 95.0) (> x -650.0)) (and (< y -150.0) (> y -1850.0))) (and (< z 320.0) (> z -120.0))))
-      (for a (Actor|GetAllActorswithTag :Tag "lune_dehors") (Rendering|SetActorHiddenInGame :self a :bNewHidden dedans))""")
+      (for a (Actor|GetAllActorswithTag :Tag "lune_dehors") (Rendering|SetActorHiddenInGame :self a :bNewHidden dedans))
+      (bind moulin (and (and (> x 39950.0) (< x 41050.0)) (and (< y 20.0) (> y -650.0))))
+      (for r (Actor|GetAllActorswithTag :Tag "rayon_dedans") (Rendering|SetActorHiddenInGame :self r :bNewHidden (not moulin)))""")
     func(bp, "Tourner", [("Dt", "float")], """
       (if (!= $Angle $AngleBut)
         (@Angle (Math|Interpolation|FInterptoConstant $Angle $AngleBut Dt $VitessePorte))
