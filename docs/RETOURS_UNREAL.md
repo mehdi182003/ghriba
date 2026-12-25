@@ -6,6 +6,7 @@ Tenu par la session Unreal (PC de Mehdi). Une ligne par défaut : pièce, probl�
 
 | Date | Pièce | Problème | Fait |
 |---|---|---|---|
+| 25 décembre 2026 | `console_miroir_telephone` | Le voile, vu de face à la lampe, paraît plat : les plis se lisent comme des traits fins. Il faudrait des plis plus creux, avec un vrai volume, et un bas moins régulier. | |
 
 ## Pièces qui manquent pour jouer les énigmes
 

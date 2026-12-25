@@ -39,7 +39,7 @@ FORCE = dict(grain=.30, fibre=.30, veine=.22, rayure=.10)
 VERRES = dict(verre=((.86, .90, .87), 1.0), verre_vitre=((.84, .90, .87), .8), verre_the=((.84, .93, .87), .12), verre_vert=((.20, .42, .24), .25), verre_lampe=((.95, .93, .88), .35))
 REGLAGES = {                                                                        # what the eye asked for
     "velours_damas": dict(Duvet=.9), "velours_uni": dict(Duvet=.9), "soie_burnous": dict(Duvet=.25), "tapis_salon": dict(Duvet=.6),
-    "eau_source": dict(Absorption=(.060, .045, .050), Rides=.35), "eau_noire": dict(Absorption=(.35, .30, .32), Rides=.4), "eau_mare": dict(Absorption=(.30, .30, .36), Diffusion=(.0016, .0013, .0008)), "eau_flaque": dict(Absorption=(.050, .060, .085), Diffusion=(.0012, .0010, .0007)),
+    "eau_source": dict(Absorption=(.060, .045, .050), Rides=.03, Gouttes=.12), "eau_noire": dict(Absorption=(.35, .30, .32), Rides=.05, Gouttes=.16), "eau_mare": dict(Gouttes=.07, Houle=.002, Absorption=(.30, .30, .36), Diffusion=(.0016, .0013, .0008)), "eau_flaque": dict(Absorption=(.050, .060, .085), Diffusion=(.0012, .0010, .0007)),
     "jus_olive": dict(Defilement=.55), "huile_neuve": dict(Defilement=.16),         # repeats per second along the fall
     "braise_vive": dict(Lueur=6.0, Palpitation=1.0), "arbres_loin": dict(Transmission=.5), "dentelle": dict(Transmission=.5), "drap_lave": dict(Transmission=.45), "toile_bain": dict(Transmission=.35), "verre_martele": dict(Transmission=.8),
 }

@@ -410,8 +410,9 @@ def level():
             light(unreal.PointLight, l["name"], p, None, cd, l["color"], l["radius"], l["range"], .5)
     light(unreal.PointLight, "lueur_sous_la_porte", ue(0, 10.99, .075), None, .16 * 2.3 * CANDELA, lin((1.0, .52, .20)), .01, 1.7, 2.0)
 
+    # density x extinction scale is what the rooms see near the eye; the density alone is what hides the mountains and the sky
     fog = spawn(unreal.ExponentialHeightFog, "brouillard", ue(0, 5, 0), folder="Lumieres").component
-    for k, v in dict(fog_density=.3, fog_height_falloff=.001, fog_max_opacity=1.0, enable_volumetric_fog=True, volumetric_fog_scattering_distribution=.45, volumetric_fog_extinction_scale=1.0, volumetric_fog_distance=2200.0,
+    for k, v in dict(fog_density=.015, fog_height_falloff=.001, fog_max_opacity=1.0, fog_cutoff_distance=30000.0, enable_volumetric_fog=True, volumetric_fog_scattering_distribution=.45, volumetric_fog_extinction_scale=20.0, volumetric_fog_distance=2200.0,
                      volumetric_fog_albedo=unreal.Color(r=204, g=209, b=219, a=255)).items():
         fog.set_editor_property(k, v)
     fog.set_editor_property("fog_inscattering_luminance", unreal.LinearColor(0, 0, 0, 1))

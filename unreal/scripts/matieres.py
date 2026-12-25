@@ -232,14 +232,29 @@ def M_Verre():
     link(c, "Passe", node(m, unreal.MaterialExpressionThinTranslucentMaterialOutput, 0, 400), "TransmittanceColor"); return m
 
 
+GOUTTES = r"""
+float t = View.GameTime; float2 g = 0;                            // drops: rings that widen and die, each cell in its own time
+for (int k = 0; k < 3; k++) {
+    float2 q = W.xy / (62 + 27 * k) + k * float2(.37, .71), c = floor(q), f = q - c - .5;
+    float h = frac(sin(dot(c, float2(127.1, 311.7)) + k * 17.3) * 43758.5453), u = t * (.22 + .05 * k) + h * 7, a = frac(u);
+    float2 o = (frac(sin(floor(u) * float2(12.9, 78.2) + h * float2(39.4, 11.1)) * 43758.5453) - .5) * .3, d = f - o; float r = length(d) + .0001, e = r - a * .30;
+    g += d / r * sin(e * 150) * exp(-e * e * 700) * (1 - a) * (1 - a) * step(.35, h);
+}
+float2 p = W.xy * .031; g = g * Gouttes + Houle * float2(sin(p.x + t * .7) + sin(p.y * 1.9 - p.x * .8 + t * 1.1), cos(p.y * 1.3 + t * .6) + sin(p.x * 2.3 + p.y + t * .9));
+Normale = normalize(float3((A.xy + B.xy) * Rides + g, 1));
+Rugosite = clamp(Orm.g * .8, .025, 1); Flotte = lerp(smoothstep(.10, .45, Orm.g), Alb.a, FlotteAlpha);
+return Alb.rgb;
+"""
+
+
 def M_Eau():
-    """Still water: what floats is painted, the rest is deep and dark. Two slow ripples."""
-    m = master("M_Eau", SM.MSM_SINGLE_LAYER_WATER)
+    """Still water: what floats is painted, the rest is deep and dark. Slow swell (Houle), drops falling here and there (Gouttes)."""
+    m = master("M_Eau", SM.MSM_SINGLE_LAYER_WATER, tangent_space_normal=False)
     al, om = sample(m, "Albedo", "enduit_albedo", ST.SAMPLERTYPE_COLOR), sample(m, "ORM", "enduit_orm", ST.SAMPLERTYPE_MASKS); uv = node(m, unreal.MaterialExpressionTextureCoordinate, -1500, 0); ns = []
     for k, v in ((1.0, (.006, .004)), (1.7, (-.005, .007))):
         p = node(m, unreal.MaterialExpressionPanner, -1200, 0, speed_x=v[0], speed_y=v[1]); link(times(m, uv, "", node(m, unreal.MaterialExpressionConstant, -1400, 0, r=k)), "", p, "Coordinate"); ns.append(sample(m, "Normal", "enduit_normal", ST.SAMPLERTYPE_NORMAL, p))
-    c = custom(m, "Normale = normalize(float3((A.xy + B.xy) * Rides, 1)); Rugosite = clamp(Orm.g * .8, .025, 1); Flotte = lerp(smoothstep(.10, .45, Orm.g), Alb.a, FlotteAlpha);\nreturn Alb.rgb;", ["Alb", "Orm", "A", "B", "Rides", "FlotteAlpha"], [("Normale", 3), ("Rugosite", 1), ("Flotte", 1)], "Eau")
-    for e, o, i in ((al, "RGBA", "Alb"), (om, "RGB", "Orm"), (ns[0], "RGB", "A"), (ns[1], "RGB", "B"), (sc(m, "Rides", .5), "", "Rides"), (sc(m, "FlotteAlpha", 0.0), "", "FlotteAlpha")):
+    c = custom(m, GOUTTES, ["Alb", "Orm", "A", "B", "W", "Rides", "FlotteAlpha", "Gouttes", "Houle"], [("Normale", 3), ("Rugosite", 1), ("Flotte", 1)], "Eau")
+    for e, o, i in ((al, "RGBA", "Alb"), (om, "RGB", "Orm"), (ns[0], "RGB", "A"), (ns[1], "RGB", "B"), (node(m, unreal.MaterialExpressionWorldPosition, -900, 0), "", "W"), (sc(m, "Rides", .1), "", "Rides"), (sc(m, "FlotteAlpha", 0.0), "", "FlotteAlpha"), (sc(m, "Gouttes", .10), "", "Gouttes"), (sc(m, "Houle", .004), "", "Houle")):
         link(e, o, c, i)
     to(c, "return", P.MP_BASE_COLOR); to(c, "Normale", P.MP_NORMAL); to(c, "Rugosite", P.MP_ROUGHNESS); to(c, "Flotte", P.MP_OPACITY)
     w = node(m, unreal.MaterialExpressionSingleLayerWaterMaterialOutput, 0, 400); link(ve(m, "Diffusion", (.0006, .0007, .0005)), "", w, "ScatteringCoefficients"); link(ve(m, "Absorption", (.030, .022, .028)), "", w, "AbsorptionCoefficients"); return m
@@ -296,7 +311,7 @@ def maitre(n):
     """Builds a master once; again only when its code changes."""
     if n not in MAITRES:
         return unreal.load_asset(MAT + "/" + n)
-    s = stamp([inspect.getsource(f) for f in (MAITRES[n], corps, dithered, coule, sample, sc, ve)] + [MATIERE]); m = unreal.load_asset(MAT + "/" + n)
+    s = stamp([inspect.getsource(f) for f in (MAITRES[n], corps, dithered, coule, sample, sc, ve)] + [MATIERE] + [GOUTTES] * (n == "M_Eau")); m = unreal.load_asset(MAT + "/" + n)
     if not fresh(m, s):
         m = MAITRES[n]()
         for a, b in PROPS[n].items():
@@ -364,9 +379,8 @@ def controle(names=None):
 
 
 # ------------------------------------------------------------------ trial level
-def planche(names, cols=8, reel=()):
-    """A wall of samples: a plate (one repeat) and a ball per name, soft neutral light and a grazing torch, same exposure as the game.
-    reel: [(mesh asset path, scale)] real pieces, shown on a last row."""
+def planche(names, cols=8):
+    """A wall of samples: a plate (one repeat) and a ball per name, soft neutral light and a grazing torch, same exposure as the game."""
     les, act = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem), unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
     if EAL.does_asset_exist(NIVEAU):
         les.load_level(NIVEAU); act.destroy_actors([a for a in act.get_all_level_actors() if not isinstance(a, unreal.WorldSettings) and type(a) is not unreal.Brush])
@@ -385,12 +399,12 @@ def planche(names, cols=8, reel=()):
     mesh("fond", "/Engine/BasicShapes/Cube", (0, 34, Z(rows / 2)), None, (cols, .1, rows + 3), MAT + "/MI_enduit")
     for k, n in enumerate(names):
         c, r = k % cols, k // cols; m = MAT + "/MI_" + n
-        mesh(n, "/Engine/BasicShapes/Plane", (X(c), 20, Z(r) + 12), unreal.Rotator(roll=-90, pitch=0, yaw=0), (.5, .5, .5), m); mesh(n + "_boule", "/Engine/BasicShapes/Sphere", (X(c) - 8, -4, Z(r) - 25), None, (.27, .27, .27), m)
+        mesh(n, "/Engine/BasicShapes/Plane", (X(c), 20, Z(r) + 12), unreal.Rotator(roll=90, pitch=0, yaw=180), (.5, .5, .5), m); mesh(n + "_boule", "/Engine/BasicShapes/Sphere", (X(c) - 8, -4, Z(r) - 25), None, (.27, .27, .27), m)
         t = spawn(unreal.TextRenderActor, n + "_nom", (X(c) + 27, 2, Z(r) - 46), unreal.Rotator(yaw=-90)); t.text_render.set_editor_property("text", n); t.text_render.set_editor_property("world_size", 6.0)
     for r in range(0, rows, 4):
         z = Z(r + 1.5)
-        k = spawn(unreal.RectLight, "douce_%d" % r, (60, -400, z + 80), unreal.Rotator(yaw=95, pitch=-10)).light_component; t = spawn(unreal.SpotLight, "torche_%d" % r, (330, -110, z + 60), unreal.Rotator(yaw=158, pitch=-10)).light_component
-        for l, p in ((k, dict(intensity=130, source_width=250, source_height=250, attenuation_radius=900)), (t, dict(intensity=420, inner_cone_angle=20, outer_cone_angle=60, attenuation_radius=1000, source_radius=1.5))):
+        k = spawn(unreal.RectLight, "douce_%d" % r, (-90, -400, z + 80), unreal.Rotator(yaw=84, pitch=-10)).light_component; t = spawn(unreal.SpotLight, "torche_%d" % r, (330, -110, z + 60), unreal.Rotator(yaw=158, pitch=-10)).light_component
+        for l, p in ((k, dict(intensity=210, source_width=250, source_height=250, attenuation_radius=900)), (t, dict(intensity=420, inner_cone_angle=20, outer_cone_angle=60, attenuation_radius=1000, source_radius=1.5))):
             l.set_mobility(unreal.ComponentMobility.MOVABLE); l.set_editor_property("intensity_units", unreal.LightUnits.CANDELAS)
             for a, b in p.items():
                 l.set_editor_property(a, b)
@@ -416,15 +430,30 @@ def vue(k, nom, n=14):
     unreal.RenderingLibrary.export_render_target(w, rt, CAPTURES, nom + ".png"); act.destroy_actor(a)
 
 
+def grandeur(paires, noms="taille_%s"):
+    """Third trial: [(material, wall behind)] on plates of their true size, one after the other, seen by torch light from where the player stands. One picture each."""
+    G = fiche()["matieres"]; planche([m for m, _ in paires][:1]); act = unreal.get_editor_subsystem(unreal.EditorActorSubsystem); w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    act.destroy_actors([a for a in act.get_all_level_actors() if isinstance(a, (unreal.StaticMeshActor, unreal.TextRenderActor, unreal.RectLight, unreal.SpotLight, unreal.CameraActor))]); vus = []
+    for k, (m, f) in enumerate(paires):
+        t, x = min(G[m]["m_par_uv"] or 1, 3) * 100, k * 1500
+        for n, y, e in ((f, 0, 500), (m, -.4, t)):
+            a = act.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(x, y, 0), unreal.Rotator(roll=90, pitch=0, yaw=180)); c = a.static_mesh_component; c.set_static_mesh(unreal.load_asset("/Engine/BasicShapes/Plane")); a.set_actor_scale3d(unreal.Vector(e / 100, e / 100, 1)); c.set_material(0, unreal.load_asset(MAT + "/MI_" + n))
+        d = max(t * 1.05, 60); l = act.spawn_actor_from_class(unreal.SpotLight, unreal.Vector(x + d * .35, -d * 1.05, d * .2), unreal.Rotator(yaw=108, pitch=-10)).light_component; l.set_mobility(unreal.ComponentMobility.MOVABLE); l.set_editor_property("intensity_units", unreal.LightUnits.CANDELAS)
+        for p, v in dict(intensity=60 * (d / 100) ** 2 + 6, inner_cone_angle=12, outer_cone_angle=42, attenuation_radius=1200, source_radius=1.5).items():
+            l.set_editor_property(p, v)
+        l.set_light_color(L(1, .90, .76)); c = act.spawn_actor_from_class(unreal.CameraActor, unreal.Vector(x, -d, 0), unreal.Rotator(yaw=90)); c.set_actor_label("vue_%d" % k); vus.append((k, noms % m))
+    unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level(); return vus
+
+
 def eaux(names):
-    """Second trial: each liquid in a black-bottomed stone basin that gets deeper, a lamp flame above, seen from standing height."""
+    """Second trial, three names at most: each liquid in a black-bottomed stone basin that gets deeper, a lamp flame above, seen from standing height."""
     planche(names, cols=max(len(names), 4)); act = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
     act.destroy_actors([a for a in act.get_all_level_actors() if isinstance(a, (unreal.StaticMeshActor, unreal.TextRenderActor, unreal.RectLight, unreal.SpotLight, unreal.CameraActor))])
     def pose(m, loc, rot, s, mat):
         a = act.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(*loc), rot or unreal.Rotator()); c = a.static_mesh_component; c.set_static_mesh(unreal.load_asset("/Engine/BasicShapes/" + m)); a.set_actor_scale3d(unreal.Vector(*s)); c.set_material(0, unreal.load_asset(MAT + "/MI_" + mat)); return a
-    pose("Plane", (0, 60, -22), unreal.Rotator(roll=-13), (len(names) * 1.2, 2.4, 1), "pave_etable"); pose("Plane", (0, 170, 60), unreal.Rotator(roll=90), (len(names) * 1.2, 2.4, 1), "moellons")
+    pose("Plane", (0, 60, -22), unreal.Rotator(roll=-13), (len(names) * 1.2, 2.4, 1), "pave_etable"); pose("Plane", (0, 170, 60), unreal.Rotator(roll=90, pitch=0, yaw=180), (len(names) * 1.2, 2.4, 1), "moellons")
     for k, n in enumerate(names):
         x = ((len(names) - 1) / 2 - k) * 110; pose("Plane", (x, 60, 0), None, (1.0, 2.1, 1), n); f = pose("Sphere", (x, 110, 22), None, (.02, .02, .05), "braise_vive"); f.static_mesh_component.set_editor_property("cast_shadow", False)
-        l = act.spawn_actor_from_class(unreal.PointLight, unreal.Vector(x, 110, 24)).light_component; l.set_mobility(unreal.ComponentMobility.MOVABLE); l.set_editor_property("intensity_units", unreal.LightUnits.CANDELAS); l.set_editor_property("intensity", 14.0); l.set_editor_property("source_radius", 1.2); l.set_editor_property("attenuation_radius", 500.0); l.set_light_color(L(1, .62, .28))
-    c = act.spawn_actor_from_class(unreal.CameraActor, unreal.Vector(0, -200, 130), unreal.Rotator(yaw=90, pitch=-27)); c.set_actor_label("vue_0")
+        l = act.spawn_actor_from_class(unreal.PointLight, unreal.Vector(x, 110, 24)).light_component; l.set_mobility(unreal.ComponentMobility.MOVABLE); l.set_editor_property("intensity_units", unreal.LightUnits.CANDELAS); l.set_editor_property("intensity", 6.0); l.set_editor_property("source_radius", 1.2); l.set_editor_property("attenuation_radius", 500.0); l.set_light_color(L(1, .62, .28))
+    c = act.spawn_actor_from_class(unreal.CameraActor, unreal.Vector(0, -150, 135), unreal.Rotator(yaw=90, pitch=-30)); c.set_actor_label("vue_0")
     unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level()
