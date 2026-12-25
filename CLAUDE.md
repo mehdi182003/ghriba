@@ -27,7 +27,7 @@ Faire `git pull` d'abord, puis relancer `prepare_matieres.py`, `prepare_maison.p
 
 1. **Teryel v4** (`teryel_v4.glb`, bracelets, cinq Grooms) : 2,35 m, large et lourde, 45 mouvements dont cinq passages de porte. **Échelle 1,0**, enlever l'élargissement par les os et le retournement des yeux, garder 1,2 pour les distances. Tout est dans `docs/TERYEL.md`, « Passer de la troisième à la quatrième » et « Les portes ».
 2. **Voix refaite** : jouer les cris à hauteur 1,0, sans la seconde couche grave. Sons nouveaux dans `audio/moulin/`, `audio/source/` et `audio/maison/` (meule, pressoir, pompe, robinets, bouilloire, planches) : `docs/SONS.md`.
-3. **Moulin** : `moulin_terrain`, `moulin_chemin`, `moulin_talus`, trois `moulin_olivier_*`, `moulin_arbres`, `moulin_herbes`. Retirer le sol de `prepare_terrain.py`. L'extérieur compte à part dans le budget : 160 000 triangles, en plus de la salle (415 000, dont 47 000 de tuiles).
+3. **Moulin** : `moulin_terrain`, `moulin_chemin`, `moulin_talus`, trois `moulin_olivier_*`, `moulin_arbres`, `moulin_herbes`. Retirer le sol de `prepare_terrain.py`. L'extérieur compte à part dans le budget : 167 000 triangles, en plus de la salle (422 000, dont 47 000 de tuiles).
 4. **Source** : `mariee_loin` et `mariee_pres` avec leurs voiles, masquées au départ. Mode d'emploi du reflet dans `docs/LIEUX.md`.
 5. **Matières nouvelles** : `salon_platre` (remplace `salon_haut`), `email_frigo`, `voile_noye`, `robe_noyee`, `peau_noyee`, `bois_bout` (dessus scié des poteaux du moulin). **Refaites sous le même nom**, parce que les UV et le rôle n'ont pas changé : `comptes_moulin`, `drap`, `bois_gris`.
 6. **Claustra de la cuisine** déplacé sur le mur de la cour : relancer `lumieres.calcul()` après l'import.
