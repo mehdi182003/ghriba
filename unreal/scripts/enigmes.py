@@ -133,6 +133,18 @@ PILOTES = dict(moulin=["moulin_axe", "moulin_meule", "vis_moulin", "mouton_press
 LOIN = dict(moulin=(400, 0, 0), source=(-400, 0, 0))
 
 
+# where one hides (metres, Blender axes; angles around z, 0 = +x). oeil: where the eyes go; devant, vers: where Teryel starts the scene and where she heads; risque: seconds of the scene when one must not breathe nor light the lamp
+CACHETTES = dict(
+    cachettes=[dict(nom="placard", ou=(.36, 7.855, 1.2), oeil=(.70, 7.855, 1.5), regard=180, sortie=(-.05, 7.855, 0), devant=(-.125, 9.35, 0), vers=(-.125, 0, 0), ouvre_devant=(-.18, 7.855, 0), passe="passe_cachette", ouvre="ouvre_armoire", risque=(6.6, 9.4), duree=13)],
+    chambre=[dict(nom="lit", ou=(-4.2, 9.2, .45), oeil=(-4.18, 8.46, .13), regard=90, sortie=(-4.2, 9.75, 0), devant=(-4.22, 9.72, 0), vers=(-4.22, 0, 0), ouvre_devant=(-4.22, 9.72, 0), passe="sous_lit", ouvre="sous_lit", risque=(2.8, 7.2), duree=9)],
+)
+# when she walks the house. PROPOSITION: moments, routes and lengths. zone: she never leaves this box, so what lies outside is a refuge (the kitchen and the yard, always); declenche, rayon: where the player must be for it to start
+HANTISES = dict(
+    couloir=[dict(nom="hantise_couloir", apres=["courant", HACHETTE], sauf=["chambre_ouverte"], depart=(0, 10.5, 0), rondes=[(0, 8.9, 0), (0, 6.4, 0), (0, 3.6, 0), (0, 5.6, 0)], zone=((-6.4, 0, -.5), (.95, 11, 3)), declenche=(0, 4.0, 0), rayon=4.5, duree=70),
+             dict(nom="hantise_retour", apres=["cle_moulin"], depart=(0, 1.2, 0), rondes=[(0, 4.0, 0), (0, 7.0, 0), (0, 9.4, 0), (-2.2, 9.45, 0), (0, 9.4, 0)], zone=((-6.4, 0, -.5), (.95, 11, 3)), declenche=(-3.5, 9.6, 0), rayon=3.2, duree=60)],
+)
+
+
 def pieces(lieu):
     p = os.path.join(ROOT, "game/assets/models", lieu, "pieces.json"); return json.load(open(p, encoding="utf8")) if os.path.exists(p) else {}
 
@@ -180,6 +192,9 @@ def verifier():
         if e["son"] and not any(os.path.exists(os.path.join(ROOT, "game/assets/audio", d, e["son"] + ".ogg")) for d in ("", "maison", "chasse", "teryel")):
             faux.append("%s: no sound %s" % (e["nom"], e["son"]))
     faux += ["%s is there twice" % n for n in set(noms) if noms.count(n) > 1]
+    for l, h in ((l, h) for l in HANTISES for h in HANTISES[l]):
+        faux += ["%s waits for %s, never given" % (h["nom"], f) for f in h["apres"] + h.get("sauf", []) if f not in connus]
+        faux += ["%s: %s is outside its zone" % (h["nom"], q) for q in h["rondes"] + [h["depart"]] if not all(a <= x <= b for a, x, b in zip(h["zone"][0], q, h["zone"][1]))]
     return noms, faux
 
 

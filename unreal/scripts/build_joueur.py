@@ -122,8 +122,10 @@ DIRECT = {"Actor|GetActorOfClass": _G + "GetActorOfClass", "Actor|GetAllActorsOf
           "Math|Float|Clamp(Float)": _M + "FClamp", "Math|Float|Floor": _M + "FFloor", "Math|Float|Max(Float)": _M + "FMax", "Math|Float|Min(Float)": _M + "FMin", "Math|Float|Absolute(Float)": _M + "Abs", "Math|Vector|MakeVector": _M + "MakeVector",
           "Math|Vector|BreakVector": _M + "BreakVector", "Math|Rotator|MakeRotator": _M + "MakeRotator", "Math|Trig|Sin(Radians)": _M + "Sin", "Math|Trig|Cos(Radians)": _M + "Cos", "Math|Interpolation|FInterpTo": _M + "FInterpTo",
           "Math|Interpolation|FInterptoConstant": _M + "FInterpTo_Constant", "Utilities|Struct|MakeLinearColor": _M + "MakeColor", "Utilities|String|Append": _L + "Concat_StrStr", "Utilities|String|IsEmpty": _L + "IsEmpty",
+          "Math|Boolean|NOTBoolean": _M + "Not_PreBool", "Math|Boolean|ANDBoolean": _M + "BooleanAND", "Math|Boolean|ORBoolean": _M + "BooleanOR", "Math|Rotator|CombineRotators": _M + "ComposeRotators", "Transformation|SetWorldRotation": _S + "K2_SetWorldRotation",
+          "SystemLibrary!!Utilities|IsValid": _K + "IsValid", "Utilities|Array|ForEachLoop": "macro:/Engine/EditorBlueprintResources/StandardMacros.StandardMacros:ForEachLoop",
           "HUD|DrawRect": _H + "DrawRect", "HUD|DrawText": _H + "DrawText"}
-SLOW = set()
+SLOW, SEARCHED = set(), {}                                                   # shortcuts that failed; how many times each node was searched by name: what to add to DIRECT
 
 
 def direct(g, t, var=None):
@@ -132,8 +134,8 @@ def direct(g, t, var=None):
         return None
     ed, n = unreal.BlueprintGraphEditor.get_graph_editor(g), None; own = unreal.Blueprint.cast(g.get_outer()).generated_class().get_path_name(); full = t
     if t.startswith("Class|BP_"):                                            # member of another Blueprint: the search does not list it
-        _, c, m = t.split("|"); d = TERYEL if TERYEL.endswith("/" + c) else "%s/%s" % (DIR, c)
-        if EAL.does_asset_exist(d):
+        _, c, m = t.split("|"); d = next((k + "/" + c for k in (DIR, "/Game/Commun/Jeu", "/Game/Teryel") if EAL.does_asset_exist(k + "/" + c)), None)
+        if d:
             var = unreal.load_asset(d).generated_class().get_path_name(); t = ("Variables|Default|" if m[:3] in ("Get", "Set") else "CallFunction|") + m
     try:
         if t == "Utilities|FlowControl|Branch":
@@ -142,6 +144,8 @@ def direct(g, t, var=None):
             n = (ed.add_get_member_variable_node if t[18:21] == "Get" else ed.add_set_member_variable_node)(t[21:], *([var] if var else []))
         elif t.startswith("CallFunction|"):
             n = ed.add_call_function_node("%s:%s" % (var or own, t[13:]))
+        elif DIRECT.get(t, "").startswith("macro:"):
+            n = ed.add_macro_node(DIRECT[t][6:])
         elif DIRECT.get(t):
             n = ed.add_call_function_node(DIRECT[t])
         else:
@@ -172,10 +176,11 @@ def write(graph, code):
 def write_graph(graph, code):
     """Epic's text -> graph tool, plus "variable::Member" to reach a member of the Blueprint a variable points to. Any warning stops the build."""
     def create(g, t, pos):
-        if "!!" not in t and "::" not in t:
+        if "::" not in t and ("!!" not in t or t in DIRECT):
             n = direct(g, t)
             if n:
                 n.set_node_pos(pos); return n
+        SEARCHED[t] = SEARCHED.get(t, 0) + 1
         if "::" not in t:
             cls, _, t = t.rpartition("!!")                                  # "Class!!node" when several classes have a node of that name
             try:
@@ -277,7 +282,7 @@ def corridor(BI, BS):
         ("Ampoule", unreal.PointLight, None), ("VerreAmpoule", unreal.StaticMeshActor, None), ("Force", "float", 300.0), ("Niveau", "float", 1.0), ("Scintille", "float", 0.0),
         ("Pluie", A, None), ("Vent", A, None), ("Nappe", A, None), ("Tonalite", A, None), ("Souffle", A, None), ("Coeur", A, None), ("Ecouter", BI.generated_class(), None), ("Porte", "Vector", None),
         ("Connait", ["string"], None), ("Depuis", "float", 0.0), ("Coups", "float", 0.0), ("AEcoute", "bool", False), ("EtatCoup", "int", 0), ("Battant", unreal.StaticMeshActor, None), ("Angle", "float", 0.0), ("AngleBut", "float", 0.0), ("VitessePorte", "float", 34.0),
-        ("Noir", "float", 0.0), ("NoirBut", "float", 0.0), ("Message", "string", None), ("Feu", "float", 1.0), ("Tele", "float", 0.0), ("Retour", "Vector", unreal.Vector(-20, -800, 90)), ("Fini", "bool", False), ("Titre", "bool", True), ("Essai", "bool", False), ("Existe", "bool", False), ("Connus", "int", 0), ("Garde", BS.generated_class(), None)] + ([("Elle", T.generated_class(), None)] if T else []))
+        ("Noir", "float", 0.0), ("NoirBut", "float", 0.0), ("Message", "string", None), ("Feu", "float", 1.0), ("Tele", "float", 0.0), ("Retour", "Vector", unreal.Vector(-20, -800, 90)), ("Fini", "bool", False), ("Titre", "bool", True), ("Essai", "bool", False), ("Existe", "bool", False), ("Connus", "int", 0), ("Garde", BS.generated_class(), None), ("Traque", "bool", False), ("Bruit", "Vector", None), ("BruitForce", "float", 0.0)] + ([("Elle", T.generated_class(), None)] if T else []))
     joueur = "(Game|GetPlayerPawn 0)"
     show = lambda x, y, z, g: '(Elle::Montrer :self $Elle :Ou (%s %s %s %s) :Vers (Transformation|GetActorLocation :self %s) :Geste "%s")' % (V3, x, y, z, joueur, g) if T else ""
     hide = "(Elle::Cacher :self $Elle)" if T else ""
@@ -317,18 +322,18 @@ def corridor(BI, BS):
       (if (not $Essai)
         (Utilities|Casting|CastToBP_Sauvegarde :Object (SaveGame|CreateSaveGameObject :SaveGameClass "%(cls)s")
           (:then
-            (Class|BP_Sauvegarde|SetConnait :self _as_bp_sauvegarde :Connait $Connait)
-            (Class|BP_Sauvegarde|SetEtat :self _as_bp_sauvegarde :Etat $Etat)
-            (Class|BP_Sauvegarde|SetOu :self _as_bp_sauvegarde :Ou (Transformation|GetActorLocation :self (Game|GetPlayerPawn 0)))
-            (Class|BP_Sauvegarde|SetCap :self _as_bp_sauvegarde :Cap (.yaw (Transformation|GetActorRotation :self (Game|GetPlayerPawn 0))))
-            (SaveGame|SaveGametoSlot :SaveGameObject _as_bp_sauvegarde :SlotName "ghriba" :UserIndex 0))))""" % dict(cls=DIR + "/BP_Sauvegarde.BP_Sauvegarde_C"))
+            (Class|BP_Sauvegarde|SetConnait :self _asbp_sauvegarde :Connait $Connait)
+            (Class|BP_Sauvegarde|SetEtat :self _asbp_sauvegarde :Etat $Etat)
+            (Class|BP_Sauvegarde|SetOu :self _asbp_sauvegarde :Ou (Transformation|GetActorLocation :self (Game|GetPlayerPawn 0)))
+            (Class|BP_Sauvegarde|SetCap :self _asbp_sauvegarde :Cap (.yaw (Transformation|GetActorRotation :self (Game|GetPlayerPawn 0))))
+            (SaveGame|SaveGametoSlot :SaveGameObject _asbp_sauvegarde :SlotName "ghriba" :UserIndex 0))))""" % dict(cls=DIR + "/BP_Sauvegarde.BP_Sauvegarde_C"))
     # back to the last thing learnt; a scene that was under way starts again from its beginning
     func(bp, "Charger", [], """
       (Utilities|Casting|CastToBP_Sauvegarde :Object (SaveGame|LoadGamefromSlot :SlotName "ghriba" :UserIndex 0)
         (:then
-          (@Connait (Class|BP_Sauvegarde|GetConnait :self _as_bp_sauvegarde))
-          (@Etat (select (>= (Class|BP_Sauvegarde|GetEtat :self _as_bp_sauvegarde) 5) (Class|BP_Sauvegarde|GetEtat :self _as_bp_sauvegarde) (select (>= (Class|BP_Sauvegarde|GetEtat :self _as_bp_sauvegarde) 1) 1 0)))
-          (@Retour (Class|BP_Sauvegarde|GetOu :self _as_bp_sauvegarde))
+          (@Connait (Class|BP_Sauvegarde|GetConnait :self _asbp_sauvegarde))
+          (@Etat (select (>= (Class|BP_Sauvegarde|GetEtat :self _asbp_sauvegarde) 5) (Class|BP_Sauvegarde|GetEtat :self _asbp_sauvegarde) (select (>= (Class|BP_Sauvegarde|GetEtat :self _asbp_sauvegarde) 1) 1 0)))
+          (@Retour (Class|BP_Sauvegarde|GetOu :self _asbp_sauvegarde))
           (Transformation|SetActorLocation :self (Game|GetPlayerPawn 0) :NewLocation $Retour :bTeleport true)
           (@Connus (Utilities|Array|Length $Connait))
           (if (>= $Etat 5) (@AngleBut 104.0) (@VitessePorte 900.0))
@@ -557,7 +562,7 @@ def player(BI, BC):
     bp = blueprint("BP_Joueur", unreal.Character, [
         ("Yaw", "float", 0.0), ("Pitch", "float", 0.0), ("Phase", "float", 0.0), ("Temps", "float", 0.0), ("PasNumero", "int", 0), ("Pupille", "float", 1.0), ("Allumee", "bool", True), ("Pause", "bool", False), ("Tient", "bool", False), ("Fige", "bool", False),
         ("Main", "Rotator", None), ("Invite", "string", None), ("Score", "float", 0.0), ("Cible", BI.generated_class(), None), ("Couloir", BC.generated_class(), None), ("Sons", [unreal.SoundBase], None),
-        ("Lit", "bool", False), ("Page", "string", None), ("Loin", "float", 45.0), ("Sac", "bool", False), ("Hauteur", "float", 85.0 + EYE)],
+        ("Lit", "bool", False), ("Page", "string", None), ("Loin", "float", 45.0), ("Sac", "bool", False), ("Hauteur", "float", 85.0 + EYE), ("Cache", "bool", False), ("OeilCache", "Vector", None), ("CapCache", "float", 0.0), ("Souffle", "float", 10.0), ("Retient", "bool", False)],
         [(unreal.CameraComponent, "Camera"), (unreal.SpotLightComponent, "Lampe"), (unreal.StaticMeshComponent, "Examen"), (unreal.PointLightComponent, "Veilleuse")])
     d = B.get_default_object(bp)
     d.set_editor_property("Sons", [unreal.load_asset(snd("pas_carreaux_%d" % i)) for i in range(1, 6)])
@@ -603,7 +608,11 @@ def player(BI, BC):
         (if (!= (Math|Float|Floor (/ $Phase %(pi)s)) $PasNumero)
           (@PasNumero (Math|Float|Floor (/ $Phase %(pi)s)))
           (Audio|PlaySoundatLocation :Sound (Utilities|Array|Get(acopy) $Sons (Math|Random|RandomIntegerinRange 0 4)) :Location (- (Transformation|GetActorLocation) (%(v)s 0.0 0.0 80.0))
-            :VolumeMultiplier (select (> s 200.0) 0.8 0.55) :PitchMultiplier (Math|Random|RandomFloatinRange 0.92 1.08) :AttenuationSettings "%(att)s")))
+            :VolumeMultiplier (select (> s 200.0) 0.8 0.55) :PitchMultiplier (Math|Random|RandomFloatinRange 0.92 1.08) :AttenuationSettings "%(att)s")
+          (if (and (> s 200.0) (SystemLibrary!!Utilities|IsValid $Couloir))
+            (if (< (Couloir::GetBruitForce :self $Couloir) 800.0)
+              (Couloir::SetBruit :self $Couloir :Bruit (Transformation|GetActorLocation))
+              (Couloir::SetBruitForce :self $Couloir :BruitForce 800.0)))))
       (bind k (Math|Float|Clamp(Float) (/ s %(walk)s) 0.0 1.5))
       (Transformation|SetRelativeLocationAndRotation :self $Camera
         :NewLocation (%(v)s 0.0 (* k (* 1.4 (%(cos)s $Phase))) (+ (- $Hauteur (Components|Capsule|GetScaledCapsuleHalfHeight :self (Variables|Character|GetCapsuleComponent))) (- (* 0.4 (%(sin)s (* $Temps 1.5))) (* k (* 2.6 (Math|Float|Absolute(Float) (%(sin)s $Phase)))))))
@@ -666,6 +675,18 @@ def player(BI, BC):
           (Couloir::SetCible :self $Couloir :Cible $Cible)
           (Couloir::Agir :self $Couloir))
         (else (@Invite "")))""" % dict(use=pressed("E", "Gamepad_FaceButton_Bottom"), hold='(or (Game|Player|IsInputKeyDown :self pc :Key "E") (Game|Player|IsInputKeyDown :self pc :Key "Gamepad_FaceButton_Bottom"))'))
+    # in a hiding place (BP_Cachette): only the eyes move, a little; Space holds the breath, ten seconds at most, and it comes back slowly
+    func(bp, "SeCacher", [("Dt", "float")], look + """
+      (CallFunction|Regarder :Dt Dt)
+      (@Yaw (+ $CapCache (Math|Float|Clamp(Float) (Math|Rotator|NormalizeAxis (- $Yaw $CapCache)) -42.0 42.0)))
+      (@Pitch (Math|Float|Clamp(Float) $Pitch -24.0 24.0))
+      (@Retient (and (> $Souffle 0.0) %(retient)s))
+      (@Souffle (Math|Float|Clamp(Float) (+ $Souffle (* Dt (select $Retient -1.0 1.4))) -1.5 10.0))
+      (Transformation|SetWorldLocationAndRotation :self $Camera :NewLocation (+ $OeilCache (%(v)s 0.0 0.0 (select $Retient 0.0 (* 0.7 (%(sin)s (* $Temps 2.6)))))) :NewRotation (%(rot)s :Roll 0.0 :Pitch $Pitch :Yaw $Yaw))
+      (if (SystemLibrary!!Utilities|IsValid $Cible) (Cible::SetTenu :self $Cible :Tenu false))
+      (@Cible)
+      (@Invite (select $Retient "" "[E]  sortir          [Espace]  retenir son souffle"))
+      (if %(sort)s (@Cache false) (@Invite ""))""" % dict(v=V3, sin=SIN, rot=ROT, sort=pressed("E", "Gamepad_FaceButton_Bottom"), retient='(or (Game|Player|IsInputKeyDown :self pc :Key "SpaceBar") (Game|Player|IsInputKeyDown :self pc :Key "Gamepad_RightTrigger"))'))
     events(bp, """
     (event EventBeginPlay
       (@Yaw (.yaw (Transformation|GetActorRotation)))
@@ -680,13 +701,17 @@ def player(BI, BC):
       (@Sac %(sac)s)
       (if (not (or $Pause (Couloir::GetTitre :self $Couloir)))
         (if $Lit (CallFunction|Lire)
+        (elif $Cache
+          (CallFunction|SeCacher :Dt DeltaSeconds)
+          (if %(f)s (@Allumee (not $Allumee)))
         (else
           (if (not $Fige) (CallFunction|Regarder :Dt DeltaSeconds))
           (CallFunction|Marcher)
           (CallFunction|Viser)
-          (if %(f)s (@Allumee (not $Allumee))))))
-      (CallFunction|Accroupir :Dt DeltaSeconds)
-      (CallFunction|Bouger :Dt DeltaSeconds)
+          (if %(f)s (@Allumee (not $Allumee)))))))
+      (if (not $Cache)
+        (CallFunction|Accroupir :Dt DeltaSeconds)
+        (CallFunction|Bouger :Dt DeltaSeconds))
       (CallFunction|Eclairer :Dt DeltaSeconds))""" % dict(look=look, cls=DIR + "/BP_Couloir.BP_Couloir_C", esc=pressed("Escape", "Gamepad_Special_Right"), clic=pressed("LeftMouseButton", "Gamepad_FaceButton_Right"), f=pressed("F", "Gamepad_FaceButton_Top"),
                                                     sac='(or (Game|Player|IsInputKeyDown :self pc :Key "Tab") (Game|Player|IsInputKeyDown :self pc :Key "Gamepad_Special_Left"))'))
     return bp

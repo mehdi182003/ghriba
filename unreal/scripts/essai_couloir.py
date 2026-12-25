@@ -3,6 +3,8 @@
 import essai_couloir; essai_couloir.start()                                 everything one can touch in the corridor
 essai_couloir.start("/Game/Maison/Maison", tale=True)                       the story, from the letter to the open door
 essai_couloir.start("/Game/Maison/Maison", tale="feu")                      the old house, from the bracelets to what waits in the corridor
+essai_couloir.start("/Game/Maison/Maison", tale="traque")                   she walks the corridor, one hides, one is caught
+essai_couloir.start("/Game/Maison/Maison", tale=["cuisine", "cour"])         every step of enigmes.py in these places, in the order a player can do them; what only another place gives is lent, and said so
 About one minute each; results in build/unreal/captures/jeu/essai.json, pictures next to it
 """
 import json, math, os, time, traceback
@@ -155,6 +157,78 @@ class Run:
         self.go(0, -1000, 90); yield .3; self.go(0, -930, 90); yield 1.6; ok("apparition", self.hall.get_editor_property("Etat") == 6); self.photo("f_apparition")
         yield from self.until(lambda: self.knows("cuisine_ouverte") or not self.find("BP_Etape_C"), 14); ok("elle disparaît, l'histoire continue", self.knows("apparition"), [str(x) for x in self.hall.get_editor_property("Connait")])
 
+    # ---- the puzzles: each step of the table, from a spot where a player can stand and see it
+    def ray(self, a, b):
+        h = unreal.SystemLibrary.line_trace_single(self.world(), a, b, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [self.me], unreal.DrawDebugTrace.NONE, True)
+        return h.to_tuple() if h else None                       # 4 location, 6 normal, 9 actor
+
+    def spot(self, t, reach):
+        """Where to stand to use the point t: floor under the feet, room for the body, nothing in front of the eyes. None if there is no such place."""
+        V, kinds = unreal.Vector, [unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY1, unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY2]
+        for d in (95, 125, 65, 150):
+            if d > reach - 8:
+                continue
+            for k in range(16):
+                x, y = t.x + d * math.cos(k * math.pi / 8), t.y + d * math.sin(k * math.pi / 8); h = self.ray(V(x, y, t.z + 40), V(x, y, t.z - 260))
+                if not h or h[6].z < .7:
+                    continue
+                z = h[4].z; eye = V(x, y, z + EYE); hit = self.ray(eye, t)
+                if hit and (hit[4] - t).length() > 28 or unreal.SystemLibrary.capsule_overlap_actors(self.world(), V(x, y, z + 92), 28.0, 82.0, kinds, None, [self.me]):
+                    continue
+                return x, y, z
+        return None
+
+    def puzzles(self, places):
+        import enigmes
+        ok, hall = self.ok, self.hall; yield .5
+        for k, v in dict(Titre=False, Message="", Aide="", Noir=0.0, NoirBut=0.0, Etat=6, AngleBut=104.0).items():
+            hall.set_editor_property(k, v)
+        know = lambda: [str(x) for x in self.c("Connait")]
+        hall.set_editor_property("Connait", ["porte_ouverte", "apparition", "feu_ranime"]); yield .5
+        todo = [(l, e) for l in places for e in enigmes.etapes(l)]; shots = os.path.join(OUT, "enigmes"); os.makedirs(shots, exist_ok=True)
+        while todo:
+            have = set(know()); k = next((i for i, (_, e) in enumerate(todo) if e["nom"] in have or set(e["apres"] + e["exige"]) <= have), None)
+            if k is None:                                        # nothing more can be done with what these places give
+                need = set(todo[0][1]["apres"] + todo[0][1]["exige"]) - have; hall.set_editor_property("Connait", know() + sorted(need)); self.checks.append(dict(essai="prêté", ok=True, vu=", ".join(sorted(need)))); yield .3; continue
+            l, e = todo.pop(k); n = e["nom"]; x, y, z = enigmes.monde(l, e["ou"]); t = unreal.Vector(100 * x, -100 * y, 100 * z); me = lambda: next((b for b in self.find("BP_Etape_C") if b.get_editor_property("Nom") == n), None)
+            if (self.me.get_actor_location() - t).length() > 1500 or not me():       # let the place load around the player, who does not fall meanwhile
+                self.me.character_movement.set_movement_mode(unreal.MovementMode.MOVE_FLYING); self.me.set_actor_location(t + unreal.Vector(0, 0, 60), False, True); yield from self.until(me, 12); yield .4; self.me.character_movement.set_movement_mode(unreal.MovementMode.MOVE_WALKING)
+            a = me()
+            if not a:
+                ok("%s : %s" % (l, n), False, "étape absente du niveau"); continue
+            if e["auto"]:
+                yield from self.until(lambda: self.knows(n), e["delai"] + 4); ok("%s : %s (seule)" % (l, n), self.knows(n)); continue
+            t = a.get_actor_location(); s = self.spot(t, e["portee"])
+            if not s:
+                ok("%s : %s" % (l, n), False, "aucune place debout d'où on la voie"); hall.set_editor_property("Connait", know() + [n] + e["donne"]); yield .2; continue
+            self.look(s[0], s[1], (t.x, t.y, t.z - s[2])); q = self.me.get_actor_location(); self.me.set_actor_location(unreal.Vector(q.x, q.y, s[2] + 87), False, True); yield .35
+            aim = self.p("Cible"); seen = self.p("Invite"); self.console('HighResShot 960x540 filename="%s/%s_%s.png"' % (shots.replace("\\", "/"), l, n)); yield .25
+            yield from self.tap("E"); yield from self.until(lambda: self.knows(n), 1.5); page = self.p("Lit")
+            if page:
+                self.console('HighResShot 960x540 filename="%s/%s_%s_page.png"' % (shots.replace("\\", "/"), l, n)); yield .3; yield from self.tap("E")
+            if e["vers"]:
+                q = self.me.get_actor_location(); yield from self.until(lambda: (self.me.get_actor_location() - q).length() > 300 and not self.c("Occupe"), 8); ok("%s : %s emmène ailleurs" % (l, n), (self.me.get_actor_location() - q).length() > 300)
+            ok("%s : %s" % (l, n), aim == a and self.knows(n) and bool(page) == bool(e["page"]) and not self.p("Lit"), seen if aim == a else "vise %s (%s)" % (aim.get_actor_label() if aim else "rien", seen))
+
+    # ---- the hunt: she comes, he hides and holds his breath, she goes; then he is seen and caught
+    def hunt(self):
+        ok, hall = self.ok, self.hall; yield .5
+        for k, v in dict(Titre=False, Message="", Aide="", Noir=0.0, NoirBut=0.0, Etat=6, AngleBut=104.0).items():
+            hall.set_editor_property(k, v)
+        self.go(0, -300, -90); hall.set_editor_property("Connait", ["porte_ouverte", "apparition", "feu_ranime", "courant", "objet:La hachette"]); yield 1.0
+        she = (self.find("BP_Teryel_C") or [None])[0]; h = next((b for b in self.find("BP_Hantise_C") if b.get_editor_property("Nom") == "hantise_couloir"), None); den = (self.find("BP_Cachette_C") or [None])[0]
+        ok("Teryel, la traque et le placard sont là", she and h and den, "%s %s %s" % (she, h, den))
+        if not (she and h and den):
+            return
+        m = lambda: h.get_editor_property("Moment"); s = lambda n: she.get_editor_property(n); far = lambda: (she.get_actor_location() - self.me.get_actor_location()).length()
+        yield from self.tap("F"); yield from self.until(lambda: m() == 1, 8); ok("elle arrive", m() == 1 and s("Visible"), m()); q = she.get_actor_location(); yield 4.0
+        ok("elle avance", (she.get_actor_location() - q).length() > 80, "%.0f cm, %s" % ((she.get_actor_location() - q).length(), s("EnCours"))); self.photo("t_rode"); yield .4
+        t = den.get_actor_location(); self.look(-30, t.y, (t.x, t.y, t.z)); yield .4; ok("vise : placard", self.p("Cible") == den, self.p("Invite")); yield from self.tap("E"); yield .4; ok("caché", self.p("Cache")); self.photo("t_placard"); yield .4
+        yield from self.until(lambda: self.p("Souffle") > 9, 4); self.key("SpaceBar", True); yield 2.0; ok("retient son souffle", self.p("Retient") and self.p("Souffle") < 9, round(self.p("Souffle"), 1)); self.key("SpaceBar", False)
+        yield from self.tap("E"); yield .4; ok("sort du placard", not self.p("Cache") and self.me.get_actor_location().x < 20, self.me.get_actor_location())
+        self.go(0, -300, -90); yield .2; yield from self.tap("F"); q = far(); yield from self.until(lambda: m() == 4, 10); ok("lampe allumée devant elle : elle poursuit", m() == 4, "moment %s à %.0f cm" % (m(), far())); self.photo("t_course")
+        yield from self.until(lambda: "senti" in self.c("Message"), 12); ok("elle attrape", "senti" in self.c("Message"), self.c("Message")); yield from self.until(lambda: not self.c("Occupe"), 8); yield .5; ok("on repart, elle n'est plus là", not s("Visible") and m() == 0, m())
+
     # ---- one step per frame
     def tick(self, dt):
         try:
@@ -163,7 +237,7 @@ class Run:
                     self.ok("la partie va au bout", False, "arrêtée après : " + (self.checks[-1]["essai"] if self.checks else "rien")); self.end()
                 return
             if not hasattr(self, "me"):
-                self.me, self.hall = GS.get_player_pawn(self.world(), 0), self.find("BP_Couloir_C")[0]; self.hall.set_editor_property("Essai", True); self.steps = (self.fire() if self.tale == "feu" else self.story()) if self.tale else self.play()
+                self.me, self.hall = GS.get_player_pawn(self.world(), 0), self.find("BP_Couloir_C")[0]; self.hall.set_editor_property("Essai", True); self.steps = self.puzzles(self.tale) if isinstance(self.tale, list) else self.hunt() if self.tale == "traque" else self.fire() if self.tale == "feu" else self.story() if self.tale else self.play()
             now, game = time.time(), GS.get_time_seconds(self.world())       # waits follow the game's clock, speed is read on the wall clock: Slate cuts its own at 125 ms
             if self.last:
                 self.ms.append((now - self.last) * 1000)

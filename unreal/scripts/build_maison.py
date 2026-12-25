@@ -442,6 +442,9 @@ def maison(only=None):
         if v:
             s.set_editor_property("editor_streaming_volumes", [v])
     les.set_current_level_by_name("Maison")
+    # where Teryel may walk: the house and its yard, then the cellar. Built while the game runs (DefaultEngine.ini), because the places come and go
+    for n, p, q in (("maison", (-7, -.5, -.6), (18, 20, 3)), ("sous_sol", (-8, 15, -13), (8, 38, 1.5))):
+        v = spawn(X.NavMeshBoundsVolume, "chemins_" + n, ue(*[(u + w) / 2 for u, w in zip(p, q)]), folder="Zones"); v.set_actor_scale3d(V(*[(w - u) / 2 for u, w in zip(p, q)]))
     les.save_current_level(); log("maison ok, fog and picture from", *one_picture())
 
 

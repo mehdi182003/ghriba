@@ -37,7 +37,7 @@ def etape(BI, BJ, BC):
         (Collision|SetActorEnableCollision :self a :bNewActorEnableCollision false)))
       %(ouvre)s""" % dict(tous=tous, root=root, ouvre='' if not EAL.does_asset_exist(OUVRANT) else """(for t $Ouvre %s
         (Utilities|Casting|CastToBP_Ouvrant :Object a
-          (:then (Class|BP_Ouvrant|SetVerrou :self _as_bp_ouvrant :Verrou false)))))""" % tous))
+          (:then (Class|BP_Ouvrant|SetVerrou :self _asbp_ouvrant :Verrou false)))))""" % tous))
     func(bp, "Lecture", [], """
       (if (not (Utilities|String|IsEmpty $Page))
         (Components|StaticMesh|SetStaticMesh :self (Joueur::GetExamen :self $Joueur) :NewMesh $Modele)
@@ -128,5 +128,5 @@ def place(lieu, spawn):
             a.set_editor_property("Verrou", True)
         if t & away:
             a.get_component_by_class(unreal.StaticMeshComponent).set_visibility(False)
-    import build_mecanismes, build_recit
-    build_recit.place(lieu, spawn); build_mecanismes.place(lieu, spawn)
+    import build_mecanismes, build_recit, build_traque
+    build_recit.place(lieu, spawn); build_mecanismes.place(lieu, spawn); build_traque.place(lieu, spawn)

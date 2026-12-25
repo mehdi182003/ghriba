@@ -388,7 +388,8 @@ def level():
             mesh("bouchon_salon_" + n, cube, ue(-1.75, y, 1.1), scale=unreal.Vector(1.2, .1, 3), folder="Provisoire", mat="vide")
         for n, z in (("sol", -.08), ("haut", 2.5)):
             mesh("bouchon_salon_" + n, cube, ue(-1.75, 4.475, z), scale=unreal.Vector(1.2, 2.7, .1), folder="Provisoire", mat="vide")
-    mesh("bouchon_axxam", cube, ue(0, 11.9, 1.0), scale=unreal.Vector(2.2, .1, 3), folder="Provisoire", mat="vide")
+    if not EAL.does_asset_exist("/Game/Axxam/Axxam"):
+        mesh("bouchon_axxam", cube, ue(0, 11.9, 1.0), scale=unreal.Vector(2.2, .1, 3), folder="Provisoire", mat="vide")
     mesh("ciel_fenetre", cube, ue(9.0, 7.2, 2.0), scale=unreal.Vector(.1, 14, 8), folder="Provisoire", mat="nuit", shadow=False)
 
     U = unreal.LightUnits.CANDELAS
@@ -440,6 +441,8 @@ def level():
     spawn(unreal.PlayerStart, "depart", ue(0, .8, .95), unreal.Rotator(yaw=-90))
     if EAL.does_asset_exist("/Game/Joueur/BP_Couloir"):
         build_joueur.place(spawn, mesh, ue)
+        if EAL.does_asset_exist("/Game/Joueur/BP_Etape"):
+            import build_enigmes; build_enigmes.place("couloir", lambda cls, name, loc, rot=None, folder="", tags=(), **k: spawn(cls, name, loc, rot, folder, tags=[unreal.Name(str(t)) for t in tags], **k))
     les.save_current_level()
     log("level", len(act.get_all_level_actors()), "actors")
 
