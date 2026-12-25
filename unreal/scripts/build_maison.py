@@ -175,7 +175,7 @@ def thread(name, mat, radius):
     n = node(m, X.MaterialExpressionVertexNormalWS, -500, 700); w = node(m, X.MaterialExpressionMultiply, -300, 600); link(g, "", w, "A"); link(n, "", w, "B"); to(w, "", P.MP_WORLD_POSITION_OFFSET)
     al = node(m, X.MaterialExpressionTextureSample, -1100, 0, texture=T["Albedo"]); d = custom(m, "return C * sqrt(Rayon / (Rayon + max(G, 0)));", ["C", "G", "Rayon"], [], "Plus sombre de loin"); link(al, "RGB", d, "C"); link(g, "", d, "G"); link(rad, "", d, "Rayon")
     to(d, "", P.MP_BASE_COLOR); to(S("Rugosite", .92, 300), "", P.MP_ROUGHNESS); MEL.layout_material_expressions(m); MEL.recompile_material(m); EAL.save_loaded_asset(m, False)
-    p = HOME + "/Feu/MI_" + name; i = X.load_asset(p) if EAL.does_asset_exist(p) else AT.create_asset("MI_" + name, HOME + "/Feu", X.MaterialInstanceConstant, X.MaterialInstanceConstantFactoryNew()); MEL.set_material_instance_parent(i, m); MEL.update_material_instance(i); EAL.save_loaded_asset(i, False)
+    p = HOME + "/Feu/MI_" + name; i = X.load_asset(p) if EAL.does_asset_exist(p) else AT.create_asset("MI_" + name, HOME + "/Feu", X.MaterialInstanceConstant, X.MaterialInstanceConstantFactoryNew()); MEL.set_material_instance_parent(i, m); MEL.set_material_usage_override(i, X.MaterialUsage.MATUSAGE_NANITE, True, True); MEL.update_material_instance(i); EAL.save_loaded_asset(i, False)
 
 
 def fire():
