@@ -67,7 +67,14 @@ Relevé sur le PC de Mehdi (RTX 3050 portable 4 Go bridée à 20 W, 16 Go de RAM
 
 - Un niveau par lieu, assemblés dans `/Game/Maison/Maison` et chargés à l'approche du joueur. Le brouillard et les réglages d'image viennent du couloir, une seule fois pour toute la maison.
 - Tout mécanisme se remet en état d'après `BP_Couloir.Connait` : un lieu quitté puis repris est un lieu neuf.
-- **Modes graphiques** (`reglages.py`), jeu lancé seul en 1080p dans le couloir, le 25 décembre 2026 : Bas 48 images par seconde, Moyen 35, Haut 19. Max, mesuré dans l'éditeur : 3. Le premier lancement se fait en Moyen, presque identique à Haut à l'œil ; la touche B refait le choix sur n'importe quel ordinateur.
+- **Modes graphiques** (`reglages.py`), 25 décembre 2026. Jeu lancé seul, plein écran, vraie définition 1920×1080, médiane sur huit lieux : Bas 41 images par seconde, Moyen 31, Haut 13. Mémoire vidéo : 2,7, 3,2 et 3,6 Go. Le premier lancement se fait en Moyen, presque identique à Haut à l'œil ; la touche B refait le choix sur n'importe quel ordinateur. La carte est bridée à 20 W : le mode performance du portable (Fn+Q) n'a pas été essayé.
+- **Définition dynamique** en Bas et en Moyen : Unreal dessine moins de points là où la carte peine (42 à 60 % en Moyen), pour tenir 32 ms par image. Sans elle : 24 images par seconde, avec une image semblable. Elle ne marche pas dans l'éditeur, qui garde un pourcentage fixe.
+- **Écran agrandi par Windows (125 %)** : le jeu était dessiné en 1536×864 puis étiré, et paraissait bien plus rapide qu'il n'est. `bAllowHighDPIInGameMode=True` dans `DefaultEngine.ini` donne la vraie définition. Vérifier la ligne `resolution:` du journal avant de croire une mesure.
+- **Lampes** (`lumieres.py`) : dans le couloir, la moitié du temps passé sur les lumières l'était pour des lampes d'autres pièces, cachées par les murs. Le jeu les éteint ; images comparées avec et sans dans 23 vues, sans différence visible.
+- **Chargement des lieux** : Unreal n'y passe que quelques millisecondes par image. À 13 images par seconde, une pièce mettait plus de 5 secondes à venir et on se tenait dans le vide. `BP_Couloir.Voiler` met un écran noir et lève la limite jusqu'à ce que tout soit là.
+- **Mode Max** : les réglages « cinématiques » d'Unreal (groupes à 4) et l'image à 100 % donnaient 2 images par seconde. Il garde les groupes à 3, avec une image à 85 %.
+- **Fluidité par lieu**, éditeur, mode Haut, médianes en ms : couloir 52 à 78, salon 59, vieille maison 66, cuisine 66 à 83, cour 56 à 64, chambre 60 à 74, salle d'eau 66 à 76, sous-sol 77 à 82, moulin 44 à 73, source 50. Aucun lieu ne se détache : rien à alléger en priorité.
+- **Mémoire vidéo** : 3,9 Go sur 4 dans l'éditeur pendant une partie. Il s'est figé une fois, mémoire pleine, après deux heures d'essais enchaînés : le rouvrir de temps en temps.
 - **Matières grises dans le jeu lancé seul** : l'éditeur ajoute tout seul l'autorisation Nanite manquante, le jeu non. `controle.usages()` après chaque import ; 104 matières corrigées le 25 décembre 2026.
 - **Réglages de navigation** : lus au démarrage de l'éditeur seulement. Les changer dans `DefaultEngine.ini` demande de le rouvrir.
 - **Premier affichage de la maison entière** dans l'éditeur : un plantage de la carte graphique (`DEVICE_HUNG`, ombres virtuelles et Lumen en même temps), une fois. Le jeu lancé seul a démarré normalement.
@@ -80,6 +87,16 @@ Relevé sur le PC de Mehdi (RTX 3050 portable 4 Go bridée à 20 W, 16 Go de RAM
 - **Lire une animation dont le squelette manque ferme l'éditeur** : contrôler le squelette avant, et l'enregistrer avec les maillages.
 - Écrire un Blueprint par script : chercher un nœud par son nom coûte 0,1 à 0,4 s, le créer par sa fonction 1 ms. La table `DIRECT` de `build_joueur.py` évite la recherche (couloir : 123 s, puis 27 s).
 - Essais automatiques, une minute chacun : `essai_couloir.start()` pour le couloir, `tale=True` pour l'histoire, `tale="feu"` pour la vieille maison, `tale=["cuisine", "cour"]` pour toutes les énigmes de ces lieux.
+
+## Restes connus dans Unreal
+
+- Teryel : mains un peu transparentes dans les gestes rapides (l'agrandissement TSR y contribue, sans tout expliquer) ; tache claire sur l'épaule sous la torche ; pas de Physics Asset, ni d'inertie des cheveux et des bijoux.
+- La chaise du couloir est poussée par elle, pas renversée.
+- Une porte enfoncée par elle n'est pas notée dans `Connait` : elle est réparée au rechargement.
+- Aucun son n'a été écouté par une personne.
+- Vu une fois sur une centaine de photos, dans le jeu lancé seul : le bas du mur du couloir côté cour tout noir. Sans doute une texture virtuelle arrivée trop tard. Pas revu depuis.
+- Mode Haut : 13 images par seconde sur ce portable. À garder pour une meilleure carte.
+- Reflet de la mariée, voix de Settut, sons de la meule et de la pompe : absents.
 
 ## Suite proposée
 
