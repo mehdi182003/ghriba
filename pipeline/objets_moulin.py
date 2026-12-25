@@ -15,7 +15,7 @@ formes.FIN = .004
 SIZE.update(TAILLE_M)
 WOOD.update({"bois_huile"})
 lieu("moulin")
-BUDGET.update(moulin_charpente=12000, facade_moulin_porte=17500, meule_moulin=14500, moulin_mur_fond=12500, sacs_moulin=10000, muret_moulin=9800, coin_settut=15000, jarres_huile=12500, vis_moulin=14000, bacs_moulin=8500, moulin_aire=8000, scourtins_pressoir=9000)      # the whole place under 400 000
+BUDGET.update(moulin_charpente=12000, facade_moulin_porte=17500, meule_moulin=14500, moulin_mur_fond=12500, sacs_moulin=10000, muret_moulin=9800, coin_settut=20300, jarres_huile=12500, vis_moulin=14000, bacs_moulin=8500, moulin_aire=8000, scourtins_pressoir=9000)      # the whole place under 400 000
 MX, MY, EP = 9.6, 5.8, .60                                     # inside of the room, thickness of the walls
 FM, FAITE, EAVE_M = MY / 2, 4.50, 2.75                         # ridge line, its height, height of the walls
 ZM = -.08                                                      # foot of the walls

@@ -1908,7 +1908,7 @@ Notes :
 
 ## Moulin à huile
 
-`game/assets/models/moulin/` : 104 fichiers, 585 038 triangles. Limites et origines en mètres, axes de Blender, **repère propre au moulin** : salle de x = 0 à 9,6 et de y = 0 à 5,8, sol à z = 0, faîte à 4,50 m ; aire devant la porte jusqu'à y = -6 ; terrain jusqu'à 124 m autour.
+`game/assets/models/moulin/` : 104 fichiers, 586 745 triangles. Limites et origines en mètres, axes de Blender, **repère propre au moulin** : salle de x = 0 à 9,6 et de y = 0 à 5,8, sol à z = 0, faîte à 4,50 m ; aire devant la porte jusqu'à y = -6 ; terrain jusqu'à 124 m autour.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
@@ -1929,11 +1929,11 @@ Notes :
 | `bougies_settut` | fixe | 0 0 0 | 0.92 4.86 0.21 | 0.95 5.10 0.27 | 7194 | — | — | cire | cire_use, meche_brulee |
 | `natte_settut` | fixe | 0 0 0 | 0.12 4.49 0.00 | 0.86 5.64 0.02 | 500 | — | — | vannerie | alfa_tresse |
 | `baluchon_settut` | libre | 0.420 5.550 0.131 | 0.24 5.35 0.01 | 0.60 5.75 0.25 | 1700 | — | 3 kg | tissu | fouta_rayee |
-| `canne_settut` | libre | 0.694 5.615 0.561 | 0.58 5.51 0.00 | 0.81 5.72 1.12 | 266 | — | 0,5 kg | bois | bois_huile |
+| `canne_settut` | libre | 0.694 5.615 0.561 | 0.58 5.51 0.00 | 0.81 5.72 1.12 | 518 | — | 0,5 kg | bois | bois_huile |
 | `miroir_settut` | libre | 0.068 5.024 0.371 | 0.05 4.95 0.28 | 0.09 5.09 0.46 | 140 | — | 0,1 kg | verre | miroir_pique |
-| `ouvrage_settut` | libre | 0.644 4.900 0.046 | 0.41 4.65 0.02 | 0.88 5.15 0.07 | 720 | — | 0,3 kg |  | cheveux_feutres, scourtin_cheveux |
+| `ouvrage_settut` | libre | 0.643 4.901 0.047 | 0.41 4.65 0.02 | 0.88 5.15 0.07 | 1400 | — | 0,3 kg |  | cheveux_feutres, scourtin_cheveux |
 | `peau_settut` | libre | 0.503 5.001 0.037 | 0.12 4.47 0.00 | 0.89 5.53 0.07 | 8499 | — | 2 kg | tissu | toison_brute, toison_meche |
-| `theiere_settut` | libre | 0.739 4.620 0.083 | 0.64 4.55 0.01 | 0.83 4.69 0.15 | 818 | — | 0,5 kg | métal | email_bleu |
+| `theiere_settut` | libre | 0.739 4.620 0.083 | 0.64 4.55 0.01 | 0.83 4.69 0.15 | 1593 | — | 0,5 kg | métal | email_bleu |
 | `verre_settut` | libre | 0.655 4.575 0.045 | 0.63 4.55 0.01 | 0.68 4.60 0.08 | 258 | — | 0,08 kg | verre | the, versant |
 | `chevilles_harnais` | fixe | 0 0 0 | -0.06 0.42 1.57 | 0.16 1.36 1.76 | 324 | — | — | bois | bois_huile |
 | `bandeau_mulet_1` | libre | 0.056 0.980 1.397 | 0.00 0.90 1.10 | 0.11 1.06 1.69 | 2700 | — | 0,4 kg | cuir | corde_alfa, cuir_harnais |
