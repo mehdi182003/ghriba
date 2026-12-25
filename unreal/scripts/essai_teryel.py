@@ -209,6 +209,16 @@ class House(Base):
             yield 1.8
         she.call_method("Cacher"); yield 1.8
 
+    def most(self):
+        """Max against Haut, with her and without, always from the same place; then the same instant of the same movement with TSR and without."""
+        yield from self.begin(); she = self.find("BP_Teryel_C")[0]; s = lambda n: she.get_editor_property(n); self.look(0, -620, (0, -420, 175))
+        for n, k, there in (("haut sans elle", 2, False), ("haut avec elle", 2, True), ("max sans elle", 3, False), ("max avec elle", 3, True), ("max sans elle, encore", 3, False), ("max avec elle, encore", 3, True)):
+            self.hud.call_method("Regler", (k,)); she.call_method("Montrer", (V(0, -420, 0), V(0, -2000, 0), "attente")) if there else she.call_method("Cacher"); yield 3.0; a = len(self.ms); yield 3.0; m = sorted(self.ms[a:]); self.log.append("%s %s : médiane %.1f ms, pire %.1f, %d images" % (time.strftime("%H:%M:%S"), n, m[len(m) // 2], m[-1], len(m)))
+        self.hud.call_method("Regler", (2,)); yield 2.0; was = unreal.SystemLibrary.get_console_variable_int_value("r.AntiAliasingMethod"); self.look(0, -640, (0, -420, 150))
+        for n, q in (("tsr", was), ("sans_tsr", 1)):
+            self.console("r.AntiAliasingMethod %d" % q); yield .8; she.call_method("Montrer", (V(0, -420, 0), V(0, -2000, 0), "griffe")); yield from self.until(lambda: s("Temps") >= .55, 3); self.log.append("%s : r.AntiAliasingMethod %d, image prise à %.2f s du geste" % (n, q, s("Temps"))); self.photo("mains_" + n); yield 1.8
+        self.console("r.AntiAliasingMethod %d" % was); she.call_method("Cacher"); yield 1.8
+
     def modes(self):
         """The same two views in every graphic mode: never bald, never burnt. Then her hands in full swing, with and without motion blur."""
         yield from self.begin(); she = self.find("BP_Teryel_C")[0]; s = lambda n: she.get_editor_property(n); strands = she.get_components_by_class(unreal.GroomComponent)
@@ -316,6 +326,8 @@ class House(Base):
     def hunt(self):
         if ASK[0] == "cost":
             yield from self.cost(); return
+        if ASK[0] == "max":
+            yield from self.most(); return
         if ASK[0] == "modes":
             yield from self.modes(); return
         if ASK[0] == "chair":
