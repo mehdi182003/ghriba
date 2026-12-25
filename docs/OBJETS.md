@@ -1908,7 +1908,7 @@ Notes :
 
 ## Moulin à huile
 
-`game/assets/models/moulin/` : 104 fichiers, 574 653 triangles. Limites et origines en mètres, axes de Blender, **repère propre au moulin** : salle de x = 0 à 9,6 et de y = 0 à 5,8, sol à z = 0, faîte à 4,50 m ; aire devant la porte jusqu'à y = -6 ; terrain jusqu'à 124 m autour.
+`game/assets/models/moulin/` : 104 fichiers, 585 038 triangles. Limites et origines en mètres, axes de Blender, **repère propre au moulin** : salle de x = 0 à 9,6 et de y = 0 à 5,8, sol à z = 0, faîte à 4,50 m ; aire devant la porte jusqu'à y = -6 ; terrain jusqu'à 124 m autour.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
@@ -1929,11 +1929,11 @@ Notes :
 | `bougies_settut` | fixe | 0 0 0 | 0.92 4.86 0.21 | 0.95 5.10 0.27 | 7194 | — | — | cire | cire_use, meche_brulee |
 | `natte_settut` | fixe | 0 0 0 | 0.12 4.49 0.00 | 0.86 5.64 0.02 | 500 | — | — | vannerie | alfa_tresse |
 | `baluchon_settut` | libre | 0.420 5.550 0.131 | 0.24 5.35 0.01 | 0.60 5.75 0.25 | 1700 | — | 3 kg | tissu | fouta_rayee |
-| `canne_settut` | libre | 0.694 5.615 0.561 | 0.58 5.51 0.00 | 0.81 5.72 1.12 | 498 | — | 0,5 kg | bois | bois_huile |
+| `canne_settut` | libre | 0.694 5.615 0.561 | 0.58 5.51 0.00 | 0.81 5.72 1.12 | 266 | — | 0,5 kg | bois | bois_huile |
 | `miroir_settut` | libre | 0.068 5.024 0.371 | 0.05 4.95 0.28 | 0.09 5.09 0.46 | 140 | — | 0,1 kg | verre | miroir_pique |
-| `ouvrage_settut` | libre | 0.594 4.913 0.046 | 0.41 4.65 0.02 | 0.78 5.18 0.07 | 1688 | — | 0,3 kg |  | cheveux_feutres, scourtin_cheveux |
-| `peau_settut` | libre | 0.499 5.012 0.033 | 0.10 4.48 0.00 | 0.90 5.54 0.06 | 3279 | — | 2 kg | tissu | toison_brute, toison_meche |
-| `theiere_settut` | libre | 0.739 4.620 0.083 | 0.64 4.55 0.01 | 0.83 4.69 0.15 | 1533 | — | 0,5 kg | métal | email_bleu |
+| `ouvrage_settut` | libre | 0.644 4.900 0.046 | 0.41 4.65 0.02 | 0.88 5.15 0.07 | 720 | — | 0,3 kg |  | cheveux_feutres, scourtin_cheveux |
+| `peau_settut` | libre | 0.503 5.001 0.037 | 0.12 4.47 0.00 | 0.89 5.53 0.07 | 8499 | — | 2 kg | tissu | toison_brute, toison_meche |
+| `theiere_settut` | libre | 0.739 4.620 0.083 | 0.64 4.55 0.01 | 0.83 4.69 0.15 | 818 | — | 0,5 kg | métal | email_bleu |
 | `verre_settut` | libre | 0.655 4.575 0.045 | 0.63 4.55 0.01 | 0.68 4.60 0.08 | 258 | — | 0,08 kg | verre | the, versant |
 | `chevilles_harnais` | fixe | 0 0 0 | -0.06 0.42 1.57 | 0.16 1.36 1.76 | 324 | — | — | bois | bois_huile |
 | `bandeau_mulet_1` | libre | 0.056 0.980 1.397 | 0.00 0.90 1.10 | 0.11 1.06 1.69 | 2700 | — | 0,4 kg | cuir | corde_alfa, cuir_harnais |
@@ -1997,8 +1997,8 @@ Notes :
 | `pressoir` | fixe | 0 0 0 | 7.83 1.77 -0.11 | 9.09 4.02 2.75 | 16090 | — | — | bois | bois_huile, fer_rouille, pate_olive, pierre_moulin |
 | `mouton_pressoir` | ouvrant | 8.550 2.900 1.000 | 8.23 2.20 0.84 | 8.87 3.60 1.13 | 1882 | glisse le long de -z, de 0 à 14 cm | 40 kg | bois | bois_huile, fer_rouille |
 | `mulet_licol` | fixe | 0 0 0 | 3.07 -2.08 -0.06 | 4.36 -0.64 1.13 | 1846 | — | — | corde | corde_alfa, cuir_harnais |
-| `mulet_os` | fixe | 0 0 0 | 2.05 -2.58 -0.09 | 4.10 -0.94 0.43 | 12422 | — | — | os | charbon_bois, os_ancien |
-| `mulet_peau` | fixe | 0 0 0 | 2.11 -1.84 0.13 | 3.30 -0.93 0.44 | 1300 | — | — | cuir | peau_mulet |
+| `mulet_os` | fixe | 0 0 0 | 2.05 -2.58 -0.09 | 4.10 -0.94 0.41 | 16448 | — | — | os | charbon_bois, os_ancien |
+| `mulet_peau` | fixe | 0 0 0 | 2.11 -2.42 -0.05 | 3.55 -0.95 0.41 | 4354 | — | — | cuir | peau_mulet |
 | `muret_moulin` | fixe | 0 0 0 | -1.61 -6.95 -0.90 | 11.00 -5.38 0.31 | 12540 | — | — | pierre | pierre_seche, rocher |
 | `olives_case_1` | fixe | 0 0 0 | 0.02 1.85 0.45 | 0.90 3.05 0.70 | 3119 | — | — |  | olive_noire, olives_tas |
 | `olives_case_2` | fixe | 0 0 0 | 0.02 3.15 0.06 | 0.90 4.35 0.35 | 2640 | — | — |  | olive_noire, olives_tas |

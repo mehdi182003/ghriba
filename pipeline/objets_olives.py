@@ -521,30 +521,42 @@ def mulet():
     # it lies on its left side, back to the wall, head towards the trough: +X is forward, -Y is where the legs are
     dos = spline([tuple(C(2.12, -1.10, .10)), tuple(C(2.42, -1.02, .125)), tuple(C(2.75, -1.00, .14)), tuple(C(3.08, -1.06, .135)), tuple(C(3.36, -1.20, .10))], 5); cou = spline([dos[-1], tuple(C(3.55, -1.36, .075)), tuple(C(3.70, -1.55, .060)), tuple(C(3.80, -1.76, .060))], 4)
     def vert(p, d, k, ep, lon=1.0):                                                      # vertebra: body, spine towards the back of the beast, two wings
-        d = Vector(d).normalized(); h = (Vector((0, 1, 0)) - d * d.y).normalized(); w = h.cross(d); lg = .0165 * k * lon; f = lambda x, y, z: sunion(sunion(np.maximum(np.hypot(x / 1.1, y) - .021 * k * (1 - .22 * np.cos(np.clip(z / lg, -1, 1) * 1.57)), np.abs(z) - lg), capsule(x, y, z, (0, .018 * k, 0), (0, (.028 + ep) * k, -.012 * k), .0065 * k, .0050 * k), .006), capsule(np.abs(x), y, z, (.012 * k, .004, 0), (.052 * k, .008, -.004), .0060 * k, .0042 * k), .006); q = solide(f, (-.06 * k, -.026 * k, -.008 - .0165 * k * lon), (.06 * k, (.040 + ep) * k, .008 + .0165 * k * lon), .0080 * k, OS_M, 74 if lon == 1 else 130, "vert"); boxuv(q); M = Matrix((w, h, d)).transposed().to_4x4(); M.translation = p; q.data.transform(M @ Rz(r.gauss(0, .06))); return q
-    n = len(dos)
-    for i in range(1, n, 1):
-        p = Vector(dos[i]); o.append(vert(p, Vector(dos[min(i + 1, n - 1)]) - Vector(dos[i - 1]), 1.0, .035 + .055 * math.exp(-((i / n - .78) / .16) ** 2)))
+        d = Vector(d).normalized(); h = (Vector((0, 1, 0)) - d * d.y).normalized(); w = h.cross(d); lg = .0165 * k * lon; f = lambda x, y, z: sunion(sunion(np.maximum(np.hypot(x / 1.1, y) - .021 * k * (1 - .22 * np.cos(np.clip(z / lg, -1, 1) * 1.57)), np.abs(z) - lg), capsule(x, y, z, (0, .018 * k, 0), (0, (.028 + ep) * k, -.012 * k), .0065 * k, .0050 * k), .006), np.maximum(np.maximum(np.abs(y + .004) - .0048 * k, np.abs(z + .25 * np.abs(x)) - lg * .80 + .35 * np.abs(x)), np.abs(x) - .036 * k), .012); q = solide(f, (-.06 * k, -.026 * k, -.008 - .0165 * k * lon), (.06 * k, (.040 + ep) * k, .008 + .0165 * k * lon), .0080 * k, OS_M, 74 if lon == 1 else 190, "vert"); boxuv(q); M = Matrix((w, h, d)).transposed().to_4x4(); M.translation = p; q.data.transform(M @ Rz(r.gauss(0, .06))); return q
+    def dorsale(p, d, ep, aile, pente):                                         # back and loins: a flat blade standing on the body, two wings
+        d = Vector(d).normalized(); h = (Vector((0, 1, 0)) - d * d.y).normalized(); w = h.cross(d); f = lambda x, y, z: sunion(sunion(np.maximum(np.hypot(x / 1.1, y) - .0195 * (1 - .20 * np.cos(np.clip(z / .020, -1, 1) * 1.57)), np.abs(z) - .020), np.maximum(np.maximum(np.abs(x) - .0052 - .003 * np.clip((y - ep + .012) / .012, 0, 1), np.abs(z + pente * y) - .0125 + .05 * np.clip(y - .03, 0, .06)), np.maximum(-y, y - ep)), .007), np.maximum(np.maximum(np.abs(y - .006) - .0050, np.abs(z + .10 * np.abs(x)) - .0110), np.abs(x) - aile), .006)
+        q = solide(f, (-aile - .01, -.026, -.05), (aile + .01, ep + .008, .05), .0068, OS_M, 118, "vert"); boxuv(q); M = Matrix((w, h, d)).transposed().to_4x4(); M.translation = p; q.data.transform(M @ Rz(r.gauss(0, .05)) @ Ry(r.gauss(0, .04))); return q
+    n = len(dos); ld = [0]
+    for a, b in zip(dos, dos[1:]):
+        ld.append(ld[-1] + math.dist(a, b))
+    NV, NC = 25, 18; sur = lambda t: Vector([np.interp(t * ld[-1], ld, [q[k] for q in dos]) for k in range(3)])      # six loins, then eighteen that carry a rib
+    for i in range(NV):
+        t = (i + .5) / NV; reins = i < NV - NC; o.append(dorsale(sur(t), sur(min(t + .02, 1)) - sur(max(t - .02, 0)), .062 if reins else .060 + .085 * math.exp(-((t - .84) / .11) ** 2), .088 if reins else .036, 0 if reins else .30))
     lc = [0]
     for a, b in zip(cou, cou[1:]):
         lc.append(lc[-1] + math.dist(a, b))
     for i in range(7):                                                          # seven long ones to the skull
-        q = [Vector([np.interp((i + .5 + e) / 7 * lc[-1], lc, [c[k] for c in cou]) for k in range(3)]) for e in (-.3, 0, .3)]; o.append(vert(q[1], q[2] - q[0], 1.62, .004, lc[-1] / 7 * .44 / (.0165 * 1.62)))
-    for i in range(13):                                                         # ribs: one side stands in the air, the other lies on the ground
-        t = .30 + .66 * i / 12; p = Vector(dos[int(t * (n - 1))]); g = math.sin((i + 2.2) / 15.0 * PI); L = .45 + .17 * g
+        q = [Vector([np.interp((i + .5 + e) / 7 * lc[-1], lc, [c[k] for c in cou]) for k in range(3)]) for e in (-.3, 0, .3)]; o.append(vert(q[1], q[2] - q[0], 1.62, -.013, lc[-1] / 7 * .44 / (.0165 * 1.62)))
+    de = lambda *v: (lambda x: np.interp(x, (-.40, 0, .15, .40, .70, 1), v)); LARGE, FOND, TOUR, RECUL = de(.10, .19, .235, .262, .225, .125), de(.44, .30, .46, .58, .58, .42), de(1.8, 1.95, 2.2, 2.5, 2.6, 2.7), de(.16, .20, .17, .11, .055, .015)      # the cage from the last rib (0) to the first (1): half width, depth, how far it turns, how far it slopes back
+    def cote(Q, k=1.0):                                                         # a real rib: a flat band with a head, not a rod
+        V, F_ = [], []; m = len(Q)
+        for a in range(m):
+            u = a / (m - 1); T_ = (Q[min(a + 1, m - 1)] - Q[max(a - 1, 0)]).normalized(); A_ = (Vector((1, 0, 0)) - T_ * T_.x).normalized(); N_ = T_.cross(A_); w, h = k * np.interp(u, (0, .08, .3, .6, .92, 1), (.0110, .0078, .0112, .0130, .0125, .0098)), k * np.interp(u, (0, .08, .3, 1), (.0100, .0068, .0062, .0050)); V += [tuple(Q[a] + A_ * w * math.cos(g_ * PI / 3) + N_ * h * math.sin(g_ * PI / 3)) for g_ in range(6)]
+        F_ = [(a * 6 + g_, a * 6 + (g_ + 1) % 6, a * 6 + 6 + (g_ + 1) % 6, a * 6 + 6 + g_) for a in range(m - 1) for g_ in range(6)] + [tuple(range(5, -1, -1)), tuple(range(m * 6 - 6, m * 6))]; q = make("cote", V, F_, OS_M, True); boxuv(q); return q
+    for i in range(NC):                                                         # one side stands in the air, the other was crushed on the ground
+        c = i / (NC - 1); p = sur((NV - NC + i + .5) / NV); W_, D_, T_, B_ = (float(f(c)) for f in (LARGE, FOND, TOUR, RECUL))
         for s_ in (1, -1):
-            if (i, s_) in ((3, 1), (9, 1)):                                     # fallen
-                a = C(2.60 + i * .05, -1.78 - .02 * i, .012); o.append(tube([tuple(a), tuple(a + Vector((.10, -.07, .018))), tuple(a + Vector((.21, -.10, .010))), tuple(a + Vector((.32, -.08, .004)))], .0075, OS_M, 5, flat=.55)); continue
-            Q = []
-            for k in range(8):
-                u = k / 7; a = u * 2.35; x_ = p.x - .05 * u + .015 * r.gauss(0, .3) * u; y_ = p.y - L * .66 * (1 - math.cos(a)) * .80; z_ = p.z + s_ * L * .44 * math.sin(a) * (1 if s_ > 0 else .16); q_ = Vector((x_, y_, z_)); q_.z = max(q_.z, z_a(x_, y_) + .006); Q.append(tuple(q_))
-            o.append(tube(Q, [.0105, .0108, .0118, .0122, .0122, .0115, .0105, .0090], OS_M, 5, flat=.55))
+            if (i, s_) in ((4, 1), (10, 1), (15, 1)):                           # fallen in front of the belly
+                a = C(2.44 + i * .045, -1.74 - .012 * i, .012); g_ = r.uniform(-.5, .3); o.append(cote([a + Vector((x * math.cos(g_) - y * math.sin(g_), x * math.sin(g_) + y * math.cos(g_), z)) for x, y, z in ((0, 0, .004), (.06, -.035, .006), (.14, -.062, .010), (.23, -.066, .010), (.31, -.045, .006), (.36, -.018, .001))])); continue
+            fin = .52 if (i, s_) == (7, 1) else 1; w = W_ * (1 + r.gauss(0, .025)); b = B_ + r.gauss(0, .009); Q = []      # one is broken half-way
+            for k in range(10):
+                u = fin * k / 9; a = u * T_; q_ = Vector((p.x - b * u ** 1.15, p.y - D_ * (1.0 if s_ > 0 else 1.10) * (1 - math.cos(a)) / (1 - math.cos(T_)), p.z + s_ * w * math.sin(a) ** .85 * (1 if s_ > 0 else .16))); q_.z = max(q_.z, z_a(q_.x, q_.y) + .006); Q.append(q_)
+            o.append(cote(Q, .92 + .12 * math.sin(c * PI)))
     ba = lambda x, y, z: sunion(sunion(np.maximum(ellips(x, y, z, (.02, 0, .10), (.055, .13, .13)), np.abs(x + .5 * (z - .1) ** 2 * 3 - .9 * y * y) - .0085), capsule(x, np.abs(y), z, (.02, .05, .02), (-.16, .045, -.03), .020, .016), .03), capsule(x, np.abs(y), z, (-.02, .05, .0), (-.06, .0, -.075), .014, .012), .02) + .0018 * bruit(x, y, z, 20)
     q = solide(ba, (-.20, -.15, -.11), (.10, .15, .25), .0120, OS_M, 620, "bassin"); boxuv(q); q.data.transform(Tr(*C(2.22, -1.16, .135)) @ Rx(-PI / 2 + .12) @ Rz(.0)); o.append(q)
     sc = lambda x, y, z: sunion(np.maximum(np.maximum(np.abs(y - .8 * x * x) - .0060, np.abs(x) - .022 - .24 * np.clip(z, 0, 1)), np.maximum(-z, z - .33)), capsule(x, y, z, (0, .010, .03), (.005, .016, .30), .0065, .0060), .008) + .0012 * bruit(x, y, z, 24)
-    for a, rz in (((3.12, -1.42, .245), .5),):
+    for a, rz in (((3.06, -1.14, .335), .5),):
         q = solide(sc, (-.12, -.03, -.01), (.12, .06, .34), .0090, OS_M, 320, "omoplate"); boxuv(q); q.data.transform(Tr(*C(*a[:2], a[2])) @ Rz(rz) @ Rx(-PI / 2 - .10) @ Rz(PI) @ Tr(0, 0, -.30)); o.append(q)
-    J = (([(2.26, -1.30, .10), (2.62, -1.60, .055), (2.30, -1.93, .045), (2.52, -2.22, .035), (2.60, -2.34, .030)], (.034, .030, .024, .018)), ([(2.20, -1.32, .05), (2.46, -1.72, .035), (2.14, -2.06, .030), (2.24, -2.40, .028), (2.30, -2.52, .026)], (.034, .030, .024, .018)), ([(3.20, -1.42, .08), (3.05, -1.72, .050), (3.26, -2.05, .040), (3.16, -2.36, .034), (3.20, -2.48, .030)], (.031, .027, .021, .017)), ([(3.24, -1.44, .04), (3.32, -1.80, .030), (3.52, -2.10, .030), (3.50, -2.41, .028), (3.52, -2.53, .026)], (.031, .027, .021, .017)))
+    J = (([(2.26, -1.27, .235), (2.63, -1.60, .200), (2.30, -1.93, .070), (2.52, -2.22, .035), (2.60, -2.34, .030)], (.034, .030, .024, .018)), ([(2.20, -1.32, .05), (2.46, -1.72, .035), (2.14, -2.06, .030), (2.24, -2.40, .028), (2.30, -2.52, .026)], (.034, .030, .024, .018)), ([(3.21, -1.41, .350), (3.03, -1.71, .215), (3.26, -2.04, .070), (3.16, -2.36, .034), (3.20, -2.48, .030)], (.031, .027, .021, .017)), ([(3.24, -1.44, .04), (3.32, -1.80, .030), (3.52, -2.10, .030), (3.50, -2.41, .028), (3.52, -2.53, .026)], (.031, .027, .021, .017)))
     for i, (Q, R_) in enumerate(J):
         Q = [C(*q) for q in Q]
         for k in range(4):
@@ -553,11 +565,23 @@ def mulet():
     c = C(3.96, -1.94, .088); K = Tr(*c) @ Rz(-.98) @ Rx(-PI / 2 + .20) @ Ry(.05); cr = crane_mulet(); cr.data.transform(K); ma = machoire_mulet(); ma.data.transform(K @ Tr(-.108, .006, -.018) @ Ry(.17) @ Tr(.108, 0, .018)); o += [cr, ma]
     P = [Piece("mulet_os", o, son="os", note="mort attaché, l'abreuvoir à une encolure de trop. Les sabots dans la piste, eux, sont frais")]
     # dried hide over the flank and the croup, torn between the ribs
-    def pe(x, y):
-        t = np.clip((x - 2.12) / 1.24, 0, 1); yd = np.interp(x, [q[0] for q in dos], [q[1] for q in dos]); u = np.clip((yd - y) / .72, -.3, 1.3); g = np.sin((t * 13 - 2) / 15 * PI); h = (.45 + .17 * g) * .44; z = .14 + h * np.sin(np.clip(u, 0, 1) * 2.7) * np.clip(1.25 * t + .18, 0, 1); return sol_a(x, y) + np.maximum(z - .010 * np.cos(t * 13 * 2 * PI) * np.clip(u * 3, 0, 1), .02) + .016
+    x0_, x1_ = sur((NV - NC + .5) / NV).x, sur((NV - .5) / NV).x; yd_ = lambda x: np.interp(x, [q[0] for q in dos], [q[1] for q in dos]); zd_ = lambda x: np.interp(x, [q[0] for q in dos], [q[2] for q in dos])
+    def pe(x, y):                                                               # stretched over the ribs, sunk between them
+        c = (x - x0_) / (x1_ - x0_)
+        for _ in range(3):
+            u = np.clip((yd_(x) - y) / FOND(c), 0, 1); a = np.arccos(np.clip(1 - u * (1 - np.cos(TOUR(c))), -1, 1)); c = (x + RECUL(c) * (a / TOUR(c)) ** 1.15 - x0_) / (x1_ - x0_)
+        z = zd_(x) + LARGE(c) * np.sin(a) ** .85 + .013 - .022 * (.5 + .5 * np.cos((c * (NC - 1) + .5) * 2 * PI)) * np.clip(u * 4, 0, 1) * (c > -.02); return np.maximum(z, sol_a(x, y) + .02)
     trou = lambda x, y: noise.noise(Vector((x * 4.2, y * 3.0, 7))) + .45 * noise.noise(Vector((x * 11, y * 9, 2)))
-    garde = lambda x, y: -.74 < (y - np.interp(x, [q[0] for q in dos], [q[1] for q in dos])) < .07 and trou(x, y) < (.10 if x < 2.72 else -.16) and x > 2.14 + .10 * noise.noise(Vector((y * 6, 1, 1)))
-    q = nappe("peau", lambda x, y: pe(x, y) + .010 * np.vectorize(lambda a, b: noise.noise(Vector((a * 7, b * 7, 3))))(x, y), lignes(2.10, 3.30, .024), lignes(-1.85, -.90, .024), "peau_mulet", garde); bord_doux(q); g = q.modifiers.new("e", "SOLIDIFY"); g.thickness, g.offset = .0045, 0; apply(q); amincir_ = affiner(q, 1300); P.append(Piece("mulet_peau", [lisser(amincir_, 60)], son="cuir", note="peau sèche ; masque « peau_mulet »"))
+    garde = lambda x, y: -.60 < y - float(yd_(x)) < .05 and trou(x, y) < (.16 if x < 2.62 else -.02 if x < 2.86 else -9) - .22 * abs(noise.noise(Vector((x * 34, y * 26, 5)))) and x > 2.14 + .10 * noise.noise(Vector((y * 6, 1, 1)))
+    q = nappe("peau", lambda x, y: pe(x, y) + .010 * np.vectorize(lambda a, b: noise.noise(Vector((a * 7, b * 7, 3))))(x, y), lignes(2.10, 3.00, .0125), lignes(-1.75, -.92, .0125), "peau_mulet", garde); bord_doux(q, 2); g = q.modifiers.new("e", "SOLIDIFY"); g.thickness, g.offset = .0045, 0; apply(q); amincir_ = affiner(q, 3600)
+    def guetre(a, b, r0, r1, k):                                                # what the dogs left: the hide dried round the shanks, split and torn at the top
+        a, b = Vector(a), Vector(b); d = (b - a).normalized(); u_ = d.orthogonal().normalized(); v_ = d.cross(u_); V, F_ = [], []; m = 9
+        for i in range(7):
+            for g_ in range(m):
+                t = i / 6; h = t + (1 - t) ** 3 * .22 * noise.noise(Vector((math.cos(g_ * 2 * PI / m) * 1.6, math.sin(g_ * 2 * PI / m) * 1.6, k))); rr = (r0 * (1 - t) + r1 * t) * 1.12 + .0045 + .0035 * noise.noise(Vector((g_ * 1.7, i * .9, k * 3))) + .006 * (1 - t) ** 4; q_ = a + (b - a) * h + (u_ * math.cos(g_ * 2 * PI / m) + v_ * math.sin(g_ * 2 * PI / m)) * rr; q_.z = max(q_.z, z_a(q_.x, q_.y) + .003); V.append(tuple(q_))
+        F_ = [(i * m + g_, i * m + (g_ + 1) % m, i * m + m + (g_ + 1) % m, i * m + m + g_) for i in range(6) for g_ in range(m)]; q = make("guetre", V, F_, "peau_mulet", True); g = q.modifiers.new("e", "SOLIDIFY"); g.thickness, g.offset = .0025, 1; apply(q); boxuv(q); return q
+    G = [guetre(C(*J[i][0][2]) * .85 + C(*J[i][0][3]) * .15, C(*J[i][0][3]) * .9 + C(*J[i][0][4]) * .1, J[i][1][2], J[i][1][3], i + 3) for i in (0, 1, 3)]
+    P.append(Piece("mulet_peau", [lisser(amincir_, 60)] + G, son="cuir", note="peau sèche ; masque « peau_mulet »"))
     # halter and rope
     H = [K @ Vector(q) for q in ((.115, 0, .046), (.110, .060, .010), (.100, .062, -.050), (.085, 0, -.105), (.100, -.062, -.050), (.110, -.060, .010), (.115, 0, .046))]; li = [tube(spline([tuple(q) for q in H], 3), .0085, "cuir_harnais", 6, flat=2.0)]; H2 = [K @ Vector(q) for q in ((.110, -.066, .000), (.02, -.098, .010), (-.12, -.098, .010), (-.190, -.040, .070), (-.195, .0, .078), (-.190, .040, .070), (-.12, .098, .010), (.02, .098, .010), (.110, .066, .000))]; li.append(tube(spline([tuple(q) for q in H2], 3), .0080, "cuir_harnais", 6, flat=2.0)); d = K @ Vector((.092, -.004, -.108)); an = Vector((3.10, -EP - .060, 1.095))
     R_ = [an + Vector((0, .012, .030)), an + Vector((.004, -.012, .008)), an + Vector((.004, -.020, -.10)), an + Vector((.03, -.05, -.62)), C(3.30, -.80, .05), C(3.62, -.92, .012), C(4.05, -1.10, .012), C(4.33, -1.45, .012), C(4.30, -1.80, .030), d + Vector((.03, .06, .03)), d]; li.append(tube(spline([tuple(q) for q in R_], 6), .0100, "corde_alfa", 7)); li.append(ligature(tuple(an + Vector((.004, -.020, -.030))), (0, 0, 1), .0125, 5, .0085, graine=66)); P.append(Piece("mulet_licol", li, son="corde", note="de l'anneau de la façade au licol")); return P
