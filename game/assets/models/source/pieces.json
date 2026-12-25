@@ -655,6 +655,70 @@
   "note": "fouta laissée sur la dalle, un pan dans l'eau",
   "montre": 0.0
  },
+ "mariee_loin": {
+  "objet": "mariee_loin",
+  "genre": "rechange",
+  "origine": [
+   -1.55,
+   1.3,
+   0.0141
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "tissu mouillé",
+  "note": "la mariée de la source, immobile, tête penchée ; origine entre les pieds, elle regarde vers -Y ; avec mariee_loin_voile, jamais les deux attitudes ensemble",
+  "montre": 0
+ },
+ "mariee_loin_voile": {
+  "objet": "mariee_loin",
+  "genre": "rechange",
+  "origine": [
+   -1.55,
+   1.3,
+   0.0141
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "tissu mouillé",
+  "note": "son voile trempé, à part : transparent, deux faces, sans collision",
+  "montre": 0
+ },
+ "mariee_pres": {
+  "objet": "mariee_pres",
+  "genre": "rechange",
+  "origine": [
+   -1.55,
+   1.3,
+   0.0141
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "tissu mouillé",
+  "note": "la mariée de la source, les paumes et le visage contre le voile, bouche ouverte ; origine entre les pieds, elle regarde vers -Y ; avec mariee_pres_voile, jamais les deux attitudes ensemble",
+  "montre": 0
+ },
+ "mariee_pres_voile": {
+  "objet": "mariee_pres",
+  "genre": "rechange",
+  "origine": [
+   -1.55,
+   1.3,
+   0.0141
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "tissu mouillé",
+  "note": "son voile trempé, à part : transparent, deux faces, sans collision",
+  "montre": 0
+ },
  "mousses_source": {
   "objet": "verdure_source",
   "genre": "fixe",
