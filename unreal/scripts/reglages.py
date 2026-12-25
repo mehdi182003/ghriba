@@ -79,7 +79,7 @@ def functions(J, bp):
       (elif %(h)s
         (@Compteur (not $Compteur))
         (CallFunction|Garder)))))""" % dict(b=J.pressed("B"), g=J.pressed("G"), h=J.pressed("H"), n=len(MODES)))
-    say = lambda t, x, y, size, a="1.0": "(CallFunction|Ecrire :Phrase %s :X (* X %s) :Y (* Y %s) :Points (* Y %s) :Force %s)" % (t, x, y, size, a)
+    say = lambda t, x, y, size, a="1.0": "(CallFunction|Ecrire :Phrase %s :X (* X %s) :Y (* Y %s) :Taille (* Y %s) :Force %s)" % (t, x, y, size, a)
     names = "\n".join("        %s" % say('"%s"' % m, round(.38 + .08 * i, 3), .125, .0016, "(select (== $Mode %d) 1.0 0.35)" % i) for i, m in enumerate(MODES))
     rate = '(Utilities|String|Append (Utilities|String|ToString(Integer) (Math|Float|Round (/ 1000.0 (Math|Float|Max(Float) $Millis 1.0)))) " images par seconde")'
     J.func(bp, "Panneau", [("X", "float"), ("Y", "float")], """
