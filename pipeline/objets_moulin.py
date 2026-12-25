@@ -78,6 +78,18 @@ def mur_m(M, L, graine, br, fi, trous=(), contour=None):
 def moulin_mur_porte():
     a, b, h = PORTE_M; s = lambda x: MX - x
     o = mur_m(K_P, MX, 301, [breche(s(3.35), 2.05, .46, .26, 311), breche(s(6.05), 1.12, .34, .22, 312), breche(s(8.75), 1.95, .30, .38, 313), breche(s(.52), .62, .26, .30, 314)], [fissure((s(2.62), 2.30), (s(3.02), 2.12), 321, .0036), fissure((s(3.80), 1.95), (s(4.75), 1.10), 322, .0034), fissure((s(6.40), 1.28), (s(7.30), 2.20), 323, .0030), fissure((s(1.0), 2.32), (s(.35), 2.75), 324, .0036)], [(s(b), 0, s(a), h - ZM)])
+    c = [(a - .008, ZM), (a - .008, h + .008), (b + .008, h + .008), (b + .008, ZM)]; P = []                       # the thickness of the wall in the doorway: earth smoothed by hand, from this face to the stones of the front
+    for (xa, za), (xb, zb) in zip(c, c[1:]):
+        n = max(2, int(math.hypot(xb - xa, zb - za) / .09)); P += [(xa + (xb - xa) * k / n, za + (zb - za) * k / n, k == 0) for k in range(n)]
+    P.append((*c[-1], False)); mx, mz = (a + b) / 2, h / 2; Y = (.004, -.012, -.05, -.09, -.13, -.17, -.21); V = []; T = SIZE["argile_ikufan"]; s_ = np.concatenate([[0], np.cumsum([math.hypot(q[0] - p[0], q[1] - p[1]) for p, q in zip(P, P[1:])])])
+    for x, z, _ in P:
+        nx, nz = (1 if x < a + .01 else -1 if x > b - .01 else 0), (-1 if z > h else 0)
+        for j, y in enumerate(Y):
+            e = (.0045 * noise.noise(Vector((x * 5, y * 9, z * 5))) + .0016 * noise.noise(Vector((x * 21, y * 30, z * 21)))) * (0 < j < 6) + (.007 if j == 0 else 0); V.append((x - nx * e if j == 0 else x + nx * e, y, z - nz * e if j == 0 else z + nz * e))
+    m = len(Y); G = [(i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j) for i in range(len(P) - 1) for j in range(m - 1)]; q = maille("embrasure", V, G, ["argile_ikufan"], [0] * len(G), [[(s_[k // m] / T, Y[k % m] / T) for k in f] for f in G])
+    if sum((p.center.x - mx) * p.normal.x + (p.center.z - mz) * p.normal.z for p in q.data.polygons) > 0:
+        q.data.flip_normals()
+    o.append(lisser(q, 50))
     return [Piece("moulin_mur_porte", o, son="terre", note="face intérieure ; les battants et leur cadre sont dans porte_moulin")]
 
 

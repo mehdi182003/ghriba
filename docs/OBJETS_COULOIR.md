@@ -37,7 +37,7 @@ Matières unies encore utilisées (sans texture) : `ampoule`, `ampoule_morte`, `
 | `bidon_gris` | 0.56 4.85 0.00 | 0.84 5.05 0.42 | 22068 | plastique_gris_use |
 | `babouches_cuir` | -0.84 5.16 0.00 | -0.61 5.45 0.05 | 28024 | cuir_brut, cuir_use, paille |
 | `babouches_bois` | -0.82 3.48 0.00 | -0.56 3.73 0.07 | 17456 | bois_vieux, cuir_use, fer_rouille |
-| `console_miroir_telephone` | 0.60 2.29 0.00 | 0.95 3.21 1.96 | 59654 | bakelite, bois_verni, drap, email_jauni, fil, laiton, miroir, noir |
+| `console_miroir_telephone` | 0.60 2.29 0.00 | 0.95 3.21 1.96 | 59345 | bakelite, bois_verni, drap, email_jauni, fil, laiton, miroir, noir |
 | `burnous` | 0.68 8.65 0.46 | 0.95 9.20 2.02 | 41074 | bois_verni, fer_rouille, laine_burnous, noir, soie_burnous |
 | `cadre_1` | -0.95 1.82 1.39 | -0.92 2.18 1.87 | 534 | bois_verni, fer_rouille, portrait_femme |
 | `cadre_2` | -0.95 2.46 1.36 | -0.92 2.78 1.75 | 534 | bois_verni, fer_rouille, portrait_soeurs |
@@ -57,4 +57,4 @@ Matières unies encore utilisées (sans texture) : `ampoule`, `ampoule_morte`, `
 | `porte_ancienne` | 0.00 -0.05 0.01 | 0.96 0.06 1.80 | 52308 | bois_vieux, fer_rouille, noir, porte_sculptee |
 | `chaise` | -0.06 9.31 0.00 | 0.87 10.06 0.45 | 12180 | bois_verni, paille |
 
-Total : 398697 triangles.
+Total : 398388 triangles.

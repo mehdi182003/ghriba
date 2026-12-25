@@ -160,7 +160,7 @@ def amincir(o, garde):
     me.normals_split_custom_set(n.astype(float).tolist()); return o
 
 
-ENDROIT_TEL_QUEL = ("mort_2", "mort_3", "puits", "toit_tuiles", "moulin_tuiles")    # open sheets already right, that the look from the camera would get wrong: the shaft is under the ground, one tile hides the next
+ENDROIT_TEL_QUEL = ("mort_2", "mort_3", "scourtins_pressoir", "puits", "toit_tuiles", "moulin_tuiles")    # open sheets already right, that the look from the camera would get wrong: the shaft is under the ground, one tile hides the next
 
 
 def orienter(nom, o, cam, cible=None, n=2600):
@@ -171,6 +171,10 @@ def orienter(nom, o, cam, cible=None, n=2600):
     u = np.unique(np.round(co, 5), axis=0, return_inverse=True)[1].ravel(); w = u[t]; ok = (w[:, 0] != w[:, 1]) & (w[:, 1] != w[:, 2]) & (w[:, 2] != w[:, 0]); e = np.sort(np.concatenate([w[:, [0, 1]], w[:, [1, 2]], w[:, [2, 0]]]), 1); f = np.tile(np.arange(nt), 3); bon = np.tile(ok, 3); cle = e[:, 0].astype(np.int64) * (u.max() + 1) + e[:, 1]; k, inv, nb = np.unique(cle[bon], return_inverse=True, return_counts=True); ordre = np.argsort(inv, kind="stable"); ff = f[bon][ordre]; ii = inv[ordre]; m = ii[1:] == ii[:-1]
     p1 = np.full(np_, -1); p1[tp] = np.arange(nt); C = connected_components(coo_matrix((np.ones(len(ff[1:][m]) + nt, bool), (np.concatenate([ff[1:][m], np.arange(nt)]), np.concatenate([ff[:-1][m], p1[tp]]))), shape=(nt, nt)), False)[1]; nc = C.max() + 1                 # triangles of one polygon stay together
     ouvert = np.zeros(nc, bool); ouvert[C[f[bon][nb[inv] != 2]]] = True; a, b, c = (co[t[:, i]] for i in range(3)); mil = np.zeros((nc, 3)); np.add.at(mil, C, (a + b + c) / 3); mil /= np.bincount(C, minlength=nc)[:, None]; q = mil[C]; vol = np.zeros(nc); np.add.at(vol, C, np.einsum("ij,ij->i", a - q, np.cross(b - q, c - q)) / 6); tourne = ~ouvert & (vol < -1e-12); vus, dos = np.zeros(nc), np.zeros(nc)
+    g = f[bon][nb[inv] == 1]; ev = e[bon][nb[inv] == 1]; lg = np.zeros(nc); aire = np.zeros(nc); np.add.at(aire, C, np.linalg.norm(np.cross(b - a, c - a), axis=1) / 2); double = np.zeros(nc)
+    if len(ev):                                                                # twigs and wires left open at the ends: tubes, so by their volume too
+        pu = np.zeros((u.max() + 1, 3)); pu[u] = co; np.add.at(lg, C[g], np.linalg.norm(pu[ev[:, 0]] - pu[ev[:, 1]], axis=1)); L_ = connected_components(coo_matrix((np.ones(len(ev), bool), (ev[:, 0], ev[:, 1])), shape=(len(pu), len(pu))), False)[1]; bd = np.unique(np.stack([C[g], L_[ev[:, 0]]], 1), axis=0); nl = np.bincount(bd[:, 0], minlength=nc); q_ = lg ** 2 / np.maximum(aire, 1e-12); tuyau = ouvert & ((nl == 1) & (q_ < .3) | (nl == 2) & (q_ < 4) & (lg < .6)); ouvert &= ~tuyau; tourne |= tuyau & (vol < -1e-12)
+    ju = np.unique(np.sort(w, 1), axis=0, return_inverse=True, return_counts=True); np.add.at(double, C, ju[2][ju[1].ravel()] > 1); ouvert &= double < .5 * np.bincount(C, minlength=nc)      # sheets already doubled back to back: nothing to choose
     if ouvert.any() and cam is not None and nom not in ENDROIT_TEL_QUEL:
         from mathutils.bvhtree import BVHTree
         mi = np.array([lisible[min(i, len(lisible) - 1)] for i in range(max(1, len(lisible)))]); pm = np.empty(np_, np.int32); me.polygons.foreach_get("material_index", pm); T = BVHTree.FromPolygons([Vector(v) for v in co], t.tolist()); rg = np.random.default_rng(3); cand = np.nonzero(ouvert[C])[0]; M_ = (a + b + c) / 3; n = max(n, 5 * int(ouvert.sum())); c0 = Vector(cam); b0 = Vector(cible or M_.mean(0)); fait = ~ouvert

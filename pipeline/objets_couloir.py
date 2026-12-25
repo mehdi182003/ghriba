@@ -340,25 +340,73 @@ def combine():
     return poser([solide(f, (-.118, -.032, -.006), (.118, .032, .070), .0011, "bakelite", 5500, "combine")], (0, 0, .0010))
 
 
+VOILE = dict(nu=208, nv=146, larg=1.62, ls=.228, bas=.900, v=3)      # sheet over the mirror: points, width, cloth above the string, below it
+
+
+def plis(L, C, lmin, lmax, r, plats=0.0):
+    """Pleats that take a length L of cloth into a length C: for each point of the cloth, where it stands along C and how far it bulges out. plats: share of the stretches left flat between the bunches."""
+    W = []
+    while sum(W) < L:
+        W.append(r.uniform(lmin, lmax))
+    W = np.array(W) * L / sum(W); k = C / L * (1 + .35 * np.array([r.uniform(-1, 1) for _ in W])); k *= C / (k * W).sum(); lisse_ = np.array([r.random() < plats for _ in W])
+    if lisse_.any() and not lisse_.all() and .985 * W[lisse_].sum() + .22 * W[~lisse_].sum() < C:
+        k[lisse_] = .985; k[~lisse_] *= (C - .985 * W[lisse_].sum()) / (k * W)[~lisse_].sum()
+    S_, A, O = [0.0], [0.0], [0.0]; q = np.linspace(0, 1, 41)[1:]
+    for w, e in zip(W, k):
+        c = w * e; a, b = 0.0, w; f = r.uniform(-.10, .10)
+        for _ in range(30):                                                    # how high a bulge uses up the cloth
+            h = (a + b) / 2; x = c * (q + f * np.sin(2 * PI * q)); y = h * np.sin(PI * q) ** 2; l = np.hypot(np.diff(np.r_[0, x]), np.diff(np.r_[0, y])).sum(); a, b = (h, b) if l < w else (a, h)
+        S_ += list(S_[-1] + np.cumsum(np.hypot(np.diff(np.r_[0, x]), np.diff(np.r_[0, y])))); A += list(A[-1] + x); O += list(y)
+    return np.array(S_) / S_[-1], np.array(A), np.array(O)
+
+
+def chute_voile(nu, nv, larg, ls, bas, graine=5, v=1):
+    """The sheet over the mirror (y counted from its middle): nailed along the top, gathered by the string, its corners flopping over it, the rest falling in deep folds."""
+    from drapes import tomber, laisses
+    from etoffe import Grille
+    r = random.Random(graine); s = np.linspace(-larg / 2, larg / 2, nu); js = round(ls / (ls + bas) * (nv - 1)); pente = .050 * s / (larg / 2); l = np.where(np.arange(nv)[None] <= js, np.arange(nv)[None] / js * ls, ls + (np.arange(nv)[None] - js) / (nv - 1 - js) * (bas + pente[:, None])); xa, ya, zs, zt = .8775, .2895, 1.800, 1.9610
+    def contour(c, o, evase=0.0):
+        """Round the frame: c from the middle of the front, o outwards."""
+        d = ya + evase; f = np.abs(c) - (d - .012); sg = np.sign(c); a = np.clip(f / .012, 0, PI / 2); y = np.where(f < 0, c, sg * (d - .012 + .012 * np.sin(a))); x = np.where(f < 0, xa, xa + .012 * (1 - np.cos(a)) + np.clip(f - .012 * PI / 2, 0, None)); nx = np.where(f < 0, -1.0, -np.cos(a)); ny = np.where(f < 0, 0.0, sg * np.sin(a)); return np.stack([np.minimum(x + nx * o, .944), y + ny * o], -1)
+    def section(devant, lmin, lmax, evase, cote=(.05, .10), plats=0.0):
+        """Cloth to spare in front, the rest bunched on the sides."""
+        T_, C_, O_ = [], [], []; dm = ya + evase; bords = [(-larg / 2, -devant, -dm - .052, -dm), (-devant, devant, -dm, dm), (devant, larg / 2, dm, dm + .052)]
+        for (a, b, c, d), (m, n) in zip(bords, (cote, (lmin, lmax), cote)):
+            t, p, o = plis(b - a, d - c, m, n, r, plats if a == -devant else 0); T_.append(a + t * (b - a)); C_.append(c + p); O_.append(o)
+        T_, C_, O_ = (np.concatenate(q) for q in (T_, C_, O_)); return contour(np.interp(s, T_, C_), np.interp(s, T_, O_), evase)
+    lien = section(.46, .028, .105, 0.0, plats=.42); pied = section(.58, .16, .34, .070, (.14, .22)); X = np.zeros((nu, nv, 3)); q = np.abs(s); so = np.sign(s); haut = np.stack([np.full(nu, .905), np.where(q < .284, s, so * (.284 + (q - .284) * .45)), zt + np.clip(q - .284, 0, None) * .86], -1)
+    for j in range(nv):
+        if j <= js:
+            lj = j / js * ls; k = min(1, max(0, (lj - .050) / (ls - .050))); base = haut.copy(); base[:, 0] = .944 - min(lj, .058); X[:, j] = base * (1 - k) + np.concatenate([lien, np.full((nu, 1), zs)], 1) * k; X[:, j, 0] -= .010 * math.sin(PI * k)
+        else:
+            d = l[:, j] - ls; k = np.clip(d / .34, 0, 1); k = k * k * (3 - 2 * k); X[:, j, :2] = lien * (1 - k)[:, None] + pied * k[:, None]; X[:, j, 2] = zs - d
+    I = np.arange(nu * nv).reshape(nu, nv); jt = int(.056 / ls * js); T_ = np.concatenate([I[q < .272][:, :jt + 1].ravel(), I[:, js - 1:js + 2].ravel()]); Rp = np.dstack([np.broadcast_to(s[:, None], (nu, nv)), -np.broadcast_to(l, (nu, nv))]); X[:, js - 1, 2] += .006; X[:, js + 1, 2] -= .001
+    h = .007; lo = np.array((.46, -.50, .76)); n = [int(w / h) for w in (.56, 1.0, 1.42)]; x, y, z = np.meshgrid(*[lo[i] + np.arange(n[i]) * h for i in range(3)], indexing="ij")
+    def boite(c, d, e):
+        a = [np.abs(w - c[i]) - d[i] / 2 + e for i, w in enumerate((x, y, z))]; return np.sqrt(sum(np.maximum(w, 0) ** 2 for w in a)) + np.minimum(np.maximum(np.maximum(a[0], a[1]), a[2]), 0) - e
+    D = np.minimum(np.minimum(boite((.9145, 0, 1.5145), (.067, .568, .882), .010), .949 - x), np.minimum(z - .816, boite((.715, -.235, .86), (.22, .21, .12), .02)))
+    Y = np.dstack([Rp, np.zeros((nu, nv))]); i0, j0 = int(np.argmin(np.abs(s - .60))), int(np.argmin(np.abs(l[-1] - (ls + .56)))); croc = I[i0 - 2:i0 + 3, j0 - 2:j0 + 3].ravel(); P0 = np.array((.915, .312, 1.405)); dx = np.stack([np.zeros(25), np.repeat(np.arange(-2, 3), 5) * .0045, -np.tile(np.arange(-2, 3), 5) * .0045], -1)      # one side was lifted once, and stayed caught on the frame
+    vent = lambda t: (-5.5 * math.exp(-((t - .75) / .30) ** 2), 1.6 * math.sin(t * 7) * math.exp(-((t - .9) / .45) ** 2), 0)
+    return tomber(X, Rp, grille=Grille(D, lo, h), fixes=T_, tirer=[(croc, P0 + dx, .1, .9)], vent=vent, duree=2.8, raide=7e-4, ep=.0035, soi=.0070, sous=16, mu=.5, laisse=laisses(Y, T_, 1.03), graine=graine, bavard="voile")
+
+
 def voile(cy, zt):
-    """The sheet thrown over the mirror, so that nobody looks in. Pinned along its top edge, gathered by the string."""
-    nu, nv, larg, haut = 120, 76, 1.02, 1.10; V, U = [], []; ytop, zl = 1.946, 1.800      # the folds are part of its true shape: cloth to spare, gathered by the string
-    for j in range(nv + 1):
-        for i in range(nu + 1):
-            s, l = (i / nu - .5) * larg, j / nv * haut
-            y = s * (.545 / .70) if abs(s) < .35 else math.copysign(.2725 + (abs(s) - .35), s)
-            ph = 2 * PI * (s * 11.5 + 1.1 * noise.noise(Vector((s * 4.5, 2.2, l * .35)))); bas = min(1, max(0, l - .20) / .55)
-            A = .010 + .040 * bas ** .8 * (.65 + .55 * noise.noise(Vector((s * 6, 9.1, 0))))
-            pli = A * (.5 + .5 * math.sin(ph)); y += .30 * A * math.cos(ph) * bas
-            V.append((.938 - l, cy + y, ytop + .004) if l < .075 else (.851 - pli, cy + y, ytop + .004 - (l - .075) - .012 * math.sin(s * 5 + 1) * bas))
-            U.append((s * 1.45 / .5, -l / .5))
-    f = [(j * (nu + 1) + i, (j + 1) * (nu + 1) + i, (j + 1) * (nu + 1) + i + 1, j * (nu + 1) + i + 1) for j in range(nv) for i in range(nu)]
-    v = make("drap", V, f, "drap", True, U)
-    col = [box((.050, .570, .870), (.912, cy, 1.510), "noir", bev=0), box((.2, 2, 3), (1.049, cy, 1.5), "noir", bev=0), box((.36, .96, .10), (.765, cy, zt - .050), "noir", bev=0), box((.20, .20, .10), (.72, cy - .235, zt + .05), "noir", bev=0)]
-    v = tissu(v, col, lambda k: k // (nu + 1) <= 4 and abs((k % (nu + 1)) / nu - .5) * larg < .352, 20, pli=.25, tris=10500, auto=False)
-    for c in col:
-        bpy.data.objects.remove(c)
-    return v
+    """The sheet thrown over the mirror, so that nobody looks in. Returns it with the line of its string."""
+    from drapes import garder
+    x = garder("voile", chute_voile, **VOILE); nu, nv = x.shape[:2]; js = round(VOILE["ls"] / (VOILE["ls"] + VOILE["bas"]) * (nv - 1)); lien = x[:, js].copy(); x = x + np.array((0, cy, 0)); lien[:, 1] += cy
+    y = x.copy(); y[1:-1] = y[1:-1] * .5 + (x[2:] + x[:-2]) * .25; x = y.copy(); x[:, 1:-1] = y[:, 1:-1] * .5 + (y[:, 2:] + y[:, :-2]) * .25
+    du, dv = np.gradient(x, axis=0), np.gradient(x, axis=1); n = np.cross(du, dv); n /= np.linalg.norm(n, axis=2, keepdims=True) + 1e-9; n = n if n[nu // 2, nv // 2, 0] < 0 else -n; fin_, bas = x[:, -1], np.array((0, 0, -1.0)); ourlet = [fin_ - n[:, -1] * a + bas * b for a, b in ((.0014, .0014), (.0030, .0006), (.0032, -.006), (.0030, -.014))]; x = np.concatenate([x, np.stack(ourlet, 1)], 1); m = x.shape[1]      # the hem, turned in and up
+    s = np.linspace(-.5, .5, nu) * VOILE["larg"]; l = np.r_[np.linspace(0, VOILE["ls"] + VOILE["bas"], nv), VOILE["ls"] + VOILE["bas"] + np.array((.002, .004, .010, .018))]; v = make("drap", x.reshape(-1, 3).tolist(), [(i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j) for i in range(nu - 1) for j in range(m - 1)], "drap", True, [(a / .5 + .37, -b / .5 + .13) for a in s for b in l])
+    c = sum((p.normal.x * p.area for p in v.data.polygons))
+    if c > 0:
+        v.data.flip_normals()
+    q_ = v.modifiers.new("s", "SUBSURF"); q_.levels = 1; apply(v); envers = v.copy(); envers.data = v.data.copy(); bpy.context.scene.collection.objects.link(envers); me = envers.data; nn = [q.normal.copy() for q in me.vertices]
+    for q, d in zip(me.vertices, nn):
+        q.co -= d * .0020
+    me.flip_normals()
+    for o, tris in ((envers, 4600), (v, 16800)):
+        q_ = o.modifiers.new("d", "DECIMATE"); q_.ratio = tris / sum(len(p.vertices) - 2 for p in o.data.polygons); apply(o)
+    return lisser(join([v, envers], "drap"), 80), lien
 
 
 @objet((.59, 2.28, 0), (.96, 3.22, 1.99), (-.86, 1.62, 1.42), (.78, 2.72, .98), haut=True)
@@ -379,9 +427,9 @@ def console_miroir_telephone():
     prf = arrondi([(0, .004), (.003, .010), (.012, .012), (.018, .020), (.034, .026), (.046, .022), (.050, .012), (.050, -.012)], .0035, 3)
     M = Matrix.Translation((.918, cy, 1.515)) @ Matrix.Rotation(math.radians(-1.6), 4, "Y") @ Matrix(((0, 0, -1, 0), (-1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
     o += poser(cadre(.46, .76, prf, "bois_verni") + [box((.462, .762, .003), (0, 0, .003), "miroir", bev=0), box((.55, .85, .008), (0, 0, -.009), "bois_verni", bev=.001)], M=M)
-    v = voile(cy, zt); o.append(v)
+    v, lien = voile(cy, zt); o.append(v)
     # string tied round sheet and mirror: it follows the outline, it never crosses the cloth
-    P_ = np.array([q.co for q in v.data.vertices]); z = 1.800; coupe = P_[np.abs(P_[:, 2] - z) < .02][:, :2]
+    z = 1.800; coupe = lien[:, :2]
     tour_ = ceinture(np.concatenate([coupe, [[.944, cy - .286], [.944, cy + .286]]]), .0018, 120); tour_[:, 0] = np.minimum(tour_[:, 0], .9465)
     B = [Vector((x, y, z + .010 * math.sin((y - cy) * 9) - .012 * (x < .90))) for x, y in tour_]
     for i in range(3):
