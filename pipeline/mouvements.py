@@ -201,7 +201,11 @@ def ouvre_armoire():
 def passe_porte_basse():
     """Une porte plus basse qu'elle (linteau à 1,80 m, à 1 m devant la racine) : la main prend le linteau, la tête passe dessous, le dos se déplie de l'autre côté."""
     a = Acteur(5.4); a.racine[:, 1] = -a.c((0, 0), (.9, .30), (2.0, .78), (3.2, 1.45), (4.4, 2.05), (5.4, 2.15)); tenue(a, 24); a.suivre(1.7, .1, 4.4, traine=(.6, 0)); a.decor = [((-.75, -1.10, 0), (-.45, -.95, 1.80), (.42, .34, .25)), ((.45, -1.10, 0), (.75, -.95, 1.80), (.42, .34, .25)), ((-.75, -1.10, 1.80), (.75, -.95, 2.05), (.42, .34, .25))]
-    y = -a.racine[:, 1]; b = ss(y, .12, .55) * (1 - ss(y, 1.35, 2.0)); a.bt += 18 * b; a.dt += 40 * b; a.bassin[:, 2] -= .16 * b; a.bassin[:, 1] += .13 * b; a.tt += 6 * b; a.tr += 10 * b; m = ss(a.t, .3, 1.0) * (1 - ss(a.t, 2.6, 3.2)); a.tenir("R", A(-.22, -.92, 1.765), m, unit(A(.1, -.8, .55)), unit(A(0, -.5, -.9)), A(-1, .4, -.3)); a.doigts["R"] = a.doigts["R"] * (1 - m[:, None, None]) + m[:, None, None] * A(8, 40, 34)
+    y = -a.racine[:, 1]; b = ss(y, .12, .55) * (1 - ss(y, 1.35, 2.0)); k = .22 if QUATRE else 1; a.bt += 18 * b * k; a.dt += 40 * b * k; a.bassin[:, 2] -= .16 * b * k; a.bassin[:, 1] += .13 * b * k; a.tt += 6 * b; a.tr += 10 * b; 
+    if QUATRE:                                                                   # the fourth one hooks the true edge, and only bends as much as the wood asks
+        import passages
+        a.porte = (1.80, .15, .90, .95); a.sens = 1; passages.au_linteau(a, "R", -.20, (.3, 1.0), (2.3, 2.8)); passages.au_montant(a, "L", 1.10, (1.5, 2.1), (3.1, 3.6)); a.tl += a.r(a.c((0, 0), (2.9, 0), (3.3, 32), (3.9, 34), (4.1, -26), (4.8, -24), (5.4, 0)), 4, .6); a.machoire += 4; a.respirer(.3); a.gene = passages.se_glisser(a, tours=6); return a
+    m = ss(a.t, .3, 1.0) * (1 - ss(a.t, 2.6, 3.2)); a.tenir("R", A(-.22, -.92, 1.765), m, unit(A(.1, -.8, .55)), unit(A(0, -.5, -.9)), A(-1, .4, -.3)); a.doigts["R"] = a.doigts["R"] * (1 - m[:, None, None]) + m[:, None, None] * A(8, 40, 34)
     m2 = ss(a.t, 1.5, 2.2) * (1 - ss(a.t, 3.3, 3.9)); a.tenir("L", A(.44, -.98, 1.12), m2, unit(A(.2, -.9, .5)), unit(A(1, -.2, 0)), A(.6, 1, .1)); a.doigts["L"] = a.doigts["L"] * (1 - m2[:, None, None]) + m2[:, None, None] * A(14, 30, 26); a.tl += a.r(a.c((0, 0), (2.7, 0), (3.1, 32), (3.7, 34), (3.9, -26), (4.7, -24), (5.4, 0)), 4, .6); a.machoire += 4; a.respirer(.3); d = {n: a.doigts[n].copy() for n in "LR"}; a.doigts_vivants(6, .6, 9); return a
 
 
@@ -284,10 +288,10 @@ def bloquee():
 @clip()
 def se_deplie():
     """Un tas de linge dans un coin. Il respire. Une vertèbre craque, puis une autre : il se déplie jusqu'à deux mètres, la tête en dernier, et la tête se lève."""
-    a = Acteur(8.5); a.envers, a.sous_pas = True, 32; u = a.c((0, 0), (1.3, 0), (1.42, .07), (2.0, .08), (2.12, .20), (2.7, .22), (3.4, .42), (3.9, .45), (5.2, .86), (6.4, 1), (8.5, 1)); v = a.r(u, 3, .6); w = np.clip(v, 0, 1.1); q = 1 - w; a.bt += 7 * w + 62 * q; a.dt += 17 * w + 62 * q; a.bassin += A(-.018, .055, -.055)[None] * w[:, None] + A(0, .30, -.70)[None] * q[:, None]; a.bassin[:, 0] += .05 * np.sin(np.pi * np.clip(w, 0, 1)); a.br += 8 * np.sin(np.pi * np.clip(w, 0, 1)); a.dr += -10 * np.sin(np.pi * np.clip(w, 0, 1)) - 4 * w
+    a = Acteur(8.5); a.envers, a.sous_pas = True, 32; u = a.c((0, 0), (1.3, 0), (1.42, .07), (2.0, .08), (2.12, .20), (2.7, .22), (3.4, .42), (3.9, .45), (5.2, .86), (6.4, 1), (8.5, 1)); v = a.r(u, 3, .6); w = np.clip(v, 0, 1.1); q = 1 - w; a.bt += 7 * w + 62 * q; a.dt += 17 * w + (33 if QUATRE else 62) * q; a.bassin += A(-.018, .055, -.055)[None] * w[:, None] + A(0, .30, -.70)[None] * q[:, None]; a.bassin[:, 0] += .05 * np.sin(np.pi * np.clip(w, 0, 1)); a.br += 8 * np.sin(np.pi * np.clip(w, 0, 1)); a.dr += -10 * np.sin(np.pi * np.clip(w, 0, 1)) - 4 * w
     for n, t0 in (("R", 2.6), ("L", 3.9)):
         c = SIGNE[n]; f = 1 - ss(a.t, t0, t0 + 1.4); a.pied[n]["p"][:, 1] += .26 * f * (1 if n == "R" else 1.0); a.pied[n]["tangage"] = 62 * f; a.pied[n]["p"][:, 0] += c * .05 * f; a.genou[n] = np.tile(A(c * .5, -1, .2), (a.n, 1))
-    h = a.r(ss(a.t, 6.3, 7.1), 2.5, .55); a.tt += 100 * q + 46 * np.clip(w, 0, 1) - 42 * h; a.tr += 9 * h - 14 * np.sin(np.pi * np.clip(w, 0, 1)); a.cou[:] = .5; k = coup(a.t, 1.34, .05, .3) + coup(a.t, 2.04, .05, .3) + coup(a.t, 6.9, .05, .3); a.tl += 12 * k; a.dr += 5 * k; a.machoire += 4 + 9 * h * coup(a.t, 6.9, .2, .8)
+    h = a.r(ss(a.t, 6.3, 7.1), 2.5, .55); a.tt += (118 if QUATRE else 100) * q + 46 * np.clip(w, 0, 1) - 42 * h; a.tr += 9 * h - 14 * np.sin(np.pi * np.clip(w, 0, 1)); a.cou[:] = .5 - (.16 * q if QUATRE else 0); k = coup(a.t, 1.34, .05, .3) + coup(a.t, 2.04, .05, .3) + coup(a.t, 6.9, .05, .3); a.tl += 12 * k; a.dr += 5 * k; a.machoire += 4 + 9 * h * coup(a.t, 6.9, .2, .8)
     for n in "LR":
         c = SIGNE[n]; m = 1 - ss(a.t, 2.6 if n == "L" else 3.6, 5.0 if n == "L" else 5.8); a.tenir(n, np.stack([c * (.20 + .10 * (1 - m)), -.30 + .02 * c + 0 * m, .055 + 0 * m], 1), m, A(-c * .35, -1, 0), A(0, 0, -1), A(c, .5, .3)); a.doigts[n] = a.doigts[n] + (20 * m * (1 - ss(a.t, 1.9, 2.3)))[:, None, None]; a.bras[n][0] = a.bras[n][0] + 6
     a.respirer(.22, 1.2); a.doigts_vivants(6, .5, 3); return a
@@ -311,7 +315,7 @@ def recule_noir():
 @clip()
 def s_effondre():
     """Elle se vide : à 0,45 s le corps n'est plus là (cacher les matières de peau, garder robe et fouta), la robe tombe seule et s'étale au sol."""
-    a = tenue(Acteur(3.0), 22, (2, 6, 0)); a.vide = .42; t = np.maximum(a.t - .42, 0); z = np.minimum(.5 * 9.81 * t * t * .8, .86); q = ss(z, 0, .86); a.bassin[:, 2] -= z; a.bassin[:, 1] += .10 * q; a.dt += 70 * ss(a.t, .50, .95); a.bt += 30 * ss(a.t, .50, .95); a.br += 14 * q; a.dl += 24 * q; a.tt += 80 * ss(a.t, .45, .9); a.machoire += 20 * coup(a.t, .2, .15, .4); a.tr += 20 * a.r(ss(a.t, .12, .2), 5, .5)
+    a = tenue(Acteur(3.0), 22, (2, 6, 0)); a.vide = .42; a.touche_sol = False; t = np.maximum(a.t - .42, 0); z = np.minimum(.5 * 9.81 * t * t * .8, .86); q = ss(z, 0, .86); a.bassin[:, 2] -= z; a.bassin[:, 1] += .10 * q; a.dt += 70 * ss(a.t, .50, .95); a.bt += 30 * ss(a.t, .50, .95); a.br += 14 * q; a.dl += 24 * q; a.tt += 80 * ss(a.t, .45, .9); a.machoire += 20 * coup(a.t, .2, .15, .4); a.tr += 20 * a.r(ss(a.t, .12, .2), 5, .5)
     for n in "LR":
         c = SIGNE[n]; a.genou[n] = np.tile(A(c * 1.2, -1, 0), (a.n, 1)); a.bras[n][1] = a.bras[n][1] + 42 * q; a.bras[n][0] = a.bras[n][0] + 24 * q; a.mou[n] = (2.6, .7)
     return a

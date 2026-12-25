@@ -18,6 +18,22 @@ def sol_plat(p):
     return np.zeros(len(p))
 
 
+_MAIN = {}
+
+
+def _main(k):
+    """Skin points of one hand, bone by bone (the thumb with the palm), a few dozen each: what may not go through the floor."""
+    if k not in _MAIN:
+        V, _, J, W, _, noms = peau(); dom = np.array(noms)[J[np.arange(len(V)), W.argmax(1)]]; q = {b: V[dom == b] for b in SQ.noms if b.endswith(k) and (b[0] == "f" and b[1].isdigit() or b[:2] in ("t0", "t1") or b.startswith("hand"))}; o = {b: v[::max(1, len(v) // 40)] if len(v) else SQ.bout[b][None] for b, v in q.items() if b[0] == "f"}; o["hand" + k] = np.vstack([v[::4] for b, v in q.items() if b[0] != "f"]); _MAIN[k] = o
+    return _MAIN[k]
+
+
+def _pied(k):
+    if "p" + k not in _MAIN:
+        V, _, J, W, _, noms = peau(); _MAIN["p" + k] = V[(np.array(noms)[J[np.arange(len(V)), W.argmax(1)]] == "foot" + k) & (V[:, 2] < CHEVILLE[k][2])]
+    return _MAIN["p" + k]
+
+
 class Acteur:
     def __init__(s, duree, boucle=False):
         s.boucle = duree if boucle else None; s.n = int(round(duree * IPS)) + 1; s.t = np.arange(s.n) / IPS; s.duree = duree; z = lambda *k: np.zeros((s.n,) + k)
@@ -37,7 +53,7 @@ class Acteur:
         s.doigts = {n: np.tile(A(9, 11, 9), (s.n, 4, 1)) for n in "LR"}           # curl of each joint
         s.ecart = {n: np.full(s.n, 2.0) for n in "LR"}; s.pouce = {n: np.full(s.n, 8.0) for n in "LR"}
         s.machoire, s.levre = np.full(s.n, 4.0), z(); s.yeux = z(2)               # degrees: right-left, up-down
-        s.sol = sol_plat; s.jambes_libres = False; s.pli = 0.0; s.ecrase = {}; s.descente_auto = True; s.plafond = False; s.decor = []
+        s.sol = sol_plat; s.jambes_libres = False; s.pli = 0.0; s.ecrase = {}; s.descente_auto = True; s.plafond = False; s.touche_sol = True; s.decor = []
 
     # -------------------------------------------------- helpers to write
     def c(s, *K):
@@ -120,6 +136,27 @@ class Acteur:
         p = np.broadcast_to(np.asarray(p, float), (s.n, 3)); q = dict(p=p, w=np.broadcast_to(np.asarray(w, float), (s.n,)), vers=vers, paume=paume); q.update(dict(pole=pole) if pole is not None else {}); s.main[n] = q
 
     # -------------------------------------------------- solving
+    def au_sol(s, k, W, Gh, peau_=.003):
+        """Finger angles opened until the nails lie on the ground, and how much the wrist must still rise (metres, smooth in time)."""
+        from scipy.ndimage import gaussian_filter1d, maximum_filter1d
+        c = SIGNE[k]; md = "wrap" if s.boucle else "nearest"; D = np.array(np.broadcast_to(s.doigts[k], (s.n, 4, 3)), float); H = SQ.tete["hand" + k]; N = lambda x: np.broadcast_to(np.asarray(x, float), (s.n,)); ouvert = np.zeros((s.n, 4)); part = (1.0, .75, .45); Q = _main(k)
+        doux = lambda x: (lambda y: np.concatenate([y, y[:1]]) if s.boucle else y)(gaussian_filter1d(maximum_filter1d(x[:-1] if s.boucle else x, 5, axis=0, mode=md), 1.5, axis=0, mode=md)); bas_ = lambda g, p, b, av: p[:, 2] + ((Q[b] - av) @ g[:, 2, :].T).min(0)
+        def mesurer(o):
+            z = np.zeros((s.n, 4))
+            for i in range(4):
+                g, p, av = Gh, W, H; r = []
+                for j in range(3):
+                    b = "f%d%d%s" % (i, j, k); p = p + ap(g, SQ.tete[b] - av); av = SQ.tete[b]; cr = rot(A(0, 1, 0), c * (D[:, i, j] - o[:, i] * part[j])); g = g @ (cr @ rot(GAUCHE, (i - 1.5) * N(s.ecart[k])) if j == 0 else cr); r.append(bas_(g, p, b, av))
+                z[:, i] = np.min(r, 0) - peau_
+            return z
+        z = mesurer(ouvert)
+        if z.min() >= 0 and (W[:, 2] + ((Q["hand" + k] - H) @ Gh[:, 2, :].T).min(0)).min() > peau_:
+            return D, np.zeros(s.n)
+        lim = np.minimum(46, 28 + D.max(2))
+        for _ in range(6):
+            ouvert = np.clip(ouvert + np.degrees(np.maximum(-z, 0) / .15) * .9 - np.where((z > .012) & (ouvert > 0), 4, 0), 0, lim); z = mesurer(ouvert)
+        ouvert = doux(ouvert); z = mesurer(ouvert); base = W[:, 2] + ((Q["hand" + k] - H) @ Gh[:, 2, :].T).min(0) - peau_; reste = np.maximum(-np.minimum(z.min(1), base), 0); return D - ouvert[..., None] * A(*part), doux(reste)
+
     def resoudre(s):
         n = s.n; N = lambda x: np.broadcast_to(np.asarray(x, float), (n,)); Rr = rot(HAUT, N(s.lacet)); R = {}
         R["hips"] = euler(N(s.bt), N(s.br), N(s.bl), n); R["spine"] = euler(N(s.dt) * .5, N(s.dr) * .5, N(s.dl) * .45, n); R["chest"] = euler(N(s.dt) * .5, N(s.dr) * .5, N(s.dl) * .55, n)
@@ -127,6 +164,8 @@ class Acteur:
         for k in "LR":                                                           # ankles first: where the ground asks them to be
             q = s.pied[k]; tg = N(q["tangage"]); Rl = rot(HAUT, N(q["lacet"])); Rt = rot(GAUCHE, tg); piv = np.where((tg > 0)[:, None], ORTEIL[k] - CHEVILLE[k] * [1, 1, 0], TALON[k] - CHEVILLE[k] * [1, 1, 0]); h = A(0, 0, CHEVILLE[k][2]); Gp[k] = Rl @ rot(AVANT, -N(q["roulis"])) @ Rt
             C[k] = q["p"] + ap(Rl @ rot(AVANT, -N(q["roulis"])), piv + ap(Rt, h - piv)); C[k][:, 2] += s.sol(q["p"])
+            if QUATRE and not s.plafond and s.touche_sol:                        # toes neither
+                b = C[k][:, 2] + ((_pied(k) - CHEVILLE[k]) @ Gp[k][:, 2, :].T).min(0) - .002; C[k][:, 2] += np.maximum(-b, 0)
             if s.plafond:                                                        # feet hooked to the ceiling
                 Gp[k] = Rl @ rot(GAUCHE, 180.0 - tg); C[k] = q["p"] - A(0, 0, CHEVILLE[k][2])
         for _ in range(2 if s.descente_auto and not s.jambes_libres and not s.plafond else 0):       # hips come down when a leg is too short
@@ -156,6 +195,10 @@ class Acteur:
             cu, co_, tw = (N(x) for x in s.poignet[k]); Gh = G2 @ rot(A(0, 1, 0), c * cu) @ rot(GAUCHE, co_) @ rot(HAUT, c * tw)
             if m is not None and "vers" in m:                                    # fingers towards `vers`, palm towards `paume`
                 v = unit(np.broadcast_to(np.asarray(m["vers"], float), (n, 3))); pm = unit(np.broadcast_to(np.asarray(m["paume"], float), (n, 3))); Gi = repere(v, pm) @ SQ.par["hand" + k].T; Gh = melange(Gh, Gi, w[:, 0])
+            if QUATRE and not s.plafond and s.touche_sol:                        # nails do not go through the floor: the fingers give first, then the elbow
+                D, haut = s.au_sol(k, W, Gh); s.doigts[k] = D
+                if haut.max() > 1e-4:
+                    W = W + haut[:, None] * A(0, 0, 1); G1, G2b, E, W = SQ.deux_os("arm" + k, S, W, pole); G2 = G2b
             M = tr(G2) @ Gh; ax = SQ.par["arm" + k]["F2"][:, 0]; from scipy.spatial.transform import Rotation as Ro                        # most of the twist goes to the forearm, hidden in the sleeve
             qv = Ro.from_matrix(M).as_quat(); pr = (qv[:, :3] * ax).sum(1); ang = np.degrees(2 * np.arctan2(pr, qv[:, 3])); ang = (ang + 180) % 360 - 180; G2 = G2 @ rot(ax, ang * .72)
             R["arm" + k] = tr(G["clav" + k]) @ G1; R["fore" + k] = tr(G1) @ G2; R["hand" + k] = tr(G2) @ Gh; bout[k] = W

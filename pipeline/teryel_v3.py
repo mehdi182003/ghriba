@@ -146,7 +146,7 @@ def planche3(sortie, nom, temps=None, vue=None):
 
 
 # ---------------------------------------------------------------- glTF
-def animations(chemin, clips):
+def animations(chemin, clips, k_=1.0):
     """Writes the clips straight into the glb: turns and shifts of every joint, thirty keys a second."""
     b = open(chemin, "rb").read(); n = struct.unpack("<I", b[12:16])[0]; J = json.loads(b[20:20 + n]); B = bytearray(b[28 + n:28 + n + struct.unpack("<I", b[20 + n:24 + n])[0]]); C = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], float); nodes = J["nodes"]; idx = {q.get("name"): i for i, q in enumerate(nodes)}; par = {c: i for i, q in enumerate(nodes) for c in q.get("children", [])}
     def mat(q):
@@ -164,7 +164,7 @@ def animations(chemin, clips):
     for nom in clips:
         c = Clip(nom); T = c.n; W = {}; te = acc(np.arange(T) / IPS, "SCALAR", True); ch, sa = [], []
         for j in joints:
-            q = nodes[j]["name"]; R, t = (c.a.G[q], c.a.P[q] - np.einsum("fij,j->fi", c.a.G[q], SQ.tete[q])) if q in SQ.tete else (c.R[:, c.noms.index(q)].astype(float), c.t[:, c.noms.index(q)].astype(float)); D = np.zeros((T, 4, 4)); D[:, 3, 3] = 1; D[:, :3, :3] = C @ R @ C.T; D[:, :3, 3] = t @ C.T; W[j] = D @ G0[j]
+            q = nodes[j]["name"]; R, t = (c.a.G[q], c.a.P[q] - np.einsum("fij,j->fi", c.a.G[q], SQ.tete[q])) if q in SQ.tete else (c.R[:, c.noms.index(q)].astype(float), c.t[:, c.noms.index(q)].astype(float)); D = np.zeros((T, 4, 4)); D[:, 3, 3] = 1; D[:, :3, :3] = C @ R @ C.T; D[:, :3, 3] = t @ C.T * k_; W[j] = D @ G0[j]
         for j in joints:
             p = par.get(j); L = np.linalg.inv(W[p] if p in W else glob(p) if p is not None else np.eye(4)) @ W[j]; M = L[:, :3, :3] / np.linalg.norm(L[:, :3, :3], axis=1, keepdims=True); q = quat(M); q = q[:, [1, 2, 3, 0]]; s = np.sign((q[1:] * q[:-1]).sum(1)); s[s == 0] = 1; q[1:] *= np.cumprod(s)[:, None]; tr = L[:, :3, 3]
             for x, typ, voie, bouge in ((q, "VEC4", "rotation", True), (tr, "VEC3", "translation", np.ptp(tr, axis=0).max() > 2e-5)):
