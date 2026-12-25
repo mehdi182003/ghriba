@@ -299,6 +299,7 @@ class Run:
             yield from self.land(x, y); self.me.set_editor_property("Yaw", float(yaw))
             for m, name in enumerate(names):
                 self.hud.call_method("Regler", (m,)); yield 2.5; n = len(self.ms); yield 2.0; a = sorted(self.ms[n:]) or [0]; self.table.append(dict(lieu=place, mode=name, ms=round(a[len(a) // 2], 1))); self.photo("i_%s_%d" % (place, m)); yield .6
+        yield from self.tap("B"); yield .5; ok("B lance la mesure", h("Banc") == 0 and h("Mode") == 0, h("Banc")); yield from self.until(lambda: h("Banc") < 0, 30); ok("la mesure choisit un mode", h("Banc") < 0 and h("Mode") == h("Mieux") and len(h("Mesures")) > 0, "%s gardé, images par seconde : %s" % (names[h("Mode")], ", ".join(str(x) for x in h("Mesures")))); self.photo("i_mesure"); yield .5
         self.hud.call_method("Regler", (2,)); self.console("r.ScreenPercentage 0"); t = {p: [r["ms"] for r in self.table if r["lieu"] == p] for p in ("couloir", "axxam")}
         for p, v in t.items():
             ok("%s : chaque mode coûte plus que le précédent" % p, v == sorted(v), "  ".join("%s %.0f ms" % (a, b) for a, b in zip(names, v)))

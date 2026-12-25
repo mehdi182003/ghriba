@@ -1,9 +1,10 @@
-"""Picture settings: four modes the player switches with G, a frame counter with H. Kept in their own save slot, so a new game does not lose them.
-   Everything is drawn and applied by BP_Ecran (see build_joueur.screen). "Haut" gives exactly the values of DefaultEngine.ini: what the checks and the pictures are made with."""
+"""Picture settings: four modes the player switches with G, a frame counter with H, and B that tries the modes on this computer and keeps the best one that stays fluid. Kept in their own save slot, so a new game does not lose them.
+   Everything is drawn and applied by BP_Ecran (see build_joueur.screen). "Haut" (2) gives exactly the values of DefaultEngine.ini: what the checks and the pictures are made with."""
 import unreal
 
 MODES = ("Bas", "Moyen", "Haut", "Max")
-FIRST = 2                                                                    # the mode of a first launch
+FLUID, SETTLE, COUNT = 30, 2.0, 2.5                                         # images per second to hold; seconds left to a mode to settle, then to be counted
+FIRST = 1                                                                    # the mode of a first launch: what the target laptop keeps above 30 images per second
 SAYS = ("le plus fluide : ombres et reflets simplifiés", "bon compromis entre fluidité et beauté", "tous les effets, l'image prévue pour le jeu", "pleine résolution : pour une carte graphique puissante")
 # console command: one value per mode. Lumen and the fog stay on everywhere, the house is black without them.
 # The groups come first: what follows corrects them, and what DefaultEngine.ini pins (fog grid, texture memory) has to be set by hand
@@ -17,7 +18,8 @@ def saved(J):
 
 
 VARS = [("Ordres", ["string"], ["%s " % o for o, _ in ORDERS]), ("Valeurs", ["string"], [str(v) for _, vs in ORDERS for v in vs]), ("Modes", ["string"], list(MODES)), ("Dit", ["string"], list(SAYS)),
-        ("Mode", "int", FIRST), ("Rang", "int", 0), ("Compteur", "bool", False), ("Epreuve", "bool", False), ("Montre", "float", 0.0), ("Millis", "float", 33.0)]
+        ("Mode", "int", FIRST), ("Rang", "int", 0), ("Compteur", "bool", False), ("Epreuve", "bool", False), ("Montre", "float", 0.0), ("Millis", "float", 33.0),
+        ("Banc", "int", -1), ("Duree", "float", 0.0), ("Images", "float", 0.0), ("Mieux", "int", 0), ("Mesures", ["string"], [])]
 
 
 def functions(J, bp):
@@ -41,20 +43,43 @@ def functions(J, bp):
         (:then
           (@Mode (Class|BP_Reglages|GetMode :self _asbp_reglages))
           (@Compteur (Class|BP_Reglages|GetCompteur :self _asbp_reglages))))""")                         # nothing can follow a cast: BeginPlay applies the mode
+    # B: from the lightest mode up, until one falls under FLUID images per second where the player stands
+    J.func(bp, "Mesurer", [("Numero", "int")], """
+      (if (== Numero 0) (@Mieux 0) (Utilities|Array|Clear $Mesures))
+      (@Banc Numero)
+      (@Duree 0.0)
+      (@Images 0.0)
+      (CallFunction|Regler :Numero Numero)""")
+    J.func(bp, "Essayer", [("Dt", "float")], """
+      (@Montre 5.0)
+      (@Duree (+ $Duree Dt))
+      (if (> $Duree %(settle)s) (@Images (+ $Images 1.0)))
+      (if (> $Duree %(end)s)
+        (bind tient (> $Images %(need)s))
+        (Utilities|Array|Add $Mesures (Utilities|String|ToString(Integer) (Math|Float|Round (/ $Images %(count)s))))
+        (if tient (@Mieux $Banc))
+        (if (and tient (< $Banc %(last)d))
+          (CallFunction|Mesurer :Numero (+ $Banc 1))
+        (else
+          (@Banc -1)
+          (CallFunction|Regler :Numero $Mieux)
+          (CallFunction|Garder))))""" % dict(settle=SETTLE, end=SETTLE + COUNT, count=COUNT, need=FLUID * COUNT, last=len(MODES) - 1))
     # first press: shows the mode; the next ones change it
     J.func(bp, "Touches", [("Dt", "float")], """
       (@Millis (+ (* $Millis 0.95) (* Dt 50.0)))
       (@Montre (- $Montre Dt))
       (bind pc (Game|GetPlayerController 0))
-      (if %(g)s
+      (if (>= $Banc 0) (CallFunction|Essayer :Dt Dt)
+      (elif %(b)s (CallFunction|Mesurer :Numero 0)
+      (elif %(g)s
         (if (> $Montre 0.0)
           (CallFunction|Regler :Numero (Math|Integer|%%(Integer) (+ $Mode 1) %(n)d))
           (CallFunction|Garder))
         (@Montre 5.0)
       (elif %(h)s
         (@Compteur (not $Compteur))
-        (CallFunction|Garder)))""" % dict(g=J.pressed("G"), h=J.pressed("H"), n=len(MODES)))
-    say = lambda t, x, y, size, a="1.0": "(CallFunction|Ecrire :Phrase %s :X (* X %s) :Y (* Y %s) :Taille (* Y %s) :Force %s)" % (t, x, y, size, a)
+        (CallFunction|Garder)))))""" % dict(b=J.pressed("B"), g=J.pressed("G"), h=J.pressed("H"), n=len(MODES)))
+    say = lambda t, x, y, size, a="1.0": "(CallFunction|Ecrire :Phrase %s :X (* X %s) :Y (* Y %s) :Points (* Y %s) :Force %s)" % (t, x, y, size, a)
     names = "\n".join("        %s" % say('"%s"' % m, round(.38 + .08 * i, 3), .125, .0016, "(select (== $Mode %d) 1.0 0.35)" % i) for i, m in enumerate(MODES))
     rate = '(Utilities|String|Append (Utilities|String|ToString(Integer) (Math|Float|Round (/ 1000.0 (Math|Float|Max(Float) $Millis 1.0)))) " images par seconde")'
     J.func(bp, "Panneau", [("X", "float"), ("Y", "float")], """
@@ -65,5 +90,5 @@ def functions(J, bp):
         %s
         %s
         %s
-      (elif $Compteur %s))""" % (say('"Qualité de l\'image"', .5, .075, .0012, "0.7"), names, say("(Utilities|Array|Get(acopy) $Dit $Mode)", .5, .172, .00105, "0.85"), say(rate, .5, .208, .00105, "0.85"),
-                                  say('"G : changer          H : garder le compteur à l\'écran"', .5, .245, .0009, "0.55"), say(rate, .925, .03, .00095, "0.75")))
+      (elif $Compteur %s))""" % (say('"Qualité de l\'image"', .5, .075, .0012, "0.7"), names, say('(select (>= $Banc 0) "Je mesure ton ordinateur : quelques secondes..." (Utilities|Array|Get(acopy) $Dit $Mode))', .5, .172, .00105, "0.85"), say(rate, .5, .208, .00105, "0.85"),
+                                  say('"G : changer     B : choisir pour mon ordinateur     H : compteur"', .5, .245, .0009, "0.55"), say(rate, .925, .03, .00095, "0.75")))
