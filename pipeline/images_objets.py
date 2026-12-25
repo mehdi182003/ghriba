@@ -14,5 +14,5 @@ if __name__ == "__main__":
         atelier.revoir(opt["un"], tuple(int(x) for x in res.split("x")), int(spp), {}); sys.exit()
     a, b = (int(x) for x in opt.get("part", "0/1").split("/")); sortie = os.environ.get("SORTIE", atelier.IMG); reste = [n for n, q in atelier.ATELIER.items() if q["f"].__module__ in ["objets_" + m for m in modules]]
     for n in reste[a::b]:
-        if not os.path.exists(os.path.join(sortie, n + ".png")):
+        if not any(os.path.exists(os.path.join(d, n + ".png")) for d in (sortie, atelier.IMG)):
             r = subprocess.run([sys.executable, __file__, *modules, "--un=" + n, "--res=" + res, "--spp=" + spp], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True); print(n, "ok" if r.returncode == 0 else r.stderr[-300:], flush=True)
