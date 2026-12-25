@@ -4,7 +4,7 @@ The editor must run in English (-culture=en): Blueprint node names are translate
 Every Blueprint is rebuilt from the text in this file, so change the graphs here and not in the editor.
 Values come from the mock-up: game/scripts/joueur.gd, recit.gd, sons.gd.
 """
-import hashlib, importlib, json, math, os, re, sys
+import functools, hashlib, importlib, json, math, os, re, sys
 import unreal
 from editor_toolset.toolsets.actor import ActorTools
 import toolset_registry
@@ -130,7 +130,7 @@ DIRECT = {"Actor|GetActorOfClass": _G + "GetActorOfClass", "Actor|GetAllActorsOf
           "Game|Player|IsInputKeyDown": _P + "IsInputKeyDown", "Game|Player|WasInputKeyJustPressed": _P + "WasInputKeyJustPressed", "Utilities|FlowControl|Delay": _K + "Delay", "Rendering|Components|Light|SetIntensity": "/Script/Engine.LightComponent:SetIntensity",
           "Math|Float|Clamp(Float)": _M + "FClamp", "Math|Float|Floor": _M + "FFloor", "Math|Float|Max(Float)": _M + "FMax", "Math|Float|Min(Float)": _M + "FMin", "Math|Float|Absolute(Float)": _M + "Abs", "Math|Vector|MakeVector": _M + "MakeVector",
           "Math|Vector|BreakVector": _M + "BreakVector", "Math|Rotator|MakeRotator": _M + "MakeRotator", "Math|Trig|Sin(Radians)": _M + "Sin", "Math|Trig|Cos(Radians)": _M + "Cos", "Math|Interpolation|FInterpTo": _M + "FInterpTo",
-          "Math|Interpolation|FInterptoConstant": _M + "FInterpTo_Constant", "Utilities|Struct|MakeLinearColor": _M + "MakeColor", "Utilities|String|Append": _L + "Concat_StrStr", "Utilities|String|IsEmpty": _L + "IsEmpty", "Utilities|String|ToString(Integer)": _L + "Conv_IntToString", "Math|Float|Round": _M + "Round",
+          "Math|Interpolation|FInterptoConstant": _M + "FInterpTo_Constant", "Utilities|Struct|MakeLinearColor": _M + "MakeColor", "Utilities|String|Append": _L + "Concat_StrStr", "Utilities|String|IsEmpty": _L + "IsEmpty", "Utilities|String|ToString(Integer)": _L + "Conv_IntToString", "Utilities|String|StringToName": _L + "Conv_StringToName", "Math|Float|Round": _M + "Round",
           "Math|Boolean|NOTBoolean": _M + "Not_PreBool", "Math|Boolean|ANDBoolean": _M + "BooleanAND", "Math|Boolean|ORBoolean": _M + "BooleanOR", "Math|Rotator|CombineRotators": _M + "ComposeRotators", "Transformation|SetWorldRotation": _S + "K2_SetWorldRotation",
           "SystemLibrary!!Utilities|IsValid": _K + "IsValid", "Utilities|Array|ForEachLoop": "macro:/Engine/EditorBlueprintResources/StandardMacros.StandardMacros:ForEachLoop",
           "Utilities|GetDisplayName": _K + "GetDisplayName", "Development|ExecuteConsoleCommand": _K + "ExecuteConsoleCommand",
@@ -310,6 +310,7 @@ def sites():
 
 
 def corridor(BI, BS):
+    import lumieres; importlib.reload(lumieres)
     A = unreal.AmbientSound; T = unreal.load_asset(TERYEL) if EAL.does_asset_exist(TERYEL) else None      # without her, the same scenes play with the lights and the sounds alone
     has = {str(v) for v in B.list_variables(T)} if T else set()
     bp = blueprint("BP_Couloir", unreal.Actor, [
@@ -317,7 +318,7 @@ def corridor(BI, BS):
         ("Ampoule", unreal.PointLight, None), ("VerreAmpoule", unreal.StaticMeshActor, None), ("Force", "float", 300.0), ("Niveau", "float", 1.0), ("Scintille", "float", 0.0),
         ("Pluie", A, None), ("Vent", A, None), ("Nappe", A, None), ("Tonalite", A, None), ("Souffle", A, None), ("Coeur", A, None), ("Ecouter", BI.generated_class(), None), ("Porte", "Vector", None),
         ("Connait", ["string"], None), ("Depuis", "float", 0.0), ("Coups", "float", 0.0), ("AEcoute", "bool", False), ("EtatCoup", "int", 0), ("Battant", unreal.StaticMeshActor, None), ("Angle", "float", 0.0), ("AngleBut", "float", 0.0), ("VitessePorte", "float", 34.0),
-        ("Noir", "float", 0.0), ("NoirBut", "float", 0.0), ("Voyage", "bool", False), ("VueLune", "float", 0.0), ("Arrivee", "bool", False), ("But", "Vector", None), ("Message", "string", None), ("Feu", "float", 1.0), ("Tele", "float", 0.0), ("Retour", "Vector", unreal.Vector(-20, -800, 90)), ("Fini", "bool", False), ("Titre", "bool", True), ("Essai", "bool", False), ("Existe", "bool", False), ("Connus", "int", 0), ("Garde", BS.generated_class(), None), ("Traque", "bool", False), ("Bruit", "Vector", None), ("BruitForce", "float", 0.0), ("Visite", "bool", False), ("Saisi", "bool", False), ("CapSaisi", "float", 0.0), ("OuPrise", "Vector", None)] + ([("Elle", T.generated_class(), None)] if T else []))
+        ("Noir", "float", 0.0), ("NoirBut", "float", 0.0), ("Voyage", "bool", False), ("VueLune", "float", 0.0), ("VueLampes", "float", 0.0), ("Vues", ["name"], None), ("Vu", "bool", False), ("Ouvertes", "int", 0), ("Arrivee", "bool", False), ("But", "Vector", None), ("Message", "string", None), ("Feu", "float", 1.0), ("Tele", "float", 0.0), ("Retour", "Vector", unreal.Vector(-20, -800, 90)), ("Fini", "bool", False), ("Titre", "bool", True), ("Essai", "bool", False), ("Existe", "bool", False), ("Connus", "int", 0), ("Garde", BS.generated_class(), None), ("Traque", "bool", False), ("Bruit", "Vector", None), ("BruitForce", "float", 0.0), ("Visite", "bool", False), ("Saisi", "bool", False), ("CapSaisi", "float", 0.0), ("OuPrise", "Vector", None)] + ([("Elle", T.generated_class(), None)] if T else []))
     joueur = "(Game|GetPlayerPawn 0)"
     show = lambda x, y, z, g: '(Elle::Montrer :self $Elle :Ou (%s %s %s %s) :Vers (Transformation|GetActorLocation :self %s) :Geste "%s")' % (V3, x, y, z, joueur, g) if T else ""
     hide = "(Elle::Cacher :self $Elle)" if T else ""
@@ -331,7 +332,7 @@ def corridor(BI, BS):
     LEGS = '(Actor|GetComponentbyClass :self (Game|GetPlayerPawn 0) :ComponentClass "/Script/Engine.CharacterMovementComponent")'
     # she takes his face in her hands ("saisie": the hands close after 0.4 s, 85 cm in front of her). She steps back to the right distance; when he was hidden, he is pulled in front of her instead. She comes in at full speed: without the stop she slides through him
     if T:
-        import importlib, build_teryel; importlib.reload(build_teryel)
+        import build_teryel; importlib.reload(build_teryel)
         func(bp, "Empoigner", [], """
       (bind la (Transformation|GetActorLocation :self $Elle))
       (bind (x y z) (Math|Vector|BreakVector la))
@@ -374,6 +375,30 @@ def corridor(BI, BS):
       (for a (Actor|GetAllActorswithTag :Tag "lune_dehors") (Rendering|SetActorHiddenInGame :self a :bNewHidden dedans))
       (bind moulin (and (and (> x 39950.0) (< x 41050.0)) (and (< y 20.0) (> y -650.0))))
       (for r (Actor|GetAllActorswithTag :Tag "rayon_dedans") (Rendering|SetActorHiddenInGame :self r :bNewHidden (not moulin)))""")
+    # a lamp behind a wall costs as much as the one overhead: only the ones that can be seen from this room, through the doors that are open, stay lit (lumieres.py worked out which)
+    name = lambda t: "(Utilities|String|StringToName :InString %s)" % t; where = '"%s"' % lumieres.ROOMS[-1][0]
+    for n, a, b in reversed(lumieres.ROOMS[:-1]):
+        far = [("(> %s %.1f)" if w == 0 else "(< %s %.1f)") % (q, v[i]) for i, q in enumerate("xyz") for w, v in enumerate((a, b)) if abs(v[i]) not in (9999, 99999)]
+        where = '(select %s "%s" %s)' % (functools.reduce(lambda u, v: "(and %s %s)" % (u, v), far), n, where)
+    seen = lambda d: "(@Ouvertes (+ $Ouvertes 1)) (Utilities|Array|Add $Vues %s)" % name('(Utilities|String|Append (Utilities|String|Append "vue:" ou) "+%s")' % d)
+    leaf = lambda d: """      (for a %s
+        (bind (roulis tangage lacet) (Math|Rotator|BreakRotator (Transformation|GetWorldRotation :self %s)))
+        (if (> (+ (Math|Float|Absolute(Float) roulis) (+ (Math|Float|Absolute(Float) tangage) (Math|Float|Absolute(Float) lacet))) 1.0) %s))""" % (tag("piece:" + d), comp("StaticMeshComponent"), seen(d))
+    func(bp, "Lampes", [], """
+      (@VueLampes $Temps)
+      (bind (x y z) (Math|Vector|BreakVector (Transformation|GetActorLocation :self (Game|GetPlayerPawn 0))))
+      (bind ou %s)
+      (@Ouvertes 0)
+      (Utilities|Array|Clear $Vues)
+      (Utilities|Array|Add $Vues %s)
+%s
+      (if (> (Math|Float|Absolute(Float) $Angle) 1.0) %s)
+      (if (> $Ouvertes 1) (Utilities|Array|Add $Vues %s))
+      (for l %s
+        (@Vu false)
+        (for v $Vues (if (Actor|ActorHasTag :self l :Tag v) (@Vu true)))
+        (Rendering|SetActorHiddenInGame :self l :bNewHidden (not $Vu)))""" % (where, name('(Utilities|String|Append "vue:" ou)'), "\n".join(leaf(d) for d in lumieres.PASSAGES if d != "porte_ancienne"), seen("porte_ancienne"),
+          name('(Utilities|String|Append (Utilities|String|Append "vue:" ou) "+2")'), tag("compte")))
     func(bp, "Tourner", [("Dt", "float")], """
       (if (!= $Angle $AngleBut)
         (@Angle (Math|Interpolation|FInterptoConstant $Angle $AngleBut Dt $VitessePorte))
@@ -455,6 +480,7 @@ def corridor(BI, BS):
       (CallFunction|Lampe :Dt DeltaSeconds)
       (CallFunction|Tourner :Dt DeltaSeconds)
       (if (> (- $Temps $VueLune) 0.3) (CallFunction|Lune))
+      (if (> (- $Temps $VueLampes) 0.15) (CallFunction|Lampes))
       %(attrapee)s
       (if (and (and (not $Titre) (not $Occupe)) (!= $Connus (Utilities|Array|Length $Connait))) (CallFunction|Sauver))
       (if (and $Voyage (not $Occupe)) (@Voyage false) (@Occupe true) (CallFunction|Voyager))

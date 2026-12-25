@@ -460,6 +460,7 @@ def level():
             import build_enigmes; build_enigmes.place("couloir", lambda cls, name, loc, rot=None, folder="", tags=(), **k: spawn(cls, name, loc, rot, folder, tags=[unreal.Name(str(t)) for t in tags], **k))
     if EAL.does_asset_exist("/Game/Commun/Jeu/BP_Libre"):
         import build_physique; build_physique.nommer()
+    import lumieres; lumieres.poser(save=False)
     les.save_current_level()
     log("level", len(act.get_all_level_actors()), "actors")
 

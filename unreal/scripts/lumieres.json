@@ -1,0 +1,354 @@
+{
+"axxam/braises": [
+"axxam",
+"couloir+porte_ancienne",
+"galerie"
+],
+"axxam/douceur_etable": [
+"axxam",
+"couloir+porte_ancienne",
+"escalier+trappe"
+],
+"axxam/douceur_foyer": [
+"axxam",
+"chambre+2",
+"couloir+porte_ancienne",
+"escalier",
+"galerie"
+],
+"axxam/douceur_toit": [
+"axxam",
+"chambre+2",
+"couloir+porte_ancienne",
+"escalier",
+"galerie"
+],
+"axxam/foyer": [
+"axxam",
+"chambre+2",
+"couloir+porte_ancienne",
+"cour+porte_ancienne",
+"escalier",
+"galerie",
+"salon+porte_ancienne"
+],
+"axxam/lune_axxam": [
+"axxam"
+],
+"axxam/mesbah": [
+"axxam",
+"couloir+porte_ancienne",
+"escalier",
+"galerie"
+],
+"chambre/ciel_chambre": [
+"chambre",
+"couloir+porte_chambre",
+"rue",
+"salon"
+],
+"chambre/douceur_armoire": [
+"axxam+2",
+"chambre",
+"couloir+porte_chambre"
+],
+"chambre/douceur_fenetre": [
+"chambre",
+"couloir+porte_chambre"
+],
+"chambre/douceur_sol": [
+"chambre",
+"couloir+porte_chambre"
+],
+"chambre/lune_chambre": [
+"chambre"
+],
+"chambre/plafonnier": [
+"axxam+2",
+"chambre",
+"couloir+porte_chambre"
+],
+"couloir/ampoule": [
+"axxam+porte_ancienne",
+"chambre+porte_chambre",
+"couloir",
+"cour",
+"cuisine+porte_cuisine",
+"salon"
+],
+"couloir/lueur_sous_la_porte": [
+"axxam+porte_ancienne",
+"chambre+porte_chambre",
+"couloir"
+],
+"couloir/lune_couloir": [
+"couloir",
+"cour",
+"cuisine"
+],
+"cour/applique": [
+"couloir",
+"cour",
+"cuisine",
+"rue",
+"salle_eau+porte_salle_eau"
+],
+"cour/douceur_ciel": [
+"couloir",
+"cour",
+"cuisine",
+"galerie",
+"rue",
+"salle_eau+porte_salle_eau",
+"salon"
+],
+"cour/douceur_four": [
+"couloir",
+"cour",
+"cuisine",
+"rue",
+"salle_eau+porte_salle_eau"
+],
+"cour/douceur_puits": [
+"couloir",
+"cour",
+"cuisine",
+"rue",
+"salle_eau+porte_salle_eau"
+],
+"cuisine/ciel_cuisine": [
+"couloir+porte_cuisine",
+"cour",
+"cuisine",
+"salle_eau+porte_salle_eau"
+],
+"cuisine/douceur_fenetre": [
+"couloir+porte_cuisine",
+"cour",
+"cuisine"
+],
+"cuisine/douceur_lampe": [
+"couloir+porte_cuisine",
+"cour",
+"cuisine",
+"salon+porte_cuisine"
+],
+"cuisine/lampe_petrole_lueur_0": [
+"couloir+porte_cuisine",
+"cour",
+"cuisine",
+"salon+porte_cuisine"
+],
+"cuisine/neon": [
+"couloir+porte_cuisine",
+"cour",
+"cuisine",
+"salle_eau+porte_salle_eau",
+"salon+porte_cuisine"
+],
+"facade/douceur_jardin": [
+"rue"
+],
+"facade/douceur_rue": [
+"cour",
+"rue"
+],
+"facade/douceur_ruelle": [
+"cour",
+"cuisine",
+"galerie",
+"rue",
+"salle_eau"
+],
+"facade/lampadaire": [
+"cour",
+"rue",
+"salon"
+],
+"moulin/bougies_settut_lueur_0": [
+"aire+porte_moulin_d",
+"aire+porte_moulin_g",
+"moulin"
+],
+"moulin/bougies_settut_lueur_1": [
+"aire+porte_moulin_d",
+"aire+porte_moulin_g",
+"moulin"
+],
+"moulin/cendres": [
+"moulin"
+],
+"moulin/douceur_bougies": [
+"aire+porte_moulin_d",
+"aire+porte_moulin_g",
+"moulin"
+],
+"moulin/douceur_lune": [
+"aire+porte_moulin_d",
+"aire+porte_moulin_g",
+"moulin"
+],
+"moulin/douceur_presse": [
+"moulin"
+],
+"salleeau/ciel_eau": [
+"cour",
+"rue",
+"salle_eau"
+],
+"salleeau/douceur_fenetre": [
+"cour+porte_salle_eau",
+"salle_eau"
+],
+"salleeau/douceur_sol": [
+"cour+porte_salle_eau",
+"salle_eau"
+],
+"salleeau/hublot": [
+"cour+porte_salle_eau",
+"salle_eau"
+],
+"salleeau/lune_eau": [
+"rue",
+"salle_eau"
+],
+"salon/bougies_salon": [
+"couloir",
+"cour",
+"rue",
+"salon"
+],
+"salon/douceur_bougies": [
+"couloir",
+"rue",
+"salon"
+],
+"salon/douceur_fenetre": [
+"couloir",
+"rue",
+"salon"
+],
+"salon/douceur_tele": [
+"couloir",
+"rue",
+"salon"
+],
+"salon/lune_salon": [
+"couloir",
+"rue",
+"salon"
+],
+"salon/tele": [
+"couloir",
+"rue",
+"salon"
+],
+"source/douceur_voute": [
+"source"
+],
+"source/lueur_1": [
+"source"
+],
+"source/lueur_2": [
+"source"
+],
+"source/lueur_3": [
+"source"
+],
+"source/lueur_4": [
+"source"
+],
+"source/lueur_5": [
+"source"
+],
+"source/lueur_6": [
+"source"
+],
+"source/lueur_7": [
+"source"
+],
+"source/lueur_8": [
+"source"
+],
+"source/lueur_9": [
+"source"
+],
+"soussol/bougie_ossuaire_1_lueur_0": [
+"caverne",
+"galerie",
+"ossuaire"
+],
+"soussol/bougie_ossuaire_2_lueur_0": [
+"caverne",
+"galerie",
+"ossuaire"
+],
+"soussol/bougie_ossuaire_3_lueur_0": [
+"caverne",
+"galerie",
+"ossuaire"
+],
+"soussol/bougie_ossuaire_4_lueur_0": [
+"galerie",
+"ossuaire"
+],
+"soussol/bougie_ossuaire_5_lueur_0": [
+"caverne",
+"galerie",
+"ossuaire"
+],
+"soussol/braises": [
+"caverne",
+"galerie",
+"ossuaire"
+],
+"soussol/douceur_caverne": [
+"caverne",
+"galerie",
+"ossuaire",
+"silos"
+],
+"soussol/douceur_galerie": [
+"escalier",
+"galerie",
+"silos"
+],
+"soussol/douceur_galerie_fond": [
+"galerie",
+"ossuaire"
+],
+"soussol/douceur_nid": [
+"caverne",
+"galerie"
+],
+"soussol/douceur_ossuaire": [
+"caverne",
+"galerie",
+"ossuaire"
+],
+"soussol/douceur_silos": [
+"escalier",
+"galerie",
+"silos"
+],
+"soussol/lampe_escalier_lueur_0": [
+"escalier",
+"galerie",
+"silos"
+],
+"soussol/lampe_galerie_lueur_0": [
+"escalier",
+"galerie",
+"silos"
+],
+"soussol/lampe_ossuaire_lueur_0": [
+"caverne",
+"galerie",
+"ossuaire"
+],
+"soussol/lampe_silos_lueur_0": [
+"escalier",
+"galerie",
+"silos"
+]
+}

@@ -240,6 +240,8 @@ def lamps(lieu, P_):
     L = json_lights(lieu)
     def at(n, up=0.0):                                      # origin of a part, in metres
         x, y, z = P_[n]["pos"]; return (x / 100, -y / 100, z / 100 + up)
+    def mid(n):                                             # middle of a part whose origin is the one of the house
+        a, b = P_[n]["monde"]; return ((a[0] + b[0]) / 200, -(a[1] + b[1]) / 200, (a[2] + b[2]) / 200)
     def oil(n, cd=5.0, **k):
         for i, w in enumerate(wicks(P_, n)):
             L.append(("point", "%s_lueur_%d" % (n, i), (w[0], w[1], w[2] + .03), None, cd, OIL, .012, 6, .6, k))
@@ -253,7 +255,7 @@ def lamps(lieu, P_):
         L += [soft("lampe", (2.6, 1.3, 1.6), 9, (1.0, .66, .36), 4.5), soft("fenetre", (3.3, 3.0, 1.7), 6, (.50, .66, 1.0), 3.5), ("rect", "ciel_cuisine", (3.45, 4.02, 1.75), (3.3, 2.0, .7), 60.0, (.45, .60, 1), 0, 6, 0.0, dict(w=.9, h=.8)),
               ("rect", "neon", (2.90, 1.80, 2.735), (2.90, 1.80, 0), 130.0, (.90, 1, .92), 0, 8, .5, dict(w=1.1, h=.05, tag="courant"))]; oil("lampe_petrole", 25.0, tag="lampe_petrole")
     if lieu == "cour":
-        L += [("point", "applique", at("applique_cour_ampoule"), None, 130.0, BULB, .045, 10, 1.0, dict(tag="courant")), soft("ciel", (4.3, 7.4, 2.6), 26, (.42, .60, 1.0), 6.5), soft("puits", (3.4, 9.7, 2.0), 7, (.42, .60, 1.0), 4.0), soft("four", (5.0, 7.2, 1.7), 28, (.42, .60, 1.0), 4.0)]
+        L += [("point", "applique", mid("applique_cour_ampoule"), None, 130.0, BULB, .045, 10, 1.0, dict(tag="courant")), soft("ciel", (4.3, 7.4, 2.6), 26, (.42, .60, 1.0), 6.5), soft("puits", (3.4, 9.7, 2.0), 7, (.42, .60, 1.0), 4.0), soft("four", (5.0, 7.2, 1.7), 28, (.42, .60, 1.0), 4.0)]
     if lieu == "chambre":
         L += [soft("fenetre", (-4.3, 9.4, 1.6), 9, (.50, .66, 1.0), 4.5), soft("armoire", (-2.6, 9.1, 1.4), 22, (.80, .76, .84), 4.5), soft("sol", (-3.4, 8.6, .8), 8, (.62, .70, .95), 3.5), moonbeam("lune_chambre", (-5.35, 9.83, 1.60), 100, 7, 7, (4.25, 1.3, -3.65)), ("rect", "ciel_chambre", (-5.95, 9.83, 1.7), (-3, 9.83, 1.2), 30.0, (.45, .60, 1), 0, 6, 0.0, dict(w=1.4, h=1.4)), ("point", "plafonnier", (-3.25, 9.325, 2.20), None, 60.0, BULB, .03, 8, .5, dict(tag="courant"))]
     if lieu == "salle_eau":
@@ -436,6 +438,7 @@ def build(lieu):
         import build_enigmes; build_enigmes.place(lieu, spawn)
     if game:                                                # "Prendre le vase" rather than "Prendre" (noms_objets.py)
         import build_physique; build_physique.nommer()
+    import lumieres; lumieres.poser(save=False)
     les.save_current_level(); log("level", lieu, len(act.get_all_level_actors()), "actors", "not imported: " + " ".join(lack) if lack else ""); return lack
 
 

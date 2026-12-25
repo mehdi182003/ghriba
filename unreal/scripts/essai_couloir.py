@@ -163,7 +163,7 @@ class Run:
         t = a.get_actor_location(); self.go(t.x, t.y + 130, -90); yield 1.0; self.photo("f_metier"); yield from self.step("bracelets", t.x, t.y + 130)
         yield from self.until(lambda: f("Moment") == 2, 9); ok("le feu meurt, la porte claque", f("Niveau") < .1 and abs(self.hall.get_editor_property("Angle")) < 5, "niveau %.2f" % f("Niveau")); self.photo("f_noir")
         h = feu.get_actor_location(); self.look(h.x - 20, h.y + 125, (h.x, h.y, h.z)); yield .5; ok("vise : les braises", self.p("Cible") == feu, self.p("Invite"))
-        self.key("E", True); yield 1.5; ok("souffler ranime les braises", f("Haleine") > .2, round(f("Haleine"), 2)); yield from self.until(lambda: f("Moment") == 3, 7); self.key("E", False); ok("le feu reprend", f("Moment") == 3)
+        self.key("E", True); yield from self.until(lambda: f("Haleine") > .2, 3); ok("souffler ranime les braises", f("Haleine") > .2, round(f("Haleine"), 2)); yield from self.until(lambda: f("Moment") == 3, 7); self.key("E", False); ok("le feu reprend", f("Moment") == 3)
         yield from self.until(lambda: self.knows("feu_ranime"), 12); self.photo("f_feu"); yield 3.2; ok("la porte se rouvre", self.hall.get_editor_property("Angle") > 60, round(self.hall.get_editor_property("Angle")))
         self.go(0, -1000, 90); yield .3; self.go(0, -930, 90); yield 1.6; ok("apparition", self.hall.get_editor_property("Etat") == 6); self.photo("f_apparition")
         yield from self.until(lambda: self.knows("cuisine_ouverte") or not self.find("BP_Etape_C"), 14); ok("elle disparaît, l'histoire continue", self.knows("apparition"), [str(x) for x in self.hall.get_editor_property("Connait")])
@@ -292,7 +292,10 @@ class Run:
         if not self.p("Vole"):                                                 # a picture being written can swallow a key
             yield from self.tap("V"); yield .2
         z = self.me.get_actor_location().z; self.key("SpaceBar", True); yield .8; self.key("SpaceBar", False); up = self.me.get_actor_location().z - z; ok("V vole, Espace monte", self.p("Vole") and up > 80, "%.0f cm" % up)
-        yield from self.tap("L"); yield .4; ok("L éclaire", self.p("Eclaire")); self.photo("v_eclaire"); yield .3; yield from self.tap("V"); yield 1.2; ok("V marche", not self.p("Vole") and self.me.get_actor_location().z < z + 40, "%.0f cm" % (self.me.get_actor_location().z - z)); ok("rien n'est sauvegardé, personne ne chasse", self.c("Essai") and self.c("Traque"))
+        yield from self.tap("L"); yield .4; ok("L éclaire", self.p("Eclaire")); self.photo("v_eclaire"); yield 1.0; yield from self.tap("V"); yield .2
+        if self.p("Vole"):
+            yield from self.tap("V")
+        yield 1.2; ok("V marche", not self.p("Vole") and self.me.get_actor_location().z < z + 40, "%.0f cm" % (self.me.get_actor_location().z - z)); ok("rien n'est sauvegardé, personne ne chasse", self.c("Essai") and self.c("Traque"))
 
     # ---- frame time of each place, turning on the spot: the worst direction is what counts
     def measure(self):
@@ -377,7 +380,7 @@ class Run:
 
     # ---- where she can walk: what keeps the map from being finished, and the map itself
     def views(self):
-        """tale=dict(vues=[(name, x, y, yaw, pitch)], connait=[...], z={name: floor}, sans={name: [lights to put out]}): a picture from each point (metres, Blender axes; degrees, Unreal), torch on, nobody around."""
+        """tale=dict(vues=[(name, x, y, yaw, pitch)], connait=[...], z={name: floor}, sans={name: [lights to put out]}, lampes=True to compare with every lamp of the house lit): a picture from each point (metres, Blender axes; degrees, Unreal), torch on, nobody around."""
         hall, V = self.hall, unreal.Vector; yield .5
         for k, v in dict(Titre=False, Message="", Aide="", Noir=0.0, NoirBut=0.0, Etat=6, AngleBut=104.0).items():
             hall.set_editor_property(k, v)
@@ -388,6 +391,9 @@ class Run:
             off = [a for a in unreal.GameplayStatics.get_all_actors_of_class(self.world(), unreal.Light) if a.get_actor_label() in self.tale.get("sans", {}).get(n, [])]      # the same view without these lights: what they cost, what they bring
             [a.set_actor_hidden_in_game(True) for a in off]; yield 1.5 if off else 0; t = len(self.ms); yield 1.5; ms = sorted(self.ms[t:]) or [0]
             self.photo("v_" + n); self.ok("vue " + n, True, "%.1f ms, vise %s, %d lumières éteintes" % (ms[len(ms) // 2], self.p("Invite") or "rien", len(off))); yield .8; [a.set_actor_hidden_in_game(False) for a in off]
+            if self.tale.get("lampes"):                                            # again with every lamp of the house, the ones BP_Couloir.Lampes had put out included: the two pictures must be the same
+                hid = [a for a in unreal.GameplayStatics.get_all_actors_with_tag(self.world(), "compte") if a.get_editor_property("hidden")]; hall.set_editor_property("VueLampes", 1e9); [a.set_actor_hidden_in_game(False) for a in hid]; yield 1.5
+                t = len(self.ms); yield 1.5; ms = sorted(self.ms[t:]) or [0]; self.photo("w_" + n); self.ok("toutes les lampes " + n, True, "%.1f ms, %d rallumées : %s" % (ms[len(ms) // 2], len(hid), " ".join(a.get_actor_label() for a in hid))); yield .8; hall.set_editor_property("VueLampes", 0.0)
 
     def paths(self):
         ok, hall, w = self.ok, self.hall, self.world(); nav, V = unreal.NavigationSystemV1, unreal.Vector; yield .5
