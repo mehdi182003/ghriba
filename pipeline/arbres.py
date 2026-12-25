@@ -161,14 +161,16 @@ class Arbre:
         lay.data.foreach_set("uv", UV.reshape(-1).astype(np.float32)); o["uv"] = 1; s.surface = f; return o
 
     # ---------------------------------------------------------------- twigs
-    def rameaux(s, mat, rmax, cotes=((.020, 6), (.011, 4), (0, 3)), tol=.10, bourgeon=3.2, T=None, nom="rameaux"):
-        """All that is thinner than rmax, one mesh. tol: how far a node may lie off the line, in girths, before it is kept. bourgeon: length of the pointed bud, in girths."""
+    def rameaux(s, mat, rmax, cotes=((.020, 6), (.011, 4), (0, 3)), tol=.10, bourgeon=3.2, T=None, nom="rameaux", rmin=0.0):
+        """All that is thinner than rmax, one mesh. tol: how far a node may lie off the line, in girths, before it is kept. bourgeon: length of the pointed bud, in girths. rmin: strands thinner than this all along are left out."""
         T = T or SIZE[mat]; V, Fc, U = [], [], []
         for b, (joint, B) in enumerate(s.brins()):
             if getattr(s, "fin", None) is not None and any(s.R[c] >= rmax for c in B[1:]):
                 if b not in s.fin:
                     continue
                 k = B.index(s.fin[b]); B = B[max(0, k - 2):]; joint = False
+            if len(B) < 2 or max(s.R[i] for i in B[1:]) < rmin:
+                continue
             Pn = [s.P[i] for i in B]; Rn = [s.R[i] for i in B]
             if joint:
                 Rn[0] = min(Rn[0], Rn[1] * 1.30)

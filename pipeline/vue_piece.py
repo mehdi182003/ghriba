@@ -5,6 +5,7 @@ usage: vue_piece.py <salon|axxam|sous_sol|cuisine|cour|chambre|salle_eau|facade|
 """
 import importlib, sys
 from atelier import *
+from semis import montrer
 
 ECRAN = {"salon": True}
 
@@ -82,7 +83,7 @@ def cour(opt):
     du_couloir("fenetre")
     l = bpy.data.lights.new("lune", "SUN"); l.energy, l.color, l.angle = 1.5, (.58, .72, 1), math.radians(.6); o = bpy.data.objects.new("lune", l); o.rotation_euler = LUNE.to_track_quat("-Z", "Y").to_euler(); bpy.context.scene.collection.objects.link(o)
     w = bpy.context.scene.world.node_tree; b = w.nodes["Background"]; g, m, x, c = (w.nodes.new("ShaderNode" + k) for k in ("TexGradient", "Mapping", "TexCoord", "ValToRGB")); w.links.new(x.outputs["Generated"], m.inputs[0]); m.inputs["Rotation"].default_value = (0, math.pi / 2, 0); w.links.new(m.outputs[0], g.inputs[0]); w.links.new(g.outputs[0], c.inputs[0]); w.links.new(c.outputs[0], b.inputs[0]); e = c.color_ramp.elements; e[0].color, e[1].color = (.16, .24, .42, 1), (.05, .09, .22, 1); e[1].position = .7; b.inputs[1].default_value = .16
-    J = carnet("dehors"); charger("dehors", [k for k in J if k not in opt.get("sauf", "").split(",")])
+    J = carnet("dehors"); charger("dehors", [k for k in J if k not in opt.get("sauf", "").split(",")]); montrer("dehors")
     if "courant" in opt:
         point("applique", (1.95, 3.985, 2.42), (1, .72, .38), 120, .045)
 
@@ -129,7 +130,7 @@ def moulin(opt):
     """The moon falls through the roof onto the stone; a little of the sky comes in with it. --bougies: Settut's candle ends are lit. --feu: the hearth."""
     l = bpy.data.lights.new("lune", "SUN"); l.energy, l.color, l.angle = float(opt.get("lune", 3.0)), (.58, .72, 1), math.radians(.6); o = bpy.data.objects.new("lune", l); o.rotation_euler = LUNE_M.to_track_quat("-Z", "Y").to_euler(); bpy.context.scene.collection.objects.link(o)
     if "dehors" in opt:
-        a = set(bpy.data.objects); charger("dehors", [k for k in ("ciel_nuit", "fond_montagnes") if k in carnet("dehors")])
+        montrer("moulin"); a = set(bpy.data.objects); charger("dehors", [k for k in ("ciel_nuit", "fond_montagnes") if k in carnet("dehors")])
         for o in set(bpy.data.objects) - a:
             o.location = Vector((4.5, -6, -1.0))
     if "bougies" in opt:
@@ -149,7 +150,7 @@ def source(opt):
         a = set(bpy.data.objects); charger("dehors", [k for k in ("ciel_nuit", "fond_montagnes") if k in carnet("dehors")])
         for o in set(bpy.data.objects) - a:
             o.visible_shadow = False; o.location = Vector((4.5, -6, -1.0)); o.rotation_mode = "XYZ"; o.rotation_euler = (0, 0, math.radians(float(opt.get("horizon", 40)))) if o.parent is None else o.rotation_euler
-    J = carnet("source")
+    montrer("source"); J = carnet("source")
     for k in [k for k in str(opt.get("lampes", "")).split(",") if k]:
         p = J["place_lampe_" + k]["origine"]; q = Vector((p[0], p[1], p[2] + .055)); point("lampe_" + k, q, (1, .58, .24), 20, .008); f = make("flamme", *flamme(q), "noir"); f.data.materials.clear(); m = bpy.data.materials.get("_flamme_vive") or bpy.data.materials.new("_flamme_vive"); m.use_nodes = True; t = m.node_tree; e = t.nodes.new("ShaderNodeEmission"); e.inputs[0].default_value = (1, .52, .16, 1); e.inputs[1].default_value = 26; t.links.new(e.outputs[0], next(n for n in t.nodes if n.type == "OUTPUT_MATERIAL").inputs[0]); f.data.materials.append(m)
 

@@ -9,6 +9,7 @@ from objets_jardin import Feuillage
 from scipy.ndimage import gaussian_filter1d
 from scipy.spatial import cKDTree
 import paysage
+from semis import Semis, PRES_ARBRE, PRES_BUISSON
 
 AVANT = set(ATELIER)
 lieu("moulin")
@@ -155,33 +156,38 @@ for i in range(3):
     _olivier(i)
 
 
+def marche(x, y):
+    """How far from where the player walks: the yard and the first thirty metres of the road."""
+    P = route()[0]; return min(math.hypot(max(AIRE[0] - x, 0, x - AIRE[1]), max(AIRE[2] - y, 0, y - .5)), float(np.hypot(*(P[:120] - (x, y)).T).min()))
+
+
 def _libre(x, y, m=0.0):
     return not bati(x, y) and not (AIRE[0] - m < x < AIRE[1] + m and AIRE[2] - m < y < 9.4 + m)
 
 
 @objet((-126, -126, -60), (126, 126, 80), (3.0, -5.6, 1.6), (-7, -16, .2), "lune", angle=74, expo=.8, haut=False, fond=("moulin_terrain", "moulin_aire", "moulin_chemin", "muret_moulin"))
 def moulin_arbres():
-    """The grove and the scrub of the slope, on cards turned towards the yard; boulders."""
-    r = random.Random(2250); f = Fouillis("arbres_loin"); T = (5.6, 7.4, 8.6, 2.4); pris = [(x, y, 3.2 * k) for x, y, _, k in OLIVIERS]; n = [0] * 4; B = lambda x, y, g, e: float(_bruit(np.array([x]), np.array([y]), e, g)[0]); essais = 0
+    """The grove and the scrub of the slope: in the round near the yard and the road (semis.py), on cards turned towards the yard further away; boulders."""
+    r = random.Random(2250); f, rien = Fouillis("arbres_loin"), Fouillis("arbres_loin"); S_ = Semis("moulin", "moulin_arbres", 2251, marche); T = (5.6, 7.4, 8.6, 2.4); pris = [(x, y, 3.2 * k) for x, y, _, k in OLIVIERS]; n = [0] * 4; B = lambda x, y, g, e: float(_bruit(np.array([x]), np.array([y]), e, g)[0]); essais = 0
     while sum(n) < 620 and essais < 40000:                                       # trees
         essais += 1; d = 15 + 100 * r.random() ** .8; a = r.uniform(-PI, PI); x, y = 4.8 - math.sin(a) * d, -4 - math.cos(a) * d; c = r.choices((0, 1, 2, 3), (62, 14, 5, 30))[0]; rr = T[c] * .34
         if not _libre(x, y, 5 if c < 3 else 1.5) or loin_route(x, y) < (3.2 if c < 3 else 2.6) or any(math.hypot(x - p, y - t) < (rr + q) * .9 for p, t, q in pris) or B(x, y, 4.0, 22) < -.30:
             continue
-        pris.append((x, y, rr)); n[c] += 1; h = T[c] * r.uniform(.72, 1.12); f.au_loin(x, y, t1(x, y) - .03 * h, h, c, -a + r.uniform(-.2, .2), r.choice((-1, 1)), r)
+        pris.append((x, y, rr)); n[c] += 1; h = T[c] * r.uniform(.72, 1.12); pres = marche(x, y) < (PRES_ARBRE if c < 3 else PRES_BUISSON); pres and (S_.arbre(c, x, y, t1(x, y), h) if c < 3 else S_.buisson(x, y, t1(x, y) - .05, h * .8)); (rien if pres else f).au_loin(x, y, t1(x, y) - .03 * h, h, c, -a + r.uniform(-.2, .2), r.choice((-1, 1)), r)
     m = 0
     for _ in range(30000):                                                      # thickets
         d = 11 + 80 * r.random() ** 1.3; a = r.uniform(-PI, PI); x, y = 4.8 - math.sin(a) * d, -4 - math.cos(a) * d
         if m >= 900:
             break
         if _libre(x, y, 1.2) and loin_route(x, y) > 2.2 and B(x, y, 9.0, 11) > .06 + .10 * r.random():
-            m += 1; h = r.uniform(.5, 1.4); f.au_loin(x, y, t1(x, y) - .10 * h, h, 3, -a + r.uniform(-.25, .25), r.choice((-1, 1)) * r.uniform(.9, 1.5), r)
+            m += 1; h = r.uniform(.5, 1.4); pres = marche(x, y) < PRES_BUISSON; pres and S_.buisson(x, y, t1(x, y) - .05, h); (rien if pres else f).au_loin(x, y, t1(x, y) - .10 * h, h, 3, -a + r.uniform(-.25, .25), r.choice((-1, 1)) * r.uniform(.9, 1.5), r)
     o = [f.objet("arbres")]; P = []; k = 0
     while k < 70:
         d = 9 + 60 * r.random() ** 1.1; a = r.uniform(-PI, PI); x, y = 4.8 - math.sin(a) * d, -4 - math.cos(a) * d; t = min(1.3, max(.14, r.lognormvariate(-1.0, .6)))
         if not _libre(x, y, .6) or loin_route(x, y) < 1.7 + t or (x < -11 and -16 < y < 3) or any(math.hypot(x - p, y - q) < 7 or (abs((x - 4.8) * (q + 3) - (y + 3) * (p - 4.8)) / math.hypot(p - 4.8, q + 3) < 2.5 and (x - 4.8) * (p - 4.8) + (y + 3) * (q + 3) > 0) for p, q, _, _ in OLIVIERS) or any(math.hypot(x - p, y - q) < (t + w) * .7 for p, q, w in P):
             continue
         P.append((x, y, t)); o += poser([bloc(t, 9400 + k, .62, 60 + int(110 * min(1, t)))], M=Tr(x, y, t1(x, y) - t * .08) @ Rz(r.uniform(0, 6.28)) @ Rx(r.uniform(-.35, .35))); k += 1
-    print("arbres", n, "buissons", m); return [Piece("moulin_arbres", o, son="", note="décor ; cartes à deux faces, découpe par l'alpha, et rochers ; ombre portée utile, sans collision")]
+    S_.ecrire(); print("arbres", n, "buissons", m); return [Piece("moulin_arbres", o, son="", note="décor ; cartes à deux faces, découpe par l'alpha, et rochers ; ombre portée utile, sans collision")]
 
 
 @objet((-48, -55, -30), (57, 50, 25), (3.2, -5.4, 1.6), (-1, -11, -.8), "lune", angle=64, expo=.8, haut=False, fond=("moulin_terrain", "moulin_aire", "moulin_chemin", "muret_moulin"))

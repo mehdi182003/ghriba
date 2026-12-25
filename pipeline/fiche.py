@@ -4,7 +4,7 @@ usage: fiche.py
 """
 import json, os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import textures_sous_sol, textures_cuisine, textures_cour, textures_chambre, textures_eau, textures_facade, textures_vegetal, textures_tissus, textures_mare, imprimes, textures_moulin, textures_source, textures_enigmes                      # they register their materials
+import textures_sous_sol, textures_cuisine, textures_cour, textures_chambre, textures_eau, textures_facade, textures_vegetal, textures_tissus, textures_mare, imprimes, textures_moulin, textures_source, textures_enigmes, textures_foret                      # they register their materials
 from textures_maison import TAILLE_M, REMPLACE_M
 from textures_objets import TAILLE
 
@@ -21,6 +21,7 @@ LIEUX = (("salon", "Salon", "repère de la maison, comme `couloir.glb` : le salo
          ("objets", "Petits objets", "chacun autour de sa propre origine : le jeu les pose et les met en main"),
          ("sous_sol", "Sous-sol", "repère de la maison, sous l'étable de l'axxam"),
          ("moulin", "Moulin à huile", "**repère propre au moulin** : salle de x = 0 à 9,6 et de y = 0 à 5,8, sol à z = 0, faîte à 4,50 m ; aire devant la porte jusqu'à y = -6 ; terrain jusqu'à 124 m autour"),
+         ("arbres", "Arbres et buissons", "chacun autour de son pied. **À répéter, pas à poser une fois** : les places sont dans `arbres/poses.json`, le mode d'emploi dans `docs/LIEUX.md`, « Les arbres en volume »"),
          ("source", "La source (*tala*)", "**repère propre à la source** : parvis à z = 0, origine au milieu, au pied des arcs ; voûte de y = 0 à 4,2, parvis de y = 0 à -5, roche derrière"))
 ZONES = (("escalier, silos et galerie", lambda y, z: y < 28.9 and z > -5.9 or y < 19.5), ("ossuaire", lambda y, z: y >= 28.9 and z > -5.9), ("descente et garde-manger", lambda y, z: z <= -5.9))
 AUSSI = (("noir", "noir_use"), ("fil", "coton_file"), ("miroir", "miroir_pique"), ("verre", "vitre_sale"), ("ampoule", "ampoule_poudree"), ("ampoule_morte", "ampoule_poudree"), ("dorure", "dorure_usee"), ("meche", "meche_brulee"))

@@ -177,10 +177,25 @@ def verdure_source():
     return [Piece("capillaires", [f.objet("capillaires")], son="feuillage", note="fougères des joints mouillés ; deux faces, découpe par l'alpha"), Piece("mousses_source", [q for q in M_ if q], son="mousse", note="coussins de mousse moulés sur la pierre"), Piece("cresson_source", [c.objet("cresson")], son="feuillage", note="à plat sur l'eau ; deux faces")]
 
 
+def bois_tala():
+    """The trees round the spring, in the round (semis.py): evergreen oaks over the rock, olives and ashes on the terraces. None where the moon comes from, over the left shoulder of whoever comes down."""
+    from semis import Semis
+    z = lambda x, y: float(ter_s(np.array([[x]]), np.array([[y]]))[0, 0]); marche = lambda x, y: math.hypot(max(abs(x) - 4, 0), max(-9 - y, 0, y - 1)); S_ = Semis("source", "bois_tala", 88, marche); r = random.Random(89); T = [(1, -8.2, 8.4, 6.6), (1, -13.5, 6.0, 7.2), (1, -4.9, 10.2, 5.4), (1, 9.6, 9.0, 5.6), (1, 16.5, 7.4, 7.0), (0, -10.8, 2.2, 4.8), (0, -16.8, .4, 5.8), (2, -8.8, -2.6, 8.0), (0, 12.6, 3.2, 5.6), (0, 17.6, -1.8, 5.0), (0, 14.2, -9.8, 5.9), (0, 20.4, -8.0, 5.2), (2, 10.6, -13.2, 8.8), (0, 16.4, -17.6, 5.6), (1, 5.4, -19.5, 5.2)]
+    for c, x, y, h in T:
+        S_.arbre(c, x, y, z(x, y) - .06, h)
+    n = 0
+    while n < 400 and len(S_.B) < 34:
+        n += 1; x, y = r.uniform(-19, 22), r.uniform(-21, 10.5)
+        if bati_s(x, y) or math.hypot(max(abs(x) - 5.2, 0), max(-9.5 - y, 0, y - 6.5)) < 1.2 or (x > 4 and abs(y - float(betes(x))) < 1.9) or any(math.hypot(x - a, y - b) < 1.3 for _, a, b, _ in T) or (x < -4 and y < -4 and x + y * .5 > -16):
+            continue
+        S_.buisson(x, y, z(x, y) - .05, r.uniform(.6, 2.0), 2.2)
+    S_.ecrire()
+
+
 @objet((-19, -23, -9), (23, 8, 11), (.2, -4.4, 1.6), (5.2, -7.6, .5), (0, -3, 3.6), angle=62, expo=.45, fond=("source_terrain",))
 def plantes_tala():
     """The bank: oleander where the water goes, canes, brambles over the walls, dry fennel and grass on the slope."""
-    r = random.Random(87); a_ = lambda: r.uniform(0, 3.14); z = lambda x, y: float(ter_s(np.array([[x]]), np.array([[y]]))[0, 0]); f = Fouillis("plantes_sauvages"); l = Fouillis("laurier_rose"); hors = lambda x, y: not bati_s(x, y) and not (x > 4 and abs(y - float(betes(x))) < 1.15)
+    bois_tala(); r = random.Random(87); a_ = lambda: r.uniform(0, 3.14); z = lambda x, y: float(ter_s(np.array([[x]]), np.array([[y]]))[0, 0]); f = Fouillis("plantes_sauvages"); l = Fouillis("laurier_rose"); hors = lambda x, y: not bati_s(x, y) and not (x > 4 and abs(y - float(betes(x))) < 1.15)
     def laurier(x, y, h, n):
         for i in range(n):
             a, q = r.uniform(0, 6.28), r.uniform(0, .34) * h; u, v = x + q * math.cos(a), y + q * math.sin(a); l.plante(u, v, z(u, v) - .05, h * r.uniform(.55, 1.05), r.choice((0, 0, 0, 3, 3, 3, 1, 2)), a + PI / 2, 1, r.uniform(.0, .40), r.uniform(.8, 1.1))

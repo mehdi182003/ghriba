@@ -346,7 +346,7 @@ Ce qu'on voit de la rue, par-dessus les murs de la cour et par les fenêtres : u
 | `lune` | disque de la lune, deux fois sa taille réelle | Unlit, découpée par l'alpha |
 | `fond_montagnes` | bande de 360° à 420 m : montagnes, vallée, villages, brume | Unlit, translucide ou Masked par l'alpha, albedo ÷ 3 |
 | `versant` | la vraie pente, jusqu'à 127 m de la porte | éclairée normalement, sans collision |
-| `arbres_versant` | oliviers, chênes, frênes, lentisques | Masked, deux faces |
+| `arbres_versant`, `broussailles_versant` | les arbres et buissons **lointains**, en cartes. À moins de 28 m (arbres) ou 12 m (buissons) de la rue, ce sont de vrais arbres : voir ci-dessous | Masked, deux faces |
 
 - Ces trois pièces lumineuses : ni ombre, ni collision, ni Lumen (« Affect Dynamic Indirect Lighting » décoché), pas de Distance Field.
 - La lumière directionnelle doit venir de la lune : direction vers la lune (4,45 ; -1,27 ; 3,38) dans les axes de Blender, soit 36° de haut, à l'est. C'est déjà celle du couloir et de la cour.
@@ -354,6 +354,31 @@ Ce qu'on voit de la rue, par-dessus les murs de la cour et par les fenêtres : u
 - `ciel_nuit` et `fond_montagnes` font 8192 pixels de large : les compresser en BC7, sans mipmaps pour le ciel, et régler le Virtual Texture Streaming si la mémoire manque.
 - **Idée de jeu** : les lumières des villages s'éteignent une à une au fil de la nuit. Il suffit de poser un petit cache noir devant la bande. À la fin, plus aucune.
 - Le relief est inventé, dans l'esprit du Djurdjura vu du nord. Aucune donnée réelle n'a servi.
+
+### Les arbres en volume
+
+Tronc, branches, rameaux et feuilles modélisés : on peut tourner autour, et la lampe torche passe entre les branches. Quelques modèles dans `arbres/`, **répétés** autour de la maison, du moulin et de la source.
+
+| Modèle | De près | Version légère |
+|---|---|---|
+| `olivier_a`, `olivier_b` | `<nom>` (tronc et rameaux) et `<nom>_feuilles` | `<nom>_leger` |
+| `chene_vert_a`, `chene_vert_b` | pareil | pareil |
+| `frene` (étêté, pour nourrir les bêtes) | pareil | pareil |
+| `lentisque_a`, `lentisque_b`, `lentisque_c` | `<nom>`, un seul fichier | pareil |
+
+`arbres/poses.json` dit où les planter : `lieux`, puis le nom du lieu, puis une liste. Chaque ligne donne `modele`, `detail` (`plein` = version de près, `leger` = version légère), `origine` et `rotation` comme dans `pieces.json`, dans le repère du lieu, et `echelle` (la même sur les trois axes).
+
+| Lieu | Arbres et buissons | Triangles répétés |
+|---|---|---|
+| `dehors` (rue et cour) | 143 | 408 000 |
+| `moulin` | 109 | 282 000 |
+| `source` | 49 | 108 000 |
+
+Ces triangles s'ajoutent à ceux du lieu, mais ils tournent tout autour du joueur : il n'en voit qu'une partie à la fois. Si la carte peine, passer d'abord les `plein` en `leger`, puis enlever les ombres des `leger`.
+
+- Bois : opaque, Nanite possible. Feuilles et versions légères : Masked, deux faces, Two Sided Foliage, Specular 0,15.
+- Sans collision : le joueur n'atteint aucun de ces arbres.
+- Vent : très léger, sur les feuilles seulement.
 
 ## Se cacher (fait : placard et lit)
 

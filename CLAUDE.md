@@ -25,6 +25,22 @@ Faire `git pull` d'abord, puis relancer `prepare_matieres.py`, `prepare_maison.p
 - `prepare_maison.SWAPS` : `mariee_loin=None, mariee_loin_voile=None, mariee_pres=None, mariee_pres_voile=None`. Mettre leur collision à « aucune », comme celle de `moulin_arbres`.
 - `prepare_matieres` : `voile_noye` dans `FEUILLAGE` et `TRAME`, comme `voile_mariee` ; `robe_noyee` dans `TISSU` et `DEUX_FACES`. Feuillages : Specular 0,15, sinon des rameaux entiers brillent en blanc face à la lune.
 
+0. **Arbres en vrai volume** (Mehdi avait vu des arbres plats). Les cartes proches ont été **retirées** de `arbres_versant`, `broussailles_versant` et `moulin_arbres` : tant que ce point n'est pas fait, les abords de la maison et du moulin sont vides. Description dans `docs/LIEUX.md`, « Les arbres en volume ».
+   - `prepare_maison.PLACES` : `arbres=("Arbres", (-6, -6, -1), (6, 6, 10))`. Essayé hors ligne : il passe. Puis `meshes("arbres")` et `assign("arbres")`. **Ne pas** construire de niveau « arbres » ni l'ajouter à `AREAS`.
+   - `prepare_matieres` : `feuilles_chene_vert`, `feuilles_frene`, `feuilles_lentisque`, `feuilles_zeen` dans `FEUILLAGE`. Écorces nouvelles : `ecorce_chene_vert`, `ecorce_frene`, `ecorce_zeen`.
+   - Dans `build_maison.py`, cette fonction, appelée dans `build()` juste avant `if lieu == "dehors" or lieu in SKY`. Elle n'a pas été essayée dans l'éditeur ; seul le calcul des positions a été vérifié.
+
+   ```python
+   def arbres(lieu, spawn):
+       """The trees in the round: a few models, repeated. Unreal groups identical meshes by itself."""
+       from prepare_maison import ue as cm, quat
+       J = json.load(open(os.path.join(ROOT, "game/assets/models/arbres/poses.json"), encoding="utf8"))["lieux"]; P_ = parts("arbres"); root = folder("arbres") + "/Mesh/"
+       for i, p in enumerate(J.get(lieu, [])):
+           for n in (p["modele"], p["modele"] + "_feuilles") if p["detail"] == "plein" else (p["modele"] + "_leger",):
+               if n in P_ and EAL.does_asset_exist(root + n):       # bushes have no _feuilles
+                   o = spawn(unreal.StaticMeshActor, "arbre_%03d_%s" % (i, n), V(*cm(p["origine"])), unreal.Quat(*quat(*p["rotation"])).rotator(), "Arbres", [lieu, "arbre"])
+                   o.set_actor_scale3d(V(*[p["echelle"]] * 3)); c = o.static_mesh_component; c.set_static_mesh(unreal.load_asset(root + n)); c.set_collision_profile_name("NoCollision")
+   ```
 1. **Teryel v4** (`teryel_v4.glb`, bracelets, cinq Grooms) : 2,35 m, large et lourde, 45 mouvements dont cinq passages de porte. **Échelle 1,0**, enlever l'élargissement par les os et le retournement des yeux, garder 1,2 pour les distances. Tout est dans `docs/TERYEL.md`, « Passer de la troisième à la quatrième » et « Les portes ».
 2. **Voix refaite** : jouer les cris à hauteur 1,0, sans la seconde couche grave. Sons nouveaux dans `audio/moulin/`, `audio/source/` et `audio/maison/` (meule, pressoir, pompe, robinets, bouilloire, planches) : `docs/SONS.md`.
 3. **Moulin** : `moulin_terrain`, `moulin_chemin`, `moulin_talus`, trois `moulin_olivier_*`, `moulin_arbres`, `moulin_herbes`. Retirer le sol de `prepare_terrain.py`. L'extérieur compte à part dans le budget : 167 000 triangles, en plus de la salle (422 000, dont 47 000 de tuiles).
@@ -124,6 +140,7 @@ Demande de Mehdi, le 23 décembre 2026 : les meilleures textures, décors et mon
 | Lieu | Scripts |
 |---|---|
 | Moulin | `textures_moulin.py`, `objets_moulin.py`, `objets_olives.py`, `objets_terrain_moulin.py` |
+| Arbres et buissons répétés dehors | `textures_foret.py`, `objets_arbres.py`, `semis.py` (où ils poussent), `vue_arbres.py` |
 | Source | `textures_source.py`, `objets_source.py`, `objets_tala.py`, `mariee.py`, `objets_mariee.py` |
 | Pièces des énigmes | `textures_enigmes.py`, `objets_enigmes.py` |
 | Teryel v4 | `teryel_v4.py`, `carrure.py`, `passages.py`, `drape.py` avec `TERYEL=4` |

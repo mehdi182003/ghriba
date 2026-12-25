@@ -1,0 +1,338 @@
+{
+ "chene_vert_a": {
+  "objet": "chene_vert_a",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "chêne vert ; modèle à répéter, voir poses.json",
+  "montre": 0.0
+ },
+ "chene_vert_a_feuilles": {
+  "objet": "chene_vert_a",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "deux faces, découpe par l'alpha ; à poser avec chene_vert_a",
+  "montre": 0.0
+ },
+ "chene_vert_a_leger": {
+  "objet": "chene_vert_a",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "le même, léger, à plus de douze mètres du joueur",
+  "montre": 0.0
+ },
+ "chene_vert_b": {
+  "objet": "chene_vert_b",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "chêne vert en cépée ; modèle à répéter, voir poses.json",
+  "montre": 0.0
+ },
+ "chene_vert_b_feuilles": {
+  "objet": "chene_vert_b",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "deux faces, découpe par l'alpha ; à poser avec chene_vert_b",
+  "montre": 0.0
+ },
+ "chene_vert_b_leger": {
+  "objet": "chene_vert_b",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "le même, léger, à plus de douze mètres du joueur",
+  "montre": 0.0
+ },
+ "frene": {
+  "objet": "frene",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "frêne étêté pour nourrir les bêtes ; modèle à répéter, voir poses.json",
+  "montre": 0.0
+ },
+ "frene_feuilles": {
+  "objet": "frene",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "deux faces, découpe par l'alpha ; à poser avec frene",
+  "montre": 0.0
+ },
+ "frene_leger": {
+  "objet": "frene",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "le même, léger, à plus de douze mètres du joueur",
+  "montre": 0.0
+ },
+ "lentisque_a": {
+  "objet": "lentisque_a",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "lentisque ; modèle à répéter, voir poses.json",
+  "montre": 0.0
+ },
+ "lentisque_a_leger": {
+  "objet": "lentisque_a",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "le même, léger, à plus de huit mètres du joueur",
+  "montre": 0.0
+ },
+ "lentisque_b": {
+  "objet": "lentisque_b",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "lentisque ; modèle à répéter, voir poses.json",
+  "montre": 0.0
+ },
+ "lentisque_b_leger": {
+  "objet": "lentisque_b",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "le même, léger, à plus de huit mètres du joueur",
+  "montre": 0.0
+ },
+ "lentisque_c": {
+  "objet": "lentisque_c",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "lentisque ; modèle à répéter, voir poses.json",
+  "montre": 0.0
+ },
+ "lentisque_c_leger": {
+  "objet": "lentisque_c",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "le même, léger, à plus de huit mètres du joueur",
+  "montre": 0.0
+ },
+ "olivier_a": {
+  "objet": "olivier_a",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "olivier ; modèle à répéter, voir poses.json",
+  "montre": 0.0
+ },
+ "olivier_a_feuilles": {
+  "objet": "olivier_a",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "deux faces, découpe par l'alpha ; à poser avec olivier_a",
+  "montre": 0.0
+ },
+ "olivier_a_leger": {
+  "objet": "olivier_a",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "le même, léger, à plus de douze mètres du joueur",
+  "montre": 0.0
+ },
+ "olivier_b": {
+  "objet": "olivier_b",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "bois",
+  "note": "vieil olivier ; modèle à répéter, voir poses.json",
+  "montre": 0.0
+ },
+ "olivier_b_feuilles": {
+  "objet": "olivier_b",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "feuillage",
+  "note": "deux faces, découpe par l'alpha ; à poser avec olivier_b",
+  "montre": 0.0
+ },
+ "olivier_b_leger": {
+  "objet": "olivier_b",
+  "genre": "fixe",
+  "origine": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axe": null,
+  "course": null,
+  "unite": null,
+  "masse": null,
+  "son": "",
+  "note": "le même, léger, à plus de douze mètres du joueur",
+  "montre": 0.0
+ }
+}

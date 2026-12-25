@@ -215,7 +215,7 @@ Fichiers `game/assets/textures/<nom>_{albedo,normal,orm}.webp`, relief OpenGL (i
 | `feuilles_olivier` | nouvelle matière : rameaux d'olivier (découpés par l'alpha, deux faces ; planche 2 x 2) | 2048 | posée une fois, UV de 0 à 1 |
 | `bache` | nouvelle matière : bâche de toile cirée, verte, moisie (voiture) | 2048 | 1,5 m |
 | `rocher` | nouvelle matière : roche nue, calcaire et schiste (blocs éboulés, pierres isolées, dessus des murets) | 2048 | 1 m |
-| `ecorce_ancienne` | nouvelle matière : écorce d'un olivier très vieux (V le long du tronc) | 2048 | 0,09 m |
+| `ecorce_ancienne` | nouvelle matière : écorce d'un olivier très vieux (V le long du tronc) | 2048 | 0,094 m |
 | `poteau_bois` | nouvelle matière : poteau de bois créosoté (V le long du poteau) | 1024 | 1,2 m |
 | `feuilles_figue` | nouvelle matière : feuilles du grand figuier (découpées par l'alpha, deux faces ; planche 2 x 2) | 2048 | posée une fois, UV de 0 à 1 |
 | `ecorce_vieux_figuier` | nouvelle matière : écorce du grand figuier (V le long de la branche) | 2048 | 0,078 m |
@@ -286,6 +286,11 @@ Fichiers `game/assets/textures/<nom>_{albedo,normal,orm}.webp`, relief OpenGL (i
 | `voile_noye` | nouvelle matière : voile porté par la mariée, mousseline trempée (posé une fois, U = largeur, V = longueur, bas de l'image = devant ; l'alpha est une transparence) | 2048 | posée une fois, UV de 0 à 1 |
 | `robe_noyee` | nouvelle matière : robe de la mariée, robe de fête trempée (V = 0 à l'ourlet) | 1024 | 1,2 m |
 | `peau_noyee` | nouvelle matière : peau de la mariée, livide et mouillée (vue seulement à travers le voile) | 1024 | 0,3 m |
+| `feuilles_chene_vert` | nouvelle matière : rameaux de chêne vert (découpés par l'alpha, deux faces ; planche 2 x 2) | 1024 | posée une fois, UV de 0 à 1 |
+| `feuilles_frene` | nouvelle matière : rameaux de frêne en novembre (découpés par l'alpha, deux faces ; planche 2 x 2) | 1024 | posée une fois, UV de 0 à 1 |
+| `feuilles_lentisque` | nouvelle matière : rameaux de lentisque et ses baies (découpés par l'alpha, deux faces ; planche 2 x 2) | 1024 | posée une fois, UV de 0 à 1 |
+| `ecorce_chene_vert` | nouvelle matière : écorce de chêne vert (V le long du tronc) | 1024 | 0,086 m |
+| `ecorce_frene` | nouvelle matière : écorce de frêne (V le long du tronc) | 1024 | 0,1 m |
 
 Matières du couloir réutilisées : `bakelite`, `cuir_brut`, `cuir_use`, `drap`, `email_jauni`, `fer_rouille`, `laiton`, `paille`, `plastique_bleu_use`, `plastique_gris_use`.
 
@@ -1689,12 +1694,12 @@ Notes :
 
 ## Dehors
 
-`game/assets/models/dehors/` : 7 fichiers, 114 448 triangles. Limites et origines en mètres, axes de Blender, repère de la maison ; commun à la rue, à la cour et aux fenêtres : pente, arbres, montagnes, ciel.
+`game/assets/models/dehors/` : 7 fichiers, 110 902 triangles. Limites et origines en mètres, axes de Blender, repère de la maison ; commun à la rue, à la cour et aux fenêtres : pente, arbres, montagnes, ciel.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
-| `arbres_versant` | fixe | 0 0 0 | -121.99 -126.66 -49.38 | 124.68 118.17 52.83 | 18400 | — | — |  | arbres_loin |
-| `broussailles_versant` | fixe | 0 0 0 | -114.31 -121.63 -47.73 | 113.98 112.83 45.12 | 42982 | — | — |  | arbres_loin, rocher |
+| `arbres_versant` | fixe | 0 0 0 | -121.99 -126.66 -49.38 | 124.68 118.17 52.83 | 17696 | — | — |  | arbres_loin |
+| `broussailles_versant` | fixe | 0 0 0 | -114.31 -121.63 -47.73 | 113.98 112.83 45.12 | 40140 | — | — |  | arbres_loin, rocher |
 | `herbes_versant` | fixe | 0 0 0 | -58.67 -64.02 -21.74 | 62.14 53.80 14.74 | 34044 | — | — |  | plantes_sauvages |
 | `ciel_nuit` | fixe | 0 0 0 | -858.16 -863.66 -177.05 | 861.16 855.66 861.75 | 5760 | — | — |  | ciel_nuit |
 | `fond_montagnes` | fixe | 0 0 0 | -418.24 -423.74 -169.08 | 421.24 415.74 198.93 | 2880 | — | — |  | fond_montagnes |
@@ -1909,7 +1914,7 @@ Notes :
 
 ## Moulin à huile
 
-`game/assets/models/moulin/` : 104 fichiers, 589 279 triangles. Limites et origines en mètres, axes de Blender, **repère propre au moulin** : salle de x = 0 à 9,6 et de y = 0 à 5,8, sol à z = 0, faîte à 4,50 m ; aire devant la porte jusqu'à y = -6 ; terrain jusqu'à 124 m autour.
+`game/assets/models/moulin/` : 104 fichiers, 588 249 triangles. Limites et origines en mètres, axes de Blender, **repère propre au moulin** : salle de x = 0 à 9,6 et de y = 0 à 5,8, sol à z = 0, faîte à 4,50 m ; aire devant la porte jusqu'à y = -6 ; terrain jusqu'à 124 m autour.
 
 | Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
 |---|---|---|---|---|---|---|---|---|---|
@@ -1970,7 +1975,7 @@ Notes :
 | `huile_moulin` | fixe | 0 0 0 | 7.38 2.47 0.13 | 9.00 3.34 0.48 | 1352 | — | — | huile | huile_neuve |
 | `jus_moulin` | fixe | 0 0 0 | 7.38 2.46 0.09 | 9.00 3.33 0.49 | 1352 | — | — | eau | jus_olive |
 | `moulin_aire` | fixe | 0 0 0 | -1.60 -7.00 -0.45 | 11.20 -0.30 0.05 | 7999 | — | — | terre | moulin_aire |
-| `moulin_arbres` | fixe | 0 0 0 | -108.24 -117.32 -44.16 | 116.47 109.33 70.00 | 14768 | — | — |  | arbres_loin, rocher |
+| `moulin_arbres` | fixe | 0 0 0 | -108.24 -117.32 -44.16 | 116.47 109.33 70.00 | 13738 | — | — |  | arbres_loin, rocher |
 | `moulin_axe` | ouvrant | 4.150 2.900 0.000 | 3.71 1.32 0.14 | 6.25 3.68 2.50 | 6824 | tourne autour de +z, de 0 à -360° | 95 kg | bois | bois_huile, corde_alfa, cuir_harnais, fer_rouille |
 | `moulin_meule` | ouvrant | 4.638 2.551 1.053 | 4.16 1.97 0.43 | 5.12 3.13 1.68 | 7673 | tourne autour de (0.81 -0.58 0.00), de 0 à 360° | 950 kg | pierre | bois_huile, fer_rouille, meule_flanc, pierre_moulin |
 | `moulin_charpente` | fixe | 0 0 0 | -0.59 -0.78 2.30 | 10.19 6.58 4.57 | 12000 | — | — | bois | bois_fume, corde_alfa |
@@ -2104,6 +2109,58 @@ Notes :
 - `scourtin_cheveux` : tressé en cheveux de femmes ; on ne le voit qu'en défaisant la pile.
 - `tas_grignons` : on y a pris il y a peu : le foyer a servi.
 - `vieille_meule` : appuyée contre le mur ; la première meule du village.
+
+## Arbres et buissons
+
+`game/assets/models/arbres/` : 21 fichiers, 185 552 triangles. Limites et origines en mètres, axes de Blender, chacun autour de son pied. **À répéter, pas à poser une fois** : les places sont dans `arbres/poses.json`, le mode d'emploi dans `docs/LIEUX.md`, « Les arbres en volume ».
+
+| Fichier | Genre | Origine (x y z) | Minimum | Maximum | Triangles | Mouvement | Masse | Son | Matériaux |
+|---|---|---|---|---|---|---|---|---|---|
+| `chene_vert_a` | fixe | 0 0 0 | -2.95 -3.57 -0.56 | 3.63 3.24 6.40 | 23736 | — | — | bois | ecorce_chene_vert |
+| `chene_vert_a_feuilles` | fixe | 0 0 0 | -3.60 -4.05 1.87 | 4.15 3.61 6.83 | 14112 | — | — | feuillage | feuilles_chene_vert |
+| `chene_vert_a_leger` | fixe | 0 0 0 | -3.65 -4.22 -0.57 | 4.54 3.60 6.89 | 4356 | — | — |  | ecorce_chene_vert, feuilles_chene_vert |
+| `chene_vert_b` | fixe | 0 0 0 | -2.45 -2.36 -0.48 | 2.60 2.26 4.60 | 16277 | — | — | bois | ecorce_chene_vert |
+| `chene_vert_b_feuilles` | fixe | 0 0 0 | -2.95 -2.80 1.29 | 3.19 2.66 4.96 | 8072 | — | — | feuillage | feuilles_chene_vert |
+| `chene_vert_b_leger` | fixe | 0 0 0 | -3.08 -3.04 -0.48 | 3.23 3.04 4.95 | 3435 | — | — |  | ecorce_chene_vert, feuilles_chene_vert |
+| `frene` | fixe | 0 0 0 | -1.86 -2.67 -0.61 | 2.09 2.17 7.96 | 14545 | — | — | bois | ecorce_frene |
+| `frene_feuilles` | fixe | 0 0 0 | -2.57 -3.12 3.31 | 2.74 2.70 8.48 | 4840 | — | — | feuillage | feuilles_frene |
+| `frene_leger` | fixe | 0 0 0 | -2.62 -3.32 -0.61 | 2.87 2.67 8.62 | 3607 | — | — |  | ecorce_frene, feuilles_frene |
+| `lentisque_a` | fixe | 0 0 0 | -1.40 -1.53 -0.15 | 1.39 1.26 1.86 | 7420 | — | — | feuillage | ecorce_chene_vert, feuilles_lentisque |
+| `lentisque_a_leger` | fixe | 0 0 0 | -1.49 -1.74 -0.15 | 1.61 1.28 1.88 | 923 | — | — |  | ecorce_chene_vert, feuilles_lentisque |
+| `lentisque_b` | fixe | 0 0 0 | -1.10 -1.13 -0.22 | 1.27 1.04 1.33 | 3981 | — | — | feuillage | ecorce_chene_vert, feuilles_lentisque |
+| `lentisque_b_leger` | fixe | 0 0 0 | -1.14 -1.24 -0.28 | 1.36 1.14 1.55 | 549 | — | — |  | ecorce_chene_vert, feuilles_lentisque |
+| `lentisque_c` | fixe | 0 0 0 | -1.78 -1.55 -0.15 | 1.47 1.82 2.45 | 13489 | — | — | feuillage | ecorce_chene_vert, feuilles_lentisque |
+| `lentisque_c_leger` | fixe | 0 0 0 | -1.93 -1.76 -0.19 | 1.66 1.96 2.58 | 1535 | — | — |  | ecorce_chene_vert, feuilles_lentisque |
+| `olivier_a` | fixe | 0 0 0 | -2.29 -2.62 -0.52 | 3.03 2.74 4.54 | 15333 | — | — | bois | ecorce_ancienne |
+| `olivier_a_feuilles` | fixe | 0 0 0 | -2.68 -3.06 1.78 | 3.37 3.08 4.86 | 7816 | — | — | feuillage | feuilles_olivier |
+| `olivier_a_leger` | fixe | 0 0 0 | -2.96 -3.18 -0.52 | 3.80 3.18 5.10 | 3248 | — | — |  | ecorce_ancienne, feuilles_olivier |
+| `olivier_b` | fixe | 0 0 0 | -3.78 -3.58 -0.56 | 2.89 3.35 5.29 | 22794 | — | — | bois | ecorce_ancienne |
+| `olivier_b_feuilles` | fixe | 0 0 0 | -4.16 -4.05 1.66 | 3.30 3.80 5.55 | 11664 | — | — | feuillage | feuilles_olivier |
+| `olivier_b_leger` | fixe | 0 0 0 | -4.44 -4.25 -0.57 | 3.56 4.35 6.05 | 3820 | — | — |  | ecorce_ancienne, feuilles_olivier |
+
+Notes :
+
+- `chene_vert_a` : chêne vert ; modèle à répéter, voir poses.json.
+- `chene_vert_a_feuilles` : deux faces, découpe par l'alpha ; à poser avec chene_vert_a.
+- `chene_vert_a_leger` : le même, léger, à plus de douze mètres du joueur.
+- `chene_vert_b` : chêne vert en cépée ; modèle à répéter, voir poses.json.
+- `chene_vert_b_feuilles` : deux faces, découpe par l'alpha ; à poser avec chene_vert_b.
+- `chene_vert_b_leger` : le même, léger, à plus de douze mètres du joueur.
+- `frene` : frêne étêté pour nourrir les bêtes ; modèle à répéter, voir poses.json.
+- `frene_feuilles` : deux faces, découpe par l'alpha ; à poser avec frene.
+- `frene_leger` : le même, léger, à plus de douze mètres du joueur.
+- `lentisque_a` : lentisque ; modèle à répéter, voir poses.json.
+- `lentisque_a_leger` : le même, léger, à plus de huit mètres du joueur.
+- `lentisque_b` : lentisque ; modèle à répéter, voir poses.json.
+- `lentisque_b_leger` : le même, léger, à plus de huit mètres du joueur.
+- `lentisque_c` : lentisque ; modèle à répéter, voir poses.json.
+- `lentisque_c_leger` : le même, léger, à plus de huit mètres du joueur.
+- `olivier_a` : olivier ; modèle à répéter, voir poses.json.
+- `olivier_a_feuilles` : deux faces, découpe par l'alpha ; à poser avec olivier_a.
+- `olivier_a_leger` : le même, léger, à plus de douze mètres du joueur.
+- `olivier_b` : vieil olivier ; modèle à répéter, voir poses.json.
+- `olivier_b_feuilles` : deux faces, découpe par l'alpha ; à poser avec olivier_b.
+- `olivier_b_leger` : le même, léger, à plus de douze mètres du joueur.
 
 ## La source (*tala*)
 

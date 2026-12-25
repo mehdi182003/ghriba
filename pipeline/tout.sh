@@ -44,6 +44,9 @@ python pipeline/objets_rue.py --image         # lane, dry-stone walls, olive tre
 python pipeline/paysage.py relief             # the country round the house: relief, then the picture, about ten minutes
 python pipeline/paysage.py rendu
 python pipeline/paysage.py ciel compose lune
+python pipeline/textures_foret.py             # leaves and barks of the trees in the round, about ten minutes
+python pipeline/objets_arbres.py              # the few trees and bushes repeated outside (arbres/), before the places that plant them
+python pipeline/vue_arbres.py olivier_a olivier_b chene_vert_a chene_vert_b frene lentisque_a lentisque_b lentisque_c --jour
 python pipeline/objets_dehors.py --image      # slope, trees, mountains, sky, moon
 python pipeline/objets_cachettes.py --image   # slatted cupboard of the corridor
 python pipeline/textures_moulin.py            # materials of the oil mill
