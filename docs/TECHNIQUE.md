@@ -67,7 +67,10 @@ Relevé sur le PC de Mehdi (RTX 3050 portable 4 Go bridée à 20 W, 16 Go de RAM
 
 - Un niveau par lieu, assemblés dans `/Game/Maison/Maison` et chargés à l'approche du joueur. Le brouillard et les réglages d'image viennent du couloir, une seule fois pour toute la maison.
 - Tout mécanisme se remet en état d'après `BP_Couloir.Connait` : un lieu quitté puis repris est un lieu neuf.
-- **Modes graphiques** (`reglages.py`), 25 décembre 2026. Jeu lancé seul, plein écran, vraie définition 1920×1080, médiane sur huit lieux : Bas 41 images par seconde, Moyen 31, Haut 13. Mémoire vidéo : 2,7, 3,2 et 3,6 Go. Le premier lancement se fait en Moyen, presque identique à Haut à l'œil ; la touche B refait le choix sur n'importe quel ordinateur. La carte est bridée à 20 W : le mode performance du portable (Fn+Q) n'a pas été essayé.
+- **Modes graphiques** (`reglages.py`), 26 décembre 2026. Jeu lancé seul, plein écran, 1920×1080, sur ce portable : Mini 50 à 70 images par seconde, Bas 36 à 43, Moyen 29 à 39. Mémoire vidéo : 1,8 à 2,0 Go en Mini, 2,0 à 2,5 Go en Moyen (3,1 Go avant l'allègement). Haut (13 images par seconde la veille) et Max sont pour de meilleures cartes. La carte est bridée à 20 W : le mode performance du portable (Fn+Q) n'a pas été essayé.
+- **Mini** : sans Lumen, une image dessinée à 62 % puis agrandie. Moins de lumière renvoyée par les murs, donc des ombres plus dures, mais la même ambiance. C'est le mode des ordinateurs faibles.
+- **Choix au premier lancement** : au bout de 8 secondes sur l'écran titre, le jeu essaie les modes, mesure et garde le meilleur qui tient ; la touche B recommence. Sur ce portable, il choisit Moyen. Contrôlé aussi : un ancien fichier de réglages à quatre modes est repris sans être mal lu.
+- **Corps de la joueuse** : environ 1 ms par image, ombre comprise. Les bras et la torche sont dessinés à part (« première personne », échelle 0,30) : ils n'entrent jamais dans un mur.
 - **Définition dynamique** en Bas et en Moyen : Unreal dessine moins de points là où la carte peine (42 à 60 % en Moyen), pour tenir 32 ms par image. Sans elle : 24 images par seconde, avec une image semblable. Elle ne marche pas dans l'éditeur, qui garde un pourcentage fixe.
 - **Écran agrandi par Windows (125 %)** : le jeu était dessiné en 1536×864 puis étiré, et paraissait bien plus rapide qu'il n'est. `bAllowHighDPIInGameMode=True` dans `DefaultEngine.ini` donne la vraie définition. Vérifier la ligne `resolution:` du journal avant de croire une mesure.
 - **Lampes** (`lumieres.py`) : dans le couloir, la moitié du temps passé sur les lumières l'était pour des lampes d'autres pièces, cachées par les murs. Le jeu les éteint ; images comparées avec et sans dans 23 vues, sans différence visible.
@@ -75,8 +78,8 @@ Relevé sur le PC de Mehdi (RTX 3050 portable 4 Go bridée à 20 W, 16 Go de RAM
 - **Mode Max** : les réglages « cinématiques » d'Unreal (groupes à 4) et l'image à 100 % donnaient 2 images par seconde. Il garde les groupes à 3, avec une image à 85 %.
 - **Fluidité par lieu**, éditeur, mode Haut, médianes en ms : couloir 52 à 78, salon 59, vieille maison 66, cuisine 66 à 83, cour 56 à 64, chambre 60 à 74, salle d'eau 66 à 76, sous-sol 77 à 82, moulin 44 à 73, source 50. Aucun lieu ne se détache : rien à alléger en priorité.
 - **Forêt et école**, même mesure le 26 décembre 2026 : forêt 80 à 107 ms, sa grotte 55 à 70, école 82 à 102. Le reste de la maison était ce jour-là 10 à 30 % plus lent que la veille, sans doute à cause de la mémoire vidéo pleine : ne comparer que des mesures d'une même séance. En forêt, l'éclairage indirect de Lumen prend 70 des 105 ms ; dix de ses réglages essayés un par un (`COUTS` dans `essai_couloir.py`, essai `"mesure foret"`), aucun ne gagne plus de 10 %. Compter quelques images à 230 ms dans les secondes qui suivent l'arrivée.
-- **Jeu lancé seul le 26 décembre 2026**, mode Moyen, 1920×1080 : 31 images par seconde dans la maison, 34 à l'école et en forêt (de 29 à 36 selon l'arrêt), 3,2 Go de mémoire vidéo. Le premier lancement après de gros changements reste noir plus d'une minute : Unreal prépare les effets. Le suivant est normal.
-- **Mémoire vidéo** : 3,9 Go sur 4 dans l'éditeur pendant une partie. Il s'est figé une fois, mémoire pleine, après deux heures d'essais enchaînés : le rouvrir de temps en temps.
+- **Jeu lancé seul, 39 arrêts de la visite**, mode Moyen, 26 décembre 2026 : 25 à 34 ms par image partout, forêt et école comprises, sauf juste après l'arrivée, le temps que le lieu se charge (deux mesures à 45 et 64 ms). Le premier lancement après de gros changements reste noir plus d'une minute : Unreal prépare les effets. Le suivant est normal.
+- **Mémoire vidéo dans l'éditeur** : 3,9 à 4,2 Go sur 4 pendant une partie. Il s'est figé une fois après deux heures d'essais, et la carte graphique a planté une autre fois (`DMA_PageFault`) pendant la visite, après une dizaine d'essais de suite : rouvrir l'éditeur entre deux séries. Le même parcours dans le jeu lancé seul reste à 2,5 Go au plus et ne plante pas.
 - **Matières grises dans le jeu lancé seul** : l'éditeur ajoute tout seul l'autorisation Nanite manquante, le jeu non. `controle.usages()` après chaque import ; 104 matières corrigées le 25 décembre 2026.
 - **Réglages de navigation** : lus au démarrage de l'éditeur seulement. Les changer dans `DefaultEngine.ini` demande de le rouvrir.
 - **Premier affichage de la maison entière** dans l'éditeur : un plantage de la carte graphique (`DEVICE_HUNG`, ombres virtuelles et Lumen en même temps), une fois. Le jeu lancé seul a démarré normalement.
@@ -103,6 +106,21 @@ Relevé sur le PC de Mehdi (RTX 3050 portable 4 Go bridée à 20 W, 16 Go de RAM
 - **Un point gardé dans une variable ne suit pas un lieu décalé** : la source est chargée à 400 m de la maison ; Unreal déplace ses objets, pas les positions qu'ils ont en mémoire. Les écrire par rapport à l'objet lui-même.
 - **Tissu mouillé** : livré avec une transparence, il se lit mieux opaque. En trame, le voile de la mariée devenait une moustiquaire.
 - Essais automatiques, une minute chacun : `essai_couloir.start()` pour le couloir, `tale=True` pour l'histoire, `tale="feu"` pour la vieille maison, `tale=["cuisine", "cour"]` pour toutes les énigmes de ces lieux.
+
+## Fabriquer le jeu en `.exe`
+
+`python unreal/scripts/construire.py essai` fabrique une version de contrôle avec journal ; `final zip` fabrique la version à donner et son `.zip`. L'éditeur doit être fermé. Relevé le 26 décembre 2026 :
+
+- Une dizaine de minutes la première fois. `-skipcook` réutilise ce qui est déjà préparé, pour passer de `essai` à `final`.
+- **Unreal cherche un éditeur propre au projet** (`GhribaEditor.target` introuvable) dès qu'un plugin absent par défaut est activé, ici `HairStrands`. `-unrealexe` lui montre celui d'Unreal.
+- `Ghriba.uproject` réserve à l'éditeur le serveur MCP, Python et l'import Alembic : rien de tout cela ne part dans le jeu. `/Game/Essais` non plus.
+- **GitHub refuse un fichier de plus de 2 Go** ; le premier paquet en faisait 2,5. Les deux tiers sont des textures : compression « RDO » activée dans `DefaultEngine.ini`. Le débruiteur du path tracer (`NNEDenoiser`), jamais utilisé, prenait 140 Mo : désactivé.
+- **DirectX 11** : le paquet contient aussi ses effets. Avec `-dx11`, sans Nanite ni Lumen, le jeu prend 0,8 Go de mémoire vidéo au lieu de 2,3, à 31 à 35 images par seconde en Moyen. C'est la solution pour les vieux ordinateurs : le `.zip` contient un lanceur `Ghriba (ancien PC).cmd`.
+- **Le `.exe` final est plus rapide que le jeu lancé par l'éditeur** : 30 à 100 images par seconde en Moyen selon le lieu, compteur du jeu, 39 arrêts de la visite, 2,2 Go de mémoire vidéo. Le `.zip` pèse 1,78 Go.
+- **Publier** : `gh release create v0.1 build/exe/Ghriba_v0.1_Windows.zip`. Les réglages et la partie du joueur sont dans `%LOCALAPPDATA%\Ghriba\Saved`.
+- Dans le `.exe`, un objet de niveau n'a plus le nom donné dans l'éditeur : le mode visite affiche celui du modèle.
+- La version `essai` ouvre un port pour les outils de mesure d'Unreal : le pare-feu de Windows pose alors une question. Refuser ne gêne pas le jeu.
+- La version `essai` note une erreur `GameFeatureData` au démarrage : ce réglage ne sert qu'à l'éditeur. Sans effet.
 
 ## Restes connus dans Unreal
 

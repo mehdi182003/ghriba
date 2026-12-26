@@ -187,7 +187,7 @@ Tout vient de scripts dans `unreal/scripts/` : ne rien poser à la main dans l'�
 - Mode visite (V à l'écran titre) : tous les lieux ouverts, sans monstre ni sauvegarde ; T et R changent de lieu, V vole, L éclaire, P photographie. Ses arrêts viennent de `build_maison.CAMERAS` : relancer `build_joueur.player()` quand un lieu s'ajoute.
 - `unreal/Jouer.cmd` lance le jeu en plein écran sans l'éditeur, qui doit être fermé.
 - **Corps de la joueuse** : `prepare_joueuse.py` hors ligne (maillages, puis `gestes_joueuse.py` et `textures_joueuse.py`, tout sort de l'anatomie CC0 du projet), puis `build_joueuse.tout()` dans l'éditeur, puis `build_joueur.build()`. Les bras sont dessinés en « première personne » : ils n'entrent jamais dans un mur. En jeu, `Faire` lance un geste de la main gauche, `Incarner` règle le reste.
-- `construire.py` : fabrique le jeu en `.exe`, sans Unreal (`icone essai`, puis `final zip`). L'éditeur doit être fermé.
+- `construire.py` : fabrique le jeu en `.exe`, sans Unreal (`icone essai`, puis `final zip`). L'éditeur doit être fermé. Version 0.1 publiée le 26 décembre 2026 dans les « Releases » de GitHub : pour la suivante, changer `VERSION` et `ProjectVersion` (`DefaultGame.ini`).
 - Pendant une partie, ne jamais changer une variable du joueur avec `set_editor_property` sans `PropertyAccessChangeNotifyMode.NEVER` : Unreal refabrique alors ses composants, et la torche quitte la main.
 - `controle.py` : après un import ou une matière nouvelle, `controle.usages()` donne aux matières l'autorisation Nanite. Sans elle, l'objet est normal dans l'éditeur et gris dans le jeu lancé seul.
 - Ouvrir l'éditeur sur `/Game/Couloir/Couloir` : la maison entière au premier affichage a déjà fait planter la carte graphique.

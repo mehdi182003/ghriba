@@ -13,6 +13,10 @@ Jeu d'horreur à la première personne sur PC, inspiré des contes kabyles et de
 
 Toutes ces images sortent du moteur du jeu, sans retouche.
 
+## Télécharger le jeu (Windows)
+
+**[Ghriba v0.1](https://github.com/mehdi182003/ghriba/releases/latest)** : télécharger le `.zip`, tout décompresser, lancer `Ghriba.exe`. Sur un vieil ordinateur, lancer plutôt `Ghriba (ancien PC).cmd`. Les touches sont dans `LISEZMOI.txt`.
+
 ## Le jeu passe sur Unreal Engine
 
 La maquette ci-dessous (Godot) sert de référence. Le jeu lui-même se construit dans `unreal/`, avec des lieux, des objets, un monstre et des sons refaits en détail : la maison, sa cour, la caverne dessous, le moulin à huile, la source, la forêt de l'Akfadou, l'école abandonnée. L'histoire se passe en novembre 1989.

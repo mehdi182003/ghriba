@@ -908,8 +908,11 @@ def player(BI, BC):
       (if %(p)s (Development|ExecuteConsoleCommand :Command "Shot showui"))
       (bind cam (Transformation|GetWorldLocation :self $Camera))
       (bind (h3 vu) (Collision|LineTraceByChannel :Start cam :End (+ cam (* (Transformation|GetForwardVector :self $Camera) 3000.0))))
-      (bind (bloque dedans temps loin lieu impact normale pente matiere acteur) (Collision|BreakHitResult h3))
-      (if vu (@Regarde (Utilities|GetDisplayName :Object acteur)) (else (@Regarde "")))"""
+      (bind (bloque dedans temps loin lieu impact normale pente matiere acteur piece) (Collision|BreakHitResult h3))
+      (@Regarde "")
+      (if vu
+        (Utilities|Casting|CastToStaticMeshComponent :Object piece
+          (:then (@Regarde (Utilities|GetDisplayName :Object (Class|StaticMeshComponent|GetStaticMesh :self _asstatic_mesh_component))))))"""
          % dict(t=pressed("T"), r=pressed("R"), v=pressed("V"), l=pressed("L"), p=pressed("P"), vole=move("Flying"), marche=move("Walking"), vec=V3, haut=key("SpaceBar"), bas=key("C")))
     # in a hiding place (BP_Cachette): only the eyes move, a little; Space holds the breath, ten seconds at most, and it comes back slowly
     func(bp, "SeCacher", [("Dt", "float")], look + """
