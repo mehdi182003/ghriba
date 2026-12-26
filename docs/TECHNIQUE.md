@@ -74,6 +74,8 @@ Relevé sur le PC de Mehdi (RTX 3050 portable 4 Go bridée à 20 W, 16 Go de RAM
 - **Chargement des lieux** : Unreal n'y passe que quelques millisecondes par image. À 13 images par seconde, une pièce mettait plus de 5 secondes à venir et on se tenait dans le vide. `BP_Couloir.Voiler` met un écran noir et lève la limite jusqu'à ce que tout soit là.
 - **Mode Max** : les réglages « cinématiques » d'Unreal (groupes à 4) et l'image à 100 % donnaient 2 images par seconde. Il garde les groupes à 3, avec une image à 85 %.
 - **Fluidité par lieu**, éditeur, mode Haut, médianes en ms : couloir 52 à 78, salon 59, vieille maison 66, cuisine 66 à 83, cour 56 à 64, chambre 60 à 74, salle d'eau 66 à 76, sous-sol 77 à 82, moulin 44 à 73, source 50. Aucun lieu ne se détache : rien à alléger en priorité.
+- **Forêt et école**, même mesure le 26 décembre 2026 : forêt 80 à 107 ms, sa grotte 55 à 70, école 82 à 102. Le reste de la maison était ce jour-là 10 à 30 % plus lent que la veille, sans doute à cause de la mémoire vidéo pleine : ne comparer que des mesures d'une même séance. En forêt, l'éclairage indirect de Lumen prend 70 des 105 ms ; dix de ses réglages essayés un par un (`COUTS` dans `essai_couloir.py`, essai `"mesure foret"`), aucun ne gagne plus de 10 %. Compter quelques images à 230 ms dans les secondes qui suivent l'arrivée.
+- **Jeu lancé seul le 26 décembre 2026**, mode Moyen, 1920×1080 : 31 images par seconde dans la maison, 34 à l'école et en forêt (de 29 à 36 selon l'arrêt), 3,2 Go de mémoire vidéo. Le premier lancement après de gros changements reste noir plus d'une minute : Unreal prépare les effets. Le suivant est normal.
 - **Mémoire vidéo** : 3,9 Go sur 4 dans l'éditeur pendant une partie. Il s'est figé une fois, mémoire pleine, après deux heures d'essais enchaînés : le rouvrir de temps en temps.
 - **Matières grises dans le jeu lancé seul** : l'éditeur ajoute tout seul l'autorisation Nanite manquante, le jeu non. `controle.usages()` après chaque import ; 104 matières corrigées le 25 décembre 2026.
 - **Réglages de navigation** : lus au démarrage de l'éditeur seulement. Les changer dans `DefaultEngine.ini` demande de le rouvrir.
@@ -86,6 +88,18 @@ Relevé sur le PC de Mehdi (RTX 3050 portable 4 Go bridée à 20 W, 16 Go de RAM
 - **Une fenêtre de dialogue fige tous les scripts de l'éditeur** : ajouter deux fois le même niveau à la maison en ouvre une. Le script retire d'abord les anciens.
 - **Lire une animation dont le squelette manque ferme l'éditeur** : contrôler le squelette avant, et l'enregistrer avec les maillages.
 - Écrire un Blueprint par script : chercher un nœud par son nom coûte 0,1 à 0,4 s, le créer par sa fonction 1 ms. La table `DIRECT` de `build_joueur.py` évite la recherche (couloir : 123 s, puis 27 s).
+- **Brume épaisse** (forêt, 26 décembre 2026) : dans la portée du brouillard volumétrique, 60 m ici, Unreal ne tient aucun compte de la couleur donnée au brouillard ; il ne montre que ce qui l'éclaire, et la nuit il reste noir. Lui donner une lueur propre, égale à ce qu'il absorbe (`build_maison.glow`), puis recapter le ciel : les troncs se découpent alors dans la brume et le sol reçoit un peu de jour bleu.
+- **Changer de brume d'un lieu à l'autre** : `BP_Couloir.Embrumer`, selon l'endroit où se tient le joueur. Il n'y a toujours qu'un seul brouillard dans tout le jeu.
+- **Lampe qui imite le ciel derrière une fenêtre** : la poser juste derrière la vitre, dans la pièce. Dehors, elle fait une tache claire sur la façade.
+- **Import d'un grand morceau de roche** : environ dix secondes, parce que sa forme pour Lumen est recalculée à chaque réglage. Une forêt et une école : un quart d'heure.
+- **Le Python d'Unreal n'a ni numpy ni PIL ni scipy** : un script de l'éditeur ne peut pas importer un script de préparation.
+- **S'accroupir** : Unreal l'interdit par défaut (`can_crouch` dans les réglages de navigation du personnage). `Crouch()` ne fait alors rien, sans avertir : la touche C était morte jusqu'au 26 décembre 2026.
+- **Accroupi, le joueur fait 80 cm** (yeux à 70 cm) : les étais de la galerie basse ne laissent que 86 à 90 cm. Debout, il monte des marches de 26 cm ; celles du sous-sol en font 24.
+- **Aller partout à pied** : `atteinte.py` propage la capsule du joueur depuis l'entrée et dit quelles étapes de `enigmes.py` restent trop loin. Il a trouvé en une heure ce que les essais, qui téléportent le joueur, cachaient depuis trois jours : la trappe d'où l'on ne remontait pas, les poutres trop basses. À relancer après tout changement de décor.
+- **Une décision prise avant la première mesure est fausse** : Teryel lancée juste devant une porte fermée passait au travers, parce que « rien ne barre » valait vrai avant le premier regard. Garder un drapeau « déjà regardé » (`Sonde`).
+- **Un personnage qui marche flotte à 2 cm du sol** : sa capsule garde toujours ce jeu. Descendre le corps d'autant (`build_teryel.FLOAT`), sinon les pieds ne touchent pas et le crâne dépasse d'autant sous un linteau.
+- **Un point gardé dans une variable ne suit pas un lieu décalé** : la source est chargée à 400 m de la maison ; Unreal déplace ses objets, pas les positions qu'ils ont en mémoire. Les écrire par rapport à l'objet lui-même.
+- **Tissu mouillé** : livré avec une transparence, il se lit mieux opaque. En trame, le voile de la mariée devenait une moustiquaire.
 - Essais automatiques, une minute chacun : `essai_couloir.start()` pour le couloir, `tale=True` pour l'histoire, `tale="feu"` pour la vieille maison, `tale=["cuisine", "cour"]` pour toutes les énigmes de ces lieux.
 
 ## Restes connus dans Unreal
@@ -96,7 +110,7 @@ Relevé sur le PC de Mehdi (RTX 3050 portable 4 Go bridée à 20 W, 16 Go de RAM
 - Aucun son n'a été écouté par une personne.
 - Vu une fois sur une centaine de photos, dans le jeu lancé seul : le bas du mur du couloir côté cour tout noir. Sans doute une texture virtuelle arrivée trop tard. Pas revu depuis.
 - Mode Haut : 13 images par seconde sur ce portable. À garder pour une meilleure carte.
-- Reflet de la mariée, voix de Settut, sons de la meule et de la pompe : absents.
+- La mariée de la source vient en personne, dans le dos ; son reflet dans l'eau n'est pas fait. Voix de Settut et trois voix de la forêt : absentes.
 
 ## Suite proposée
 

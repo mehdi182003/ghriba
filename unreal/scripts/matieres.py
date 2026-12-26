@@ -214,6 +214,7 @@ def M_Meche():
 
 def M_Feuillage():
     m = master("M_Feuillage", SM.MSM_TWO_SIDED_FOLIAGE, BM.BLEND_MASKED, two_sided=True, opacity_mask_clip_value=.4); c, al, _ = corps(m); dithered(m, al)
+    to(times(m, c, "Speculaire", sc(m, "Brillance", .30)), "", P.MP_SPECULAR)      # .15 in the end: whole twigs shone white against the moon
     to(times(m, c, "return", sc(m, "Transmission", .4)), "", P.MP_SUBSURFACE_COLOR); return m
 
 

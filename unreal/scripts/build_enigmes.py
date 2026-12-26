@@ -59,6 +59,9 @@ def etape(BI, BJ, BC):
       (elif $Faite
         (@Actif $Garder)
         (if $Utilise (@Utilise false) (if $Va (CallFunction|Partir) (else (CallFunction|Lecture))))
+      (elif (Utilities|Array|ContainsItem :TargetArray (Couloir::GetConnait :self $Couloir) :ItemToFind $Nom)
+        (@Faite true)
+        (CallFunction|Effets)
       (else
         (CallFunction|VerifierApres)
         (@Actif (and $Prete (not $Auto)))
@@ -67,7 +70,7 @@ def etape(BI, BJ, BC):
           (if $Prete (@Faite true) (@Utilise false) (CallFunction|Faire)
           (elif $Utilise
             (@Utilise false)
-            (Couloir::Dire :self $Couloir :Phrase $Manque :Duree 3.0))))))))
+            (Couloir::Dire :self $Couloir :Phrase $Manque :Duree 3.0)))))))))
     (event Custom|Partir
       (Couloir::SetBut :self $Couloir :But $Aller)
       (Couloir::SetVoyage :self $Couloir :Voyage true)
@@ -91,7 +94,7 @@ def etape(BI, BJ, BC):
 def build():
     # a step plays its sound once: a loop is imported a second time without its "_boucle", so that it stops
     want = {e["son"].replace("_boucle", ""): e["son"] for l in enigmes.ETAPES for e in enigmes.etapes(l) if e["son"]}
-    bj.import_sounds({n: f for n, f in want.items() if not EAL.does_asset_exist(snd(n))})
+    bj.import_sounds(want)
     BI, BJ, BC = (unreal.load_asset("%s/BP_%s" % (DIR, n)) for n in ("Interaction", "Joueur", "Couloir"))
     bp = bj.first(etape(BI, BJ, BC)); B.compile_blueprint(bp); EAL.save_loaded_asset(bp, False)
     unreal.log("GHRIBA etapes ok"); return bp

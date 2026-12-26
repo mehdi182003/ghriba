@@ -207,7 +207,7 @@ REPOS = "({PACE} :TickInterval (select (< ({LEN} (- (Transformation|GetActorLoca
 
 def libre(BI, BR):
     bp = blueprint(JEU, "BP_Libre", BI.generated_class(), [
-        ("Masse", "float", 1.0), ("Son", "string", None), ("Suspendu", "bool", False), ("Cloue", "bool", False), ("Monture", unreal.Actor, None), ("Nom", "string", None),
+        ("Masse", "float", 1.0), ("Son", "string", None), ("Suspendu", "bool", False), ("Cloue", "bool", False), ("Cede", "bool", False), ("Tombe", "bool", False), ("Monture", unreal.Actor, None), ("Nom", "string", None),
         ("Etat", "int", 0), ("Pret", "bool", False), ("Regie", BR.generated_class(), None), ("Fam", "int", 0), ("Ton", "float", 1.0), ("Rayon", "float", 0.0), ("Mince", "float", 0.0), ("Moyen", "float", 0.0), ("Bas", "float", 0.0),
         ("Prenable", "bool", True), ("Leger", "bool", False), ("Inerte", "bool", False), ("Etoffe", "bool", False), ("Pendule", "bool", False), ("Passe", "bool", False), ("Depart", "Vector", None), ("Repos", "Rotator", None), ("Centre", "Vector", None), ("Depuis", "float", 0.0),
         ("Oeil", unreal.SceneComponent, None), ("Suit", "Rotator", None), ("Rel", "Rotator", None), ("RelBut", "Rotator", None), ("Vue", "float", 0.0), ("Recul", "float", 100.0), ("But", "Vector", None), ("Tourne", "Rotator", None),
@@ -218,7 +218,7 @@ def libre(BI, BR):
     for k, v in dict(simulate_physics=False, start_awake=False, notify_rigid_body_collision=True, linear_damping=.08, angular_damping=.9).items():
         b.set_editor_property(k, v)
     c.set_editor_property("body_instance", b); c.set_editor_property("can_character_step_up_on", unreal.CanBeCharacterBase.ECB_NO); B.get_default_object(bp).set_editor_property("Portee", 165.0)
-    pawn = '(Collision|SetCollisionResponsetoChannel :self $Piece :Channel "ECC_Pawn" :NewResponse "ECR_%s")'
+    pawn = '(Collision|SetCollisionResponsetoChannel :self $Piece :Channel "ECC_Pawn" :NewResponse "ECR_%s")'; monde = pawn.replace("ECC_Pawn", "ECC_WorldStatic")      # Cede: a plank that gives way as he walks by. It starts between what held it: for a quarter of a second it goes through
 
     func(bp, "Preparer", [], T("""
       (@Pret true)""" + REGLER + """
@@ -275,6 +275,7 @@ def libre(BI, BR):
         (if (and (> (- {NOW} $Depuis) 3.0) (< ({LEN} (Physics|GetPhysicsLinearVelocity :self $Piece)) 5.0))
           (@Depuis (- {NOW} 2.0))
           (Physics|PutRigidBodytoSleep :self $Piece))
+        (if (and $Tombe (> (- {NOW} $Depuis) 0.24)) (@Tombe false) {sol})
         (if (and $Passe (> (- {NOW} $Depuis) 0.6))
           (@Passe false)
           {bloque})
@@ -283,7 +284,15 @@ def libre(BI, BR):
           (Transformation|SetWorldLocationAndRotation :self $Piece :NewLocation $Depart :NewRotation $Repos :bTeleport true))
       (else
         (if (== $Etat 1) (@Etat 0) (Physics|SetUseCCD :self $Piece :InUseCCD false))
-        {repos})))""", bloque=pawn % "Block", repos=T(REPOS)))
+        (if (and $Cede (< ({LEN} (- {ICI} (Transformation|GetActorLocation :self {ME}))) 145.0))
+          (@Cede false)
+          (@Tombe true)
+          {vide}
+          (Physics|SetSimulatePhysics :self $Piece :bSimulate true)
+          (Physics|WakeRigidBody :self $Piece)
+          (Physics|SetPhysicsLinearVelocity :self $Piece :NewVel ({V3} 0.0 0.0 -70.0))
+          (Audio|PlaySoundatLocation :Sound "{CASSE}" :Location {ICI} :VolumeMultiplier 0.8 :AttenuationSettings "{ATT}"))
+        {repos})))""", bloque=pawn % "Block", repos=T(REPOS), CASSE=ref("/Game/Commun/Sons/S_planche_arrachee_3"), sol=monde % "Block", vide=monde % "Ignore"))
     func(bp, "Prendre", [], T("""
       (@Oeil {OEIL})
       (@Suit (Transformation|GetWorldRotation :self $Oeil))

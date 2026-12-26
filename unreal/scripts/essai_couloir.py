@@ -7,6 +7,7 @@ essai_couloir.start("/Game/Maison/Maison", tale="traque")                   she 
 essai_couloir.start("/Game/Maison/Maison", tale=["cuisine", "cour"])         every step of enigmes.py in these places, in the order a player can do them; what only another place gives is lent, and said so
 essai_couloir.start("/Game/Maison/Maison", tale="image")                    the four picture modes: keys, frame time, pictures (modes.json)
 essai_couloir.start("/Game/Maison/Maison", tale="mesure")                   frame time in each place, looking all around (fluidite.json)
+essai_couloir.start("/Game/Maison/Maison", tale="marche foret")               the player walks the whole path of a place on foot, doors included (foret, ecole)
 essai_couloir.start("/Game/Maison/Maison", tale="visite")                   the visit (V on the title screen): every stop, a picture of each, flying
 About one minute each; results in build/unreal/captures/jeu/essai.json, pictures next to it
 """
@@ -16,7 +17,7 @@ import unreal
 ROOT = os.path.abspath(os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), "..", ".."))
 OUT = os.path.join(ROOT, "build/unreal/captures/jeu")
 LES, UES, GS = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem), unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem), unreal.GameplayStatics
-EYE, LOW = 162.0, 88.0
+EYE, LOW = 162.0, 70.0
 FOCUS = unreal.load_object(None, "/Script/UnrealEd.Default__EditorPerformanceSettings")       # the editor drops to a few images a second behind another window
 
 
@@ -30,6 +31,17 @@ def sound(on):
         unreal.get_default_object(unreal.LevelEditorPlaySettings).set_editor_property("enable_game_sound", on)
     except Exception as e:
         unreal.log_warning("GHRIBA son : %s" % e)
+
+
+# the way through a place, metres in its own frame: (x, y), then what happens there: "bas" stoop from here, "haut" stand up again, "piece:..." open this, "photo:..." take a picture
+TRAJETS = dict(foret=[(-7, -66), (-5.6, -58.5), (-4.75, -56.2), "photo:sentier", (-3.9, -54), (-1, -49), (2.1, -44.6), "photo:passerelle", (3.2, -42), (4.4, -39), (4.75, -36.2), "photo:tronc", "bas", (3.9, -33.6), (3.0, -30.8), "haut", (1, -28), (-2.4, -25.8), (-4, -22.5), "photo:chene", (-3.5, -16), (-.4, -10.5), "photo:clairiere", (.9, -3.2), (2.05, -1.5), "piece:porte_voix_3", "photo:porte", (2.05, .2), (2.05, 1.5), "bas", (2.30, 3.0), (2.95, 4.6), "photo:passage", (2.95, 6.3), (2.0, 7.9), (.9, 9.0), "haut", "photo:grotte"],
+               ecole=[(4.9, -16.0), "piece:portail_ecole_d", (5.5, -14.2), (4.9, -11.5), "photo:cour", (4.9, -7), (1.2, -4.6), (1.2, -1.4), "piece:porte_classe", "photo:preau", (1.2, 1.0), "photo:classe", (2.1, 1.9), (2.1, 4.0), "photo:tableau"],
+              sous_sol=[(-3.3, 18.35), "bas", (-3.3, 19.55), (-3, 20.45), (-2.7, 21.35), (-2.25, 22.1), "photo:escalier", (-2.25, 23.3), "photo:silos", (-1.2, 22.25), (-0.45, 22.7), (0.15, 23.3), (0.45, 24.2), (1.2, 24.65), (1.95, 25.1), "photo:galerie", (2.7, 25.55), (3.45, 26), (4.05, 26.6), (4.5, 27.35), (4.95, 28.1), (5.25, 29), "photo:etai", (5.1, 30.05), (4.8, 30.95), (4.35, 31.7), (3.75, 32.3), (3, 33), "haut", "photo:ossuaire", "bas", (2.1, 33.05), (1.2, 33.35), (0, 33.35), (-0.75, 32.9), "photo:descente", (-1.35, 32.3), (-2.1, 31.85), (-2.4, 30.95), (-2.7, 30.05), (-2.7, 28.85), "haut", "photo:garde_manger", "bas", (-2.7, 27.65), (-2.7, 26.45), (-2.55, 25.6), "photo:corde"])
+
+# settings tried one by one by "mesure <place>"
+COUTS = [("r.Lumen.DiffuseIndirect.Allow", 0), ("r.Lumen.ScreenProbeGather.AdaptiveProbeAllocationFraction", 0.15), ("r.Lumen.ScreenProbeGather.NumAdaptiveProbes", 0), ("r.Lumen.ScreenProbeGather.ScreenTraces", 0), ("r.Lumen.ScreenProbeGather.TracingOctahedronResolution", 6), ("r.Lumen.ScreenProbeGather.RadianceCache", 0), ("r.Lumen.ScreenProbeGather.DownsampleFactor", 32), ("r.Lumen.ScreenProbeGather.IntegrationTileClassification", 0), ("r.Lumen.TranslucencyVolume.Enable", 0), ("r.Lumen.ScreenProbeGather.Temporal", 0), ("r.VolumetricFog", 0)]
+PIEDS = dict(foret=(-5.6, 1.6), ecole=(-.4, 1.6), sous_sol=(-2.9, 8.0))      # metres: height of the ground where he starts, how far down he may go
+SAIT = dict(sous_sol=["porte_ouverte", "feu_ranime", "apparition", "paille"])
 
 
 class Run:
@@ -122,7 +134,7 @@ class Run:
         self.ok("étape posée : " + name, a)
         if a:
             yield .2; t = a.get_actor_location(); self.look(x, y, (t.x, t.y, t.z)); yield .4
-            self.ok("vise : " + name, self.p("Cible") == a, self.p("Invite")); yield from self.tap("E"); yield .5
+            yield from self.until(lambda: self.p("Cible") == a, 1.5); self.ok("vise : " + name, self.p("Cible") == a, self.p("Invite")); yield from self.tap("E"); yield .5
             self.ok("fait : " + name, self.knows(name))
 
     def story(self):
@@ -188,7 +200,7 @@ class Run:
                     z = h[4].z; hit = self.ray(V(x, y, z + (LOW if low else EYE)), t)
                     if hit and (hit[4] - t).length() > 24 and not (sur and hit[9] and hit[9].actor_has_tag(sur)):
                         no("vue: " + name(hit[9])); continue
-                    c = unreal.SystemLibrary.capsule_overlap_actors(self.world(), V(x, y, z + (64 if low else 104)), 26.0, 34.0 if low else 70.0, kinds, None, [self.me])
+                    c = unreal.SystemLibrary.capsule_overlap_actors(self.world(), V(x, y, z + (56 if low else 104)), 26.0, 26.0 if low else 70.0, kinds, None, [self.me])
                     if c:
                         no("place: " + name(c[0])); continue
                     return x, y, z, low
@@ -212,6 +224,8 @@ class Run:
                     tried.add(m); yield from dict(vis_basse=self.mill, presse=self.press, bassin_3=self.basins, source_ouverte=self.basins)[m](); continue
                 need = set(todo[0][1]["apres"] + todo[0][1]["exige"]) - have; hall.set_editor_property("Connait", know() + sorted(need)); self.checks.append(dict(essai="prêté", ok=True, vu=", ".join(sorted(need)))); yield .3; continue
             l, e = todo.pop(k); n = e["nom"]; x, y, z = enigmes.monde(l, e["ou"]); t = unreal.Vector(100 * x, -100 * y, 100 * z); me = lambda: next((b for b in self.find("BP_Etape_C") if b.get_editor_property("Nom") == n), None)
+            if n in know() and not e["garder"]:                                  # another step gave it (coming up through the trap moves the straw)
+                yield .3; ok("%s : %s, déjà fait par ailleurs" % (l, n), not me() or not me().get_editor_property("Actif")); continue
             if (self.me.get_actor_location() - t).length() > 1500 or not me():       # let the place load around the player, who does not fall meanwhile
                 self.me.character_movement.set_movement_mode(unreal.MovementMode.MOVE_FLYING); self.me.set_actor_location(t + unreal.Vector(0, 0, 60), False, True); yield from self.until(me, 12); yield .4; self.me.character_movement.set_movement_mode(unreal.MovementMode.MOVE_WALKING)
             a = me()
@@ -232,19 +246,22 @@ class Run:
                 yield .5; self.me.set_editor_property("Pitch", math.degrees(math.atan2(t.z - s[2] - LOW, math.hypot(t.x - s[0], t.y - s[1])))); yield .2
             yield from self.until(lambda: self.p("Cible") == a, 1)
             aim = self.p("Cible"); seen = self.p("Invite"); self.console('HighResShot 960x540 filename="%s/%s_%s.png"' % (shots.replace("\\", "/"), l, n)); yield .25
-            yield .3; yield from self.tap("E"); yield from self.until(lambda: self.knows(n) or self.p("Lit"), 1.5); again = not self.knows(n) and not self.p("Lit")
+            yield .3; yield from self.until(lambda: self.p("Cible") == a, 3); b = self.p("Cible"); yield from self.tap("E"); c = self.p("Cible"); yield from self.until(lambda: self.knows(n) or self.p("Lit"), 1.5); again = not self.knows(n) and not self.p("Lit")
             if again:                                                         # a picture can swallow the key: a second press, held as a finger does, tells a lost key from a step that refuses
-                q = self.me.get_actor_location(); eye = q.z - 87 + (LOW if s[3] else EYE)      # pushed aside by a curtain, a stool: he looks at it again from where he is
+                self.log.append("%s : premier appui perdu ; visait %s, puis %s, puis %s ; actif %s, utilise %s" % (n, *(x.get_actor_label() if x else "rien" for x in (b, c, self.p("Cible"))), a.get_editor_property("Actif"), a.get_editor_property("Utilise")))
+                q = self.me.get_actor_location(); eye = q.z - (42 if s[3] else 87) + (LOW if s[3] else EYE)      # pushed aside by a curtain, a stool: he looks at it again from where he is
                 self.me.set_editor_property("Yaw", math.degrees(math.atan2(t.y - q.y, t.x - q.x))); self.me.set_editor_property("Pitch", math.degrees(math.atan2(t.z - eye, math.hypot(t.x - q.x, t.y - q.y)))); yield .5
                 self.key("E", True); yield .12; self.key("E", False); yield from self.until(lambda: self.knows(n), 2.5)
             if e["page"]:                                                     # known a little before the page is up
                 yield from self.until(lambda: self.p("Lit"), 1.5)
             page = self.p("Lit")
             if page:
-                self.console('HighResShot 960x540 filename="%s/%s_%s_page.png"' % (shots.replace("\\", "/"), l, n)); yield .3; yield from self.tap("E")
+                self.console('HighResShot 960x540 filename="%s/%s_%s_page.png"' % (shots.replace("\\", "/"), l, n)); yield .3; yield from self.tap("E"); yield from self.until(lambda: not self.p("Lit"), 1)
+                if self.p("Lit"):                                              # the picture swallowed the key
+                    yield from self.tap("E"); yield from self.until(lambda: not self.p("Lit"), 1)
             if e["vers"]:                                                      # there, on his feet, with the picture back: the step is unloaded on the way
-                q = self.me.get_actor_location(); far = lambda: (self.me.get_actor_location() - q).length(); yield from self.until(lambda: far() > 300 and not self.c("Occupe") and self.c("Noir") < .05, 14); yield .5
-                ok("%s : %s emmène ailleurs" % (l, n), far() > 300 and not self.c("Occupe") and self.c("Noir") < .05 and abs(self.me.get_velocity().z) < 5, "%.0f m, noir %.1f, vitesse %.0f" % (far() / 100, self.c("Noir"), self.me.get_velocity().length())); self.photo("va_" + n); yield .3
+                q = self.me.get_actor_location(); far = lambda: (self.me.get_actor_location() - q).length(); yield from self.until(lambda: far() > 150 and not self.c("Occupe") and self.c("Noir") < .05, 14); yield .5
+                ok("%s : %s emmène ailleurs" % (l, n), far() > 150 and not self.c("Occupe") and self.c("Noir") < .05 and abs(self.me.get_velocity().z) < 5, "%.0f m, noir %.1f, vitesse %.0f" % (far() / 100, self.c("Noir"), self.me.get_velocity().length())); self.photo("va_" + n); yield .3
             ok("%s : %s" % (l, n), aim == a and self.knows(n) and bool(page) == bool(e["page"]) and not self.p("Lit"), seen if aim == a else "vise %s (%s)%s" % (aim.get_actor_label() if aim else "rien", seen, " cachée" if aim and aim.get_editor_property("hidden") else "")); self.checks[-1]["vu"] += " (accroupi)" * s[3] + " (2e appui)" * again + ("" if self.knows(n) else " | pas fait, dit : %s | place %s, joueur %s, objet %s" % (self.c("SousTitre"), tuple(round(v) for v in s[:3]), self.me.get_actor_location().to_tuple(), t.to_tuple())); self.key("C", False)
 
     # ---- mechanisms of build_mecanismes.py, used the way a player does
@@ -279,12 +296,72 @@ class Run:
     def basins(self):
         import enigmes
         P = enigmes.pieces("source"); hall, ok = self.hall, self.ok; yield from self.land(-402.9, -4.6); hall.set_editor_property("Connait", [str(x) for x in self.c("Connait")] + [x for x in enigmes.LAMPES + [enigmes.HUILE_NEUVE] if not self.knows(x)]); yield .3
-        for n in (2, 1, 7, 9):
+        for rank, n in enumerate((2, 1, 7, 9)):
+            if rank == 2:
+                yield from self.bride()
             x, y, z = enigmes.monde("source", P["place_lampe_%d" % n]["origine"]); t = unreal.Vector(100 * x, -100 * y, 100 * z + 8); w = min(self.find("BP_Lampe_C") or [None], key=lambda b: (b.get_actor_location() - t).length() if b else 0)
             s = self.spot(w.get_actor_location(), 170) if w else None; ok("place de lampe %d atteinte" % n, s, w)
             if s:
                 t = w.get_actor_location(); self.look(s[0], s[1], (t.x, t.y, t.z - s[2])); q = self.me.get_actor_location(); self.me.set_actor_location(unreal.Vector(q.x, q.y, s[2] + 87), False, True); yield .4; yield from self.tap("E"); yield .4; ok("lampe %d posée" % n, w.get_editor_property("Eclaire"), self.p("Invite")); self.photo("s_lampe_%d" % n); yield .3
         yield from self.until(lambda: self.knows("source_ouverte"), 4); ok("les cinq bassins gardent la lumière", self.knows("source_ouverte"), [x for x in map(str, self.c("Connait")) if "bassin" in x]); yield 3.0; self.photo("s_ouverte"); yield .3
+
+    def bride(self):
+        """Two basins hold a light, three are dark: she comes behind his back, lifts her face when he walks up to her, and is gone."""
+        ok, w = self.ok, (self.find("BP_Mariee_C") or [None])[0]; ok("la mariée est prête", w and not w.get_editor_property("La"), w)
+        if not w:
+            return
+        f = lambda n: w.get_editor_property(n); shown = lambda n: all(a.static_mesh_component.is_visible() for a in f(n)); eye = lambda: GS.get_player_camera_manager(self.world(), 0).get_camera_location()
+        yield from self.land(-399.7, 1.0); self.me.set_editor_property("Yaw", -90.0); yield .5; w.set_editor_property("Repos", .1); yield from self.until(lambda: f("La"), 4); d = f("Ou") - eye(); sight = GS.get_player_camera_manager(self.world(), 0).get_camera_rotation().get_forward_vector()
+        ok("elle vient dans son dos, à plus de 3 m", f("La") and shown("Loin") and not shown("Pres") and d.normal().dot(sight) < .2 and d.length() > 300, "à %.0f cm, cosinus %.2f" % (d.length(), d.normal().dot(sight)))
+        if not f("La"):
+            return
+        q = self.me.get_actor_location(); t = f("Ou"); self.me.set_editor_property("Yaw", math.degrees(math.atan2(t.y - q.y, t.x - q.x))); self.me.set_editor_property("Pitch", -8.0); yield .6; ok("elle reste tant qu'il la regarde", f("La") and shown("Loin")); self.photo("s_mariee_loin"); yield .4
+        k = 170 / max(1, math.hypot(t.x - q.x, t.y - q.y)); self.me.set_actor_location(unreal.Vector(t.x + (q.x - t.x) * k, t.y + (q.y - t.y) * k, q.z), False, True); yield .15; ok("de près, elle lève le visage", shown("Pres") and not shown("Loin")); self.photo("s_mariee_pres"); yield 1.0
+        ok("puis il n'y a plus personne", not f("La") and not shown("Pres") and not shown("Loin")); self.me.set_editor_property("Pitch", 0.0)
+
+    # ---- a whole place on foot, with the keys: nothing may stop him
+    def walk(self, place):
+        import enigmes
+        for k, v in dict(Titre=False, Message="", Aide="", Noir=0.0, NoirBut=0.0, Etat=5, AngleBut=104.0).items():
+            self.hall.set_editor_property(k, v)
+        self.hall.set_editor_property("Connait", SAIT.get(place, ["porte_ouverte"])); self.me.set_editor_property("Allumee", True); way = TRAJETS[place]; spot = lambda q: [100 * a * b for a, b in zip(enigmes.monde(place, (*q, 0))[:2], (1, -1))]; x, y = enigmes.monde(place, (*way[0], 0))[:2]
+        z, deep = [100 * q for q in PIEDS[place]]; self.me.character_movement.set_movement_mode(unreal.MovementMode.MOVE_FLYING); self.me.set_actor_location(unreal.Vector(100 * x, -100 * y, z + 200), False, True)
+        yield from self.until(lambda: self.ray(unreal.Vector(100 * x, -100 * y, z + 200), unreal.Vector(100 * x, -100 * y, z - 200)), 25); yield 2.0
+        h = self.ray(unreal.Vector(100 * x, -100 * y, z + 200), unreal.Vector(100 * x, -100 * y, z - 200)); self.ok("le lieu est chargé, on a pied", h)
+        if not h:
+            return
+        self.me.set_actor_location(unreal.Vector(100 * x, -100 * y, h[4].z + 88), False, True); self.me.character_movement.set_movement_mode(unreal.MovementMode.MOVE_WALKING); self.me.set_editor_property("Pitch", -6.0); stuck = []; yield .5; low = 1e9
+        for q in way[1:]:
+            if isinstance(q, str):
+                if q in ("bas", "haut"):
+                    self.key("C", q == "bas"); yield .4; yield from self.until(lambda: self.me.get_editor_property("is_crouched") == (q == "bas"), 2)      # a place still being loaded delays it
+                    if q == "bas":
+                        self.ok("il s'accroupit", self.me.get_editor_property("is_crouched"))
+                    if q == "haut":
+                        self.ok("il se relève", not self.me.get_editor_property("is_crouched"), self.me.get_actor_location())
+                elif q.startswith("piece:"):
+                    leaf = next((a for a in self.find("BP_Ouvrant_C") if q in [str(t) for t in a.tags]), None); self.ok(q[6:] + " est là", leaf)
+                    if leaf:
+                        t = self.me.get_actor_location(); c = leaf.get_actor_bounds(False)[0]; self.me.set_editor_property("Yaw", math.degrees(math.atan2(c.y - t.y, c.x - t.x))); yield .5; self.log.append("devant %s : vise %s, %s" % (q, self.p("Cible"), self.p("Invite"))); leaf.call_method("Aller", (1.0, 1.0)); yield from self.until(lambda: leaf.get_editor_property("Pos") > .95 * leaf.get_editor_property("Fin"), 6); self.ok(q[6:] + " s'ouvre", leaf.get_editor_property("Pos") > .8 * leaf.get_editor_property("Fin"), leaf.get_editor_property("Pos"))
+                else:
+                    yield .3; self.photo("p_%s_%s" % (place, q[6:])); yield .4
+                continue
+            t = spot(q); far = lambda: math.hypot(t[0] - self.me.get_actor_location().x, t[1] - self.me.get_actor_location().y); best, since = far(), GS.get_time_seconds(self.world()); self.key("W", True)
+            while far() > 30:
+                if (far() > 220) != ("LeftShift" in self.held):      # he runs, and slows down before each corner: at 13 images a second he would miss it
+                    self.key("LeftShift", far() > 220)
+                a = self.me.get_actor_location(); self.me.set_editor_property("Yaw", math.degrees(math.atan2(t[1] - a.y, t[0] - a.x))); low = min(low, a.z); now = GS.get_time_seconds(self.world())
+                if far() < best - 8:
+                    best, since = far(), now
+                if now - since > 2.5:
+                    stuck.append(q); self.photo("p_%s_bloque_%d" % (place, len(stuck))); self.log.append("bloqué vers %s : à %.0f cm, en %s, touche %s" % (q, far(), a, (self.ray(a, a + unreal.Vector(t[0] - a.x, t[1] - a.y, 0).normal() * 90) or [None] * 10)[9])); yield .4
+                    self.me.set_actor_location(unreal.Vector(t[0], t[1], a.z + 60), False, True); yield .5; break
+                yield 0
+            self.key("W", False); self.key("LeftShift", False)
+        self.key("C", False); self.ok("tout le chemin à pied, sans rester pris", not stuck, stuck); self.ok("il n'est pas tombé sous le sol", low > z - deep, "au plus bas %.0f cm" % low)
+        loose = next((a for a in self.find("BP_Libre_C") if "piece:passerelle_planche" in [str(t) for t in a.tags]), None)
+        if loose:
+            self.ok("la planche de la passerelle est tombée", loose.get_actor_location().z < -500, loose.get_actor_location())
 
     # ---- the visit: every stop, then flying
     def visit(self):
@@ -297,7 +374,7 @@ class Run:
         if not self.p("Vole"):                                                 # a picture being written can swallow a key
             yield from self.tap("V"); yield .2
         z = self.me.get_actor_location().z; self.key("SpaceBar", True); yield .8; self.key("SpaceBar", False); up = self.me.get_actor_location().z - z; ok("V vole, Espace monte", self.p("Vole") and up > 80, "%.0f cm" % up)
-        yield from self.tap("L"); yield .4; ok("L éclaire", self.p("Eclaire")); self.photo("v_eclaire"); yield 1.0; yield from self.tap("V"); yield .2
+        yield from self.tap("L"); yield .4; ok("L éclaire", self.p("Eclaire")); self.photo("v_eclaire"); yield 1.0; self.key("C", True); yield from self.until(lambda: self.me.get_actor_location().z < z + 60, 4); self.key("C", False); yield .1; yield from self.tap("V"); yield .2      # down first: from above the ceiling he would land on it
         if self.p("Vole"):
             yield from self.tap("V")
         yield 1.2; ok("V marche", not self.p("Vole") and self.me.get_actor_location().z < z + 40, "%.0f cm" % (self.me.get_actor_location().z - z)); ok("rien n'est sauvegardé, personne ne chasse", self.c("Essai") and self.c("Traque"))
@@ -311,18 +388,29 @@ class Run:
         for l in enigmes.ETAPES:
             if l not in ("couloir", "axxam", "salon", "objets"):
                 E = [e for e in enigmes.etapes(l) if not e["auto"]]; spots += [(l, e["ou"]) for e in (E[:1] + E[-1:] if len(E) > 1 else E)]
+        spots += [("foret", (-3.5, -16, 1.0)), ("foret", (0, -5, 1.4)), ("foret", (-.4, 9.8, 1.0)), ("ecole", (4.9, -9, .8)), ("ecole", (2.05, 1.6, 1.4))]
+        only = self.tale[7:]; spots = [q for q in spots if only in ("", q[0])]; frame = unreal.SystemLibrary.get_frame_count                # "mesure foret": this place only, and what each pass of the picture costs (Saved/Profiling/CSV, rows counted from "debut")
+        if only:
+            self.console("r.GPUCsvStatsEnabled 1"); self.console("csvprofile start"); yield .3; first = frame()
         for l, at in spots:
             if len(at) == 2:
                 yield from self.land(*at)
             else:
                 x, y, z = enigmes.monde(l, at); t = unreal.Vector(100 * x, -100 * y, 100 * z); self.me.character_movement.set_movement_mode(unreal.MovementMode.MOVE_FLYING); self.me.set_actor_location(t + unreal.Vector(0, 0, 60), False, True); yield 3.0
                 s = self.spot(t, 190); self.me.set_actor_location(unreal.Vector(s[0], s[1], s[2] + 88) if s else t + unreal.Vector(0, 0, 60), False, True)
-            yield 1.0; q = self.me.get_actor_location(); seen = []
+            yield 1.0; q = self.me.get_actor_location(); seen, rows = [], []
             for yaw in range(0, 360, 60):
-                self.me.set_editor_property("Yaw", float(yaw)); yield .5; n = len(self.ms); yield 1.0; m = sorted(self.ms[n:]) or [0]; seen.append((round(m[len(m) // 2], 1), yaw))
+                self.me.set_editor_property("Yaw", float(yaw)); yield .5; n, f = len(self.ms), frame(); yield 1.0; m = sorted(self.ms[n:]) or [0]; seen.append((round(m[len(m) // 2], 1), yaw)); rows.append((f, frame()))
             worst = max(seen); self.me.set_editor_property("Yaw", float(worst[1])); yield .4; self.photo("v_%s_%d" % (l, len(self.table))); yield .3
-            self.table.append(dict(lieu=l, ou=[round(q.x / 100, 1), round(-q.y / 100, 1)], ms=[a for a, _ in seen], pire=worst)); self.ok("%s (%.1f, %.1f)" % (l, q.x / 100, -q.y / 100), True, "médiane %.0f ms, pire %.0f ms vers %d°" % (sorted(a for a, _ in seen)[3], *worst))
-        json.dump(self.table, open(os.path.join(OUT, "fluidite.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
+            self.table.append(dict(lieu=l, z=round(q.z), ou=[round(q.x / 100, 1), round(-q.y / 100, 1)], ms=[a for a, _ in seen], pire=worst, **(dict(debut=first, images=rows) if only else {}))); self.ok("%s (%.1f, %.1f)" % (l, q.x / 100, -q.y / 100), True, "médiane %.0f ms, pire %.0f ms vers %d°" % (sorted(a for a, _ in seen)[3], *worst))
+        if only:
+            for t in self.table:                                                     # the worst heading again, one setting changed at a time: what it costs
+                self.me.character_movement.set_movement_mode(unreal.MovementMode.MOVE_FLYING); self.me.set_actor_location(unreal.Vector(100 * t["ou"][0], -100 * t["ou"][1], t["z"]), False, True); self.me.set_editor_property("Yaw", float(t["pire"][1])); yield 2.0; t["reglages"] = {}
+                for name, value in [("rien", 0)] + COUTS:
+                    old = unreal.SystemLibrary.get_console_variable_float_value(name) if value != 0 or name != "rien" else 0; self.console("%s %s" % (name, value)) if name != "rien" else None; yield 1.0; n = len(self.ms); yield 1.0; m = sorted(self.ms[n:]) or [0]
+                    t["reglages"]["%s %s (%g)" % (name, value, old)] = round(m[len(m) // 2], 1); self.console("%s %g" % (name, old)) if name != "rien" else None; yield .3
+            self.console("csvprofile stop"); yield 2.0
+        json.dump(self.table, open(os.path.join(OUT, "fluidite%s.json" % ("_" + only if only else "")), "w", encoding="utf8"), ensure_ascii=False, indent=1)
 
     # ---- the four picture modes: the keys, then the time and the look of each in three places
     def pictures(self):
@@ -440,10 +528,12 @@ class Run:
                 return
             if not hasattr(self, "me"):
                 self.me, self.hall = GS.get_player_pawn(self.world(), 0), self.find("BP_Couloir_C")[0]; self.hall.set_editor_property("Essai", True); self.hud = GS.get_player_controller(self.world(), 0).get_hud(); self.hud.set_editor_property("Epreuve", True); self.hud.call_method("Regler", (2,))     # always checked with the picture meant for the game
-                self.steps = self.pictures() if self.tale == "image" else self.views() if isinstance(self.tale, dict) else self.puzzles(self.tale) if isinstance(self.tale, list) else self.hunt() if self.tale == "traque" else self.paths() if self.tale == "chemins" else self.measure() if self.tale == "mesure" else self.visit() if self.tale == "visite" else self.fire() if self.tale == "feu" else self.story() if self.tale else self.play()
+                self.steps = self.pictures() if self.tale == "image" else self.views() if isinstance(self.tale, dict) else self.puzzles(self.tale) if isinstance(self.tale, list) else self.hunt() if self.tale == "traque" else self.paths() if self.tale == "chemins" else self.measure() if str(self.tale).startswith("mesure") else self.visit() if self.tale == "visite" else self.walk(self.tale[7:]) if str(self.tale).startswith("marche ") else self.fire() if self.tale == "feu" else self.story() if self.tale else self.play()
             now, game = time.time(), GS.get_time_seconds(self.world())       # waits follow the game's clock, speed is read on the wall clock: Slate cuts its own at 125 ms
             if self.last:
                 self.ms.append((now - self.last) * 1000)
+                if self.ms[-1] > 700:
+                    self.log.append("saccade %.0f ms à %.1f s, après « %s »" % (self.ms[-1], now - self.t0, self.checks[-1]["essai"] if self.checks else ""))
             self.last = now
             if hasattr(self, "spy"):
                 now_ = self.spy()

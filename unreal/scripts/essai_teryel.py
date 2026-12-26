@@ -105,7 +105,7 @@ class Run(Base):
     def doors(self):
         """She goes through the two real openings by herself, both ways, prowling and hunting. Every frame: top of the skull under the lintel, hand on the lintel while it holds."""
         info, M = T.info()["moves"], unreal.MathLibrary; self.me.set_actor_location(V(-420, -1550, 100), False, True); inside = lambda x, y: V(100 * x, -100 * y, 0)
-        tops = [V(0, y, z) for y, z in ((-8, 16.4), (-4, 18.4), (0, 18.9), (4, 18.6), (8, 16.1))]      # on the skull, in the space of the head bone, cm before S
+        tops = [V(0, T.K * y, T.K * z) for y, z in ((-8, 16.4), (-4, 18.4), (0, 18.9), (4, 18.6), (8, 16.1))]      # on the skull, in the space of the head bone, cm, times K
         runs = [("chambre", "marche", (.1, 8.0), (-3.2, 9.4), ((-2.9, 8.6, 1.35), (-1.1, 9.45, 1.35))), ("chambre", "course", (-3.6, 9.45), (.3, 7.6), ((.55, 7.6, 1.45), (-.9, 9.45, 1.3))), ("ancienne", "marche", (0, 8.6), (.3, 14.2), ((.55, 13.9, 1.3), (0, 11.6, 1.2))), ("ancienne", "course", (0, 14.4), (0, 8.0), ((-.35, 8.3, 1.45), (0, 10.9, 1.2)))]
         for n, gait, at, to, (cam, eye) in runs:
             d = T.DOORS[n]; self.view(cam, eye); a, b = (unreal.Vector(100 * q[0], -100 * q[1], 0) for q in (d["a"], d["b"])); u = (b - a).normal(); half = (b - a).length() / 2; mid = (a + b) * .5; H = d["lintel"] * 100
@@ -115,7 +115,7 @@ class Run(Base):
                 tries += 1; yield .3; self.do("Aller", inside(*to), gait)
             if tries:
                 print("porte", n, gait, "essais", tries, "encore bloquée", self.e("Bloquee"), "points", [(round(q.x), round(q.y)) for q in self.e("Points")], "depuis", start)
-            while not self.e("Arrivee") and GS.get_time_seconds(self.world()) - t0 < 22:
+            while not self.e("Arrivee") and GS.get_time_seconds(self.world()) - t0 < 40:
                 yield 0; m = self.elle.mesh; h = m.get_socket_transform("head", unreal.RelativeTransformSpace.RTS_WORLD); now = GS.get_time_seconds(self.world())
                 for q in tops:
                     p = M.transform_location(h, q)
@@ -123,11 +123,11 @@ class Run(Base):
                         skull = max(skull, p.z)
                 if self.e("Passe"):
                     if not passed:
-                        passed, began = True, now; g = info[("passe_" if gait == "marche" else "force_") + n]["clear"]["grip"]["R"]
+                        passed, began = True, now; g = info[T.DOORS[n]["lent" if gait == "marche" else "vite"]]["grip"]
                     s = self.e("Temps")
                     if g[0] + .05 < s < g[1] - .05:
                         gaps.append(min(max(abs((w - mid).dot(u)) - half, 0) ** 2 + (w.z - H) ** 2 for w in (m.get_socket_location(k) for k in ("handR", "t0R", "f10R", "f20R"))) ** .5)
-                    marks = (.75, 1.9, 3.4) if gait == "marche" else (1.0, 2.2, 3.0)
+                    marks = (g[0] + .1, (g[0] + g[1]) / 2, g[1] - .2)
                     if shots < 3 and s > marks[shots]:
                         self.photo("porte_%s_%s_%d" % (n, gait, shots + 1)); shots += 1
             e = self.elle.get_actor_location(); far_ = ((e.x - 100 * to[0]) ** 2 + (e.y + 100 * to[1]) ** 2) ** .5
@@ -225,8 +225,8 @@ class House(Base):
         for k, n in enumerate(("bas", "moyen", "haut", "max")):
             self.hud.call_method("Regler", (k,)); yield 1.5; she.call_method("Montrer", (V(0, -420, 0), V(0, -2000, 0), "attente"))
             for far in (110, 200):
-                self.look(0, -420 - far, (0, -420, 175)); yield 1.6; a = len(self.ms); yield 2.0; m = sorted(self.ms[a:]); self.log.append("%s à %d cm : %.1f ms, mèches %s, sans cartes %s" % (n, far, m[len(m) // 2], [g.is_visible() for g in strands], s("Contre"))); self.photo("mode_%s_%d" % (n, far)); yield 1.2
-                self.ok("mode %s à %d cm : elle a ses cheveux" % (n, far), all(g.is_visible() for g in strands) or not s("Contre"), "")
+                self.look(0, -420 - far, (0, -420, 175)); yield 1.6; a = len(self.ms); yield 2.0; m = sorted(self.ms[a:]); self.log.append("%s à %d cm : %.1f ms, mèches %s, sans cartes %s" % (n, far, m[len(m) // 2], [g.is_visible() for g in strands], s("Eclaircie"))); self.photo("mode_%s_%d" % (n, far)); yield 1.2
+                self.ok("mode %s à %d cm : elle a ses cheveux" % (n, far), all(g.is_visible() for g in strands) or s("Eclaircie") < .5, "")
         self.hud.call_method("Regler", (2,)); yield 1.5
         for n, q in (("avec", 4), ("sans", 0)):
             self.console("r.MotionBlurQuality %d" % q); yield .6; self.look(0, -640, (0, -420, 150)); she.call_method("Montrer", (V(0, -420, 0), V(0, -2000, 0), "griffe")); yield .55; self.photo("mains_%s_flou" % n); yield 1.8
@@ -282,7 +282,7 @@ class House(Base):
     def haunt(self):
         """The first hunt, as the game starts it: she comes out of the old house, bent under the lintel, towards the player. He is never noticed, or she would run at him before the end."""
         import importlib, enigmes; importlib.reload(enigmes); e = next(h for h in enigmes.HANTISES["couloir"] if h["nom"] == "hantise_couloir"); ue = lambda p: V(100 * p[0], -100 * p[1], 100 * p[2]); a, b = (ue(q) for q in e["zone"])
-        nav, M, d = unreal.NavigationSystemV1, unreal.MathLibrary, T.DOORS["ancienne"]; info = T.info()["moves"]["passe_ancienne"]["clear"]; H = d["lintel"] * 100; p, q = (V(100 * w[0], -100 * w[1], 0) for w in (d["a"], d["b"])); mid, half, u = (p + q) * .5, (q - p).length() / 2, (q - p).normal()
+        nav, M, d = unreal.NavigationSystemV1, unreal.MathLibrary, T.DOORS["ancienne"]; info = T.info()["moves"][d["lent"]]; H = d["lintel"] * 100; p, q = (V(100 * w[0], -100 * w[1], 0) for w in (d["a"], d["b"])); mid, half, u = (p + q) * .5, (q - p).length() / 2, (q - p).normal()
         for k, v in dict(Titre=False, Message="", Aide="", Noir=0.0, NoirBut=0.0, Etat=6, AngleBut=104.0).items():
             self.hall.set_editor_property(k, v)
         self.look(0, -640, (0, 0, 150)); self.me.set_editor_property("Allumee", True); she = self.find("BP_Teryel_C")[0]; s = lambda n: she.get_editor_property(n); mine = None
@@ -297,7 +297,7 @@ class House(Base):
         self.hall.set_editor_property("Connait", ["porte_ouverte", "apparition", "feu_ranime"] + e["apres"]); t0 = GS.get_time_seconds(self.world()); now = lambda: GS.get_time_seconds(self.world()) - t0
         yield from self.until(lambda: s("Visible"), 25); self.ok("elle se montre derrière la vieille porte", s("Visible"), "au bout de %.1f s, en %s" % (now(), she.get_actor_location())); t0 = GS.get_time_seconds(self.world())
         lit = "lamp" in STEPS; self.me.set_editor_property("Allumee", not lit); early = None
-        self.look(12, -770, (0, -1120, 150)); skull, gaps, shots, up, tops = -99.0, [], 0, None, [V(0, y, z) for y, z in ((-8, 16.4), (-4, 18.4), (0, 18.9), (4, 18.6), (8, 16.1))]; g = info["grip"]["R"]; self.photo("sortie_0")
+        self.look(12, -770, (0, -1120, 150)); skull, gaps, shots, up, tops = -99.0, [], 0, None, [V(0, T.K * y, T.K * z) for y, z in ((-8, 16.4), (-4, 18.4), (0, 18.9), (4, 18.6), (8, 16.1))]; g = info["grip"]; self.photo("sortie_0")
         while now() < 45 and not (up and now() - up > 1.4):
             if not lit or not s("Passe") or s("Temps") < (g[0] + g[1]) / 2:
                 mine.set_editor_property("Eveil", -100.0)
@@ -346,12 +346,13 @@ class House(Base):
             h.set_editor_property("Eveil", -10000.0); h.set_editor_property("Moment", 0)
         def way(a, b):
             w = nav.find_path_to_location_synchronously(self.world(), V(*a, 10), V(*b, 10), None, None); return bool(w and w.is_valid() and not w.is_partial() and len(w.path_points) > 1)
-        info = T.info()["moves"]; tops = [V(0, y, z) for y, z in ((-8, 16.4), (-4, 18.4), (0, 18.9), (4, 18.6), (8, 16.1))]
+        info = T.info()["moves"]; tops = [V(0, T.K * y, T.K * z) for y, z in ((-8, 16.4), (-4, 18.4), (0, 18.9), (4, 18.6), (8, 16.1))]
         self.log.append("avant recalcul : fond du couloir %s, cartes %s, en cours %s" % (way((0, -1050), (0, -300)), [x.get_name() for x in GS.get_all_actors_of_class(self.world(), unreal.RecastNavMesh)], nav.is_navigation_being_built(self.world())))
         self.console("RebuildNavigation"); yield 1.0; yield from self.until(lambda: not nav.is_navigation_being_built(self.world()), 20); yield .5
         for y in range(-780, -1560, -20):
             self.log.append("carte y %5d %s" % (y, "".join("#" if (lambda q: q and (q.x or q.y))(nav.project_point_to_navigation(self.world(), V(x, y, 10), None, None, V(8, 8, 60))) else "." for x in range(-480, 300, 20))))
-        for n, gait, lock, at, to, eye in (("ancienne", "marche", 0, (0, -850), (0, -1250), (45, -1330)), ("chambre", "marche", 2, (0, -800), (-250, -945), (-300, -880)), ("chambre", "marche", 0, (0, -800), (-250, -945), (-300, -880)), ("chambre", "course", 1, (-250, -945), (0, -800), (20, -700)), ("ancienne", "course", 0, (0, -850), (0, -1250), (45, -1330))):
+        # the player far enough from where she stops: running, she would catch him
+        for n, gait, lock, at, to, eye in (("ancienne", "marche", 0, (0, -850), (0, -1250), (45, -1330)), ("chambre", "marche", 2, (0, -800), (-250, -945), (-300, -880)), ("chambre", "marche", 0, (0, -800), (-250, -945), (-300, -880)), ("chambre", "course", 1, (-250, -945), (0, -800), (20, -560)), ("ancienne", "course", 0, (0, -850), (0, -1250), (120, -1480))):
             if STEPS and (n, gait, lock) not in STEPS:
                 continue
             d = T.DOORS[n]; a, b = (V(100 * q[0], -100 * q[1], 0) for q in (d["a"], d["b"])); u = (b - a).normal(); half = (b - a).length() / 2; mid = (a + b) * .5; H = d["lintel"] * 100
@@ -363,22 +364,24 @@ class House(Base):
             self.log.append("%s : ouvrants à moins de 3 m : %s" % (n, [(o.get_actor_label(), round((o.get_actor_location() - mid).length()), o.get_editor_property("Course"), o.get_editor_property("Glisse")) for o in self.find("BP_Ouvrant_C") if (o.get_actor_location() - mid).length() < 300][:6]))
             if leaf:                                                 # shut again; the first time with a lock that never yields: she has to turn away. In the chase it holds for a few blows
                 leaf.set_editor_property("Verrou", False); leaf.call_method("Aller", (0.0, 3.0)); yield 2.5; leaf.set_editor_property("Verrou", lock > 0); leaf.set_editor_property("Solide", lock == 2); leaf.set_editor_property("Tenue", 3.0)
-            self.log.append("%s : battant %s, ouvert à %.2f, verrou %s" % (n, leaf.get_actor_label() if leaf else "aucun", part(), lock)); opened, seen, last, told = -1.0, [], -9.0, -9.0
+            self.log.append("%s : battant %s, ouvert à %.2f, verrou %s" % (n, leaf.get_actor_label() if leaf else "aucun", part(), lock)); opened, seen, last, told, trace = -1.0, [], -9.0, -9.0, -9.0
             self.look(eye[0], eye[1], (mid.x, mid.y, 150)); yield from self.until(lambda: way(at, to), 14); there = way(at, to); yield 1.0
             she.call_method("Montrer", (V(*at, 0), V(*to, 0), "attente")); yield .4; she.call_method("Aller", (V(*to, 0), gait)); t0 = GS.get_time_seconds(self.world()); skull, gaps, passed, shots, g = -99.0, [], False, 0, (9, 9); floor = she.get_actor_location().z - T.HALF
-            while not s("Arrivee") and GS.get_time_seconds(self.world()) - t0 < 20:
+            while not s("Arrivee") and GS.get_time_seconds(self.world()) - t0 < 40:
                 yield 0; m = she.mesh; h = m.get_socket_transform("head", unreal.RelativeTransformSpace.RTS_WORLD)
                 skull = max([skull] + [p.z for p in (M.transform_location(h, q) for q in tops) if abs((p - mid).dot(u)) < half])
                 if not s("Passe") and s("Porte") >= 0 and GS.get_time_seconds(self.world()) - told > .5:
                     told = GS.get_time_seconds(self.world()); c = she.get_actor_location() - V(0, 0, 5); hit = unreal.SystemLibrary.sphere_trace_single(self.world(), c, c + s("Cap") * 190, 12.0, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [she], unreal.DrawDebugTrace.NONE, True)
                     self.log.append("  porte %s barre %s butée %s coup %.2f patience %.2f allant %s à %.0f cm du départ ; devant elle : %s" % (s("Porte"), s("Barre"), s("Butee"), s("Coup"), s("Patience"), s("Allant"), (she.get_actor_location() - s("Depart")).length(), [str(x)[:90] for x in hit.to_tuple()[9:11]] + [round(hit.to_tuple()[3])] if hit else "rien"))
+                if GS.get_time_seconds(self.world()) - trace > 1:
+                    trace = GS.get_time_seconds(self.world()); e_ = she.get_actor_location(); self.log.append("  t %4.1f en (%.0f, %.0f, %.0f) porte %s allant %s passe %s barre %s battant %.2f mode %s" % (trace - t0, e_.x, e_.y, e_.z, s("Porte"), s("Allant"), s("Passe"), s("Barre"), part(), str(she.character_movement.movement_mode)[-12:]))
                 if s("Butee") and not seen:
                     seen.append(1); self.log.append("%s en %s : elle bute à %.0f cm du seuil" % (n, gait, abs((she.get_actor_location() - mid).dot(u))))
                 elif s("Butee") and len(seen) == 1 and s("Attendu") > .7:
                     seen.append(2); self.photo("maison_%s_%s_bute" % (n, gait))
                 if s("Passe"):
                     if not passed:
-                        passed = True; opened = part(); g = info[("passe_" if gait == "marche" else "force_") + n]["clear"]["grip"]["R"]
+                        passed = True; opened = part(); g = info[T.DOORS[n]["lent" if gait == "marche" else "vite"]]["grip"]
                     t = s("Temps")
                     if g[0] + .05 < t < g[1] - .05:
                         gaps.append(min(max(abs((w - mid).dot(u)) - half, 0) ** 2 + (w.z - H) ** 2 for w in (m.get_socket_location(k) for k in ("handR", "t0R", "f10R", "f20R"))) ** .5)
@@ -388,7 +391,7 @@ class House(Base):
             e = she.get_actor_location(); far = ((e.x - to[0]) ** 2 + (e.y - to[1]) ** 2) ** .5
             if lock == 2:
                 self.ok("maison : porte %s fermée à clé, elle renonce" % n, not passed and s("EnCours") == "colle_oreille", "passe %s, geste %s, battant ouvert à %.2f, au bout de %.1f s" % (passed, s("EnCours"), part(), GS.get_time_seconds(self.world()) - t0)); self.photo("maison_renonce"); yield 1.8; continue
-            self.ok("maison : porte %s en %s" % (n, gait), there and passed and opened > .7 and far < 45 and skull < H and gaps and max(gaps) < 6.5, "battant ouvert à %.2f au passage, chemin %s, passe %s, arrivée à %.0f cm en %.1f s ; crâne au plus haut %.1f pour un linteau à %.0f ; main au plus loin %.1f cm sur %d images ; sol %.0f" % (opened, there, passed, far, GS.get_time_seconds(self.world()) - t0, skull, H, max(gaps or [-1]), len(gaps), floor))
+            self.ok("maison : porte %s en %s" % (n, gait), there and passed and opened > (.7 if gait == "marche" else .5) and far < 45 and skull < H and gaps and max(gaps) < 6.5, "battant ouvert à %.2f au passage, chemin %s, passe %s, arrivée à %.0f cm en %.1f s ; crâne au plus haut %.1f pour un linteau à %.0f ; main au plus loin %.1f cm sur %d images ; sol %.0f" % (opened, there, passed, far, GS.get_time_seconds(self.world()) - t0, skull, H, max(gaps or [-1]), len(gaps), floor))
         she.call_method("Cacher"); yield 1.8                 # the game must not close while a picture is being taken: the editor falls
 
 

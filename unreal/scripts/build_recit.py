@@ -143,7 +143,7 @@ def feu(BI, BJ, BC):
 
 
 def build():
-    bj.import_sounds({n: n for n in ("feu_boucle", "impact") if not EAL.does_asset_exist(snd(n))})
+    bj.import_sounds({n: n for n in ("feu_boucle", "impact")})
     s = unreal.load_asset(snd("feu_boucle")); s.set_editor_property("looping", True); EAL.save_loaded_asset(s, False)
     bp = feu(*(unreal.load_asset("%s/BP_%s" % (DIR, n)) for n in ("Interaction", "Joueur", "Couloir"))); bj.first(bp, .3); B.compile_blueprint(bp); EAL.save_loaded_asset(bp, False)
     unreal.log("GHRIBA recit ok"); return bp

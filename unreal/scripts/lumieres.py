@@ -17,12 +17,13 @@ import time
 FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lumieres.json")
 # rooms, Unreal centimetres, middle of the player's body (90 above the floor); the first that holds the point wins. build_joueur writes the same list into the Blueprint
 ROOMS = [("source", (-99999, -99999, -9999), (-30000, 99999, 9999)), ("moulin", (39990, -590, -500), (40970, 8, 900)), ("aire", (30000, -99999, -9999), (99999, 99999, 9999)),
+         ("grotte", (-600, -52000, -500), (600, -50040, 400)), ("foret", (-99999, -99999, -9999), (99999, -30000, 9999)), ("classe", (-215, 49360, -100), (870, 50002, 400)), ("ecole", (-99999, 30000, -9999), (99999, 99999, 9999)),
          ("caverne", (-900, -4000, -2000), (900, -1500, -700)), ("ossuaire", (100, -4000, -700), (900, -3156, -80)), ("silos", (-900, -2745, -700), (75, -2168, -200)), ("escalier", (-900, -2250, -700), (-200, -1640, 8)), ("galerie", (-900, -4000, -700), (900, -1870, -80)),
          ("axxam", (-460, -1880, -80), (345, -1122, 400)), ("couloir", (-100, -1122, -50), (100, 0, 400)), ("salon", (-545, -768, -50), (-100, -285, 400)), ("chambre", (-545, -1100, -50), (-100, -768, 400)),
          ("cuisine", (100, -372, -50), (462, 5, 400)), ("salle_eau", (462, -380, -50), (712, -140, 400)), ("cour", (100, -1130, -100), (760, -372, 400)), ("rue", (-99999, -99999, -9999), (99999, 99999, 9999))]
-PASSAGES = ("porte_cuisine", "porte_chambre", "porte_cour", "porte_salle_eau", "trappe", "porte_moulin_d", "porte_moulin_g", "porte_ancienne")
+PASSAGES = ("porte_cuisine", "porte_chambre", "porte_cour", "porte_salle_eau", "trappe", "porte_moulin_d", "porte_moulin_g", "porte_ancienne", "porte_voix_3", "porte_classe")
 FREE = ("lune_dehors", "rayon_dedans")                       # BP_Couloir.Lune has its own rule for these
-WALK = ((-1000, -1900, -1200, 1300, 900, 400), (-900, -3700, -1300, 900, -1500, 200), (39800, -800, -300, 41400, 1000, 400), (-40800, -900, -300, -39200, 1000, 400))      # nobody goes further
+WALK = ((-1000, -1900, -1200, 1300, 900, 400), (-900, -3700, -1300, 900, -1500, 200), (39800, -800, -300, 41400, 1000, 400), (-40800, -900, -300, -39200, 1000, 400), (-800, -51400, -300, 800, -48900, 400), (-450, 49300, -100, 1350, 51450, 400))      # nobody goes further
 STEP, RAYS, AHEAD, ENOUGH = 50.0, 144, 3, .0005                  # centimetres; rays per step; the player walks AHEAD steps before the next look at the lamps; share of what one sees from a room that a lamp must light to count there (less is the crack under a door)
 S = {}
 
@@ -82,7 +83,7 @@ def ready():
     unreal.log("GHRIBA lumieres : %d lamps, doors %s" % (len(S["lamps"]), sorted(S["doors"])))
 
 
-SHIFT = dict(moulin=(400, 0, 0), source=(-400, 0, 0))        # these two are built far away (build_maison)
+SHIFT = dict(moulin=(400, 0, 0), source=(-400, 0, 0), foret=(0, 500, 0), ecole=(0, -500, 0))        # these are built far away (enigmes.LOIN)
 
 
 def place(a):
@@ -138,7 +139,7 @@ def walk():
         x, y = round(s.x / STEP) * STEP, round(s.y / STEP) * STEP; g = floor(x, y, s.z)
         if g is not None:
             add(x, y, g)
-    while todo and len(seen) < 9000:
+    while todo and len(seen) < 12000:
         k = todo.pop(); e = seen[k][0]
         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             x, y = e.x + dx * STEP, e.y + dy * STEP

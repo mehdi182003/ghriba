@@ -16,8 +16,7 @@ JOUEUR, COULOIR = DIR + "/BP_Joueur.BP_Joueur_C", DIR + "/BP_Couloir.BP_Couloir_
 SOUNDS = {n: n for n in ("reperee", "presence_boucle", "poursuite_boucle", "cachette_boucle", "disparait", "grogne_1", "grogne_2", "grogne_3", "rale_1", "rale_2", "rale_3", "rale_4", "cri_teryel_1", "cri_teryel_2", "cri_teryel_3")}
 CALME, RODE, VA, CHERCHE, POURSUIT, FOUILLE, PART = range(7)                # Moment of a hunt
 
-# her voice comes out of a body of 2.35 m: lower than recorded
-play = lambda s, at, vol=1.0: '(Audio|PlaySoundatLocation :Sound "%s" :Location %s :VolumeMultiplier %s :PitchMultiplier %s :AttenuationSettings "%s")' % (ref(snd(s)), at, vol, .82 if s.startswith(("cri_", "grogne", "rale")) else 1.0, ref(SND + "/ATT_Piece"))
+play = lambda s, at, vol=1.0: '(Audio|PlaySoundatLocation :Sound "%s" :Location %s :VolumeMultiplier %s :PitchMultiplier 1.0 :AttenuationSettings "%s")' % (ref(snd(s)), at, vol, ref(SND + "/ATT_Piece"))
 knows = lambda n: '(Utilities|Array|ContainsItem :TargetArray (Couloir::GetConnait :self $Couloir) :ItemToFind %s)' % n
 learn = lambda n: '(Utilities|Array|AddUnique :TargetArray (Couloir::GetConnait :self $Couloir) :NewItem %s)' % n
 FIND = """
@@ -213,7 +212,7 @@ def hantise(BI, BJ, BC, BT, BK):
 
 
 def build():
-    bj.import_sounds({n: f for n, f in SOUNDS.items() if not EAL.does_asset_exist(snd(n))})
+    bj.import_sounds(SOUNDS)
     BI, BJ, BC = (unreal.load_asset("%s/BP_%s" % (DIR, n)) for n in ("Interaction", "Joueur", "Couloir")); BT = unreal.load_asset(bj.TERYEL)
     k = bj.first(cachette(BI, BJ, BC), .04); h = hantise(BI, BJ, BC, BT, k)
     for b in (k, h):

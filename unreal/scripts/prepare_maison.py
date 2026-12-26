@@ -9,38 +9,27 @@ import numpy as np
 from PIL import Image
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
+from axes import quat, ue
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 MODELS, TEX, OUT = (os.path.join(ROOT, d) for d in ("game/assets/models", "game/assets/textures", "build/unreal/maison.json"))
 # place -> Unreal folder, bounds of the place in metres (Blender axes) with its margin: a part outside them has a wrong origin
 PLACES = dict(salon=("Salon", (-5.7, 2.7, -.3), (-1.0, 7.9, 3.1)), axxam=("Axxam", (-5, 10.9, -.9), (3.9, 19.1, 4.6)), cuisine=("Cuisine", (.8, -.4, -.4), (4.9, 11.2, 3.1)), cour=("Cour", (-6, -1.5, -6), (12, 20, 9)),
               chambre=("Chambre", (-5.8, -.1, -.3), (-.8, 11.2, 3.1)), salle_eau=("SalleEau", (4.4, 1.2, -.4), (7.6, 4.0, 3.3)), facade=("Facade", (-40, -28, -7), (40, 28, 9)), dehors=("Dehors", (-900, -900, -200), (900, 900, 900)),
-              cachettes=("Cachettes", (.3, 7.1, -.1), (1.0, 8.6, 2.2)), objets=("Objets", (-4, 5, -.3), (1.2, 17.4, .6)), sous_sol=("SousSol", (-8, 16, -12), (8, 37, .2)), moulin=("Moulin", (-6, -12, -4), (18, 12, 8)), source=("Source", (-26, -26, -14), (26, 26, 14)))
+              cachettes=("Cachettes", (.3, 7.1, -.1), (1.0, 8.6, 2.2)), objets=("Objets", (-4, 5, -.3), (1.2, 17.4, .6)), sous_sol=("SousSol", (-8, 16, -12), (8, 37, .2)), moulin=("Moulin", (-128, -128, -50), (128, 128, 74)), source=("Source", (-26, -26, -14), (26, 26, 14)),
+              foret=("Foret", (-49, -89, -13), (49, 45, 18)), ecole=("Ecole", (-35, -43, -19), (43, 35, 8)), arbres=("Arbres", (-11.5, -11.5, -1.5), (11.5, 11.5, 24)))      # arbres: models planted again and again by build_maison.arbres(), not a place
 LIMIT = 400000                                              # triangles per place agreed with the modelling session (the basement counts as three)
 # a "rechange" part takes over from this one. None: appears on its own. "couloir/...": belongs to the corridor level
 SWAPS = dict(cadenas_tombe="cadenas_portail", chaine_portail_cassee="chaine_portail", bracelet_cheveux="cheveux_bonde", buee_cuisine_g=None, buee_cuisine_d=None, buee_miroir_eau=None, paille_ecartee="paille_etable", couloir_mur_d_ouvert="couloir/mur_droit", couloir_plinthe_d_ouverte="couloir/plinthes", couloir_mur_g_ouvert="couloir/mur_gauche", couloir_plinthe_g_ouverte="couloir/plinthes",
-             cahier_ouvert="cahier_nna", cle_moulin=None, drap_tombe="drap_glace", forme_couverte="couverture_lit", mains_glace=None, eau_baignoire_basse="eau_baignoire", rideau_bain_ouvert="rideau_bain")
+             cahier_ouvert="cahier_nna", cle_moulin=None, drap_tombe="drap_glace", forme_couverte="couverture_lit", mains_glace=None, eau_baignoire_basse="eau_baignoire", rideau_bain_ouvert="rideau_bain",
+             mariee_loin=None, mariee_loin_voile=None, mariee_pres=None, mariee_pres_voile=None, carnet_garde_ouvert="carnet_garde", registre_ouvert="registre_appel", ardoise_ghriba="ardoise_vide", tableau_panneaux_complet="tableau_panneaux", bou_berrak_1=None, bou_berrak_2=None, bou_berrak_3=None)
 GLASS = {"verre", "verre_vitre", "verre_the", "verre_vert", "verre_lampe", "verre_martele", "the", "ampoule", "ampoule_morte", "ampoule_poudree"}      # no shadow: the lamps and the moon go through
 WATER = {"eau_noire", "eau_mare", "eau_flaque", "eau_source", "eau_repandue", "filet_source"}
-FADING = {"coulures_facade", "boue_rive", "mains_glace", "toile_araignee", "griffures", "empreintes_boue", "empreintes_moulin", "comptes_moulin", "mains_roche", "pochoirs", "pochoir_source", "pas_mouilles", "buee_cuisine", "buee_miroir", "buee_vitre"}      # veils laid on another part: no shadow either
-CLOTH = {"velours_uni", "dentelle", "drap_lave", "robe_fleurie", "robe_fete", "amendil", "linceul", "toile_bain", "vichy_rouge", "coton", "drap", "jute", "tissage_axxam", "couverture_laine", "toile_matelas"}
+FADING = {"coulures_facade", "boue_rive", "mains_glace", "toile_araignee", "griffures", "empreintes_boue", "empreintes_moulin", "comptes_moulin", "mains_roche", "pochoirs", "pochoir_source", "pas_mouilles", "buee_cuisine", "buee_miroir", "buee_vitre", "pochoir_ecole", "feuilles_sol"}      # veils laid on another part: no shadow either
+CLOTH = {"velours_uni", "dentelle", "drap_lave", "robe_fleurie", "robe_fete", "amendil", "linceul", "toile_bain", "vichy_rouge", "coton", "drap", "jute", "tissage_axxam", "couverture_laine", "toile_matelas", "robe_noyee", "couverture_berrak", "tunique_berrak", "tablier_rose", "tablier_bleu"}
 LITTER = ("gravats", "miettes", "eclats", "tache", "empreinte", "coulure", "toile_araignee", "feuille", "herbe", "lierre", "ortie", "ronce", "plume", "cailloux", "grain_repandu", "farine", "paille", "flaque", "rideau", "poussiere", "sel", "cheveux_bonde", "cheveux_grille")
 RULES = 3                                                   # raise it to import everything again after a change of rules
 DT = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
-
-
-def ue(v):                                                  # Blender metres -> Unreal centimetres
-    return [round(v[0] * 100, 4), round(-v[1] * 100, 4), round(v[2] * 100, 4)]
-
-
-def quat(rx, ry, rz):
-    """Euler angles of Blender (x, then y, then z, degrees) -> (x, y, z, w) in Unreal axes: the y axis is mirrored."""
-    def mul(a, b):
-        return (a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2])
-    q = (0, 0, 0, 1)
-    for k, d in enumerate((rx, ry, rz)):
-        h = math.radians(d) / 2; e = [0, 0, 0, math.cos(h)]; e[k] = math.sin(h); q = mul(e, q)
-    return [round(c, 6) for c in (-q[0], q[1], -q[2], q[3])]
 
 
 def turn(q, v):
@@ -77,7 +66,7 @@ def geometry(path):
 def collision(n, p, g, solid):
     """aucune: walk through. exact: the mesh itself (never moves). boite / convexe:<hulls>: simple shapes, for what moves or is small."""
     size = [b - a for a, b in zip(g["lo"], g["hi"])]; big = max(size)
-    if p["lieu"] == "dehors" or not solid or any(w in n for w in LITTER) and p["genre"] == "fixe" or p["genre"] == "fixe" and size[2] < .05 and "sol" not in n and "trottoir" not in n and "dalle" not in n:
+    if p["lieu"] in ("dehors", "arbres") or n.startswith("mariee_") or not solid or any(w in n for w in LITTER) and p["genre"] == "fixe" or p["genre"] == "fixe" and size[2] < .05 and "sol" not in n and "trottoir" not in n and "dalle" not in n:
         return "aucune"
     if p["genre"] in ("fixe", "rechange"):
         return "exact" if big > .5 else "convexe:1"
@@ -101,10 +90,9 @@ def main():
         if not os.path.exists(os.path.join(d, "pieces.json")):
             note.append("%s: not delivered yet" % l); continue
         J = json.load(open(os.path.join(d, "pieces.json"), encoding="utf8")); files = {f[:-4] for f in os.listdir(d) if f.endswith(".glb") and not f.startswith("tmp_")}
-        t = os.path.join(ROOT, "build", "unreal", "terrain", l); own = json.load(open(os.path.join(t, "pieces.json"), encoding="utf8")) if os.path.exists(os.path.join(t, "pieces.json")) else {}; J.update(own); files |= set(own)      # ground made by prepare_terrain.py
         note += ["%s/%s: model without a sheet, not placed" % (l, n) for n in sorted(files - set(J))]; bad += ["%s/%s: sheet without a model" % (l, n) for n in sorted(set(J) - files)]
         for n in sorted(files & set(J)):
-            s, src, key = J[n], os.path.join(t if n in own else d, n + ".glb"), l + "/" + n; h = hashlib.sha1(open(src, "rb").read()).hexdigest()[:16]
+            s, src, key = J[n], os.path.join(d, n + ".glb"), l + "/" + n; h = hashlib.sha1(open(src, "rb").read()).hexdigest()[:16]
             g = old[key]["geo"] if key in old and old[key]["empreinte"] == h and "meches" in old[key]["geo"] else geometry(src)
             q = quat(*s.get("rotation", (0, 0, 0))); p = dict(nom=n, lieu=l, dossier=folder, fichier=os.path.relpath(src, ROOT).replace("\\", "/"), empreinte=h, objet=s["objet"], genre=s["genre"], pos=ue(s["origine"]), quat=q, masse=s["masse"], son=s["son"], note=s["note"], geo=g)
             # ---- movement, in the local axes of the part: Unreal turns the other way round because y is mirrored
@@ -123,7 +111,7 @@ def main():
             p["lo"], p["hi"] = [g["lo"][0] * 100, -g["hi"][1] * 100, g["lo"][2] * 100], [g["hi"][0] * 100, -g["lo"][1] * 100, g["hi"][2] * 100]
             box = np.array([turn(q, [(p["lo"], p["hi"])[i >> k & 1][k] for k in range(3)]) for i in range(8)]) + p["pos"]
             w = p["monde"] = [[round(float(c), 2) for c in box.min(0)], [round(float(c), 2) for c in box.max(0)]]
-            if n not in own and any(a < b * 100 - 1 or c > e * 100 + 1 for a, c, b, e in ((w[0][0], w[1][0], low[0], high[0]), (-w[1][1], -w[0][1], low[1], high[1]), (w[0][2], w[1][2], low[2], high[2]))):
+            if any(a < b * 100 - 1 or c > e * 100 + 1 for a, c, b, e in ((w[0][0], w[1][0], low[0], high[0]), (-w[1][1], -w[0][1], low[1], high[1]), (w[0][2], w[1][2], low[2], high[2]))):
                 bad.append("%s/%s: stands outside its place, %s to %s cm" % (l, n, *w))
             if g["tris"] > 60000:
                 note.append("%s/%s: %d triangles" % (l, n, g["tris"]))

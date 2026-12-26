@@ -2,12 +2,14 @@
 "axxam/braises": [
 "axxam",
 "couloir+porte_ancienne",
+"escalier",
 "galerie"
 ],
 "axxam/douceur_etable": [
 "axxam",
 "couloir+porte_ancienne",
-"escalier+trappe"
+"escalier",
+"galerie"
 ],
 "axxam/douceur_foyer": [
 "axxam",
@@ -33,7 +35,8 @@
 "salon+porte_ancienne"
 ],
 "axxam/lune_axxam": [
-"axxam"
+"axxam",
+"escalier"
 ],
 "axxam/mesbah": [
 "axxam",
@@ -42,6 +45,7 @@
 "galerie"
 ],
 "chambre/ciel_chambre": [
+"axxam+2",
 "chambre",
 "couloir+porte_chambre",
 "rue",
@@ -53,10 +57,12 @@
 "couloir+porte_chambre"
 ],
 "chambre/douceur_fenetre": [
+"axxam+2",
 "chambre",
 "couloir+porte_chambre"
 ],
 "chambre/douceur_sol": [
+"axxam+2",
 "chambre",
 "couloir+porte_chambre"
 ],
@@ -74,6 +80,7 @@
 "couloir",
 "cour",
 "cuisine+porte_cuisine",
+"rue",
 "salon"
 ],
 "couloir/lueur_sous_la_porte": [
@@ -84,7 +91,7 @@
 "couloir/lune_couloir": [
 "couloir",
 "cour",
-"cuisine"
+"cuisine+porte_cour"
 ],
 "cour/applique": [
 "couloir",
@@ -146,24 +153,78 @@
 "salle_eau+porte_salle_eau",
 "salon+porte_cuisine"
 ],
+"ecole/ciel_preau": [
+"classe",
+"ecole"
+],
+"ecole/ciel_ravin": [
+"classe",
+"ecole"
+],
+"ecole/douceur_classe": [
+"classe",
+"ecole"
+],
+"ecole/douceur_preau": [
+"classe",
+"ecole"
+],
+"ecole/douceur_reserve": [
+"classe"
+],
 "facade/douceur_jardin": [
+"couloir",
 "rue"
 ],
 "facade/douceur_rue": [
+"couloir",
 "cour",
-"rue"
+"cuisine+porte_cuisine",
+"rue",
+"salon"
 ],
 "facade/douceur_ruelle": [
 "cour",
-"cuisine",
+"cuisine+porte_cour",
 "galerie",
 "rue",
 "salle_eau"
 ],
 "facade/lampadaire": [
+"couloir",
 "cour",
+"cuisine+porte_cuisine",
+"galerie",
 "rue",
 "salon"
+],
+"foret/braises": [
+"grotte"
+],
+"foret/douceur_passage": [
+"grotte"
+],
+"foret/douceur_portes": [
+"foret",
+"grotte"
+],
+"foret/douceur_ronde": [
+"grotte"
+],
+"foret/lampe_porte_1_lueur_0": [
+"foret",
+"grotte"
+],
+"foret/lampe_porte_2_lueur_0": [
+"foret",
+"grotte"
+],
+"foret/lampe_porte_3_lueur_0": [
+"foret",
+"grotte"
+],
+"foret/lampe_table_lueur_0": [
+"grotte"
 ],
 "moulin/bougies_settut_lueur_0": [
 "aire+porte_moulin_d",
@@ -319,19 +380,24 @@
 ],
 "soussol/douceur_nid": [
 "caverne",
-"galerie"
+"galerie",
+"ossuaire",
+"silos"
 ],
 "soussol/douceur_ossuaire": [
 "caverne",
 "galerie",
-"ossuaire"
+"ossuaire",
+"silos"
 ],
 "soussol/douceur_silos": [
 "escalier",
 "galerie",
+"ossuaire",
 "silos"
 ],
 "soussol/lampe_escalier_lueur_0": [
+"axxam+trappe",
 "escalier",
 "galerie",
 "silos"

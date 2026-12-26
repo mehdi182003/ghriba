@@ -5,9 +5,9 @@ Jeu d'horreur PC à la première personne (style Outlast / Resident Evil 7), ins
 ## Où on en est
 
 - Une maquette jouable d'environ cinq minutes existe dans `game/` (Godot 4.6). Elle est finie et sert de **référence** : ambiance, plan des pièces, histoire, sons. Images dans `media/`.
-- **Décision : le jeu passe sur Unreal Engine.** Au 25 décembre 2026, il se joue dans `unreal/Ghriba/` : les treize lieux livrés, les énigmes, Teryel qui chasse, la physique, la sauvegarde, quatre modes graphiques et un mode visite. Lancement : `unreal/Jouer.cmd`.
+- **Décision : le jeu passe sur Unreal Engine.** Au 26 décembre 2026, il se joue dans `unreal/Ghriba/` : les quinze lieux livrés, les énigmes, Teryel qui chasse, la physique, la sauvegarde, quatre modes graphiques et un mode visite. Lancement : `unreal/Jouer.cmd`.
 - **À faire côté Unreal** : écouter tous les sons (jamais écoutés), faire valider par Mehdi les lignes `PROPOSITION` de `enigmes.py`, corriger les restes notés dans `docs/TECHNIQUE.md`.
-- **À faire côté Unreal, livré par la session cloud le 25 décembre 2026** : la section « Nouveautés à importer » ci-dessous, Teryel v4 en premier.
+- **À faire côté Unreal, après l'avis de Mehdi** : ce qu'on joue dans la forêt et à l'école. Les deux lieux se visitent (touche V à l'écran titre), mais rien n'y mène encore dans l'histoire.
 - **À faire côté cloud** : les lignes sans « fait » de `docs/RETOURS_UNREAL.md`. La voix de Settut et les trois voix de la forêt attendent de vraies personnes.
 - La maquette a été fabriquée sur une machine sans carte graphique ; la fluidité et les sons n'ont jamais été vérifiés.
 - L'histoire se passe en **novembre 1989**, choisi par Mehdi : aucun objet ni texte plus récent.
@@ -18,42 +18,15 @@ Jeu d'horreur PC à la première personne (style Outlast / Resident Evil 7), ins
 
 Faire `git pull` d'abord, puis relancer `prepare_matieres.py`, `prepare_maison.py`, `matieres.py` et `build_maison.py` : les empreintes de fichiers reconnaissent ce qui a changé.
 
-### Nouveautés à importer (25 décembre 2026)
+### Importé le 26 décembre 2026
 
-**D'abord, trois ajouts dans tes scripts.** Sans les deux premiers, `prepare_maison.py` s'arrête (code 1). Essayés sur une copie : il passe. Les autres réglages n'ont pas été essayés.
-- `prepare_maison.PLACES` : `moulin=("Moulin", (-128, -128, -50), (128, 128, 74))`, parce que son terrain est maintenant livré avec lui.
-- `prepare_maison.SWAPS` : `mariee_loin=None, mariee_loin_voile=None, mariee_pres=None, mariee_pres_voile=None`. Mettre leur collision à « aucune », comme celle de `moulin_arbres`.
-- `prepare_matieres` : `voile_noye` dans `FEUILLAGE` et `TRAME`, comme `voile_mariee` ; `robe_noyee` dans `TISSU` et `DEUX_FACES`. Feuillages : Specular 0,15, sinon des rameaux entiers brillent en blanc face à la lune.
+Tout ce que la session cloud a livré jusqu'au 25 décembre est dans Unreal : arbres en volume, Teryel v4, voix et sons refaits, terrain du moulin, mariée de la source, forêt de l'Akfadou, école d'Ighil. À savoir pour la suite :
 
-0. **Arbres en vrai volume** (Mehdi avait vu des arbres plats). Les cartes proches ont été **retirées** de `arbres_versant`, `broussailles_versant` et `moulin_arbres` : tant que ce point n'est pas fait, les abords de la maison et du moulin sont vides. Description dans `docs/LIEUX.md`, « Les arbres en volume ».
-   - `prepare_maison.PLACES` : `arbres=("Arbres", (-6, -6, -1), (6, 6, 10))`. Essayé hors ligne : il passe. Puis `meshes("arbres")` et `assign("arbres")`. **Ne pas** construire de niveau « arbres » ni l'ajouter à `AREAS`.
-   - `prepare_matieres` : `feuilles_chene_vert`, `feuilles_frene`, `feuilles_lentisque`, `feuilles_zeen` dans `FEUILLAGE`. Écorces nouvelles : `ecorce_chene_vert`, `ecorce_frene`, `ecorce_zeen`.
-   - Dans `build_maison.py`, cette fonction, appelée dans `build()` juste avant `if lieu == "dehors" or lieu in SKY`. Elle n'a pas été essayée dans l'éditeur ; seul le calcul des positions a été vérifié.
-
-   ```python
-   def arbres(lieu, spawn):
-       """The trees in the round: a few models, repeated. Unreal groups identical meshes by itself."""
-       from prepare_maison import ue as cm, quat
-       J = json.load(open(os.path.join(ROOT, "game/assets/models/arbres/poses.json"), encoding="utf8"))["lieux"]; P_ = parts("arbres"); root = folder("arbres") + "/Mesh/"
-       for i, p in enumerate(J.get(lieu, [])):
-           for n in (p["modele"], p["modele"] + "_feuilles") if p["detail"] == "plein" else (p["modele"] + "_leger",):
-               if n in P_ and EAL.does_asset_exist(root + n):       # bushes have no _feuilles
-                   o = spawn(unreal.StaticMeshActor, "arbre_%03d_%s" % (i, n), V(*cm(p["origine"])), unreal.Quat(*quat(*p["rotation"])).rotator(), "Arbres", [lieu, "arbre"])
-                   o.set_actor_scale3d(V(*[p["echelle"]] * 3)); c = o.static_mesh_component; c.set_static_mesh(unreal.load_asset(root + n)); c.set_collision_profile_name("NoCollision")
-   ```
-1. **Teryel v4** (`teryel_v4.glb`, bracelets, cinq Grooms) : 2,35 m, large et lourde, 45 mouvements dont cinq passages de porte. **Échelle 1,0**, enlever l'élargissement par les os et le retournement des yeux, garder 1,2 pour les distances. Tout est dans `docs/TERYEL.md`, « Passer de la troisième à la quatrième » et « Les portes ».
-2. **Voix refaite** : jouer les cris à hauteur 1,0, sans la seconde couche grave. Sons nouveaux dans `audio/moulin/`, `audio/source/` et `audio/maison/` (meule, pressoir, pompe, robinets, bouilloire, planches) : `docs/SONS.md`.
-3. **Moulin** : `moulin_terrain`, `moulin_chemin`, `moulin_talus`, trois `moulin_olivier_*`, `moulin_arbres`, `moulin_herbes`. Retirer le sol de `prepare_terrain.py`. L'extérieur compte à part dans le budget : 167 000 triangles, en plus de la salle (422 000, dont 47 000 de tuiles).
-4. **Source** : `mariee_loin` et `mariee_pres` avec leurs voiles, masquées au départ. Mode d'emploi du reflet dans `docs/LIEUX.md`.
-5. **Matières nouvelles** : `salon_platre` (remplace `salon_haut`), `email_frigo`, `voile_noye`, `robe_noyee`, `peau_noyee`, `bois_bout` (dessus scié des poteaux du moulin). **Refaites sous le même nom**, parce que les UV et le rôle n'ont pas changé : `comptes_moulin`, `drap`, `bois_gris`.
-6. **Forêt de l'Akfadou** (`foret/`) et **école d'Ighil** (`ecole/`) : deux lieux entiers, accordés par Mehdi le 25 décembre 2026, chacun dans son propre repère. Plan, énigmes et réglages dans `docs/LIEUX.md`. Ce qu'on y joue est une **proposition**, à valider avant de l'écrire dans `enigmes.py`.
-   - `prepare_maison.PLACES` : `foret=("Foret", (-49, -89, -13), (49, 45, 18))`, `ecole=("Ecole", (-35, -43, -19), (43, 35, 8))`, et élargir `arbres` à `(-11.5, -11.5, -1.5), (11.5, 11.5, 24)`, à cause des grands chênes zéens.
-   - La fonction `arbres()` du point 0 les plante aussi : `poses.json` a déjà les lieux `foret` (335 arbres et buissons) et `ecole` (87).
-   - `prepare_matieres` : `feuilles_houx`, `fougere_aigle`, `feuilles_sol` dans `FEUILLAGE` ; `pochoir_ecole` découpé par l'alpha, sans ombre portée. Toutes les matières nouvelles sont dans `docs/OBJETS.md`.
-   - `prepare_maison.SWAPS` : `carnet_garde_ouvert="carnet_garde", registre_ouvert="registre_appel", ardoise_ghriba="ardoise_vide", tableau_panneaux_complet="tableau_panneaux", bou_berrak_1=None, bou_berrak_2=None, bou_berrak_3=None`. Masquées au départ ; un seul Bou Berrak à la fois. Essayé hors ligne avec ces réglages : `prepare_maison.py` passe (code 0).
-   - Triangles, sans les arbres répétés : forêt 550 000, dont 190 000 dans la salle ronde, qu'on ne voit jamais en même temps que le sentier ; école 375 000 dans la classe et 145 000 dehors, plus 33 000 pour Bou Berrak. Au-dessus des 400 000 habituels : faire deux niveaux de chacun si la carte peine.
-   - Sons : `audio/foret/` et `audio/ecole/`, mode d'emploi dans `docs/SONS.md`.
-7. **Claustra de la cuisine** déplacé sur le mur de la cour : relancer `lumieres.calcul()` après l'import.
+- **Un lieu nouveau** se déclare à six endroits : `prepare_maison.PLACES` (et `SWAPS` pour les pièces de rechange), `build_maison` (`lamps`, `CAMERAS`, `AREAS`, au besoin `BORNES`, `RAMPES`, `SONS`, `BRUMES`), `enigmes.DOSSIERS` et `LOIN`, `lumieres` (`ROOMS`, `SHIFT`, `PASSAGES`, `WALK`), `build_joueur.SITES`. Construire son niveau **avant** le joueur : la visite ne propose que les niveaux qui existent.
+- **Arbres** : `build_maison.arbres()` plante `arbres/poses.json`. Ils n'ont pas de niveau à eux. En forêt, les troncs à moins de 9 m du sentier ont une collision simple.
+- **Brume de la forêt et de l'école** : `build_maison.BRUMES`. Dans les 60 premiers mètres, Unreal ignore la couleur du brouillard : il faut le faire luire (`glow`).
+- **Teryel v4** : échelle 1,0, passages de porte lents et rapides dans `build_teryel.PASSES`. Les fichiers restent tels que livrés ; `fit()` redresse seulement le dos et les coudes qui entraient dans le mur.
+- **Le Python d'Unreal n'a ni numpy ni PIL** : ce qui sert des deux côtés va dans un fichier sans dépendance (`axes.py`, `enigmes.py`).
 
 | Quoi | Où | Mode d'emploi |
 |---|---|---|
@@ -183,7 +156,7 @@ Ne relancer que si Mehdi le demande. Lire d'abord `docs/OBJETS.md` pour ne pas r
 - Le serveur `colab` de `.mcp.json` ouvre un onglet que Mehdi doit garder ouvert sans le recharger. Une réponse de plus de 1 Mo coupe la connexion : rapatrier les fichiers par morceaux de 600 Ko.
 - Choisir un GPU L4 et vérifier avec `nvidia-smi` : Colab a parfois donné un A100, bien plus cher. Après un changement de carte, et à la fin du travail, libérer la machine (`runtime.unassign()`).
 - Mesuré : une image de test en 5,7 s sur L4 (OptiX) contre 81 s sur processeur. Le retour des fichiers vers le PC n'a pas encore été réussi.
-- La machine s'efface à la déconnexion. Le dépôt est privé : ne mettre dans le notebook ni jeton GitHub, ni mot de passe, ni information personnelle. Demander à Mehdi avant de monter son Google Drive ou d'engager une dépense.
+- La machine s'efface à la déconnexion. Le dépôt est **public** (vérifié le 26 décembre 2026) : ne mettre dans le notebook ni jeton GitHub, ni mot de passe, ni information personnelle. Demander à Mehdi avant de monter son Google Drive ou d'engager une dépense.
 
 ## Ce qu'il faut savoir sur les fichiers
 
@@ -199,7 +172,7 @@ Ne relancer que si Mehdi le demande. Lire d'abord `docs/OBJETS.md` pour ne pas r
 Tout vient de scripts dans `unreal/scripts/` : ne rien poser à la main dans l'éditeur, les niveaux sont effacés puis refaits.
 
 - **L'éditeur doit être en anglais** (`UnrealEditor.exe ... -culture=en`) : les noms des nœuds de Blueprint sont traduits.
-- Hors ligne d'abord : `prepare_couloir.py` (murs de la maquette et 23 objets), `prepare_terrain.py` (sol autour du moulin), `prepare_matieres.py`, `prepare_maison.py`. Sortie dans `build/unreal/`.
+- Hors ligne d'abord : `prepare_couloir.py` (murs de la maquette et 23 objets), `prepare_matieres.py`, `prepare_maison.py`. Sortie dans `build/unreal/`.
 - Dans l'éditeur : `build_couloir.py` (couloir, avec le joueur), `matieres.py` (matières de tous les lieux), `build_maison.py` (les autres lieux, un niveau chacun).
 - `build_joueur.py` : joueur, interactions, sous-titres, sons, petite scène de la vieille porte. Les Blueprints sont écrits en texte dans ce fichier et refaits à chaque fois. Un avertissement ou un nœud débranché arrête la construction.
 - `enigmes.py` : **tout le contenu des énigmes, en un tableau** (objets à prendre, conditions, textes, portes, trajets entre lieux). Sans Unreal : `python unreal/scripts/enigmes.py` le contrôle. Les lignes `PROPOSITION` attendent l'avis de Mehdi. Après un changement, relancer `build_maison.level(<lieu>)`.
@@ -207,7 +180,8 @@ Tout vient de scripts dans `unreal/scripts/` : ne rien poser à la main dans l'�
 - Ce que le joueur sait ou porte est une seule liste, `BP_Couloir.Connait` : la sauvegarde ne garde qu'elle, et chaque lieu rechargé se remet en état d'après elle. Tout nouveau mécanisme doit faire pareil.
 - `build_physique.py` (portes, tiroirs, objets qui tombent), `build_teryel.py` (import, matières, cheveux, mouvements).
 - `build_traque.py` : la chasse (elle rôde, entend, poursuit, fouille les cachettes). Lieux et moments dans `enigmes.py` (`CACHETTES`, `HANTISES`). Teryel est posée une seule fois, dans le couloir, cachée ; les scènes l'appellent.
-- `essai_couloir.py` joue le jeu tout seul dans l'éditeur, une minute par essai, et écrit `build/unreal/captures/jeu/essai.json` et des images. Essais : le couloir, l'histoire (`tale=True`), le feu (`"feu"`), la traque (`"traque"`), les énigmes d'un lieu (`["cuisine"]`), la visite (`"visite"`), les modes graphiques (`"image"`), la fluidité par lieu (`"mesure"`). À relancer après chaque changement.
+- `essai_couloir.py` joue le jeu tout seul dans l'éditeur, une minute par essai, et écrit `build/unreal/captures/jeu/essai.json` et des images. Essais : le couloir, l'histoire (`tale=True`), le feu (`"feu"`), la traque (`"traque"`), les énigmes d'un lieu (`["cuisine"]`), la visite (`"visite"`), les modes graphiques (`"image"`), la fluidité par lieu (`"mesure"`, ou `"mesure foret"` pour un seul lieu, réglage par réglage), un lieu entier à pied (`"marche foret"`, `"marche ecole"`, `"marche sous_sol"`). Teryel seule : `essai_teryel.py`. À relancer après chaque changement.
+- `atteinte.py` : va partout à pied avec la capsule du joueur, accroupi, et dit quelles étapes d'`enigmes.py` restent hors d'atteinte. Dans l'éditeur, sur `/Game/Maison/Maison`, sans partie en cours : `atteinte.explore("maison", 45)` jusqu'à 0, puis `atteinte.bilan("maison")`. À relancer après un changement de décor : les autres essais téléportent le joueur.
 - `lumieres.py` : quelles lampes se voient de quelle pièce, porte par porte, dans `lumieres.json`. Le jeu éteint les autres : rien ne change à l'image, et la carte respire. Après avoir ajouté ou déplacé une lampe, un mur ou une porte, rappeler `lumieres.calcul()` sur `/Game/Maison/Maison` jusqu'à ce qu'il réponde True (environ 4 minutes), puis `lumieres.poser()`.
 - `reglages.py` : les quatre modes graphiques (Bas, Moyen, Haut, Max ; touche G en jeu, H pour les images par seconde), gardés dans leur propre sauvegarde. « Haut » reprend les valeurs de `DefaultEngine.ini` : changer les deux ensemble. Les essais se font toujours en « Haut ».
 - Mode visite (V à l'écran titre) : tous les lieux ouverts, sans monstre ni sauvegarde ; T et R changent de lieu, V vole, L éclaire, P photographie. Ses arrêts viennent de `build_maison.CAMERAS` : relancer `build_joueur.player()` quand un lieu s'ajoute.

@@ -276,6 +276,14 @@ def lamps(lieu, P_):
         L += [moonbeam("rayon_meule", (7.30, 1.98, 3.60), 100, 4.5, 6, (-3.16, .79, -2.80)), ("point", "cendres", (8.98, 5.18, .20), None, 6.0, (1, .30, .07), .10, 4, .4, {}), soft("presse", (7.3, 2.3, 1.9), 24, (.55, .66, .95), 4.5), soft("lune", (4.0, 2.9, 2.3), 34, (.50, .66, 1.0), 5.5), soft("bougies", (1.4, 4.7, 1.2), 20, (1.0, .62, .34), 3.5)]
     if lieu == "source":                                    # the lamps are the puzzle's (build_mecanismes)
         L += [("sun", "lune_source", (-2.05, -3.60, 2.50), (0, 0, 0), 25.0, (.50, .67, 1), 0, 0, .6, {}), soft("voute", (0, 2.2, 1.7), 26, (.45, .66, .85), 6.0)]
+    if lieu == "foret":                                     # the moon comes over the shoulder of who faces the three doors; the braziers and the oil lamps are the only warm things of the wood
+        for n in ("lampe_porte_1", "lampe_porte_2", "lampe_porte_3"):
+            oil(n, 6.0)
+        oil("lampe_table", 14.0); x, y, z = mid("foyer_grotte_braises"); L.append(("point", "braises", (x, y, z + .22), None, 17.0, (1, .40, .13), .12, 7, .5, {}))
+        L += [("sun", "lune_foret", (.46, -.62, .63), (0, 0, 0), 18.0, (.50, .67, 1), 0, 0, .5, {}), soft("portes", (0, -3.2, 2.3), 10, (.46, .62, 1.0), 6.0), soft("ronde", (-.5, 11.2, 1.1), 10, (1.0, .60, .32), 4.0), soft("passage", (1.6, 4.5, .9), 3, (.60, .62, .70), 4.0)]
+    if lieu == "ecole":                                     # the moon stands high over the yard, through the missing sheet onto the hopscotch; the classroom only gets the sky
+        L += [("sun", "lune_ecole", (.25, -.35, .90), (0, 0, 0), 16.0, (.50, .67, 1), 0, 0, .6, {}), ("rect", "ciel_ravin", (4.3, 5.95, 2.0), (4.3, 2.0, .8), 40.0, (.45, .60, 1), 0, 9, 0.0, dict(w=6.6, h=1.4)), ("rect", "ciel_preau", (5.0, .28, 2.0), (4.8, 3.0, .7), 22.0, (.45, .60, 1), 0, 7, 0.0, dict(w=3.6, h=1.2)),
+              soft("classe", (4.3, 3.1, 2.2), 11, (.50, .64, 1.0), 6.0), soft("preau", (4.3, -2.6, 1.3), 4, (.46, .62, 1.0), 7.0), soft("reserve", (-1.0, 5.0, 1.6), 2, (.50, .62, .95), 2.5)]
     for i, l in enumerate(L):
         if l[1] == "rayon_meule":                           # shown by BP_Couloir.Lune to who stands in the mill: from outside it hangs over the roof
             L[i] = l[:-1] + (dict(l[-1], tag="rayon_dedans"),)
@@ -286,8 +294,8 @@ LIT = {"tele", "lampe_petrole"}                                              # t
 GLOWS = {"television": {"ecran": "ecran_allume"}, "metier_tissage": {"laine_filee": "fil_chaine"}, "ciel_nuit": {"ciel_nuit": "ciel_vif"}, "fond_montagnes": {"fond_montagnes": "montagnes_vives"}}           # part -> slot -> instance of /Game/Maison/Feu, when it starts lit
 UNLIT = {"lampe_huile_2", "poterie_tombe_2", "poterie_tombe_6", "lampe_moulin", "offrande_bougies"} | {"place_lampe_%d" % i for i in range(1, 10)}            # wicks without a flame at the start
 # the mill and the spring stand far from the house: they bring their own horizon (part of dehors, turn in degrees), so that the moon is where its light comes from
-SKY = dict(moulin=dict(ciel_nuit=0, lune=0, fond_montagnes=0), source=dict(ciel_nuit=-104, lune=-104, fond_montagnes=40))
-BLAZES = dict(axxam=[(1.21, 14.70, -.17, 0), (1.12, 14.62, -.17, 1), (1.31, 14.66, -.17, 2), (1.22, 14.57, -.16, 3), (1.16, 14.80, -.16, 3)], sous_sol=[(-3.95, 25.35, -10.12, 1)])
+SKY = dict(moulin=dict(ciel_nuit=0, lune=0, fond_montagnes=0), source=dict(ciel_nuit=-104, lune=-104, fond_montagnes=40), ecole=dict(ciel_nuit=70, fond_montagnes=150))      # the moon of the school is too high to be seen
+BLAZES = dict(axxam=[(1.21, 14.70, -.17, 0), (1.12, 14.62, -.17, 1), (1.31, 14.66, -.17, 2), (1.22, 14.57, -.16, 3), (1.16, 14.80, -.16, 3)], sous_sol=[(-3.95, 25.35, -10.12, 1)], foret=[(1.02, 11.10, -.30, 1)])
 CAMERAS = dict(salon=[("tele", (-4.95, 3.70, 1.58), (-1.75, 6.05, .80)), ("salon", (-1.85, 3.75, 1.60), (-4.75, 6.95, .65)), ("buffet", (-2.05, 6.55, 1.50), (-3.45, 3.10, 1.05)), ("entree", (.25, 4.05, 1.60), (-3.6, 5.75, .70))],
                axxam=[("axxam", (-1.05, 12.15, 1.55), (.75, 17.40, .75)), ("metier", (.45, 13.75, 1.45), (-.10, 17.30, .95)), ("foyer", (-.75, 13.55, 1.30), (1.75, 15.35, .15)), ("etable", (1.05, 17.0, 1.50), (-3.20, 13.9, .85))],
                cuisine=[("cuisine", (1.75, .45, 1.60), (3.95, 3.35, .95)), ("buffet", (3.55, 2.95, 1.55), (2.45, .15, 1.10)), ("porte", (3.9, .9, 1.55), (1.4, 2.6, 1.0))],
@@ -297,7 +305,24 @@ CAMERAS = dict(salon=[("tele", (-4.95, 3.70, 1.58), (-1.75, 6.05, .80)), ("salon
                facade=[("porte", (1.4, -3.0, 1.15), (.0, -.2, .95)), ("rue", (-4.9, -4.4, 1.25), (3.2, -.8, 1.0)), ("vallee", (-1.0, -1.6, 1.25), (4.0, -30, 4.0)), ("treille", (5.5, -4.6, 1.2), (-2.5, -.6, 1.3))],
                moulin=[("meule", (1.55, 1.0, 1.55), (5.2, 3.6, .85)), ("pressoir", (5.9, 1.2, 1.55), (8.6, 3.2, 1.1)), ("settut", (2.9, 3.3, 1.5), (.3, 5.2, .5)), ("aire", (-.9, -6.3, 1.5), (4.2, -.6, 1.2))],
                source=[("arrivee", (-1.3, -4.4, 1.6), (.4, .4, 1.3)), ("oeil", (-1.4, 1.0, 1.55), (.6, 3.8, .9)), ("lavoir", (.4, -1.6, 1.55), (-2.6, -4.3, .4)), ("abreuvoir", (0, -4.2, 1.5), (3.8, -6.5, .2))],
-               sous_sol=[("silos", (-.75, 23.2, -2.85), (-3.6, 25.0, -3.95)), ("galerie", (1.2, 24.9, -3.55), (4.0, 27.2, -4.55)), ("ossuaire", (3.1, 32.25, -5.25), (3.25, 35.2, -5.75)), ("garde_manger", (-.6, 23.3, -8.70), (-3.6, 26.2, -9.3)), ("nid", (-3.9, 23.6, -8.7), (-1.0, 28.6, -9.6))])
+               sous_sol=[("silos", (-.75, 23.2, -2.85), (-3.6, 25.0, -3.95)), ("galerie", (1.2, 24.9, -3.55), (4.0, 27.2, -4.55)), ("ossuaire", (3.1, 32.25, -5.25), (3.25, 35.2, -5.75)), ("garde_manger", (-.6, 23.3, -8.70), (-3.6, 26.2, -9.3)), ("nid", (-3.9, 23.6, -8.7), (-1.0, 28.6, -9.6))],
+               foret=[("entree", (-6.6, -62.5, -3.95), (-5.2, -54, -4.7)), ("ruisseau", (2.6, -47.3, -3.35), (4.2, -37, -4.1)), ("tronc", (4.4, -39.0, -2.75), (4.3, -32.5, -3.1)), ("chene", (-3.7, -24.0, -.25), (.4, -20.6, -.75)), ("clairiere", (-.5, -9.9, 1.6), (.3, 0, 1.15)), ("grotte", (1.0, 9.3, .95), (-1.7, 12.1, .45))],
+               ecole=[("cour", (6.2, -12.2, 1.25), (3.6, 0, 1.5)), ("preau", (8.1, -2.2, 1.40), (1.0, -1.0, .7)), ("classe", (7.4, 1.95, 1.60), (.4, 3.6, 1.15)), ("fond", (1.95, 4.1, 1.72), (8.2, 2.6, .80))])
+# the ground goes on beyond what the player may see: unseen walls. Forest: 6 m from the path of pipeline/objets_foret.py, 2 m round the clearing. {place: [(closed line, bottom, top)]}
+BORNES = dict(foret=[([(-8.0, -71.9), (-10.7, -70.7), (-12.5, -68.3), (-13.6, -63.6), (-13.3, -58.8), (-12.3, -55.4), (-10.6, -51.9), (-2.6, -40.8), (-1.7, -38.5), (-1.3, -36.3), (-2.3, -33.4), (-7.9, -27.6), (-10.0, -23.4), (-10.4, -20.4), (-10.1, -17.1), (-9.1, -13.8), (-7.3, -10.3), (-9.1, -7.6), (-9.4, -4.6), (-8.2, -1.6), (-5.8, .7)], -8, 12),
+                      ([(7.0, -.2), (8.5, -2.0), (9.3, -4.1), (9.4, -6.2), (8.8, -8.2), (7.6, -10.0), (5.7, -11.6), (2.2, -17.9), (1.9, -20.2), (6.4, -25.0), (9.0, -29.0), (10.5, -33.7), (10.5, -38.8), (9.5, -43.0), (7.7, -46.9), (.4, -57.0), (-1.1, -59.7), (-1.6, -62.2), (-1.0, -66.4), (-1.7, -68.9), (-2.9, -70.4), (-4.4, -71.4), (-6.2, -71.9), (-8.0, -71.9)], -8, 12),
+                      ([(8.4, -31.2), (10.6, -31.2)], -8, 4), ([(-3.4, -34.6), (-1.2, -34.6)], -8, 4)],      # both ends of the fallen oak: one crawls under it, nobody walks round
+              ecole=[([(1.0, -14.1), (1.0, -18.5), (9.0, -18.5), (9.0, -14.1)], -2, 5)],
+              moulin=[([(3 + 38 * math.cos(math.pi * k / 10), -4 + 38 * math.sin(math.pi * k / 10)) for k in range(21)], -25, 25)])
+RAMPES = dict(foret=[([(1.72, -45.51, -4.700), (1.93, -45.00, -4.635), (2.31, -44.07, -4.590), (2.69, -43.15, -4.503), (3.19, -41.94, -4.495), (3.98, -40.00, -4.350), (4.36, -39.08, -4.360), (4.57, -38.57, -4.420)], 1.1)])      # what one walks on where the model is too rough for the feet: (line on top, width). Loose things fall through
+# rock where the model leaves a hole: (y from, y to, up to z, material, profile of the vault it goes round), metres. Between the wall of the cave and the passage behind its door, one saw the sky
+MASQUES = dict(foret=[(.42, .54, 2.6, "roche_caverne", [(1.0, 0), (1.35, 0), (1.42, 1.35), (1.5, 1.68), (1.58, 1.81), (1.66, 1.9), (1.74, 1.94), (1.82, 1.99), (1.9, 2.03), (2.14, 2.04), (2.22, 2.02), (2.3, 1.97), (2.38, 1.91), (2.46, 1.82), (2.54, 1.73), (2.62, 1.63), (2.7, 1.37), (2.75, 0), (3.1, 0)])])
+# boxes that nobody sees and that only cast a shadow: the moon came through the joints of the cave. Open towards the door, or the player's lamp would stop there
+OMBRES = dict(foret=[((-3.3, .7, 2.15), (4.1, 14.2, 2.35)), ((-3.3, .7, -1), (-3.1, 14.2, 2.2)), ((3.9, .7, -1), (4.1, 14.2, 2.2)), ((-3.3, 14, -1), (4.1, 14.2, 2.2))])
+ENTROUVERTS = dict(barriere_foret=40)                                        # degrees: somebody went through before him
+CEDENT = {"passerelle_planche"}                                               # falls as he walks by
+TRONCS = dict(zeen_a=1.05, zeen_b=.45, zeen_c=.17, zeen_mort=.46)            # metres at chest height, scale 1
+VUE = dict(fougere=26, houx=45, lentisque=70)                                # metres: small things in the mist are not drawn further
 
 
 def wicks(P_, n):
@@ -332,12 +357,25 @@ def put(c, **k):
         c.set_editor_property(x, y)
 
 
+# the mist of each place: density, how far the lit part of it reaches (cm), its strength there, light it holds by itself. The corridor's fog is the only one: BP_Couloir.Lune gives it these values when the player gets there
+BRUMES = dict(maison=(.015, 2200.0, 20.0, (0, 0, 0), 30000.0), foret=(.37, 6000.0, 1.0, (.145, .215, .30), 0.0), ecole=(.05, 4000.0, 3.0, (.12, .17, .23), 30000.0), grotte=(.03, 2200.0, 4.0, (0, 0, 0), 30000.0))      # grotte: from the middle of the low passage, where one no longer sees out
+
+
+
+def glow(b):
+    """Within the reach of the volumetric fog, Unreal forgets the colour of the fog: it has to shine by itself, as much as it swallows (half its density, per centimetre)."""
+    return tuple(round(5 * b[0] * b[2] * c, 5) for c in b[3])
+
+
 def picture(spawn, where):
     """Fog and picture settings (values of build_couloir.level). There must be one of each in the game: the corridor brings them and is always loaded, so neither the places nor Maison have any (see one_picture).
     Only used to look at a place alone, or for a house without the corridor. The fog is thin but multiplied near the eye: same shafts of light indoors, and the mountains stay visible."""
     fog = spawn(unreal.ExponentialHeightFog, "brouillard", ue(*where), folder="Image").component
     put(fog, fog_density=.015, fog_height_falloff=.001, fog_max_opacity=1.0, fog_cutoff_distance=30000.0, enable_volumetric_fog=True, volumetric_fog_scattering_distribution=.45, volumetric_fog_extinction_scale=20.0, volumetric_fog_distance=2200.0,
         volumetric_fog_albedo=unreal.Color(r=204, g=209, b=219, a=255), fog_inscattering_luminance=unreal.LinearColor(0, 0, 0, 1))
+    b = BRUMES.get(OF(unreal.UnrealEditorSubsystem).get_editor_world().get_name().lower())
+    if b:
+        put(fog, fog_density=b[0], volumetric_fog_distance=b[1], volumetric_fog_extinction_scale=b[2], fog_inscattering_luminance=unreal.LinearColor(*b[3], 1), volumetric_fog_emissive=unreal.LinearColor(*glow(b), 1), fog_cutoff_distance=b[4])
     pp = spawn(unreal.PostProcessVolume, "image", ue(*where), folder="Image", unbound=True); s = pp.get_editor_property("settings")
     for k, v in dict(auto_exposure_method=unreal.AutoExposureMethod.AEM_MANUAL, auto_exposure_apply_physical_camera_exposure=False, auto_exposure_bias=EXPOSURE, bloom_intensity=.6, vignette_intensity=.55, scene_fringe_intensity=.25, film_grain_intensity=.2, color_saturation=unreal.Vector4(.86, .86, .86, 1),
                      film_toe=.50, film_slope=.86, local_exposure_shadow_contrast_scale=.80, local_exposure_highlight_contrast_scale=.75, indirect_lighting_intensity=1.0, lumen_diffuse_color_boost=1.5, lumen_scene_lighting_quality=1.0, lumen_scene_detail=2.0, lumen_final_gather_quality=1.5, lumen_reflection_quality=1.0).items():
@@ -376,6 +414,67 @@ def flame(spawn, name, pos, kind, tag):
     put(c, cast_shadow=False, affect_dynamic_indirect_lighting=False, affect_distance_field_lighting=False, bounds_scale=3.0); c.set_collision_profile_name("NoCollision"); return a
 
 
+def arbres(lieu, spawn):
+    """The trees in the round (docs/LIEUX.md): a few models, repeated. Unreal groups identical meshes by itself. In the forest, the trunks one can touch are solid."""
+    from axes import ue as cm, quat
+    J = json.load(open(os.path.join(ROOT, "game/assets/models/arbres/poses.json"), encoding="utf8"))["lieux"].get(lieu, []); P_ = parts("arbres"); root = folder("arbres") + "/Mesh/"; lack = set()
+    lines = [q for l, _, _ in BORNES.get(lieu, ()) for q in l]
+    for i, p in enumerate(J):
+        m = p["modele"]; at = V(*cm(p["origine"])); turn = unreal.Quat(*quat(*p["rotation"])).rotator()
+        for n in (m, m + "_feuilles") if p["detail"] == "plein" else (m + "_leger",):
+            if n not in P_:                                 # bushes have no leaves apart
+                continue
+            if not EAL.does_asset_exist(root + n):
+                lack.add("arbres/" + n); continue
+            o = spawn(unreal.StaticMeshActor, "arbre_%03d_%s" % (i, n), at, turn, "Arbres", [lieu, "arbre"]); o.set_actor_scale3d(V(*[p["echelle"]] * 3)); c = o.static_mesh_component; c.set_static_mesh(unreal.load_asset(root + n)); c.set_collision_profile_name("NoCollision")
+            wood = not n.endswith(("_feuilles", "_leger")) and m.split("_")[0] not in VUE and "loin" not in m
+            put(c, affect_dynamic_indirect_lighting=wood, affect_distance_field_lighting=wood, cast_shadow="loin" not in m and not m.startswith("fougere"), cast_shadow_as_two_sided=n.endswith("_feuilles"), ld_max_draw_distance=100.0 * VUE.get(m.split("_")[0], 0))
+        r = TRONCS.get(m)
+        if r and lieu == "foret" and min(math.dist(p["origine"][:2], q) for q in lines) < 9:
+            c = spawn(unreal.StaticMeshActor, "tronc_%03d" % i, at + V(0, 0, 150), turn, "Bornes", [lieu, "borne"]); c.set_actor_scale3d(V(2 * r * p["echelle"], 2 * r * p["echelle"], 4)); c = c.static_mesh_component; c.set_static_mesh(unreal.load_asset("/Engine/BasicShapes/Cylinder")); c.set_collision_profile_name("BlockAll"); c.set_visibility(False)
+    return sorted(lack)
+
+
+def bornes(lieu, spawn):
+    """The unseen walls of BORNES: they stop the player, not the hand nor the light."""
+    for k, (line, lo, hi) in enumerate(BORNES.get(lieu, ())):
+        for i, (a, b) in enumerate(zip(line, line[1:])):
+            n = math.dist(a, b); o = spawn(unreal.StaticMeshActor, "borne_%d_%02d" % (k, i), ue((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (lo + hi) / 2), R(yaw=-math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))), "Bornes", [lieu, "borne"]); o.set_actor_scale3d(V(n + .2, .2, hi - lo))
+            c = o.static_mesh_component; c.set_static_mesh(unreal.load_asset("/Engine/BasicShapes/Cube")); c.set_collision_profile_name("InvisibleWall"); c.set_visibility(False)
+    for k, (line, wide) in enumerate(RAMPES.get(lieu, ())):
+        for i, (a, b) in enumerate(zip(line, line[1:])):
+            o = spawn(unreal.StaticMeshActor, "rampe_%d_%02d" % (k, i), ue(*[(q + r) / 2 for q, r in zip(a, b)]) - V(0, 0, 5), unreal.MathLibrary.find_look_at_rotation(ue(*a), ue(*b)), "Bornes", [lieu, "borne"]); o.set_actor_scale3d(V(math.dist(a, b) + .02, wide, .1))
+            c = o.static_mesh_component; c.set_static_mesh(unreal.load_asset("/Engine/BasicShapes/Cube")); c.set_collision_profile_name("InvisibleWall"); c.set_collision_response_to_channel(unreal.CollisionChannel.ECC_PHYSICS_BODY, unreal.CollisionResponseType.ECR_IGNORE); c.set_visibility(False)
+
+
+def masques(lieu, spawn):
+    """Columns side by side, each standing on the vault; and the boxes of OMBRES."""
+    for i, (a, b) in enumerate(OMBRES.get(lieu, ())):
+        o = spawn(unreal.StaticMeshActor, "ombre_%02d" % i, ue(*[(q + r) / 2 for q, r in zip(a, b)]), R(), "Bornes", [lieu]); o.set_actor_scale3d(V(*[r - q for q, r in zip(a, b)]))
+        c = o.static_mesh_component; c.set_static_mesh(unreal.load_asset("/Engine/BasicShapes/Cube")); c.set_collision_profile_name("NoCollision"); c.set_visibility(False); c.set_editor_property("cast_hidden_shadow", True)
+    for k, (y0, y1, top, mat, line) in enumerate(MASQUES.get(lieu, ())):
+        cols = []
+        for (a, za), (b, zb) in zip(line, line[1:]):
+            n = 1 if za == zb else max(1, round((b - a) / .04)); cols += [(a + (b - a) * i / n, a + (b - a) * (i + 1) / n, za + (zb - za) * (i + .5) / n) for i in range(n)]
+        for i, (a, b, z) in enumerate(cols):
+            o = spawn(unreal.StaticMeshActor, "masque_%d_%02d" % (k, i), ue((a + b) / 2, (y0 + y1) / 2, (z + top) / 2), R(), "Bornes", [lieu]); o.set_actor_scale3d(V(b - a + .002, y1 - y0, top - z))
+            c = o.static_mesh_component; c.set_static_mesh(unreal.load_asset("/Engine/BasicShapes/Cube")); c.set_material(0, unreal.load_asset("/Game/Commun/Matieres/MI_" + mat)); c.set_collision_profile_name("NoCollision")
+
+
+# what one hears without touching anything: (name, wave, where, loudness, range in metres, 0: everywhere)
+SONS = dict(foret=[("vent_chenes", "vent_chenes_boucle", (0, -30, 4), .8, 0), ("ruisseau", "ruisseau_boucle", (3.4, -42.4, -4.8), .8, 25), ("bracelets_vent", "bracelets_vent_boucle", (0, -.9, 2.4), .7, 20), ("feu_grotte", "feu_boucle", (1.02, 11.1, -.1), .5, 8)],
+            ecole=[("drisse", "drisse_boucle", (10.6, -6.4, 3.0), .55, 40)])
+
+
+def sons(lieu, spawn):
+    if not SONS.get(lieu) or not EAL.does_asset_exist("/Game/Joueur"):
+        return
+    import build_joueur as bj; bj.import_sounds({w: w for _, w, _, _, _ in SONS[lieu]})
+    for n, w, at, vol, far in SONS[lieu]:
+        c = spawn(unreal.AmbientSound, n, ue(*at), folder="Sons", tags=[lieu]).audio_component; c.set_sound(unreal.load_asset(bj.snd(w))); put(c, volume_multiplier=vol)
+        put(c, **(dict(override_attenuation=True, attenuation_overrides=bj.attenuation(far * 10, far * 90)) if far else dict(allow_spatialization=False)))
+
+
 def level(lieu):
     """Rebuilds the level of a place. If anything fails nothing is saved, and the old level comes back from the disk."""
     try:
@@ -405,6 +504,10 @@ def build(lieu):
         if bp:                                              # built by build_physique.py
             for x, y in (dict(Axe=V(*p["axe"]), Course=p["course"], Glisse=p["glisse"]) if g == "ouvrant" else dict(Suspendu=p["suspendu"])).items():
                 o.set_editor_property(x, y)
+            if n in ENTROUVERTS:                            # it rests ajar: the hinge is the origin
+                ajar = math.copysign(ENTROUVERTS[n], p["course"]); o.set_actor_rotation(unreal.MathLibrary.compose_rotators(o.get_actor_rotation(), unreal.MathLibrary.rotator_from_axis_and_angle(V(*p["axe"]), ajar)), False); o.set_editor_property("Course", p["course"] - ajar)
+            if n in CEDENT:
+                o.set_editor_property("Cede", True)
             o.set_editor_property("Masse", p["masse"] or .1); o.set_editor_property("Son", p["son"])
         shade = not set(p["geo"]["mats"]) <= set(p["sans_ombre"]) and not p["decor"]
         put(c, cast_shadow=shade, cast_shadow_as_two_sided=shade and p["deux_faces"], affect_dynamic_indirect_lighting=shade, affect_distance_field_lighting=shade)
@@ -432,8 +535,9 @@ def build(lieu):
             put(c, cast_shadow=False, affect_dynamic_indirect_lighting=False, affect_distance_field_lighting=False)
         else:
             lack.append("dehors/" + n)
-    if lieu == "dehors" or lieu in SKY:
-        s = spawn(unreal.SkyLight, "ciel", ue(0, 0, 3), folder="Lumieres").light_component; s.set_mobility(unreal.ComponentMobility.MOVABLE); put(s, sky_distance_threshold=35000.0, intensity=3.0); s.recapture_sky()
+    lack += arbres(lieu, spawn); bornes(lieu, spawn); masques(lieu, spawn); sons(lieu, spawn)
+    if lieu in ("dehors", "foret") or lieu in SKY:
+        s = spawn(unreal.SkyLight, "ciel", ue(0, 0, 3), folder="Lumieres").light_component; s.set_mobility(unreal.ComponentMobility.MOVABLE); put(s, sky_distance_threshold=35000.0, intensity=2.0 if lieu == "foret" else 3.0); s.recapture_sky()
     if EAL.does_asset_exist("/Game/Joueur/BP_Etape"):
         import build_enigmes; build_enigmes.place(lieu, spawn)
     if game:                                                # "Prendre le vase" rather than "Prendre" (noms_objets.py)
@@ -444,11 +548,11 @@ def build(lieu):
 
 # where the player stands for a place to be loaded (metres, Blender axes: from, to). None: always there. A shut door is enough warning to load the next room
 AREAS = dict(couloir=None, cachettes=None, objets=None, salon=((-7, -1, -1), (1.3, 11.2, 4)), axxam=((-7, 2.6, -6), (4, 20, 6)), cuisine=((-1.2, -1, -1), (8, 11.5, 4)), cour=((-1.2, -8, -1), (18, 15, 8)), chambre=((-7, 5, -1), (1.3, 13, 4)), salle_eau=((1, 0, -1), (9, 11.5, 4)),
-             facade=((-20, -15, -4), (20, 3, 10)), dehors=((-60, -60, -30), (60, 60, 40)), sous_sol=((-8, 15, -13), (8, 38, 1.5)), moulin=((-60, -60, -20), (60, 60, 30)), source=((-60, -60, -20), (60, 60, 30)))
+             facade=((-20, -15, -4), (20, 3, 10)), dehors=((-60, -60, -30), (60, 60, 40)), sous_sol=((-8, 15, -13), (8, 38, 1.5)), moulin=((-60, -60, -20), (60, 60, 30)), source=((-60, -60, -20), (60, 60, 30)), foret=((-60, -95, -20), (60, 50, 30)), ecole=((-45, -45, -25), (50, 45, 15)))
 
 
 def maison(only=None, name="Maison"):
-    """only: list of places (all those that have a level by default). The mill and the spring have their own frame: they stand far away (enigmes.LOIN), the game carries the player there.
+    """only: list of places (all those that have a level by default). The mill, the spring, the forest and the school have their own frame: they stand far away (enigmes.LOIN), the game carries the player there.
     name: another level than Maison, to look at some places together without touching the game."""
     D = data(); les, act = opened(HOME + "/" + name); spawn, X = spawner(act), unreal; world = OF(X.UnrealEditorSubsystem).get_editor_world()
     spawn(X.PlayerStart, "depart", ue(0, .8, .95), R(yaw=-90)); todo_ = []

@@ -6,7 +6,7 @@ Names: "piece:<part>" is the tag of a part. A known thing called "objet:..." sho
 import json, math, os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-DOSSIERS = dict(salon="Salon", axxam="Axxam", cuisine="Cuisine", cour="Cour", chambre="Chambre", salle_eau="SalleEau", facade="Facade", dehors="Dehors", cachettes="Cachettes", objets="Objets", sous_sol="SousSol", moulin="Moulin", source="Source")
+DOSSIERS = dict(salon="Salon", axxam="Axxam", cuisine="Cuisine", cour="Cour", chambre="Chambre", salle_eau="SalleEau", facade="Facade", dehors="Dehors", cachettes="Cachettes", objets="Objets", sous_sol="SousSol", moulin="Moulin", source="Source", foret="Foret", ecole="Ecole")
 DEFAUTS = dict(texte="", portee=170, apres=[], exige=[], manque="", donne=[], perd=[], dit="", duree=4, page="", modele="", loin=45, pose=None, sur="", montre=[], cache=[], ouvre=[], son="", auto=False, garder=False, delai=0, prend=False, pose_la=None, tourne=[], entrouvre=0, vers=None, cap=0)
 
 LETTRE = """Ma fille,
@@ -50,7 +50,7 @@ ETAPES = dict(
         dict(nom="fusible_pose", ou=(1.33, .54, 1.61), texte="Remettre le fusible", exige=[FUSIBLE], perd=[FUSIBLE], manque="Le fusible de la cuisine a été retiré.", son="serrure", pose_la=("cour", "fusible_cuisine", (1.31, .54, 1.61), 0)),
         dict(nom="courant", piece="disjoncteur", texte="Relever le disjoncteur", exige=["fusible_pose"], manque="Rien. Il manque un fusible au tableau.", son="serrure", montre=["courant"], dit="Le courant est revenu."),
         dict(nom="gaz", piece="bouteille_gaz", texte="Changer la bouteille de gaz", exige=[GAZ], perd=[GAZ], manque="Vide. Il doit y en avoir une autre, dehors.", son="serrure", dit="Ça sent le gaz. Donc elle est pleine."),
-        dict(nom="buee", piece="bouilloire", texte="Faire chauffer de l'eau", exige=["eau", "gaz", FEU], manque="Il faut de l'eau, du gaz et une flamme.", delai=1, montre=["piece:buee_cuisine_g", "piece:buee_cuisine_d"], dit="La vitre se couvre de buée. Quelqu'un avait écrit dessus, au doigt :\n« Regarde derrière le drap. »", duree=8),     # PROPOSITION
+        dict(nom="buee", piece="bouilloire", texte="Faire chauffer de l'eau", exige=["eau", "gaz", FEU], manque="Il faut de l'eau, du gaz et une flamme.", son="bouilloire_chauffe", delai=1, montre=["piece:buee_cuisine_g", "piece:buee_cuisine_d"], dit="La vitre se couvre de buée. Quelqu'un avait écrit dessus, au doigt :\n« Regarde derrière le drap. »", duree=8),     # PROPOSITION
     ],
     cour=[
         dict(nom="manivelle", piece="manivelle_puits", texte="Prendre la manivelle", prend=True, donne=[MANIVELLE], son="cle", dit="Une manivelle. Celle du puits."),
@@ -59,8 +59,8 @@ ETAPES = dict(
         dict(nom="seau", piece="seau_puits", auto=True, apres=["treuil"], delai=4, montre=["piece:" + x for x in ("seau_puits", "seau_puits_eau", "boite_fusible", "boite_fusible_couvercle", "fusible_cuisine")], dit="Quelque chose flotte dans le seau."),
         dict(nom="boite_ouverte", piece="boite_fusible", texte="Ouvrir la boîte", apres=["seau"], cache=["piece:boite_fusible_couvercle"], son="cle"),
         dict(nom="fusible", piece="fusible_cuisine", texte="Prendre le fusible", prend=True, apres=["boite_ouverte"], donne=[FUSIBLE], son="cle", dit="Un fusible en porcelaine. Pourquoi le cacher au fond du puits ?"),
-        dict(nom="pompe_huilee", piece="axe_pompe", texte="Dégripper la pompe", exige=[HUILE], perd=[HUILE], manque="L'axe est grippé. Il faudrait de l'huile.", dit="Il tourne."),
-        dict(nom="pompe_amorcee", piece="axe_pompe", texte="Verser le seau dans la pompe", apres=["pompe_huilee", "seau"], cache=["piece:seau_puits_eau"], son="goutte_1", dit="La pompe est amorcée."),
+        dict(nom="pompe_huilee", piece="axe_pompe", texte="Dégripper la pompe", exige=[HUILE], perd=[HUILE], manque="L'axe est grippé. Il faudrait de l'huile.", son="pompe_grippee_2", dit="Il tourne."),
+        dict(nom="pompe_amorcee", piece="axe_pompe", texte="Verser le seau dans la pompe", apres=["pompe_huilee", "seau"], cache=["piece:seau_puits_eau"], son="pompe_2", dit="La pompe est amorcée."),
         dict(nom="eau", piece="axe_pompe", auto=True, apres=["pompe_amorcee", "courant"], delai=2, dit="La pompe tourne. L'eau revient. On n'entend plus rien d'autre.", duree=5),
         dict(nom="gaz_plein", piece="bouteille_gaz_pleine", texte="Prendre la bouteille de gaz", prend=True, donne=[GAZ], son="impact", dit="Lourde. Livrée, et jamais rentrée."),
         dict(nom="bois", ou=(6.69, 5.92, 0.56), texte="Prendre quelques bûches", donne=[BOIS], son="impact", dit="De l'olivier. Il brûlera longtemps."),
@@ -69,8 +69,8 @@ ETAPES = dict(
         dict(nom="vers_le_moulin", ou=(8.3, 9.4, 1.1), texte="Descendre au moulin", apres=["chaine"], exige=[CLE_MOULIN], manque="Le sentier descend au moulin. La porte est fermée, il faudrait la clé.", garder=True, vers=("moulin", (1.8, -4.6, .95), 90)),
     ],
     chambre=[
-        dict(nom="planche_haut", piece="planche_clouee_h", texte="Arracher la planche", portee=150, exige=[HACHETTE], manque="Clouée de ce côté. On n'a pas voulu empêcher d'entrer.", cache=["piece:planche_clouee_h"], son="griffes_bois_1"),
-        dict(nom="planche_bas", piece="planche_clouee_b", texte="Arracher la planche", portee=150, exige=[HACHETTE], manque="On a voulu empêcher de sortir.", cache=["piece:planche_clouee_b"], son="griffes_bois_2"),
+        dict(nom="planche_haut", piece="planche_clouee_h", texte="Arracher la planche", portee=150, exige=[HACHETTE], manque="Clouée de ce côté. On n'a pas voulu empêcher d'entrer.", cache=["piece:planche_clouee_h"], son="planche_arrachee_1"),
+        dict(nom="planche_bas", piece="planche_clouee_b", texte="Arracher la planche", portee=150, exige=[HACHETTE], manque="On a voulu empêcher de sortir.", cache=["piece:planche_clouee_b"], son="planche_arrachee_3"),
         dict(nom="chambre_ouverte", piece="porte_chambre", auto=True, apres=["planche_haut", "planche_bas"], ouvre=["piece:porte_chambre"], entrouvre=.25),
         dict(nom="drap", piece="drap_glace", texte="Tirer le drap", cache=["piece:drap_glace"], montre=["piece:drap_tombe"], son="etoffe_1", dit="Dans la glace, la chambre n'est pas tout à fait la même."),
         dict(nom="reveil", piece="reveil", texte="Mettre le réveil à l'heure du miroir", apres=["drap"], son="maison_craque_1", portee=140, tourne=[("reveil_aiguille_heures", 235.5), ("reveil_aiguille_minutes", -54)], dit="Onze heures six. L'heure de l'horloge du salon."),
@@ -94,8 +94,12 @@ ETAPES = dict(
     axxam=[
         dict(nom="lampe", piece="lampe_huile_2", texte="Prendre la lampe à huile", prend=True, donne=[LAMPES[0]], son="cle", dit="Éteinte, et vide."),
         dict(nom="paille", piece="trappe", texte="Écarter la paille", apres=["feu_ranime"], cache=["piece:paille_etable"], montre=["piece:paille_ecartee"], ouvre=["piece:trappe"], son="etoffe_3", dit="Une trappe."),
+        # the opening is 60 cm wide and the stairs begin 1.10 m lower: one can fall in, not climb out. He is set down on the sixth step, clear of the leaf that is still opening
+        dict(nom="descendre", ou=(-3.45, 16.72, -.56), texte="Descendre", portee=150, apres=["paille"], garder=True, ouvre=["piece:trappe"], entrouvre=1.0, vers=("sous_sol", (-3.35, 18.75, -1.95), 90), son="maison_craque_3", dit="C'est bas. Il faut se baisser. [C]"),
     ],
     sous_sol=[
+        # also for who came in by the spring and finds the trap shut above him
+        dict(nom="hisser", ou=(-3.45, 18.0, -1.25), texte="Se hisser dans l'étable", garder=True, donne=["paille"], ouvre=["piece:trappe"], entrouvre=1.0, cache=["piece:paille_etable"], montre=["piece:paille_ecartee"], vers=("axxam", (-3.45, 16.2, .23), -90), son="etoffe_4"),
         dict(nom="lampe_escalier", piece="lampe_escalier", texte="Prendre la lampe", prend=True, donne=[LAMPES[2]], son="cle", dit="Elle est encore tiède."),
         dict(nom="lampe_ossuaire", piece="lampe_ossuaire", texte="Prendre la lampe", prend=True, donne=[LAMPES[3]], son="cle", dit="Pardon."),
         dict(nom="pierres", piece="pierre_jeter_1", texte="Ramasser les pierres", prend=True, cache=["piece:pierre_jeter_%d" % i for i in (2, 3, 4)], donne=[PIERRES], son="pas_terre_2", dit="Des galets de rivière. Quelqu'un les a montés jusqu'ici."),
@@ -109,7 +113,7 @@ ETAPES = dict(
     ],
     moulin=[
         dict(nom="vis", ou=(6.72, 2.9, 1.5), texte="Décrocher la vis", apres=["vis_basse"], donne=[VIS], cache=["piece:vis_moulin", "corde_vis"], son="impact", dit="Lourde comme un enfant."),
-        dict(nom="vis_posee", ou=(8.3, 2.9, 1.55), texte="Remettre la vis du pressoir", exige=[VIS], perd=[VIS], manque="Il manque la vis.", son="serrure", montre=["presse:vis"]),
+        dict(nom="vis_posee", ou=(8.3, 2.9, 1.55), texte="Remettre la vis du pressoir", exige=[VIS], perd=[VIS], manque="Il manque la vis.", son="pressoir_vis_1", montre=["presse:vis"]),
         dict(nom="lampe_moulin", piece="lampe_moulin", texte="Prendre la lampe", prend=True, donne=[LAMPES[1]], son="cle", dit="Une mèche neuve. Quelqu'un l'a préparée."),
         dict(nom="huile_neuve", ou=(7.45, 2.9, .5), texte="Remplir d'huile neuve", apres=["presse"], donne=[HUILE_NEUVE], son="goutte_2", dit="De quoi tenir quatre lampes jusqu'au matin."),
         dict(nom="scourtin", piece="scourtin_cheveux", texte="Défaire la pile", apres=["presse"], garder=True, cache=["piece:scourtins_haut"], son="etoffe_1", loin=60, page="Celui-ci n'est pas en alfa.\nIl est tressé en cheveux.\nDes cheveux de plusieurs femmes."),
@@ -142,7 +146,7 @@ RECIT = {"porte_ouverte", "apparition", "feu_ranime", "vis_basse", "presse", "so
 # parts moved by a mechanism of build_mecanismes.py: plain movable meshes, no BP_Libre nor BP_Ouvrant, nothing to bump into
 PILOTES = dict(moulin=["moulin_axe", "moulin_meule", "vis_moulin", "mouton_pressoir"])
 # where the places that have their own frame stand in the world (metres, Blender axes), far enough not to be seen from the house
-LOIN = dict(moulin=(400, 0, 0), source=(-400, 0, 0))
+LOIN = dict(moulin=(400, 0, 0), source=(-400, 0, 0), foret=(0, 500, 0), ecole=(0, -500, 0))
 
 
 # where one hides (metres, Blender axes; angles around z, 0 = +x). oeil: where the eyes go; devant, vers: where Teryel starts the scene and where she heads; face: the point her hands reach, from which her places are pushed back when she is made taller (build_teryel.S); risque: seconds of the scene when one must not breathe nor light the lamp
@@ -223,9 +227,9 @@ def verifier():
     faux += ["%s: no part %s" % (e["nom"], t) for l in ETAPES for e in etapes(l) for t in e["montre"] + e["cache"] + e["ouvre"] if t.startswith("piece:") and t not in tags]
     faux += ["%s: no part %s" % (l, n) for D in (VERROUS, ABSENTS) for l in D for n in D[l] if n not in pieces(l)]
     faux += ["%s: no copy of %s" % (e["nom"], e["pose_la"][1]) for l in ETAPES for e in etapes(l) if e["pose_la"] and e["pose_la"][1] not in pieces(e["pose_la"][0])]
-    faux += ["%s opens %s, which was not locked" % (e["nom"], t) for l in ETAPES for e in etapes(l) for t in e["ouvre"] if t[6:] not in VERROUS.get(l, ())]
+    faux += ["%s opens %s, which was not locked" % (e["nom"], t) for l in ETAPES for e in etapes(l) for t in e["ouvre"] if not any(t[6:] in v for v in VERROUS.values())]
     for e in (e for l in ETAPES for e in etapes(l)):                           # a sound that is missing would only be silence
-        if e["son"] and not any(os.path.exists(os.path.join(ROOT, "game/assets/audio", d, e["son"] + ".ogg")) for d in ("", "maison", "chasse", "teryel")):
+        if e["son"] and not any(os.path.exists(os.path.join(ROOT, "game/assets/audio", d, e["son"] + ".ogg")) for d in ("", "maison", "chasse", "teryel", "moulin", "source", "foret", "ecole")):
             faux.append("%s: no sound %s" % (e["nom"], e["son"]))
     faux += ["%s is there twice" % n for n in set(noms) if noms.count(n) > 1]
     for l, h in ((l, h) for l in HANTISES for h in HANTISES[l]):

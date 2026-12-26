@@ -8,7 +8,7 @@ EAL, MEL = unreal.EditorAssetLibrary, unreal.MaterialEditingLibrary
 NANITE = unreal.MaterialUsage.MATUSAGE_NANITE
 
 
-def usages(folders=("Couloir", "Salon", "Axxam", "Cuisine", "Objets", "Cachettes", "Cour", "Dehors", "Chambre", "SalleEau", "Facade", "SousSol", "Moulin", "Source"), seconds=40):
+def usages(folders=("Couloir", "Salon", "Axxam", "Cuisine", "Objets", "Cachettes", "Cour", "Dehors", "Chambre", "SalleEau", "Facade", "SousSol", "Moulin", "Source", "Foret", "Ecole", "Arbres"), seconds=40):
     """Returns (materials fixed, folders left for the next call when time runs out)."""
     t0, done, left, seen = time.time(), [], [], set()
     for f in folders:
@@ -28,7 +28,7 @@ def usages(folders=("Couloir", "Salon", "Axxam", "Cuisine", "Objets", "Cachettes
     unreal.log("GHRIBA nanite : %d materials fixed, %d seen, left %s" % (len(done), len(seen), left)); return done, left
 
 
-def posees(folders=("Couloir", "Salon", "Axxam", "Cuisine", "Cachettes", "Cour", "Dehors", "Chambre", "SalleEau", "Facade", "SousSol", "Moulin", "Source", "Maison")):
+def posees(folders=("Couloir", "Salon", "Axxam", "Cuisine", "Cachettes", "Cour", "Dehors", "Chambre", "SalleEau", "Facade", "SousSol", "Moulin", "Source", "Foret", "Ecole", "Maison")):
     """What usages() cannot see: the materials set on the placed objects themselves (the lit screen, the wool on the loom) and Teryel's. Returns the ones the game alone would show grey.
     It loads every level: close the editor afterwards, without saving."""
     U, bad, n = unreal.MaterialUsage, set(), 0

@@ -19,19 +19,19 @@ W = lambda s: set(s.split())
 COULOIR = W("carreaux enduit peinture platre_nu chaux bois_vieux bois_verni metal_peint granito pierre laine mur_c ampoule photo1 photo2 photo3 main_henne flaque nuit vide")
 IGNORE = W("oeil peau peau_main peau_tete robe")                                    # the creature: build_teryel.py
 AUSSI = dict(noir="noir_use", fil="coton_file", miroir="miroir_pique", verre="vitre_sale", ampoule="ampoule_poudree", ampoule_morte="ampoule_poudree", dorure="dorure_usee", meche="meche_brulee")
-TISSU = W("amendil coton coton_file fil cordon couverture_laine crepe_noir drap fouta_rayee jute laine_ballot laine_burnous laine_filee laine_rouge linceul robe_fete soie_burnous tapis tapis_brun tapis_salon tissage_axxam toile_matelas toile_rouge toison_brute velours velours_damas velours_uni vichy_rouge")
+TISSU = W("amendil coton coton_file fil cordon couverture_laine crepe_noir drap fouta_rayee jute laine_ballot laine_burnous laine_filee laine_rouge linceul robe_fete soie_burnous tapis tapis_brun tapis_salon tissage_axxam toile_matelas toile_rouge toison_brute velours velours_damas velours_uni vichy_rouge robe_noyee couverture_berrak tunique_berrak tablier_rose tablier_bleu voile_mariee voile_noye")      # voile_*: soaked, it moulds what is under it and hides it; dithered, it was a mosquito net
 VOILAGE = W("drap_lave robe_fleurie toile_bain verre_martele")                      # thin and opaque: a light behind shows through, and shadows on it
-CIRE = W("cire_use smen raquette citron oignon pousse_verte resine_rose calcite corail")
-FEUILLAGE = W("feuilles_olivier feuilles_figue plantes_sauvages lierre arbres_loin feuilles_vigne herbes_seches oliviers_loin capillaire laurier_rose voile_mariee cresson dentelle")
-VOILE = W("coulures_facade boue_rive griffures empreintes_boue empreintes_moulin mains_roche mains_glace pochoirs pochoir_source comptes_moulin pas_mouilles")
+CIRE = W("cire_use smen raquette citron oignon pousse_verte resine_rose calcite corail peau_noyee peau_berrak")
+FEUILLAGE = W("feuilles_olivier feuilles_figue plantes_sauvages lierre arbres_loin feuilles_vigne herbes_seches oliviers_loin capillaire laurier_rose cresson dentelle feuilles_chene_vert feuilles_frene feuilles_lentisque feuilles_zeen feuilles_houx fougere_aigle feuilles_sol")
+VOILE = W("coulures_facade boue_rive griffures empreintes_boue empreintes_moulin mains_roche mains_glace pochoirs pochoir_source comptes_moulin pas_mouilles pochoir_ecole")
 ROCHE = W("roche_taillee roche_caverne sol_caverne")
 FILET = W("filet_source")                                                           # falling water
 COULE = W("jus_olive huile_neuve")                                                  # opaque liquids that run down where they are steep
 EAU = W("eau_noire eau_flaque eau_mare eau_source eau_repandue")
 MECHE = W("cheveux_noyes cheveux_noyes_brins cheveux_trempes")                     # wet hair, strands along V: the highlight follows them
-DEUX_FACES = W("linceul tissage_axxam jute amendil robe_fete drap vichy_rouge fouta_rayee")
-TRAME = W("toile_araignee voile_mariee cheveux_meches cheveux_trempes toison_poil toison_meche")      # soft alpha: dithered, TSR smooths it
-PLANCHES = W("lettre_recto lettre_verso boites_fer tirage_date galette glace_armoire toile_ciree amendil tapis_salon coffre_sculpte porte_sculptee ikufan_releves fer_cle") # drawings and writing: BC7
+DEUX_FACES = W("linceul tissage_axxam jute amendil robe_fete drap vichy_rouge fouta_rayee robe_noyee couverture_berrak tablier_rose tablier_bleu voile_mariee voile_noye")
+TRAME = W("toile_araignee cheveux_meches cheveux_trempes toison_poil toison_meche")      # soft alpha: dithered, TSR smooths it
+PLANCHES = W("lettre_recto lettre_verso boites_fer tirage_date galette glace_armoire toile_ciree amendil tapis_salon coffre_sculpte porte_sculptee ikufan_releves fer_cle tableau_efface tableau_complet ardoises_ecole dessus_pupitre carte_algerie") # drawings and writing: BC7
 ROMPU = W("")                                                                     # marks that show when they come back (email_blanc on the refrigerator): M_Rompu is written but was never compiled, try it on a wall of samples first
 BUEE = W("buee_cuisine buee_miroir buee_vitre")                                    # mist on a glass or a mirror: a decal would not hold on glass
 VEINE = r"^(bois_|noyer|cedre|teck|coffre_sculpte|porte_sculptee|poteau_bois)"
@@ -45,6 +45,7 @@ REGLAGES = {
     "velours_damas": dict(Duvet=.9), "velours_uni": dict(Duvet=.9), "soie_burnous": dict(Duvet=.25), "tapis_salon": dict(Duvet=.6),
     "eau_source": dict(Absorption=(.060, .045, .050), Rides=.03, Gouttes=.12), "eau_noire": dict(Absorption=(.35, .30, .32), Rides=.05, Gouttes=.16), "eau_mare": dict(Gouttes=.07, Houle=.002, Absorption=(.30, .30, .36), Diffusion=(.0016, .0013, .0008)), "eau_flaque": dict(Absorption=(.050, .060, .085), Diffusion=(.0012, .0010, .0007)),
     "eau_repandue": dict(FlotteAlpha=1.0, Film=1.0, Rides=2.0, Gouttes=0.0, Houle=0.0),
+    "voile_noye": dict(Duvet=0.0, Teinte=(.20, .21, .215), Rugosite=.72), "voile_mariee": dict(Duvet=0.0, Teinte=(.80, .78, .74), Rugosite=.85),      # soaked: no fluff, grey and shining
     "jus_olive": dict(Defilement=.55), "huile_neuve": dict(Defilement=.16),         # repeats per second along the fall
     "braise_vive": dict(Lueur=6.0, Palpitation=1.0), "arbres_loin": dict(Transmission=.5), "dentelle": dict(Transmission=.5), "drap_lave": dict(Transmission=.45), "toile_bain": dict(Transmission=.35), "verre_martele": dict(Transmission=.8),
 }
@@ -156,13 +157,23 @@ def details():
     a = traits(420, 30, 260, larg=.6); a = a / a.std(); b = bruit(2, 20, p=1.4); ecrire("detail_rayure", -a * .5, .30, bruit(3, 40, p=1.2), a * 1.1 + b * .9)
 
 
+# muslin read as solid cloth: its embroidery is drawn by the alpha, so what shows through (dark, wet) is baked in the colour. Linear colour of what is under
+DESSOUS = dict(voile_noye_albedo=(.022, .020, .018), voile_mariee_albedo=(.022, .020, .018))
+
+
+def fondre(i, dessous):
+    a = np.asarray(i).astype(np.float32) / 255; c = np.where(a[..., :3] <= .04045, a[..., :3] / 12.92, ((a[..., :3] + .055) / 1.055) ** 2.4)
+    c = c * a[..., 3:] + np.array(dessous, np.float32) * (1 - a[..., 3:]); c = np.where(c <= .0031308, c * 12.92, 1.055 * np.maximum(c, 1e-6) ** (1 / 2.4) - .055)
+    return Image.fromarray((c * 255 + .5).clip(0, 255).astype(np.uint8))
+
+
 def convertir(n, vus):
     """-> [file, sha1]. PNG with alpha, else JPEG 4:4:4."""
-    s = os.path.join(TEX, n + ".webp"); h = hashlib.sha1(open(s, "rb").read()).hexdigest()
+    s = os.path.join(TEX, n + ".webp"); h = hashlib.sha1(open(s, "rb").read() + (repr(DESSOUS[n]).encode() if n in DESSOUS else b"")).hexdigest()
     if vus.get(n, ["", ""])[1] == h and os.path.exists(os.path.join(OUT, "tex", vus[n][0])):
         return n, vus[n]
     with Image.open(s) as i:
-        f = n + (".png" if i.mode == "RGBA" else ".jpg")
+        i = fondre(i, DESSOUS[n]) if n in DESSOUS else i; f = n + (".png" if i.mode == "RGBA" else ".jpg")
         i.save(os.path.join(OUT, "tex", f), **(dict(compress_level=3) if i.mode == "RGBA" else dict(quality=95 if n.endswith("normal") else 92, subsampling=0)))
     return n, [f, h]
 
