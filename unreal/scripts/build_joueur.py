@@ -745,13 +745,16 @@ LEAVES = '(or (Actor|ActorHasTag :self sol :Tag "piece:foret_terrain") (or (Acto
 
 
 def player(BI, BC):
+    import importlib, build_joueuse; body = importlib.reload(build_joueuse); has = body.pret()                 # her arms and legs: without them the game plays as before
     stops = sites()
     bp = blueprint("BP_Joueur", unreal.Character, [
         ("Yaw", "float", 0.0), ("Pitch", "float", 0.0), ("Phase", "float", 0.0), ("Temps", "float", 0.0), ("PasNumero", "int", 0), ("Pupille", "float", 1.0), ("Allumee", "bool", True), ("Pause", "bool", False), ("Tient", "bool", False), ("Fige", "bool", False),
         ("Main", "Rotator", None), ("Invite", "string", None), ("Score", "float", 0.0), ("Cible", BI.generated_class(), None), ("Couloir", BC.generated_class(), None), ("Sons", [unreal.SoundBase], None), ("SonsTerre", [unreal.SoundBase], None), ("SonsFeuilles", [unreal.SoundBase], None),
         ("Lit", "bool", False), ("Page", "string", None), ("Loin", "float", 45.0), ("Sac", "bool", False), ("Hauteur", "float", 85.0 + EYE), ("Cache", "bool", False), ("OeilCache", "Vector", None), ("CapCache", "float", 0.0), ("Souffle", "float", 10.0), ("Retient", "bool", False),
-        ("Noms", ["string"], [n for n, _, _ in stops]), ("Points", ["Vector"], [q for _, q, _ in stops]), ("Caps", ["float"], [c for _, _, c in stops]), ("Lieu", "int", 0), ("Vole", "bool", False), ("Retombe", "bool", False), ("Attente", "float", 0.0), ("Eclaire", "bool", False), ("Regarde", "string", None), ("Empoigne", "float", 0.0)],
+        ("Noms", ["string"], [n for n, _, _ in stops]), ("Points", ["Vector"], [q for _, q, _ in stops]), ("Caps", ["float"], [c for _, _, c in stops]), ("Lieu", "int", 0), ("Vole", "bool", False), ("Retombe", "bool", False), ("Attente", "float", 0.0), ("Eclaire", "bool", False), ("Regarde", "string", None), ("Empoigne", "float", 0.0)] + (body.variables() if has else []),
         [(unreal.PointLightComponent, "Phare"), (unreal.CameraComponent, "Camera"), (unreal.SpotLightComponent, "Lampe"), (unreal.StaticMeshComponent, "Examen"), (unreal.PointLightComponent, "Veilleuse")])
+    if has:
+        body.composants(sys.modules[__name__], bp); B.compile_blueprint(bp)
     d = B.get_default_object(bp)
     earth = ["pas_terre_%d" % i for i in range(1, 6)]; leaves = ["pas_feuilles_%d" % i for i in range(1, 6)]; import_sounds({n: n for n in earth + leaves}); d.set_editor_property("SonsFeuilles", [unreal.load_asset(snd(n)) for n in leaves])
     d.set_editor_property("Sons", [unreal.load_asset(snd("pas_carreaux_%d" % i)) for i in range(1, 6)]); d.set_editor_property("SonsTerre", [unreal.load_asset(snd(n)) for n in earth])
@@ -780,6 +783,8 @@ def player(BI, BC):
     d.character_movement.set_editor_property("braking_deceleration_flying", 2500.0)
 
     look = "(bind pc (Game|GetPlayerController 0))\n"
+    if has:
+        body.jeu(sys.modules[__name__], bp)
     func(bp, "Regarder", [("Dt", "float")], look + """
       (bind (dx dy) (Game|Player|GetInputMouseDelta :self pc))
       (bind (sx sy) (Game|Player|GetInputAnalogStickState :self pc :WhichStick "CRS_RightStick"))
@@ -832,7 +837,7 @@ def player(BI, BC):
       (@Pupille (Math|Interpolation|FInterpTo $Pupille (Math|Float|Clamp(Float) (Math|Float|Power (/ (select touche loin 1200.0) 300.0) 1.5) 0.08 1.0) Dt 5.0))
       (Rendering|Components|Light|SetIntensity :self $Lampe :NewIntensity (select $Allumee (* (* %(cd)s $Pupille) (+ 1.0 (* 0.02 (%(sin)s (* $Temps 31.0))))) 0.0))""" % dict(v=V3, sin=SIN, cos=COS, cd=TORCH))
     # what is under the eyes and close enough: Chercher, written with the doors and the loose objects
-    import importlib, build_physique; importlib.reload(build_physique).viser(bp)
+    import build_physique, build_teryel; importlib.reload(build_teryel); importlib.reload(build_physique).viser(bp)
     # an object held up to the eyes: the mouse turns it, E or a click puts it down (BP_Etape chooses the mesh and the text)
     func(bp, "Lire", [], look + """
       (bind cam (Transformation|GetWorldLocation :self $Camera))
@@ -863,9 +868,11 @@ def player(BI, BC):
         (Cible::SetTenu :self $Cible :Tenu %(hold)s)
         (if %(use)s
           (Cible::SetUtilise :self $Cible :Utilise true)
+          %(geste)s
           (Couloir::SetCible :self $Couloir :Cible $Cible)
           (Couloir::Agir :self $Couloir))
-        (else (@Invite "")))""" % dict(use=pressed("E", "Gamepad_FaceButton_Bottom"), hold='(or (Game|Player|IsInputKeyDown :self pc :Key "E") (Game|Player|IsInputKeyDown :self pc :Key "Gamepad_FaceButton_Bottom"))'))
+        (else (@Invite "")))""" % dict(use=pressed("E", "Gamepad_FaceButton_Bottom"), hold='(or (Game|Player|IsInputKeyDown :self pc :Key "E") (Game|Player|IsInputKeyDown :self pc :Key "Gamepad_FaceButton_Bottom"))',
+         geste='(CallFunction|Faire :Nom (select %s "pousser" "prendre"))' % build_teryel.has_any("(Cible::GetTexte :self $Cible)", ["ouvr", "pouss", "tir", "forcer", "fermer"]) if has else ""))
     # the visit: from place to place, walking or flying through the walls, with the name of what is under the eyes
     move = lambda m: '(Pawn|Components|CharacterMovement|SetMovementMode :self (Variables|Character|GetCharacterMovement) :NewMovementMode "MOVE_%s")' % m
     func(bp, "Visiter", [("Dt", "float")], look + """
@@ -917,7 +924,6 @@ def player(BI, BC):
       (@Invite (select $Retient "" "[E]  sortir          [Espace]  retenir son souffle"))
       (if %(sort)s (@Cache false) (@Invite ""))""" % dict(v=V3, sin=SIN, rot=ROT, sort=pressed("E", "Gamepad_FaceButton_Bottom"), retient='(or (Game|Player|IsInputKeyDown :self pc :Key "SpaceBar") (Game|Player|IsInputKeyDown :self pc :Key "Gamepad_RightTrigger"))'))
     # caught (BP_Couloir.Empoigner): the head is turned to her, then the feet leave the ground. Measured on "saisie": her palms close at 0.4 s, 1.02 m in front of her and 1.80 m up; the face has to be there by then
-    import importlib, build_teryel; importlib.reload(build_teryel)
     func(bp, "Soulever", [("Dt", "float")], look + """
       (@Empoigne (+ $Empoigne Dt))
       (bind serre (> $Empoigne 0.4))
@@ -932,7 +938,7 @@ def player(BI, BC):
     (event EventBeginPlay
       (@Yaw (.yaw (Transformation|GetActorRotation)))
       (@Main (Transformation|GetActorRotation))
-      (@Couloir (Actor|GetActorOfClass :ActorClass "%(cls)s")))
+      (@Couloir (Actor|GetActorOfClass :ActorClass "%(cls)s"))%(debut)s)
     (event EventTick (DeltaSeconds)
       %(look)s
       (@Temps (+ $Temps DeltaSeconds))
@@ -956,7 +962,7 @@ def player(BI, BC):
       (if (not $Cache)
         (if (not (Couloir::GetSaisi :self $Couloir)) (@Empoigne 0.0) (CallFunction|Accroupir :Dt DeltaSeconds))
         (CallFunction|Bouger :Dt DeltaSeconds))
-      (CallFunction|Eclairer :Dt DeltaSeconds))""" % dict(look=look, cls=DIR + "/BP_Couloir.BP_Couloir_C", esc=pressed("Escape", "Gamepad_Special_Right"), clic=pressed("LeftMouseButton", "Gamepad_FaceButton_Right"), f=pressed("F", "Gamepad_FaceButton_Top"),
+      (CallFunction|Eclairer :Dt DeltaSeconds)%(corps)s)""" % dict(debut=body.DEBUT if has else "", corps="\n      (CallFunction|Incarner :Dt DeltaSeconds)" if has else "", look=look, cls=DIR + "/BP_Couloir.BP_Couloir_C", esc=pressed("Escape", "Gamepad_Special_Right"), clic=pressed("LeftMouseButton", "Gamepad_FaceButton_Right"), f=pressed("F", "Gamepad_FaceButton_Top"),
                                                     sac='(or (Game|Player|IsInputKeyDown :self pc :Key "Tab") (Game|Player|IsInputKeyDown :self pc :Key "Gamepad_Special_Left"))'))
     return bp
 
