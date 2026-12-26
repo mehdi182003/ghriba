@@ -1,6 +1,6 @@
 """Can the player walk to everything? In the editor, on /Game/Maison/Maison, no game running: from the front door, or from where a journey sets him down, his capsule goes everywhere it can, 15 cm at a time.
 
-import atteinte; atteinte.explore("maison"); print(atteinte.bilan("maison"))      # explore() works for SECONDS and returns the places still to look at: call it again until 0
+import atteinte; atteinte.explore("maison"); print(atteinte.bilan("maison"), atteinte.sols("maison"))      # explore() works for SECONDS and returns the places still to look at: call it again until 0
 Doors (the old one and the block that shuts it, too), drawers and loose things are looked through: a locked door is the business of enigmes.py, a pot can be pushed away.
 """
 import json, math, os, time
@@ -10,7 +10,7 @@ from build_couloir import ROOT
 
 G, R, LOW, TALL, UP, DROP = 15.0, 23.5, 40.0, 85.0, 26.0, 90.0                # cm: step of the grid, capsule of BP_Joueur (radius, half heights crouched and standing), what it climbs, how far it may fall
 DEPARTS = dict(maison=("couloir", (0, .9, 0)), moulin=None, source=None)      # None: where vers=(place, ...) of enigmes.py sets him down
-BORDS = dict(maison=(-900, 1300, -4000, 500))                                 # cm, x and y: no use walking up the whole street
+BORDS = dict(maison=(-900, 1300, -4000, 500), moulin=(39000, 41200, -1200, 1000), source=(-41000, -39000, -1200, 1000))      # cm, x and y: no use walking up the whole street, nor the hillside
 ETAT = {}
 S = unreal.SystemLibrary
 
@@ -109,7 +109,7 @@ PIECES = {}
 def centre(l, e):
     """Where a step is, cm; None when its part is nowhere."""
     if e.get("piece"):
-        PIECES.update(PIECES or json.load(open(os.path.join(ROOT, "build/unreal/maison.json"), encoding="utf8"))["pieces"]); p = PIECES.get("%s/%s" % (l, e["piece"])); return [(a + b) / 2 for a, b in zip(*p["monde"])] if p else None
+        PIECES.update(PIECES or json.load(open(os.path.join(ROOT, "build/unreal/maison.json"), encoding="utf8"))["pieces"]); p = PIECES.get("%s/%s" % (l, e["piece"])); o = enigmes.LOIN.get(l, (0, 0, 0)); return [(a + b) / 2 + 100 * d for a, b, d in zip(*p["monde"], (o[0], -o[1], o[2]))] if p else None
     x, y, z = enigmes.monde(l, e["ou"]); return (100 * x, -100 * y, 100 * z)
 
 
@@ -140,3 +140,20 @@ def chemin(place, x, y, z, every=8):
     while k:
         way.append(t.seen[k]); k = t.seen[k][3]
     way.reverse(); return [(round(a / 100, 2), round(-b / 100, 2), round((c - LOW) / 100, 2)) for a, b, c, _ in way[::every] + way[-1:]]
+
+
+def sols(place, margin=100.0):
+    """Floors he can stand on whose place would not be loaded in the game, since its zone (build_maison.AREAS) stops short of them: {floor: (points, one of them in metres, Blender axes)}. margin: cm he still has to walk before the edge.
+    The 168 points of rue_sol west of the house are fine: a wall stops the lane 40 cm before the edge."""
+    t, w, skip, seen, out = ETAT[place], monde(), tenus(), {}, {}            # the level may have been built again since
+    for x, y, z, _ in t.seen.values():
+        h = S.line_trace_single_by_profile(w, unreal.Vector(x, y, z), unreal.Vector(x, y, z - LOW - 40), "Pawn", False, skip, unreal.DrawDebugTrace.NONE, True); a = h.to_tuple()[9] if h else None
+        if not a:
+            continue
+        p = a.get_outermost().get_name()
+        if p not in seen:
+            s = unreal.GameplayStatics.get_streaming_level(w, p.split("/")[-1]); seen[p] = [v.get_actor_bounds(False) for v in s.get_editor_property("editor_streaming_volumes") if v] if s else []
+        eye = (x, y, z - LOW + 150)
+        if seen[p] and not any(all(abs(e - c) <= b - m for e, c, b, m in zip(eye, o.to_tuple(), ext.to_tuple(), (margin, margin, 0))) for o, ext in seen[p]):
+            n, q = out.get(a.get_actor_label(), (0, None)); out[a.get_actor_label()] = (n + 1, q or (round(x / 100, 1), round(-y / 100, 1), round((z - LOW) / 100, 1)))
+    return out

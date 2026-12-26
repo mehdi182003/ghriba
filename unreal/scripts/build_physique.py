@@ -21,7 +21,7 @@ CLS = lambda n: "%s/%s.%s_C" % (JEU, n, n)
 
 # nodes made without searching for their name (see build_joueur.direct)
 _E = "/Script/Engine."
-bj.DIRECT.update({"Physics|SetSimulatePhysics": _E + "PrimitiveComponent:SetSimulatePhysics", "Physics|IsSimulatingPhysics": _E + "PrimitiveComponent:IsSimulatingPhysics", "Physics|IsAnyRigidBodyAwake": _E + "PrimitiveComponent:IsAnyRigidBodyAwake",
+bj.DIRECT.update({"Collision|GetActorEnableCollision": _E + "Actor:GetActorEnableCollision", "Physics|SetSimulatePhysics": _E + "PrimitiveComponent:SetSimulatePhysics", "Physics|IsSimulatingPhysics": _E + "PrimitiveComponent:IsSimulatingPhysics", "Physics|IsAnyRigidBodyAwake": _E + "PrimitiveComponent:IsAnyRigidBodyAwake",
                   "Physics|WakeRigidBody": _E + "PrimitiveComponent:WakeRigidBody", "Physics|PutRigidBodytoSleep": _E + "PrimitiveComponent:PutRigidBodyToSleep", "Physics|SetPhysicsLinearVelocity": _E + "PrimitiveComponent:SetPhysicsLinearVelocity",
                   "Physics|SetPhysicalMaterialOverride": _E + "PrimitiveComponent:SetPhysMaterialOverride", "Physics|SetUseCCD": _E + "PrimitiveComponent:SetUseCCD", "Collision|SetCollisionEnabled": _E + "PrimitiveComponent:SetCollisionEnabled",
                   "Collision|SetCollisionResponsetoChannel": _E + "PrimitiveComponent:SetCollisionResponseToChannel", "Collision|GetComponentBounds": _E + "KismetSystemLibrary:GetComponentBounds", "Collision|LineTraceByChannel": _E + "KismetSystemLibrary:LineTraceSingle",
@@ -842,12 +842,13 @@ def viser(bp):
             B.add_variable(bp, n, t, None, None) if isinstance(t, str) else B.add_object_variable(bp, n, t, None, bj.ContainerType.ARRAY)
     B.compile_blueprint(bp)
     cam = "(Transformation|GetWorldLocation :self $Camera)"
-    # the ones to look for by their point: everything but the doors, whose origin is the hinge (knobs and levers are tagged "petit"). Read again five times a second, near the player only
+    # the ones to look for by their point: everything but the doors, whose origin is the hinge (knobs and levers are tagged "petit"). Read again five times a second, near the player only.
+    # A part taken away by a step (BP_Etape.Effets) has lost its collision: the plug of the bath, gone, could still be picked up unseen and kept the hand busy
     func(bp, "Recenser", [], T("""
       (@Relu {NOW})
       (Utilities|Array|Clear $Proches)
       (for p (Actor|GetAllActorsOfClass :ActorClass "{inter}")
-        (if (and (Cible::GetActif :self p) (and (< ({LEN} (- (Transformation|GetActorLocation :self p) {cam})) 330.0) (or (Actor|ActorHasTag :self p :Tag "petit") (not (Actor|ActorHasTag :self p :Tag "ouvrant")))))
+        (if (and (and (Cible::GetActif :self p) (Collision|GetActorEnableCollision :self p)) (and (< ({LEN} (- (Transformation|GetActorLocation :self p) {cam})) 330.0) (or (Actor|ActorHasTag :self p :Tag "petit") (not (Actor|ActorHasTag :self p :Tag "ouvrant")))))
           (Utilities|Array|Add $Proches p)))""", inter=ref(bj.DIR + "/BP_Interaction") + "_C", cam=cam))
     # the part hit by the ray, or the one that carries it (the mirror on the door of the wardrobe)
     func(bp, "Retenir", [("Quoi", unreal.Actor), ("Distance", "float")], """

@@ -548,7 +548,7 @@ def build(lieu):
 
 # where the player stands for a place to be loaded (metres, Blender axes: from, to). None: always there. A shut door is enough warning to load the next room
 AREAS = dict(couloir=None, cachettes=None, objets=None, salon=((-7, -1, -1), (1.3, 11.2, 4)), axxam=((-7, 2.6, -6), (4, 20, 6)), cuisine=((-1.2, -1, -1), (8, 11.5, 4)), cour=((-1.2, -8, -1), (18, 15, 8)), chambre=((-7, 5, -1), (1.3, 13, 4)), salle_eau=((1, 0, -1), (9, 11.5, 4)),
-             facade=((-20, -15, -4), (20, 3, 10)), dehors=((-60, -60, -30), (60, 60, 40)), sous_sol=((-8, 15, -13), (8, 38, 1.5)), moulin=((-60, -60, -20), (60, 60, 30)), source=((-60, -60, -20), (60, 60, 30)), foret=((-60, -95, -20), (60, 50, 30)), ecole=((-45, -45, -25), (50, 45, 15)))
+             facade=[((-20, -15, -4), (20, 3, 10)), ((1.3, 0, -1), (20, 14.5, 8))], dehors=((-60, -60, -30), (60, 60, 40)), sous_sol=((-8, 15, -13), (8, 38, 1.5)), moulin=((-60, -60, -20), (60, 60, 30)), source=((-60, -60, -20), (60, 60, 30)), foret=((-60, -95, -20), (60, 50, 30)), ecole=((-45, -45, -25), (50, 45, 15)))
 
 
 def maison(only=None, name="Maison"):
@@ -559,17 +559,17 @@ def maison(only=None, name="Maison"):
     if only and "couloir" not in only:
         picture(spawn, (0, 5, 1))
     for l, box in AREAS.items():                            # the persistent level first: a level added to the world becomes the current one
-        p = "/Game/Couloir/Couloir" if l == "couloir" else "%s/%s" % (folder(l, D), D["lieux"][l]); v = None
+        p = "/Game/Couloir/Couloir" if l == "couloir" else "%s/%s" % (folder(l, D), D["lieux"][l]); v = []
         if (only and l not in only) or not EAL.does_asset_exist(p):
             continue
-        if box:
-            a, b = (enigmes.monde(l, q) for q in box); v = spawn(X.LevelStreamingVolume, "zone_" + l, ue(*[(u + w) / 2 for u, w in zip(a, b)]), folder="Zones"); v.set_actor_scale3d(V(*[(w - u) / 2 for u, w in zip(a, b)]))
+        for i, one in enumerate(box if isinstance(box, list) else [box] if box else []):      # the street runs along the house and past the gate of the yard: two boxes
+            a, b = (enigmes.monde(l, q) for q in one); v.append(spawn(X.LevelStreamingVolume, "zone_" + l + "_2" * i, ue(*[(u + w) / 2 for u, w in zip(a, b)]), folder="Zones")); v[-1].set_actor_scale3d(V(*[(w - u) / 2 for u, w in zip(a, b)]))
         todo_.append((l, p, v))
     for l, p, v in todo_:
         assert not X.GameplayStatics.get_streaming_level(world, p.split("/")[-1]), "already there: " + p
         s = X.EditorLevelUtils.add_level_to_world_with_transform(world, p, X.LevelStreamingDynamic if v else X.LevelStreamingAlwaysLoaded, X.Transform(location=ue(*enigmes.monde(l, (0, 0, 0))))); assert s, "not added: " + p
         if v:
-            s.set_editor_property("editor_streaming_volumes", [v])
+            s.set_editor_property("editor_streaming_volumes", v)
     les.set_current_level_by_name(name)
     # where Teryel may walk: the house and its yard, then the cellar. Built while the game runs (DefaultEngine.ini), because the places come and go
     for n, p, q in (("maison", (-7, -.5, -.6), (18, 20, 3)), ("sous_sol", (-8, 15, -13), (8, 38, 1.5))):

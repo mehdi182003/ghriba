@@ -121,14 +121,14 @@ ETAPES = dict(
         dict(nom="mulet", piece="mulet_licol", ou=(3.2, -1.0, 1.1), texte="Regarder le licol", garder=True, dit="On l'a laissé mourir attaché. L'eau était à une encolure de trop."),
         dict(nom="miroir_settut", piece="miroir_settut", texte="Regarder l'éclat de miroir", garder=True, loin=26, page="Il est tourné vers la porte.\nElle voit entrer sans bouger de son lit."),
         dict(nom="vers_maison_m", ou=(1.8, -5.6, 1.1), texte="Remonter à la maison", garder=True, vers=("cour", (6.6, 9.4, 1.0), 180)),
-        dict(nom="vers_source", ou=(5.6, -5.6, 1.1), texte="Descendre à la source", garder=True, exige=["huile_neuve"], manque="Le sentier de la source. Sans huile pour les lampes, je n'y verrais rien.", vers=("source", (-2.9, -5.4, .95), 58)),
+        dict(nom="vers_source", ou=(5.6, -5.6, 1.1), texte="Descendre à la source", garder=True, exige=["huile_neuve"], manque="Le sentier de la source. Sans huile pour les lampes, je n'y verrais rien.", vers=("source", (-2.9, -5.6, .95), 58)),
     ],
     source=[
         dict(nom="voile", piece="voile_source", texte="Prendre le voile", prend=True, donne=["objet:Le voile de la mariée"], son="etoffe_3", loin=60, page="Un voile de mariée, trempé.\nUne main au henné y est imprimée.\nIl en manque une bande."),
         dict(nom="feves", piece="pot_feves", texte="Regarder le petit pot", garder=True, loin=28, page="Un petit pot plein de fèves.\nOn le dépose ici avant ses noces."),
         dict(nom="bague", piece="bague_source", texte="Prendre la bague", prend=True, apres=["bassin_3"], donne=["objet:Une bague d'argent"], son="cle", loin=16, page="Une bague d'argent, un corail.\nElle était au fond, sous les cruches."),
         dict(nom="autre_moitie", piece="bracelet_moitie", texte="Plonger la main", apres=["source_ouverte"], prend=True, donne=["objet:L'autre moitié du bracelet"], son="goutte_4", loin=24, page="L'autre moitié.\nLes deux bords se répondent."),
-        dict(nom="passage", ou=(0, 4.6, .9), texte="Se glisser dans la roche", apres=["source_ouverte"], garder=True, vers=("sous_sol", (-3.2, 28.3, -9.2), -90), dit="L'eau continue dans la roche."),
+        dict(nom="passage", ou=(0, 4.6, .9), texte="Se glisser dans la roche", apres=["source_ouverte"], garder=True, portee=200, vers=("sous_sol", (-3.2, 28.3, -9.2), -90), dit="L'eau continue dans la roche."),
         dict(nom="vers_moulin", ou=(-2.9, -5.9, 1.1), texte="Remonter au moulin", garder=True, vers=("moulin", (5.6, -4.6, .95), 90)),
     ],
     facade=[

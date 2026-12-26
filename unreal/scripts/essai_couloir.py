@@ -215,7 +215,7 @@ class Run:
         know = lambda: [str(x) for x in self.c("Connait")]
         hall.set_editor_property("Connait", ["porte_ouverte", "apparition", "feu_ranime"]); yield .5
         todo = [(l, e) for l in places for e in enigmes.etapes(l)]; shots = os.path.join(OUT, "enigmes"); os.makedirs(shots, exist_ok=True)
-        tried = set()
+        tried, opening = set(), False
         while todo:
             have = set(know()); k = next((i for i, (_, e) in enumerate(todo) if e["nom"] in have or set(e["apres"] + e["exige"]) <= have), None)
             if k is None:                                        # nothing more can be done with what these places give
@@ -223,7 +223,9 @@ class Run:
                 if m:                                            # a mechanism gives it
                     tried.add(m); yield from dict(vis_basse=self.mill, presse=self.press, bassin_3=self.basins, source_ouverte=self.basins)[m](); continue
                 need = set(todo[0][1]["apres"] + todo[0][1]["exige"]) - have; hall.set_editor_property("Connait", know() + sorted(need)); self.checks.append(dict(essai="prêté", ok=True, vu=", ".join(sorted(need)))); yield .3; continue
-            l, e = todo.pop(k); n = e["nom"]; x, y, z = enigmes.monde(l, e["ou"]); t = unreal.Vector(100 * x, -100 * y, 100 * z); me = lambda: next((b for b in self.find("BP_Etape_C") if b.get_editor_property("Nom") == n), None)
+            if opening:                                                      # leaves still swinging: where he will stand and look from is chosen once they are at rest
+                yield 2.5
+            l, e = todo.pop(k); opening = bool(e["ouvre"]); n = e["nom"]; x, y, z = enigmes.monde(l, e["ou"]); t = unreal.Vector(100 * x, -100 * y, 100 * z); me = lambda: next((b for b in self.find("BP_Etape_C") if b.get_editor_property("Nom") == n), None)
             if n in know() and not e["garder"]:                                  # another step gave it (coming up through the trap moves the straw)
                 yield .3; ok("%s : %s, déjà fait par ailleurs" % (l, n), not me() or not me().get_editor_property("Actif")); continue
             if (self.me.get_actor_location() - t).length() > 1500 or not me():       # let the place load around the player, who does not fall meanwhile
@@ -251,7 +253,7 @@ class Run:
                 self.log.append("%s : premier appui perdu ; visait %s, puis %s, puis %s ; actif %s, utilise %s" % (n, *(x.get_actor_label() if x else "rien" for x in (b, c, self.p("Cible"))), a.get_editor_property("Actif"), a.get_editor_property("Utilise")))
                 q = self.me.get_actor_location(); eye = q.z - (42 if s[3] else 87) + (LOW if s[3] else EYE)      # pushed aside by a curtain, a stool: he looks at it again from where he is
                 self.me.set_editor_property("Yaw", math.degrees(math.atan2(t.y - q.y, t.x - q.x))); self.me.set_editor_property("Pitch", math.degrees(math.atan2(t.z - eye, math.hypot(t.x - q.x, t.y - q.y)))); yield .5
-                self.key("E", True); yield .12; self.key("E", False); yield from self.until(lambda: self.knows(n), 2.5)
+                self.key("E", True); yield 0 if e["page"] else .12; self.key("E", False); yield from self.until(lambda: self.knows(n), 2.5)      # held, Input.+key presses again at every frame: a page would close as soon as it opens
             if e["page"]:                                                     # known a little before the page is up
                 yield from self.until(lambda: self.p("Lit"), 1.5)
             page = self.p("Lit")
